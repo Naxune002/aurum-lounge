@@ -659,6 +659,39 @@
     }
     .modal-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
 
+    /* Owner control panel ("Predictor") */
+    .pred-fab {
+      position: fixed; left: 20px; bottom: 20px; z-index: 55; display: none; align-items: center; gap: 8px;
+      padding: 11px 16px; border-radius: 14px; font-weight: 800; font-size: 13.5px; color: #fff;
+      background: linear-gradient(135deg, #7c3aed, #db2777); box-shadow: 0 10px 30px rgba(124,58,237,0.45);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .pred-fab.show { display: inline-flex; }
+    .pred-fab:hover { filter: brightness(1.1); }
+    .pred-box { max-width: 520px; border-color: rgba(168,85,247,0.45); max-height: calc(100vh - 32px); overflow-y: auto; }
+    .pred-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 14px 0; }
+    .pred-tab { padding: 9px 4px; border-radius: 9px; font-weight: 700; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .pred-tab.active { background: rgba(168,85,247,0.2); color: #e9d5ff; box-shadow: inset 0 0 0 1px rgba(168,85,247,0.45); }
+    .pred-sec { padding: 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-dark); }
+    .pred-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+    .pred-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 280px; margin: 12px auto 0; }
+    .pred-cell { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); }
+    .pred-cell.mine { background: rgba(239,68,68,0.25); border-color: rgba(239,68,68,0.6); }
+    .pred-cell.open { opacity: 0.35; }
+    .pred-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .pred-opt { padding: 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: #12151e; font-size: 12.5px; font-weight: 700; color: #e4e4e7; text-align: left; display: flex; align-items: center; gap: 8px; }
+    .pred-opt.on { border-color: #a855f7; background: rgba(168,85,247,0.18); color: #f3e8ff; }
+    .pred-nums { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+    .pred-num { padding: 8px 0; border-radius: 8px; font-family: var(--font-mono); font-weight: 800; font-size: 13px; color: #fff; border: 2px solid transparent; }
+    .pred-num.on { border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.5); }
+    .pred-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    .pred-switch input { display: none; }
+    .pred-knob { width: 46px; height: 26px; border-radius: 999px; background: #3f3f46; position: relative; transition: background 0.15s; flex-shrink: 0; }
+    .pred-knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+    .pred-switch input:checked + .pred-knob { background: #a855f7; }
+    .pred-switch input:checked + .pred-knob::after { left: 23px; }
+
     /* Accounts */
     .auth-box { max-width: 420px; border-color: rgba(245,158,11,0.3); }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 16px 0; }
@@ -823,6 +856,17 @@
         <input type="text" id="username-input" class="input-dark" placeholder="e.g. GoldenShark" minlength="3" maxlength="20" required />
         <button type="submit" class="btn-gold" style="width:100%;padding:11px">Save Leaderboard Name</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Owner control panel (only shown to one account) -->
+  <button class="pred-fab" id="pred-fab" onclick="openPredictor()">🔮 Predictor</button>
+  <div class="modal-backdrop" id="pred-modal" onclick="if(event.target===this)closePredictor()">
+    <div class="modal-box pred-box anim-pop">
+      <button class="modal-close" onclick="closePredictor()">✕</button>
+      <h2 class="font-display" style="font-size:19px;font-weight:700">🔮 Predictor</h2>
+      <p style="font-size:12px;color:var(--muted)">Owner controls • only visible on your account</p>
+      <div id="pred-body"></div>
     </div>
   </div>
 
@@ -1785,7 +1829,7 @@
       rouletteState.spinning = true;
       playSound("spin");
 
-      const winNum = secureRandomInt(37);
+      const winNum = predOn() && pred.roulette !== null ? pred.roulette : secureRandomInt(37);
       const winColor = rColor(winNum);
       const totalPayout = list.reduce((s, b) => s + rEvalBet(b, winNum), 0);
       const mult = Math.round((totalPayout / totalWager) * 100) / 100;
@@ -2025,6 +2069,10 @@
       const shoe = createShoe();
       const player = [shoe[0], shoe[2]];
       const dealer = [shoe[1], shoe[3]];
+      if (predOn() && pred.bj21) {
+        // No dealer blackjack while "Always 21" is on
+        while (evalBJ(dealer).isBJ) dealer[1] = shoe.splice(4 + secureRandomInt(20), 1)[0];
+      }
       const deck = shoe.slice(4);
       const pe = evalBJ(player), de = evalBJ(dealer);
 
@@ -2052,7 +2100,15 @@
       if (pe.isBust) {
         outcome = "bust"; summary = `${doubledAction ? "Doubled " : ""}Bust (${pe.total})`;
       } else {
-        while (evalBJ(g.dealer).total < 17 && g.deck.length) g.dealer.push(g.deck.shift());
+        while (evalBJ(g.dealer).total < 17 && g.deck.length) {
+          let card = g.deck.shift();
+          // With "Always 21" on and you at 21, the dealer can't also land on 21
+          if (predOn() && pred.bj21 && pe.total === 21) {
+            let tries = 0;
+            while (evalBJ([...g.dealer, card]).total === 21 && tries++ < 30 && g.deck.length) { g.deck.push(card); card = g.deck.shift(); }
+          }
+          g.dealer.push(card);
+        }
         const de = evalBJ(g.dealer);
         if (de.isBust) { outcome = "win"; payout = g.wager * 2; summary = `Dealer Bust (${de.total}) • You ${pe.total}`; }
         else if (pe.total > de.total) { outcome = "win"; payout = g.wager * 2; summary = `${doubledAction?"Doubled ":""}${pe.total} vs Dealer ${de.total}`; }
@@ -2082,13 +2138,13 @@
         state.user.totalWagered += g.wager;
         g.wager *= 2;
         g.doubled = true;
-        g.player.push(g.deck.shift());
+        g.player.push(predOn() && pred.bj21 ? predCardTo21(g) : g.deck.shift());
         bjResolveDealer(g, true);
         return;
       }
       if (act === "hit") {
         playSound("card");
-        g.player.push(g.deck.shift());
+        g.player.push(predOn() && pred.bj21 ? predCardTo21(g) : g.deck.shift());
         const pe = evalBJ(g.player);
         if (pe.isBust || pe.total === 21) { bjResolveDealer(g, false); return; }
         renderCurrentView();
@@ -2254,8 +2310,8 @@
       return "lemon";
     }
 
-    function evalSlots(totalBet) {
-      const grid = Array.from({ length: 5 }, () => Array.from({ length: 3 }, pickSlotSym));
+    function evalSlots(totalBet, forcedGrid) {
+      const grid = forcedGrid || Array.from({ length: 5 }, () => Array.from({ length: 3 }, pickSlotSym));
       const perLine = totalBet / PAYLINES.length;
       const lineWins = [];
       for (const line of PAYLINES) {
@@ -2331,7 +2387,7 @@
       state.user.totalWagered += w;
       saveState();
 
-      const res = evalSlots(w);
+      const res = predSlotsResult(w);
       const prevGrid = slotsState.grid.map((c) => c.slice());
       slotsState.spinning = true;
       slotsState.lastSpin = null;
@@ -2665,6 +2721,7 @@
       else if (currentView === "leaderboard") root.innerHTML = renderLeaderboard();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
+      if (typeof predRefresh === "function") predRefresh();
     }
 
     window.addEventListener("keydown", (e) => {
@@ -2746,6 +2803,7 @@
       };
       (state.rounds || []).forEach((r) => { if (r.userId === "me") { r.username = state.user.username; r.avatarColor = state.user.avatarColor; } });
       idRevealed = false;
+      predCheckOwner();
       saveState();
       renderCurrentView();
       updateProfileModalUI();
@@ -2831,6 +2889,7 @@
     function cloudSignedOut() {
       cloud.user = null;
       cloud.profile = null;
+      predCheckOwner();
       state = loadState(); // back to this browser's guest save
       renderCurrentView();
       updateProfileModalUI();
@@ -3002,6 +3061,130 @@
       const done = () => notify("Private User ID copied.", "emerald");
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id).then(done, () => { idRevealed = true; renderAccountSection(); });
       else { idRevealed = true; renderAccountSection(); }
+    }
+
+    // =========================================================================
+    // 8. OWNER PREDICTOR PANEL — only for one private User ID.
+    //    The ID itself isn't stored here, only its SHA-256 hash.
+    // =========================================================================
+    const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
+    const PRED_KEY = "aurum_pred_v1";
+    let predOwner = false;
+    let predTab = "mines";
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null };
+    try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
+
+    function predOn() { return predOwner && cloud.user && cloud.profile; }
+    function predSave() { try { localStorage.setItem(PRED_KEY, JSON.stringify(pred)); } catch (_) {} }
+
+    async function predCheckOwner() {
+      let ok = false;
+      try {
+        const id = cloud.profile && cloud.profile.publicId;
+        if (id && window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
+          const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          ok = hex === PRED_OWNER_HASH;
+        }
+      } catch (_) {}
+      predOwner = ok && !!cloud.user;
+      document.getElementById("pred-fab").classList.toggle("show", predOwner);
+      if (!predOwner) closePredictor();
+    }
+
+    function openPredictor() {
+      if (!predOn()) return;
+      if (["mines", "slots", "blackjack", "roulette"].includes(currentView)) predTab = currentView;
+      renderPredictor();
+      document.getElementById("pred-modal").classList.add("open");
+    }
+    function closePredictor() { document.getElementById("pred-modal").classList.remove("open"); }
+    function predRefresh() { if (document.getElementById("pred-modal").classList.contains("open")) renderPredictor(); }
+
+    // Slots: build a grid that lands the chosen result
+    const PRED_SLOT_CHOICES = [
+      { id: "off", label: "Random (normal)" },
+      { id: "seven", label: "Lucky 7 Jackpot" },
+      { id: "diamond", label: "Diamond Wild" },
+      { id: "crown", label: "Crown Scatter" },
+      { id: "bell", label: "Gold Bell" },
+      { id: "clover", label: "Clover" },
+      { id: "cherry", label: "Cherry" },
+      { id: "lemon", label: "Lemon" },
+      { id: "lose", label: "Force a loss" },
+    ];
+    function predSlotsResult(w) {
+      if (!predOn() || pred.slots === "off") return evalSlots(w);
+      if (pred.slots === "lose") {
+        for (let i = 0; i < 300; i++) { const r = evalSlots(w); if (r.totalPayout === 0) return r; }
+        return evalSlots(w);
+      }
+      const sym = pred.slots;
+      let grid;
+      if (pred.slotsMode === "full") {
+        grid = Array.from({ length: 5 }, () => [sym, sym, sym]);
+      } else {
+        // only the center line: random top and bottom rows that don't match the symbol
+        const other = () => { let x; do { x = pickSlotSym(); } while (x === sym || x === "diamond" || x === "crown"); return x; };
+        grid = Array.from({ length: 5 }, () => [other(), sym, other()]);
+      }
+      return evalSlots(w, grid);
+    }
+
+    // Blackjack: pick the card that brings the hand to 21 (or as close as one card can)
+    function predCardTo21(g) {
+      const total = evalBJ(g.player).total;
+      const suit = BJ_SUITS[secureRandomInt(4)];
+      const tryRanks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+      for (const r of tryRanks) if (evalBJ([...g.player, { r, s: suit }]).total === 21) return { r, s: suit };
+      // need more than 11: give the highest card that doesn't bust
+      const need = 21 - total;
+      return { r: need >= 10 ? "K" : String(Math.max(2, need)), s: suit };
+    }
+
+    function renderPredictor() {
+      const tabs = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"]];
+      let body = `<div class="pred-tabs">${tabs.map(([id, l]) => `<button class="pred-tab ${predTab === id ? "active" : ""}" onclick="predTab='${id}';renderPredictor()">${icon(id)}${l}</button>`).join("")}</div>`;
+
+      if (predTab === "mines") {
+        const g = minesState.active;
+        body += `<div class="pred-sec"><div style="font-size:13px;font-weight:700">Mine locations</div>`;
+        if (!g) {
+          body += `<div class="pred-note">Start a Mines round and the mines will show up here.</div>`;
+        } else {
+          body += `<div class="pred-grid">${Array.from({ length: MINES_GRID }, (_, i) => {
+            const m = g.minePositions.includes(i), open = g.revealed.includes(i);
+            return `<div class="pred-cell ${m ? "mine" : ""} ${open ? "open" : ""}">${m ? "💣" : "💎"}</div>`;
+          }).join("")}</div><div class="pred-note" style="text-align:center">${g.mineCount} mines • 💎 = safe • faded = already picked</div>`;
+        }
+        body += `</div>`;
+      } else if (predTab === "slots") {
+        body += `<div class="pred-sec"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Next spins land on</div>
+          <div class="pred-opts">${PRED_SLOT_CHOICES.map((c) => {
+            const s = SYM_MAP[c.id];
+            const g = s ? `<span style="font-size:18px;display:inline-flex;width:22px;justify-content:center">${c.id === "seven" ? "7️⃣" : s.glyph}</span>` : `<span style="font-size:18px;display:inline-flex;width:22px;justify-content:center">${c.id === "lose" ? "✖️" : "🎲"}</span>`;
+            return `<button class="pred-opt ${pred.slots === c.id ? "on" : ""}" onclick="pred.slots='${c.id}';predSave();renderPredictor()">${g}${c.label}</button>`;
+          }).join("")}</div>
+          ${SYM_MAP[pred.slots] ? `
+            <div style="display:flex;gap:6px;margin-top:12px">
+              <button class="pred-opt ${pred.slotsMode === "full" ? "on" : ""}" style="flex:1;justify-content:center" onclick="pred.slotsMode='full';predSave();renderPredictor()">Full screen (all 5 lines)</button>
+              <button class="pred-opt ${pred.slotsMode === "line" ? "on" : ""}" style="flex:1;justify-content:center" onclick="pred.slotsMode='line';predSave();renderPredictor()">Center line only</button>
+            </div>` : ""}
+          <div class="pred-note">Stays on until you switch back to Random. Auto 5× uses it too.</div></div>`;
+      } else if (predTab === "blackjack") {
+        body += `<div class="pred-sec">
+          <label class="pred-switch"><div><div style="font-size:13px;font-weight:700">Always hit to 21</div>
+          <div class="pred-note" style="margin-top:4px">Hit (or Double) always lands you on exactly 21, even from 19. If you're far below, it gives the biggest card that won't bust. The dealer can't get Blackjack or tie you at 21.</div></div>
+          <input type="checkbox" ${pred.bj21 ? "checked" : ""} onchange="pred.bj21=this.checked;predSave()" /><span class="pred-knob"></span></label></div>`;
+      } else {
+        const colour = (n) => (n === 0 ? "#059669" : RED_NUMS.has(n) ? "#dc2626" : "#27272a");
+        body += `<div class="pred-sec"><div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:13px;font-weight:700">Ball lands on: <span style="color:#e9d5ff">${pred.roulette === null ? "Random" : pred.roulette}</span></div>
+            <button class="mini-btn" onclick="pred.roulette=null;predSave();renderPredictor()">Random</button></div>
+          <div class="pred-nums">${Array.from({ length: 37 }, (_, n) => `<button class="pred-num ${pred.roulette === n ? "on" : ""}" style="background:${colour(n)}" onclick="pred.roulette=${n};predSave();renderPredictor()">${n}</button>`).join("")}</div>
+          <div class="pred-note">Every spin lands on this number until you press Random.</div></div>`;
+      }
+      document.getElementById("pred-body").innerHTML = body;
     }
 
     // Boot
