@@ -59,6 +59,29 @@
     };
     msg.remove();
     body.appendChild(frame);
+    // iPhone Safari can ignore the viewport tag in an SVG page and lay it out 980px wide.
+    // If that happens, give the frame the phone's real width and scale it up to fill the screen,
+    // so the casino inside still gets its phone layout.
+    function fit() {
+      var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      var landscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+      var dw = landscape ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      var iw = window.innerWidth, ih = window.innerHeight;
+      if (touch && dw > 0 && iw > dw * 1.15) {
+        var k = iw / dw;
+        frame.style.width = dw + 'px';
+        frame.style.height = Math.ceil(ih / k) + 'px';
+        frame.style.transformOrigin = '0 0';
+        frame.style.transform = 'scale(' + k + ')';
+      } else {
+        frame.style.width = '100%';
+        frame.style.height = '100%';
+        frame.style.transform = '';
+      }
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
   }).catch(function () {
     msg.textContent = 'Couldn’t load the casino. Check your connection and refresh.';
   });
