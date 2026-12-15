@@ -822,6 +822,18 @@
     .it-name1 { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .it-name2 { font-size: 12.5px; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .it-val { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--gold-light); }
+    @keyframes ultraSpin { to { --ultra: 360deg; } }
+    @property --ultra { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    .it-tile.ultra { border: 2px solid transparent; animation: ultraSpin 3s linear infinite;
+      background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--rc) 35%, transparent), transparent 70%) padding-box, linear-gradient(180deg, #1a1530, #0f1219) padding-box,
+        conic-gradient(from var(--ultra), #22d3ee, #a855f7, #ec4899, #facc15, #22d3ee) border-box;
+      box-shadow: 0 0 22px color-mix(in srgb, var(--rc) 45%, transparent); }
+    .it-tile.celestial { background: radial-gradient(ellipse at 50% 35%, rgba(255,255,255,.28), transparent 70%) padding-box, linear-gradient(180deg, #221a3d, #0f1219) padding-box,
+        conic-gradient(from var(--ultra), #fff, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fff) border-box;
+      box-shadow: 0 0 30px rgba(255,255,255,.35), 0 0 60px rgba(168,85,247,.3); }
+    .it-tile.ultra .rar-pill { background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899, #facc15); background-size: 200% 100%; animation: hueShift 2.5s linear infinite; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+    .it-tile.celestial .rar-pill { background: linear-gradient(90deg, #fff, #f0abfc, #a5b4fc, #fde68a, #fff); background-size: 200% 100%; color: #1e1b4b; text-shadow: none; }
+    .price-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .rar-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #09090b; background: var(--rc); }
     .it-tile .rar-pill { position: absolute; top: 7px; left: 7px; }
     .it-tile.sel { outline: 2px solid #fff; outline-offset: -2px; box-shadow: inset 0 -3px 0 var(--rc), 0 0 20px color-mix(in srgb, var(--rc) 60%, transparent); }
@@ -1212,6 +1224,46 @@
       { id: "bot6", username: "ObsidianFox", avatarColor: "#EC4899", balance: 48700, totalWagered: 144000, totalWon: 182700, biggestWin: 14200, gamesPlayed: 73, isBot: true },
       { id: "bot7", username: "SaffronWheel", avatarColor: "#F97316", balance: 34500, totalWagered: 112000, totalWon: 136500, biggestWin: 18000, gamesPlayed: 64, isBot: true },
       { id: "bot8", username: "DiamondDrift", avatarColor: "#3B82F6", balance: 24900, totalWagered: 88000, totalWon: 102900, biggestWin: 9600, gamesPlayed: 52, isBot: true },
+      { id: "bot9", username: "NeonNomad", avatarColor: "#F59E0B", balance: 234800, totalWagered: 436734, totalWon: 424414, biggestWin: 35555, gamesPlayed: 784, isBot: true },
+      { id: "bot10", username: "LuckyLotus", avatarColor: "#10B981", balance: 13700, totalWagered: 49013, totalWon: 51627, biggestWin: 3684, gamesPlayed: 62, isBot: true },
+      { id: "bot11", username: "BlitzBaron", avatarColor: "#8B5CF6", balance: 9300, totalWagered: 21619, totalWon: 23058, biggestWin: 822, gamesPlayed: 233, isBot: true },
+      { id: "bot12", username: "GildedGhost", avatarColor: "#06B6D4", balance: 352200, totalWagered: 1226775, totalWon: 1254094, biggestWin: 78803, gamesPlayed: 314, isBot: true },
+      { id: "bot13", username: "RiverRunner", avatarColor: "#EF4444", balance: 577700, totalWagered: 1048870, totalWon: 1294529, biggestWin: 175276, gamesPlayed: 378, isBot: true },
+      { id: "bot14", username: "ChipChaser", avatarColor: "#EC4899", balance: 34600, totalWagered: 80159, totalWon: 93554, biggestWin: 3899, gamesPlayed: 419, isBot: true },
+      { id: "bot15", username: "RoyalFlushRio", avatarColor: "#F97316", balance: 13300, totalWagered: 50992, totalWon: 54228, biggestWin: 4499, gamesPlayed: 777, isBot: true },
+      { id: "bot16", username: "MidnightMarlin", avatarColor: "#3B82F6", balance: 90500, totalWagered: 190012, totalWon: 237982, biggestWin: 9522, gamesPlayed: 330, isBot: true },
+      { id: "bot17", username: "PixelPirate", avatarColor: "#14B8A6", balance: 642100, totalWagered: 2108943, totalWon: 2414284, biggestWin: 169997, gamesPlayed: 751, isBot: true },
+      { id: "bot18", username: "VaultVandal", avatarColor: "#A855F7", balance: 2750000, totalWagered: 5409063, totalWon: 6220689, biggestWin: 900300, gamesPlayed: 111, isBot: true },
+      { id: "bot19", username: "CosmicCasey", avatarColor: "#84CC16", balance: 4200000, totalWagered: 16181602, totalWon: 18196910, biggestWin: 846889, gamesPlayed: 494, isBot: true },
+      { id: "bot20", username: "BigBlindBen", avatarColor: "#E11D48", balance: 230200, totalWagered: 615922, totalWon: 623556, biggestWin: 33849, gamesPlayed: 303, isBot: true },
+      { id: "bot21", username: "TurboTiger", avatarColor: "#0EA5E9", balance: 326700, totalWagered: 1124016, totalWon: 1047001, biggestWin: 92519, gamesPlayed: 576, isBot: true },
+      { id: "bot22", username: "AceOfAsh", avatarColor: "#D946EF", balance: 377600, totalWagered: 827761, totalWon: 843435, biggestWin: 149774, gamesPlayed: 685, isBot: true },
+      { id: "bot23", username: "SilkSpinner", avatarColor: "#22C55E", balance: 303900, totalWagered: 707198, totalWon: 704723, biggestWin: 99028, gamesPlayed: 87, isBot: true },
+      { id: "bot24", username: "GoldenGecko", avatarColor: "#FACC15", balance: 26700, totalWagered: 50116, totalWon: 49687, biggestWin: 4423, gamesPlayed: 246, isBot: true },
+      { id: "bot25", username: "PlatinumPanda", avatarColor: "#F59E0B", balance: 12500000, totalWagered: 49894083, totalWon: 52524858, biggestWin: 3871657, gamesPlayed: 247, isBot: true },
+      { id: "bot26", username: "RubyRacer", avatarColor: "#10B981", balance: 255600, totalWagered: 702776, totalWon: 836478, biggestWin: 57978, gamesPlayed: 301, isBot: true },
+      { id: "bot27", username: "StormyStacks", avatarColor: "#8B5CF6", balance: 16600, totalWagered: 59560, totalWon: 62632, biggestWin: 5296, gamesPlayed: 468, isBot: true },
+      { id: "bot28", username: "NovaNinja", avatarColor: "#06B6D4", balance: 922600, totalWagered: 2545048, totalWon: 2450379, biggestWin: 368313, gamesPlayed: 551, isBot: true },
+      { id: "bot29", username: "IvoryKing", avatarColor: "#EF4444", balance: 48000000, totalWagered: 143253024, totalWon: 161502813, biggestWin: 17066540, gamesPlayed: 186, isBot: true },
+      { id: "bot30", username: "LuckyLefty", avatarColor: "#EC4899", balance: 220400, totalWagered: 815698, totalWon: 833317, biggestWin: 22112, gamesPlayed: 420, isBot: true },
+      { id: "bot31", username: "CashCobra", avatarColor: "#F97316", balance: 186400, totalWagered: 544906, totalWon: 531164, biggestWin: 47910, gamesPlayed: 41, isBot: true },
+      { id: "bot32", username: "DiceDuchess", avatarColor: "#3B82F6", balance: 291500, totalWagered: 604840, totalWon: 749514, biggestWin: 93361, gamesPlayed: 817, isBot: true },
+      { id: "bot33", username: "QuantumQueen", avatarColor: "#14B8A6", balance: 135000000, totalWagered: 450671622, totalWon: 423725212, biggestWin: 29581858, gamesPlayed: 494, isBot: true },
+      { id: "bot34", username: "BronzeBison", avatarColor: "#A855F7", balance: 8100, totalWagered: 28617, totalWon: 31433, biggestWin: 3167, gamesPlayed: 810, isBot: true },
+      { id: "bot35", username: "ElectricEel", avatarColor: "#84CC16", balance: 20500, totalWagered: 81801, totalWon: 91712, biggestWin: 3597, gamesPlayed: 684, isBot: true },
+      { id: "bot36", username: "ZenZebra", avatarColor: "#E11D48", balance: 116800, totalWagered: 265998, totalWon: 270263, biggestWin: 15382, gamesPlayed: 827, isBot: true },
+      { id: "bot37", username: "WildcardWes", avatarColor: "#0EA5E9", balance: 1051000, totalWagered: 4208607, totalWon: 4459848, biggestWin: 248407, gamesPlayed: 144, isBot: true },
+      { id: "bot38", username: "EmeraldEcho", avatarColor: "#D946EF", balance: 1088700, totalWagered: 4255654, totalWon: 4743934, biggestWin: 194229, gamesPlayed: 89, isBot: true },
+      { id: "bot39", username: "ShadowStacker", avatarColor: "#22C55E", balance: 28400, totalWagered: 89791, totalWon: 83285, biggestWin: 8923, gamesPlayed: 865, isBot: true },
+      { id: "bot40", username: "CrownChaser", avatarColor: "#FACC15", balance: 11500, totalWagered: 41692, totalWon: 46168, biggestWin: 1392, gamesPlayed: 516, isBot: true },
+      { id: "bot41", username: "JackpotJules", avatarColor: "#F59E0B", balance: 1196100, totalWagered: 2627000, totalWon: 2836205, biggestWin: 327863, gamesPlayed: 246, isBot: true },
+      { id: "bot42", username: "FrostyFives", avatarColor: "#10B981", balance: 1087700, totalWagered: 3929464, totalWon: 4278486, biggestWin: 335167, gamesPlayed: 438, isBot: true },
+      { id: "bot43", username: "OnyxOwl", avatarColor: "#8B5CF6", balance: 1544700, totalWagered: 5189739, totalWon: 5335388, biggestWin: 379415, gamesPlayed: 153, isBot: true },
+      { id: "bot44", username: "SapphireSam", avatarColor: "#06B6D4", balance: 29500, totalWagered: 57633, totalWon: 49342, biggestWin: 7589, gamesPlayed: 632, isBot: true },
+      { id: "bot45", username: "RogueRoller", avatarColor: "#EF4444", balance: 25500, totalWagered: 50244, totalWon: 57077, biggestWin: 3908, gamesPlayed: 62, isBot: true },
+      { id: "bot46", username: "VelvetVega", avatarColor: "#EC4899", balance: 753600, totalWagered: 1484635, totalWon: 1419980, biggestWin: 221613, gamesPlayed: 249, isBot: true },
+      { id: "bot47", username: "TitanTrey", avatarColor: "#F97316", balance: 138100, totalWagered: 488327, totalWon: 556568, biggestWin: 36511, gamesPlayed: 278, isBot: true },
+      { id: "bot48", username: "MarbleMoose", avatarColor: "#3B82F6", balance: 506600, totalWagered: 1893667, totalWon: 1828503, biggestWin: 56241, gamesPlayed: 471, isBot: true },
     ];
 
     function initialSeedRounds() {
@@ -3535,7 +3587,7 @@
           <div class="pred-note" style="margin-top:4px">Hit (or Double) always lands you on exactly 21, even from 19. If you're far below, it gives the biggest card that won't bust. The dealer can't get Blackjack or tie you at 21.</div></div>
           <input type="checkbox" ${pred.bj21 ? "checked" : ""} onchange="pred.bj21=this.checked;predSave()" /><span class="pred-knob"></span></label></div>`;
       } else if (predTab === "cases") {
-        const opts = [["off", "Random (normal)", "🎲"], ["best", "Best item in the case", "🏆"], ["gold", "Gold", "🟡"], ["legendary", "Legendary", "🔴"], ["epic", "Epic", "🩷"], ["rare", "Rare", "🟣"], ["common", "Force common", "⚪"]];
+        const opts = [["off", "Random (normal)", "🎲"], ["best", "Best item in the case", "🏆"], ["celestial", "Celestial", "🌌"], ["mythic", "Mythic", "💠"], ["gold", "Gold", "🟡"], ["legendary", "Legendary", "🔴"], ["epic", "Epic", "🩷"], ["rare", "Rare", "🟣"], ["common", "Force common", "⚪"]];
         body += `<div class="pred-sec"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Your case pulls land on</div>
           <div class="pred-opts">${opts.map(([id, l, g]) => `<button class="pred-opt ${pred.cases === id ? "on" : ""}" onclick="pred.cases='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${g}</span>${l}</button>`).join("")}</div>
           <div class="pred-note">Works for case opening and for your seat in case battles. Stays on until you pick Random.</div></div>`;
@@ -3563,10 +3615,13 @@
       epic:      { label: "Epic",      color: "#ec4899", w: 2.3 },
       legendary: { label: "Legendary", color: "#ef4444", w: 0.6 },
       gold:      { label: "Gold",      color: "#facc15", w: 0.1 },
+      mythic:    { label: "Mythic",    color: "#22d3ee", w: 0.012 },   // ~1 in 8,300
+      celestial: { label: "Celestial", color: "#f5f3ff", w: 0.0015 },  // ~1 in 66,700
     };
-    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold"];
+    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold", "mythic", "celestial"];
+    const ULTRA = new Set(["mythic", "celestial"]);
     // value range per rarity, as a multiple of the case price (rescaled below)
-    const RAR_MULT = { common: [0.2, 0.55], uncommon: [0.9, 1.6], rare: [2.4, 4.2], epic: [7, 12], legendary: [22, 40], gold: [80, 160] };
+    const RAR_MULT = { common: [0.2, 0.55], uncommon: [0.9, 1.6], rare: [2.4, 4.2], epic: [7, 12], legendary: [22, 40], gold: [80, 160], mythic: [600, 900], celestial: [3500, 5000] };
     const CASE_RTP = 0.92; // average item value = 92% of case price
 
     // weapon silhouettes, drawn in a 100x40 box
@@ -3591,6 +3646,7 @@
         ["Sniper", "Lavender", "sniper", "epic", ["#c4b5fd", "#7c3aed"]],
         ["Dagger", "Sunset", "knife", "legendary", ["#fb923c", "#db2777"]],
         ["Gold Bar", "24K", "emoji", "gold", "🧈"],
+        ["Lucky Penny", "Mint 1793", "emoji", "mythic", "🪙", 300],
       ]},
       { id: "rookie", name: "Rookie Crate", price: 100, theme: "Weapons", colors: ["#4ade80", "#166534"], items: [
         ["P-9", "Sand Dune", "pistol", "common", ["#d6b679", "#8a7346"]],
@@ -3602,6 +3658,7 @@
         ["Sniper", "Bubblegum", "sniper", "epic", ["#f9a8d4", "#db2777"]],
         ["Dagger", "Red Ember", "knife", "legendary", ["#f87171", "#7f1d1d"]],
         ["Karambit", "Gold Rush", "knife", "gold", ["#fde68a", "#b45309"]],
+        ["Karambit", "Nebula", "knife", "mythic", ["#22d3ee", "#7c3aed"]],
       ]},
       { id: "goldvault", name: "Gold Vault", price: 750, theme: "Luxury", colors: ["#fde047", "#a16207"], items: [
         ["Silver Coin", "", "emoji", "common", "🪙", 180],
@@ -3613,6 +3670,7 @@
         ["Diamond Ring", "", "emoji", "epic", "💍"],
         ["Royal Crown", "", "emoji", "legendary", "👑"],
         ["Supercar", "Rosso", "emoji", "gold", "🏎️"],
+        ["Golden Unicorn", "", "emoji", "mythic", "🦄", 25],
       ]},
       { id: "neon", name: "Neon Strike", price: 1000, theme: "Weapons", colors: ["#22d3ee", "#7c3aed"], items: [
         ["P-9", "Glowstick", "pistol", "common", ["#a3e635", "#15803d"]],
@@ -3624,6 +3682,7 @@
         ["Gloves", "Neon Rider", "emoji", "epic", "🧤", 200],
         ["Sniper", "Dragonfire", "sniper", "legendary", ["#fbbf24", "#dc2626"]],
         ["Butterfly", "Prism", "knife", "gold", ["#67e8f9", "#e879f9"]],
+        ["Butterfly", "Hologram", "knife", "mythic", ["#a5f3fc", "#f0abfc"]],
       ]},
       { id: "midnight", name: "Midnight Ops", price: 5000, theme: "Weapons", colors: ["#64748b", "#0f172a"], items: [
         ["P-9", "Blackout", "pistol", "common", ["#52525b", "#18181b"]],
@@ -3634,6 +3693,7 @@
         ["Gloves", "Tactical", "emoji", "epic", "🧤", 60],
         ["Bayonet", "Night Sky", "knife", "legendary", ["#818cf8", "#1e1b4b"]],
         ["Karambit", "Black Pearl", "knife", "gold", ["#a78bfa", "#0f172a"]],
+        ["Bayonet", "Void Walker", "knife", "mythic", ["#c084fc", "#020617"]],
       ]},
       { id: "treasury", name: "Royal Treasury", price: 10000, theme: "Luxury", colors: ["#c084fc", "#581c87"], items: [
         ["Champagne", "Vintage", "emoji", "common", "🍾"],
@@ -3645,6 +3705,8 @@
         ["Yacht", "Azure", "emoji", "epic", "🛥️"],
         ["Private Jet", "", "emoji", "legendary", "🛩️"],
         ["Castle", "Aurum Estate", "emoji", "gold", "🏰"],
+        ["Private Island", "Paradise", "emoji", "mythic", "🏝️"],
+        ["Planet", "Aurum Prime", "emoji", "celestial", "🪐"],
       ]},
       { id: "highroller", name: "High Roller", price: 25000, theme: "Mixed", colors: ["#fbbf24", "#be123c"], items: [
         ["AR-7", "Inferno", "rifle", "common", ["#f97316", "#7c2d12"]],
@@ -3656,6 +3718,175 @@
         ["Butterfly", "Emerald Web", "knife", "epic", ["#34d399", "#064e3b"]],
         ["Yacht", "Gold Edition", "emoji", "legendary", "🛥️", 30],
         ["Dagger", "Aurum Sovereign", "knife", "gold", ["#fef08a", "#ca8a04"]],
+        ["Dragon", "Eternal Flame", "emoji", "mythic", "🐉"],
+        ["Karambit", "Supernova", "knife", "celestial", ["#fef9c3", "#f0abfc"]],
+      ]},
+      { id: "clover", name: "Lucky Clover", price: 250, theme: "Mixed", colors: ["#86efac", "#15803d"], items: [
+        ["Clover", "Three-Leaf", "emoji", "common", "☘️"],
+        ["P-9", "Moss", "pistol", "common", ["#4d7c0f", "#1a2e05"]],
+        ["Horseshoe", "", "emoji", "common", "🧲", 100],
+        ["SMG", "Shamrock", "smg", "uncommon", ["#4ade80", "#14532d"]],
+        ["Lucky Coin", "", "emoji", "uncommon", "🪙", 70],
+        ["AR-7", "Emerald Isle", "rifle", "rare", ["#34d399", "#065f46"]],
+        ["Four-Leaf Clover", "", "emoji", "epic", "🍀"],
+        ["Dagger", "Jade", "knife", "legendary", ["#6ee7b7", "#064e3b"]],
+        ["Pot of Gold", "", "emoji", "gold", "🍯"],
+        ["Rainbow", "End of the", "emoji", "mythic", "🌈"],
+      ]},
+      { id: "streetkings", name: "Street Kings", price: 2500, theme: "Weapons", colors: ["#f87171", "#1f2937"], items: [
+        ["P-9", "Graffiti", "pistol", "common", ["#f472b6", "#facc15"]],
+        ["SMG", "Brick", "smg", "common", ["#b45309", "#44403c"]],
+        ["AR-7", "Asphalt", "rifle", "common", ["#52525b", "#0a0a0a"]],
+        ["Sniper", "Rooftop", "sniper", "uncommon", ["#f97316", "#27272a"]],
+        ["SMG", "Hydrant", "smg", "uncommon", ["#ef4444", "#7f1d1d"]],
+        ["AR-7", "Tag Wars", "rifle", "rare", ["#a3e635", "#db2777"]],
+        ["Gloves", "Bare Knuckle", "emoji", "epic", "🧤", 330],
+        ["Butterfly", "Chrome", "knife", "legendary", ["#f4f4f5", "#71717a"]],
+        ["Karambit", "Crown Jewel", "knife", "gold", ["#fde047", "#dc2626"]],
+        ["Dagger", "Kingpin", "knife", "mythic", ["#fbbf24", "#111827"]],
+      ]},
+      { id: "diamonddistrict", name: "Diamond District", price: 50000, theme: "Luxury", colors: ["#e0f2fe", "#0369a1"], items: [
+        ["Diamond Studs", "", "emoji", "common", "💎"],
+        ["Silver Watch", "", "emoji", "common", "⌚", 200],
+        ["Pearl Set", "", "emoji", "common", "📿", 160],
+        ["Sapphire", "Kashmir", "emoji", "uncommon", "💎", 200],
+        ["Diamond Ring", "Solitaire", "emoji", "uncommon", "💍"],
+        ["Tiara", "Princess", "emoji", "rare", "👑", 180],
+        ["Pink Diamond", "", "emoji", "epic", "💎", 300],
+        ["Diamond Crown", "", "emoji", "legendary", "👑", 160],
+        ["Diamond Supercar", "", "emoji", "gold", "🏎️", 170],
+        ["Heart of the Ocean", "", "emoji", "mythic", "💙"],
+        ["Star Diamond", "Celestial Cut", "emoji", "celestial", "🌟"],
+      ]},
+      { id: "apex", name: "Apex Arsenal", price: 100000, theme: "Weapons", colors: ["#fb923c", "#7c2d12"], items: [
+        ["P-9", "Magma", "pistol", "common", ["#f97316", "#450a0a"]],
+        ["SMG", "Volcanic", "smg", "common", ["#dc2626", "#1c1917"]],
+        ["AR-7", "Phoenix", "rifle", "common", ["#fbbf24", "#b91c1c"]],
+        ["Sniper", "Wildfire", "sniper", "uncommon", ["#fb923c", "#9a3412"]],
+        ["AR-7", "Solar Flare", "rifle", "uncommon", ["#fde047", "#ea580c"]],
+        ["Sniper", "Apex Predator", "sniper", "rare", ["#f43f5e", "#1e1b4b"]],
+        ["Gloves", "Molten", "emoji", "epic", "🧤", 20],
+        ["Karambit", "Lava Flow", "knife", "legendary", ["#fb923c", "#7f1d1d"]],
+        ["Butterfly", "Sunforge", "knife", "gold", ["#fef3c7", "#f59e0b"]],
+        ["Dagger", "Dragon Scale", "knife", "mythic", ["#f87171", "#facc15"]],
+        ["Karambit", "Big Bang", "knife", "celestial", ["#fff7ed", "#c026d3"]],
+      ]},
+      { id: "billionaire", name: "Billionaire Row", price: 250000, theme: "Luxury", colors: ["#d4d4d8", "#3f3f46"], items: [
+        ["Penthouse Key", "", "emoji", "common", "🔑"],
+        ["Cuban Cigars", "", "emoji", "common", "🚬"],
+        ["Rare Wine", "1945", "emoji", "common", "🍷"],
+        ["Sports Car", "Silver", "emoji", "uncommon", "🏎️", 190],
+        ["Helicopter", "", "emoji", "uncommon", "🚁"],
+        ["Skyscraper", "", "emoji", "rare", "🏙️"],
+        ["Superyacht", "", "emoji", "epic", "🛥️"],
+        ["Private Jet", "Gulf", "emoji", "legendary", "🛩️", 30],
+        ["Private Island", "", "emoji", "gold", "🏝️"],
+        ["Rocket", "Moonshot", "emoji", "mythic", "🚀"],
+        ["Space Station", "", "emoji", "celestial", "🛰️"],
+      ]},
+      { id: "galaxy", name: "Galaxy Vault", price: 500000, theme: "Mixed", colors: ["#818cf8", "#1e1b4b"], items: [
+        ["Moon Rock", "", "emoji", "common", "🌑"],
+        ["P-9", "Stardust", "pistol", "common", ["#c7d2fe", "#312e81"]],
+        ["Telescope", "", "emoji", "common", "🔭"],
+        ["AR-7", "Nebula", "rifle", "uncommon", ["#a78bfa", "#0c4a6e"]],
+        ["Comet", "Halley", "emoji", "uncommon", "☄️"],
+        ["Sniper", "Event Horizon", "sniper", "rare", ["#6366f1", "#000000"]],
+        ["Shooting Star", "", "emoji", "epic", "🌠"],
+        ["Butterfly", "Aurora", "knife", "legendary", ["#5eead4", "#a855f7"]],
+        ["UFO", "", "emoji", "gold", "🛸"],
+        ["Ringed Planet", "", "emoji", "mythic", "🪐"],
+        ["Galaxy", "Andromeda", "emoji", "celestial", "🌌"],
+      ]},
+      { id: "dragon", name: "Dragon's Hoard", price: 1000000, theme: "Mixed", colors: ["#ef4444", "#450a0a"], items: [
+        ["Gold Coins", "Hoard", "emoji", "common", "🪙"],
+        ["Ancient Scroll", "", "emoji", "common", "📜"],
+        ["Dagger", "Wyrm Fang", "knife", "common", ["#a8a29e", "#7f1d1d"]],
+        ["Shield", "Dragonbone", "emoji", "uncommon", "🛡️"],
+        ["Crossed Swords", "", "emoji", "uncommon", "⚔️"],
+        ["Dragon Egg", "", "emoji", "rare", "🥚", 300],
+        ["Karambit", "Dragon's Breath", "knife", "epic", ["#f97316", "#7f1d1d"]],
+        ["Treasure Crown", "", "emoji", "legendary", "👑", 330],
+        ["Dragon", "Crimson", "emoji", "gold", "🐲"],
+        ["Dragon", "Golden Elder", "emoji", "mythic", "🐉", 30],
+        ["Dragon", "Celestial Wyrm", "emoji", "celestial", "🐉", 190],
+      ]},
+      { id: "platinum", name: "Platinum Elite", price: 2500000, theme: "Weapons", colors: ["#f4f4f5", "#a1a1aa"], items: [
+        ["P-9", "Platinum", "pistol", "common", ["#f4f4f5", "#a1a1aa"]],
+        ["SMG", "Brushed Steel", "smg", "common", ["#e4e4e7", "#52525b"]],
+        ["AR-7", "Titanium", "rifle", "common", ["#d4d4d8", "#3f3f46"]],
+        ["Sniper", "Iridium", "sniper", "uncommon", ["#e0e7ff", "#6366f1"]],
+        ["AR-7", "Pearl White", "rifle", "uncommon", ["#ffffff", "#d6d3d1"]],
+        ["Sniper", "Platinum Rose", "sniper", "rare", ["#fecdd3", "#9f1239"]],
+        ["Gloves", "Platinum Weave", "emoji", "epic", "🧤", 240],
+        ["Bayonet", "Mirror", "knife", "legendary", ["#ffffff", "#71717a"]],
+        ["Butterfly", "Diamond Edge", "knife", "gold", ["#e0f2fe", "#38bdf8"]],
+        ["Karambit", "Opal", "knife", "mythic", ["#fbcfe8", "#99f6e4"]],
+        ["Dagger", "Starforged", "knife", "celestial", ["#ffffff", "#a5b4fc"]],
+      ]},
+      { id: "sovereign", name: "Sovereign Fortune", price: 5000000, theme: "Luxury", colors: ["#facc15", "#713f12"], items: [
+        ["Gold Bars", "Stack", "emoji", "common", "🧈"],
+        ["Royal Scepter", "", "emoji", "common", "🪄"],
+        ["Jeweled Goblet", "", "emoji", "common", "🏆", 30],
+        ["Royal Crown", "Sovereign", "emoji", "uncommon", "👑"],
+        ["Throne Room", "", "emoji", "uncommon", "🏛️"],
+        ["Royal Palace", "", "emoji", "rare", "🏯"],
+        ["Royal Fleet", "", "emoji", "epic", "⛵"],
+        ["Crown Jewels", "", "emoji", "legendary", "💎", 30],
+        ["Golden Castle", "", "emoji", "gold", "🏰", 20],
+        ["Kingdom", "Aurum", "emoji", "mythic", "🗺️"],
+        ["The Sun", "", "emoji", "celestial", "☀️"],
+      ]},
+      { id: "cosmic", name: "Cosmic Legends", price: 10000000, theme: "Mixed", colors: ["#e879f9", "#312e81"], items: [
+        ["Meteorite", "", "emoji", "common", "☄️", 200],
+        ["Sniper", "Quasar", "sniper", "common", ["#c084fc", "#1e1b4b"]],
+        ["Satellite", "", "emoji", "common", "🛰️"],
+        ["Rocket", "Explorer", "emoji", "uncommon", "🚀"],
+        ["AR-7", "Supermassive", "rifle", "uncommon", ["#020617", "#7c3aed"]],
+        ["Alien Artifact", "", "emoji", "rare", "👽"],
+        ["Butterfly", "Pulsar", "knife", "epic", ["#22d3ee", "#4c1d95"]],
+        ["Moon", "Full", "emoji", "legendary", "🌕"],
+        ["Karambit", "Wormhole", "knife", "gold", ["#f0abfc", "#000000"]],
+        ["Black Hole", "", "emoji", "mythic", "🌑", 260],
+        ["Universe", "", "emoji", "celestial", "🌌", 40],
+      ]},
+      { id: "empire", name: "Empire", price: 25000000, theme: "Luxury", colors: ["#c084fc", "#3b0764"], items: [
+        ["Mansion", "", "emoji", "common", "🏡"],
+        ["Supercar Fleet", "", "emoji", "common", "🏎️", 260],
+        ["Superyacht", "Empress", "emoji", "common", "🛥️", 260],
+        ["Stadium", "", "emoji", "uncommon", "🏟️"],
+        ["Skyline", "", "emoji", "uncommon", "🌆"],
+        ["Airline", "", "emoji", "rare", "✈️"],
+        ["Casino Resort", "", "emoji", "epic", "🎰"],
+        ["Space Program", "", "emoji", "legendary", "🚀", 200],
+        ["Island Nation", "", "emoji", "gold", "🏝️", 40],
+        ["Moon Base", "", "emoji", "mythic", "🌙"],
+        ["Galactic Throne", "", "emoji", "celestial", "👑", 250],
+      ]},
+      { id: "infinity", name: "Infinity Case", price: 50000000, theme: "Mixed", colors: ["#2dd4bf", "#1e3a8a"], items: [
+        ["Hourglass", "Eternal", "emoji", "common", "⏳"],
+        ["AR-7", "Infinite Loop", "rifle", "common", ["#5eead4", "#1e3a8a"]],
+        ["Crystal Ball", "", "emoji", "common", "🔮"],
+        ["Sniper", "Timeless", "sniper", "uncommon", ["#99f6e4", "#134e4a"]],
+        ["Infinity Gem", "Mind", "emoji", "uncommon", "💠"],
+        ["Infinity Gem", "Soul", "emoji", "rare", "💠", 160],
+        ["Butterfly", "Infinity", "knife", "epic", ["#2dd4bf", "#a855f7"]],
+        ["Infinity Gem", "Time", "emoji", "legendary", "💠", 260],
+        ["Karambit", "Paradox", "knife", "gold", ["#facc15", "#0f766e"]],
+        ["Trident", "Ocean King", "emoji", "mythic", "🔱"],
+        ["Infinity", "Complete", "emoji", "celestial", "♾️"],
+      ]},
+      { id: "aurumcrown", name: "The Aurum Crown", price: 100000000, theme: "Mixed", colors: ["#fef08a", "#a16207"], items: [
+        ["Gold Vault", "Full", "emoji", "common", "🏦"],
+        ["AR-7", "Aurum Royale", "rifle", "common", ["#fef08a", "#a16207"]],
+        ["Golden Statue", "", "emoji", "common", "🗿", 30],
+        ["Butterfly", "Aurum", "knife", "uncommon", ["#fde68a", "#92400e"]],
+        ["Golden Jet", "", "emoji", "uncommon", "🛩️", 20],
+        ["Golden Palace", "", "emoji", "rare", "🏯", 30],
+        ["Karambit", "Aurum Emperor", "knife", "epic", ["#fffbeb", "#d97706"]],
+        ["Golden Planet", "", "emoji", "legendary", "🪐", 20],
+        ["Crown of Kings", "", "emoji", "gold", "👑"],
+        ["Golden Dragon", "", "emoji", "mythic", "🐉", 20],
+        ["The Aurum Crown", "One of One", "emoji", "celestial", "👑", 0],
       ]},
     ];
 
@@ -3741,7 +3972,8 @@
       const rc = RARITIES[it.rarity].color;
       const l1 = it.skin ? it.name : RARITIES[it.rarity].label;
       const l2 = it.skin ? it.skin : it.name;
-      return `<div class="it-tile ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
+      const ultra = ULTRA.has(it.rarity) ? " ultra" + (it.rarity === "celestial" ? " celestial" : "") : "";
+      return `<div class="it-tile${ultra} ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
         ${opts.noPill ? "" : `<span class="rar-pill">${RARITIES[it.rarity].label}</span>`}
         ${opts.check ? `<span class="it-check">${opts.selected ? "✓" : ""}</span>` : ""}
         ${opts.glow ? `<div class="glow"></div>` : ""}
@@ -3753,6 +3985,11 @@
       </div>`;
     }
 
+    function chanceText(w) {
+      const pct = w * 100;
+      if (pct >= 0.1) return pct.toFixed(pct >= 1 ? 1 : 2) + "%";
+      return "1 in " + fmt(Math.round(1 / w));
+    }
     function itemFullName(it) { return it.skin ? `${it.name} | ${it.skin}` : it.name; }
     function newItemUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
@@ -3785,7 +4022,7 @@
       mkFilter: "all", mkSort: "new", listModal: null,
       trade: null, // { partner: {uid,name,bot}, theirItems:[], offer:Set, request:Set, loading }
     };
-    function casesBusy() { return !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase === "rolling"); }
+    function casesBusy() { return !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase !== "done"); }
     function csGo(tab) {
       if (casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
       csUI.tab = tab;
@@ -3813,7 +4050,8 @@
         uids.push(invAdd(won.id).u);
         const strip = Array.from({ length: REEL_LEN }, () => rollCase(c.id).id);
         // tease: sometimes park a rare item right next to the winner
-        if (Math.random() < 0.35) { const rare = c.items.filter((x) => ["legendary", "gold", "epic"].includes(x.rarity)); strip[REEL_WIN + (Math.random() < 0.5 ? 1 : -1)] = rare[secureRandomInt(rare.length)].id; }
+        if (Math.random() < 0.35) { const rare = c.items.filter((x) => (Math.random() < 0.25 ? ["mythic", "celestial", "gold"] : ["legendary", "gold", "epic"]).includes(x.rarity));
+          if (!rare.length) rare.push(...c.items.filter((x) => x.rarity === "epic")); strip[REEL_WIN + (Math.random() < 0.5 ? 1 : -1)] = rare[secureRandomInt(rare.length)].id; }
         strip[REEL_WIN] = won.id;
         strips.push({ ids: strip, jitter: Math.round((Math.random() - 0.5) * (reelPitch() - 40)) });
       }
@@ -3830,7 +4068,10 @@
         csUI.spin.done = true;
         const top = RAR_ORDER.indexOf(best.rarity);
         playSound(top >= 4 ? "bigwin" : top >= 2 ? "win" : "gem");
-        if (top >= 4) notify(`${RARITIES[best.rarity].label.toUpperCase()}! ${itemFullName(best)} — ${fmt(best.value)} VC`, "gold");
+        if (ULTRA.has(best.rarity)) {
+          notify(`${best.rarity === "celestial" ? "🌌 CELESTIAL" : "💠 MYTHIC"} PULL!!! ${itemFullName(best)} — ${fmt(best.value)} VC`, "emerald");
+          setTimeout(() => playSound("bigwin"), 600);
+        } else if (top >= 4) notify(`${RARITIES[best.rarity].label.toUpperCase()}! ${itemFullName(best)} — ${fmt(best.value)} VC`, "gold");
         if (currentView === "cases") renderCurrentView();
       }, csUI.spin.dur + 250 + (n - 1) * 120);
     }
@@ -3885,12 +4126,16 @@
       return head + body;
     }
 
+    const CASE_PRICE_BANDS = [["all", "All cases", 0, Infinity], ["low", "Under 1K", 0, 999], ["mid", "1K – 100K", 1000, 100000], ["high", "100K – 10M", 100001, 10000000], ["whale", "10M+", 10000001, Infinity]];
     function renderCaseList() {
-      return `<div class="case-grid">${Object.values(CASES).map((c) => `
+      const band = CASE_PRICE_BANDS.find((b) => b[0] === (csUI.caseBand || "all"));
+      const list = Object.values(CASES).filter((c) => c.price >= band[2] && c.price <= band[3]).sort((a, b) => a.price - b.price);
+      return `<div class="price-chips">${CASE_PRICE_BANDS.map(([id, l]) => `<button class="preset-btn ${band[0] === id ? "active" : ""}" style="padding:8px 14px;font-family:var(--font-sans)" onclick="csUI.caseBand='${id}';renderCurrentView()">${l}</button>`).join("")}</div>
+      <div class="case-grid">${list.map((c) => `
         <div class="case-card" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="if(!casesBusy()){csUI.openCase='${c.id}';csUI.spin=null;renderCurrentView();window.scrollTo({top:0,behavior:'smooth'})}">
           ${caseArt(c)}
           <div class="case-name">${esc(c.name)}</div>
-          <div class="case-theme">${c.theme} • ${c.items.length} items</div>
+          <div class="case-theme">${c.theme} • ${c.items.some((x) => x.rarity === "celestial") ? `<span style="color:#e9d5ff">✦ Celestial</span>` : `${c.items.length} items`}</div>
           <div class="case-price">${coinSvg()}${fmt(c.price)}</div>
         </div>`).join("")}</div>`;
     }
@@ -3941,7 +4186,7 @@
             <strong class="font-display" style="font-size:15px">Case contents</strong>
             <span style="font-size:11.5px;color:var(--muted)">Average pull: ${fmt(Math.round(c.items.reduce((s, x) => s + x.value * x.weight, 0)))} VC</span>
           </div>
-          <div class="content-grid">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { extra: `<div class="chance">${(it.weight * 100).toFixed(it.weight < 0.01 ? 2 : 1)}%</div>` })).join("")}</div>
+          <div class="content-grid">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { extra: `<div class="chance">${chanceText(it.weight)}</div>` })).join("")}</div>
         </div>`;
     }
 
@@ -3990,9 +4235,10 @@
     let battleLobby = [];
     function botSeat() { const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)]; return { name: b.username, color: b.avatarColor, bot: true, id: b.id }; }
     function genLobbyBattle() {
-      const ids = Object.keys(CASES).filter((id) => CASES[id].price <= 5000);
       const n = 1 + secureRandomInt(4);
-      const cases = Array.from({ length: n }, () => ids[secureRandomInt(ids.length)]);
+      const cap = [5000, 5000, 100000, 1000000][secureRandomInt(4)];
+      const first = pickCaseWeighted(cap);
+      const cases = Array.from({ length: n }, (_, k) => (k === 0 || secureRandomInt(2) ? first : pickCaseWeighted(cap)));
       const modes = Object.keys(BATTLE_MODES);
       const mode = modes[secureRandomInt(modes.length)];
       const filled = 1 + secureRandomInt(BATTLE_MODES[mode].seats - 1);
@@ -4027,25 +4273,25 @@
       playSound("chip");
       renderCurrentView();
       // bots fill the remaining seats one by one
+      const myBattle = csUI.battle;
       const fill = () => {
         const b = csUI.battle;
-        if (!b || b.phase !== "waiting") return;
+        if (!b || b !== myBattle || b.phase !== "waiting") return;
         if (b.players.length < b.seatsTotal) {
           const s = botSeat();
           b.players.push({ ...s, team: mode.teams[b.players.length], items: [], total: 0 });
           playSound("click");
           if (currentView === "cases") renderCurrentView();
           setTimeout(fill, 500 + secureRandomInt(900));
-        } else setTimeout(battleNextRound, 700);
+        } else setTimeout(() => battleNextRound(b), 700);
       };
       setTimeout(fill, 600);
     }
 
-    function battleNextRound() {
-      const b = csUI.battle;
-      if (!b) return;
+    function battleNextRound(b) {
+      if (!b || b !== csUI.battle) return;
       b.round++;
-      if (b.round >= b.cases.length) return battleFinish();
+      if (b.round >= b.cases.length) return battleFinish(b);
       b.phase = "rolling";
       const caseId = b.cases[b.round];
       b.spinStart = performance.now();
@@ -4063,12 +4309,11 @@
         b.phase = "between";
         playSound("gem");
         if (currentView === "cases") renderCurrentView();
-        setTimeout(battleNextRound, csUI.fast ? 500 : 1100);
+        setTimeout(() => battleNextRound(b), csUI.fast ? 500 : 1100);
       }, b.dur + 150);
     }
 
-    function battleFinish() {
-      const b = csUI.battle;
+    function battleFinish(b) {
       const teamTotals = {};
       b.players.forEach((p) => { teamTotals[p.team] = (teamTotals[p.team] || 0) + p.total; });
       const vals = Object.values(teamTotals);
@@ -4154,7 +4399,7 @@
           </div>
           <div class="battle-cases" style="margin-top:12px;min-height:40px">${d.cases.length ? d.cases.map((id, k) => `<button title="Remove" onclick="battleDraftRemove(${k})" style="position:relative">${caseArt(CASES[id], "mini-case")}</button>`).join("") : `<span style="font-size:12.5px;color:var(--dim)">Click cases below to add rounds (click a round above to remove it).</span>`}</div>
         </div>
-        <div class="case-grid">${Object.values(CASES).map((c) => `
+        <div class="case-grid">${Object.values(CASES).sort((a, b) => a.price - b.price).map((c) => `
           <div class="case-card picker-case" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="battleDraftAdd('${c.id}')">
             ${counts[c.id] ? `<span class="pc-count">${counts[c.id]}</span>` : ""}
             ${caseArt(c)}<div class="case-name">${esc(c.name)}</div><div class="case-price">${coinSvg()}${fmt(c.price)}</div>
@@ -4221,9 +4466,16 @@
     const mk = { real: [], bots: [], mine: [], loading: false, lastFetch: 0 };
     try { const s = JSON.parse(localStorage.getItem(MK_KEY) || "null"); if (s && Array.isArray(s.bots)) mk.bots = s.bots.filter((l) => ITEMS[l.itemId]); } catch (_) {}
     function mkSaveBots() { try { localStorage.setItem(MK_KEY, JSON.stringify({ bots: mk.bots })); } catch (_) {} }
+    // pick a case, favouring cheaper ones (weight ~ 1/sqrt(price))
+    function pickCaseWeighted(maxPrice) {
+      const list = Object.values(CASES).filter((c) => c.price <= (maxPrice || Infinity));
+      const ws = list.map((c) => 1 / Math.sqrt(c.price));
+      let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+      for (let k = 0; k < list.length; k++) { if (r < ws[k]) return list[k].id; r -= ws[k]; }
+      return list[0].id;
+    }
     function genBotListing() {
-      const ids = Object.keys(CASES);
-      const it = rollCase(ids[secureRandomInt(ids.length)]);
+      const it = rollCase(pickCaseWeighted());
       const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
       const price = Math.max(1, Math.round(it.value * (0.88 + Math.random() * 0.4)));
       return { id: "bot_" + newItemUid(), itemId: it.id, price, sellerName: b.username, sellerColor: b.avatarColor, bot: true, createdAt: Date.now() - secureRandomInt(3600000) };
@@ -4321,7 +4573,7 @@
         <h2 class="font-display" style="font-size:18px;font-weight:700;margin-bottom:12px">List on market</h2>
         <div style="max-width:200px;margin:0 auto 14px">${itemTile(it)}</div>
         <label style="font-size:12px;color:var(--muted);font-weight:600">Your price (item value ${fmt(it.value)} VC)</label>
-        <input id="mk-price" type="number" class="input-dark font-mono" style="margin-top:6px" min="1" max="100000000" value="${m.price}" />
+        <input id="mk-price" type="number" class="input-dark font-mono" style="margin-top:6px" min="1" value="${m.price}" />
         <div style="display:flex;gap:6px;margin-top:8px">${[0.9, 1, 1.1, 1.25].map((f) => `<button class="preset-btn" style="flex:1" onclick="document.getElementById('mk-price').value=${Math.max(1, Math.round(it.value * f))}">${Math.round(f * 100)}%</button>`).join("")}</div>
         <p style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5">The item leaves your inventory while it's listed. Cancel anytime to get it back. When someone buys it, the chips are added next time you open the Market.</p>
         <button class="btn-gold" style="width:100%;margin-top:12px" onclick="mkList()">List item</button>
@@ -4332,7 +4584,7 @@
       const e = m && inv().find((x) => x.u === m.u);
       if (!e) return;
       const price = Math.floor(Number(document.getElementById("mk-price").value) || 0);
-      if (price < 1 || price > 100000000) { notify("Pick a price between 1 and 100,000,000.", "red"); return; }
+      if (price < 1 || price > 1e15) { notify("Pick a price of at least 1 VC.", "red"); return; }
       try {
         const doc = { sellerUid: cloud.user.uid, sellerName: state.user.username, sellerColor: state.user.avatarColor, itemId: e.i, itemUid: e.u, price, status: "open", createdAt: Date.now() };
         const ref = await cloud.db.collection("market").add(doc);
@@ -4406,9 +4658,9 @@
     const tr = { incoming: [], outgoing: [], loading: false, botInv: {} };
     function botInventory(botId) {
       if (!tr.botInv[botId]) {
-        const ids = Object.keys(CASES);
+        const bal = (bots.stats[botId] || {}).balance || 50000;
         const n = 8 + secureRandomInt(10);
-        tr.botInv[botId] = Array.from({ length: n }, () => ({ u: newItemUid(), i: rollCase(ids[secureRandomInt(ids.length)]).id }));
+        tr.botInv[botId] = Array.from({ length: n }, () => ({ u: newItemUid(), i: rollCase(pickCaseWeighted(Math.max(250, bal / 4))).id }));
       }
       return tr.botInv[botId];
     }
@@ -4593,7 +4845,7 @@
             <button class="btn-gold" style="padding:10px 18px" onclick="trStartWith(document.getElementById('tr-name').value)">Trade</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center"><span style="font-size:11.5px;color:var(--dim)">Online now:</span>
-            ${SEED_RIVALS.map((b) => `<button class="mini-btn" onclick="trStartWith('${b.username}')">${esc(b.username)}</button>`).join("")}
+            ${(() => { const off = Math.floor(Date.now() / 60000) % SEED_RIVALS.length; return [...SEED_RIVALS.slice(off), ...SEED_RIVALS.slice(0, off)].slice(0, 12); })().map((b) => `<button class="mini-btn" onclick="trStartWith('${b.username}')">${esc(b.username)}</button>`).join("")}
             ${cloud.players.filter((p) => !cloud.user || p.id !== cloud.user.uid).slice(0, 6).map((p) => `<button class="mini-btn" onclick="trStartWith(${JSON.stringify(p.username).replace(/"/g, "&quot;")})">${esc(p.username)}</button>`).join("")}
           </div>
           ${cloud.user ? "" : `<p style="font-size:11.5px;color:var(--muted);margin-top:10px">Log in to trade with real players. You can trade with the players above as a guest.</p>`}
