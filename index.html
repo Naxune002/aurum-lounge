@@ -119,10 +119,10 @@
     .nav-btn .ico { width: 16px; height: 16px; vertical-align: 0; opacity: 0.9; }
     .brand-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); }
 
-    .nav { display: flex; align-items: center; gap: 4px; }
+    .nav { display: flex; align-items: center; gap: 2px; }
     .nav-btn {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 12px; border-radius: 9px;
+      padding: 8px 9px; border-radius: 9px;
       font-size: 13.5px; font-weight: 600; color: var(--muted);
       transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
     }
@@ -691,8 +691,8 @@
     .pred-x { width: 30px; height: 30px; border-radius: 8px; color: #d4d4d8; display: flex; align-items: center; justify-content: center; font-size: 16px; }
     .pred-x:hover { background: rgba(255,255,255,0.1); color: #fff; }
     .pred-scroll { padding: 2px 16px 16px; overflow-y: auto; }
-    .pred-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 14px 0; }
-    .pred-tab { padding: 9px 4px; border-radius: 9px; font-weight: 700; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .pred-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 14px 0; }
+    .pred-tab { padding: 9px 2px; border-radius: 9px; font-weight: 700; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
     .pred-tab.active { background: rgba(168,85,247,0.2); color: #e9d5ff; box-shadow: inset 0 0 0 1px rgba(168,85,247,0.45); }
     .pred-sec { padding: 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-dark); }
     .pred-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
@@ -739,6 +739,7 @@
     .login-pill { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; color: #1a1204; background: linear-gradient(180deg, #fcd34d, #f59e0b); }
     .login-pill:hover { filter: brightness(1.08); }
     .header-right.has-login .policy-pill { display: none; }
+    .header-inner:has(.has-login) .brand-sub { display: none; }
 
     .toast-stack {
       position: fixed; right: 20px; bottom: 20px; z-index: 70;
@@ -754,11 +755,21 @@
 
     /* Responsive */
     @media (max-width: 1400px) {
+      .nav-btn { font-size: 13px; padding: 8px 7px; gap: 5px; }
+      .nav-btn .ico { width: 14px; height: 14px; }
+      .brand-title { font-size: 16px; }
+      .brand-icon { width: 36px; height: 36px; }
+      .header-right { gap: 6px; }
+      .header-inner { gap: 10px; }
       .brand-sub { display: none; }
       .nav-btn { padding: 8px 9px; }
       .policy-pill { display: none; }
     }
-    @media (max-width: 1180px) {
+    @media (max-width: 1300px) {
+      .nav-btn .ico { display: none; }
+      .nav-btn { padding: 8px 8px; }
+    }
+    @media (max-width: 1100px) {
       .nav, .policy-pill { display: none; }
       .mobile-nav { display: flex; }
     }
@@ -774,6 +785,148 @@
       .slot-window { gap: 6px; padding: 10px; }
       .slot-col, .reel-item { gap: 6px; }
       .reel-item { padding-bottom: 6px; }
+    }
+    /* ===================== Cases / Battles / Market / Inventory / Trades ===================== */
+    .cs-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 22px; width: fit-content; }
+    .cs-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+    .cs-tab:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .cs-tab.active { background: rgba(245,158,11,0.16); color: var(--gold-light); box-shadow: inset 0 0 0 1px rgba(245,158,11,0.4); }
+    .cs-tab .cs-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; display: inline-flex; align-items: center; justify-content: center; }
+
+    .case-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .case-card {
+      position: relative; padding: 18px 16px 16px; border-radius: 18px; text-align: center; cursor: pointer;
+      border: 1px solid var(--border); background: radial-gradient(ellipse at 50% 0%, var(--cc, rgba(245,158,11,0.18)), transparent 70%), var(--surface);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .case-card:hover { transform: translateY(-3px); border-color: var(--cb, rgba(245,158,11,0.5)); box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 30px var(--cc, rgba(245,158,11,0.15)); }
+    .case-card .case-art { width: 130px; height: 108px; margin: 0 auto 8px; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.6)); transition: transform 0.2s; }
+    .case-card:hover .case-art { transform: scale(1.06) rotate(-2deg); }
+    .case-name { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+    .case-theme { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+    .case-price { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); font-family: var(--font-mono); font-weight: 800; font-size: 14px; color: var(--gold-light); }
+    .case-price .coin-s { width: 16px; height: 16px; }
+    .coin-s { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; }
+    .coin-s svg { width: 100%; height: 100%; display: block; }
+
+    /* item tiles */
+    .it-tile {
+      position: relative; border-radius: 14px; padding: 10px 10px 9px; text-align: center; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--rc) 30%, transparent), transparent 70%), linear-gradient(180deg, #171b26, #0f1219);
+      border: 1px solid color-mix(in srgb, var(--rc) 35%, rgba(255,255,255,0.06));
+      box-shadow: inset 0 -3px 0 var(--rc);
+    }
+    .it-art { height: 62px; display: flex; align-items: center; justify-content: center; }
+    .it-svg { width: 92%; max-width: 120px; height: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); }
+    .it-emoji { font-size: 44px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); }
+    .it-name1 { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .it-name2 { font-size: 12.5px; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .it-val { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--gold-light); }
+    .rar-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #09090b; background: var(--rc); }
+    .it-tile .rar-pill { position: absolute; top: 7px; left: 7px; }
+    .it-tile.sel { outline: 2px solid #fff; outline-offset: -2px; box-shadow: inset 0 -3px 0 var(--rc), 0 0 20px color-mix(in srgb, var(--rc) 60%, transparent); }
+    .it-tile.clickable { cursor: pointer; transition: transform 0.12s; }
+    .it-tile.clickable:hover { transform: translateY(-2px); }
+    .it-check { position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+    .it-tile.sel .it-check { background: #fff; color: #09090b; border-color: #fff; }
+
+    /* open page */
+    .open-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
+    .reel-box { position: relative; height: 172px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #07080d, #10131c 50%, #07080d); border: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
+    .reel-box::before, .reel-box::after { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; z-index: 2; pointer-events: none; }
+    .reel-box::before { left: 0; background: linear-gradient(90deg, #07080d, transparent); }
+    .reel-box::after { right: 0; background: linear-gradient(270deg, #07080d, transparent); }
+    .reel-marker { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); z-index: 3; background: linear-gradient(180deg, #facc15, #f59e0b); box-shadow: 0 0 14px #f59e0b, 0 0 30px rgba(245,158,11,0.6); }
+    .reel-marker::before, .reel-marker::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border: 9px solid transparent; }
+    .reel-marker::before { top: 0; border-top-color: #facc15; }
+    .reel-marker::after { bottom: 0; border-bottom-color: #facc15; }
+    .reel-track { position: absolute; top: 12px; left: 50%; display: flex; gap: 8px; will-change: transform; }
+    .reel-track .it-tile { width: 132px; flex-shrink: 0; height: 148px; }
+    .reel-track.spin { animation: hReel var(--dur) cubic-bezier(0.08, 0.72, 0.14, 1) var(--delay) both; }
+    @keyframes hReel { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+    .reel-track.done .it-tile.win { animation: winPop 0.5s ease-out both; }
+    @keyframes winPop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1.06); } }
+    .result-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 220px)); justify-content: center; gap: 14px; margin-top: 18px; }
+    .result-card { animation: resultIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes resultIn { 0% { opacity: 0; transform: translateY(14px) scale(0.9); } 100% { opacity: 1; transform: none; } }
+    .result-card .it-tile { padding: 14px 12px 12px; }
+    .result-card .it-art { height: 90px; }
+    .result-card .it-emoji { font-size: 62px; }
+    .result-card .glow { position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent, var(--rc), transparent 30%); opacity: 0.35; animation: spinGlow 3s linear infinite; pointer-events: none; }
+    @keyframes spinGlow { to { transform: rotate(360deg); } }
+    .content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .chance { font-family: var(--font-mono); font-size: 10.5px; color: var(--dim); margin-top: 3px; }
+    .qty-btn { width: 40px; height: 38px; border-radius: 10px; font-family: var(--font-mono); font-weight: 800; border: 1px solid rgba(255,255,255,0.1); background: var(--surface-dark); color: var(--muted); }
+    .qty-btn.active { border-color: rgba(245,158,11,0.6); background: rgba(245,158,11,0.16); color: var(--gold-light); }
+    .toggle-row { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #d4d4d8; cursor: pointer; user-select: none; }
+
+    /* battles */
+    .battle-list { display: flex; flex-direction: column; gap: 10px; }
+    .battle-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-dark); }
+    .battle-cases { display: flex; gap: 4px; flex-wrap: wrap; }
+    .battle-cases .mini-case { width: 42px; height: 36px; }
+    .open-head .mini-case { width: 64px; height: 54px; flex-shrink: 0; }
+    .slots-row { display: flex; gap: 6px; }
+    .seat { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #09090b; }
+    .seat.empty { border: 2px dashed rgba(255,255,255,0.2); color: var(--dim); background: transparent; }
+    .arena { display: grid; gap: 12px; }
+    .arena-col { border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 12px; min-width: 0; }
+    .arena-col.win { border-color: rgba(16,185,129,0.7); box-shadow: 0 0 30px rgba(16,185,129,0.25); }
+    .arena-col.lose { opacity: 0.6; }
+    .arena-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .arena-total { font-family: var(--font-mono); font-weight: 800; font-size: 15px; color: var(--gold-light); }
+    .vreel { position: relative; height: 190px; overflow: hidden; border-radius: 12px; background: linear-gradient(90deg, #07080d, #10131c 50%, #07080d); border: 1px solid rgba(255,255,255,0.07); }
+    .vreel::before, .vreel::after { content: ""; position: absolute; left: 0; right: 0; height: 50px; z-index: 2; pointer-events: none; }
+    .vreel::before { top: 0; background: linear-gradient(180deg, #07080d, transparent); }
+    .vreel::after { bottom: 0; background: linear-gradient(0deg, #07080d, transparent); }
+    .vreel-marker { position: absolute; left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%); z-index: 3; background: #facc15; box-shadow: 0 0 10px #f59e0b; opacity: 0.85; }
+    .vtrack { position: absolute; left: 6px; right: 6px; top: 50%; display: flex; flex-direction: column; gap: 6px; }
+    .vtrack .it-tile { height: 104px; padding: 6px; flex-shrink: 0; }
+    .vtrack .it-art { height: 52px; }
+    .vtrack .it-emoji { font-size: 38px; }
+    .vtrack.spin { animation: vReel var(--dur) cubic-bezier(0.1, 0.7, 0.15, 1) var(--delay) both; }
+    @keyframes vReel { from { transform: translateY(var(--from)); } to { transform: translateY(var(--to)); } }
+    .won-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-top: 10px; }
+    .won-list .it-tile { padding: 4px 4px 5px; border-radius: 10px; }
+    .won-list .it-art { height: 34px; }
+    .won-list .it-emoji { font-size: 24px; }
+    .won-list .it-name2 { font-size: 10px; }
+    .won-list .it-val { font-size: 10px; margin-top: 1px; }
+    .round-dots { display: flex; gap: 6px; align-items: center; }
+    .round-dot { width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; opacity: 0.45; }
+    .round-dot.cur { opacity: 1; border-color: var(--gold); box-shadow: 0 0 12px rgba(245,158,11,0.4); }
+    .round-dot.past { opacity: 0.8; }
+    .round-dot svg { width: 28px; height: 24px; }
+    .vs-badge { font-family: var(--font-display); font-weight: 800; color: var(--gold); }
+    .picker-case { position: relative; }
+    .picker-case .pc-count { position: absolute; top: 8px; right: 8px; min-width: 24px; height: 24px; border-radius: 999px; background: var(--gold); color: #09090b; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+
+    /* market / trades */
+    .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .mk-card { border-radius: 14px; border: 1px solid var(--border); background: var(--surface); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .mk-seller { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 0 2px; }
+    .mk-price { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mk-price b { font-family: var(--font-mono); font-size: 14px; color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+    .delta { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
+    .inv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .empty-box { padding: 40px 20px; text-align: center; color: var(--muted); border: 1px dashed rgba(255,255,255,0.12); border-radius: 16px; }
+    .trade-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .trade-pane { border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 14px; min-width: 0; }
+    .trade-pane .inv-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); max-height: 380px; overflow-y: auto; padding: 2px; }
+    .trade-pane .it-art { height: 44px; }
+    .trade-pane .it-emoji { font-size: 32px; }
+    .trade-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-dark); }
+    .trade-items { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .trade-items .it-tile { width: 62px; padding: 3px; border-radius: 9px; }
+    .trade-items .it-art { height: 30px; }
+    .trade-items .it-emoji { font-size: 22px; }
+    .trade-items .it-name1, .trade-items .it-name2, .trade-items .rar-pill { display: none; }
+    .trade-items .it-val { font-size: 9px; margin-top: 0; }
+    .cs-modal-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    @media (max-width: 760px) {
+      .trade-cols { grid-template-columns: 1fr; }
+      .reel-track .it-tile { width: 110px; height: 132px; }
     }
   </style>
 </head>
@@ -1102,13 +1255,14 @@
       return Math.min(w, balance);
     }
 
+    let botCaseCost = 0;
     function botPlayRound(ts, quiet) {
       const bot = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots"];
-      const game = games[secureRandomInt(4)];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases"];
+      const game = games[secureRandomInt(5)];
       let payout = 0, summary = "";
 
       if (game === "mines") {
@@ -1134,6 +1288,14 @@
         else if (r < 0.441) { payout = w * 2; summary = secureRandomInt(3) ? `${Math.max(pt, dt === 20 ? 21 : dt + 1)} vs Dealer ${dt}` : `Dealer Bust (${22 + secureRandomInt(5)}) • You ${pt}`; }
         else if (r < 0.526) { payout = w; summary = `Push ${pt} vs ${pt}`; }
         else { summary = secureRandomInt(3) ? `Dealer ${Math.max(dt, pt === 20 ? 21 : pt + 1)} beat ${pt}` : `Bust (${22 + secureRandomInt(5)})`; }
+      } else if (game === "cases") {
+        const affordable = Object.values(CASES).filter((c) => c.price <= w * 2 || c.price <= 100);
+        const c = affordable[secureRandomInt(affordable.length)] || CASES.penny;
+        const it = rollCase(c.id);
+        st.balance += w - c.price; // bots pay the case price instead of the wager
+        botCaseCost = c.price;
+        payout = it.value; // they sell it right away
+        summary = `${c.name}: ${itemFullName(it)} (${RARITIES[it.rarity].label})`;
       } else {
         // The real slots machine pays out more than it takes in (~135%), so bots
         // keep only ~76% of their wins to stay near a normal 97% return.
@@ -1146,13 +1308,14 @@
         } else summary = res.scatterPayout > 0 ? `${res.scatterCount}x Crown Scatter Bonus` : "No matching paylines";
       }
 
+      const wagerUsed = game === "cases" ? botCaseCost : w;
       st.balance += payout - w;
-      st.totalWagered += w;
+      st.totalWagered += wagerUsed;
       st.totalWon += payout;
       st.gamesPlayed += 1;
       if (payout > st.biggestWin) st.biggestWin = payout;
-      const mult = Math.round((payout / w) * 100) / 100;
-      bots.rounds.unshift({ id: ts + Math.random(), userId: bot.id, username: bot.username, avatarColor: bot.avatarColor, game, wager: w, payout, netProfit: payout - w, multiplier: mult, summary, ts, bot: true });
+      const mult = Math.round((payout / wagerUsed) * 100) / 100;
+      bots.rounds.unshift({ id: ts + Math.random(), userId: bot.id, username: bot.username, avatarColor: bot.avatarColor, game, wager: wagerUsed, payout, netProfit: payout - w, multiplier: mult, summary, ts, bot: true });
       if (bots.rounds.length > 120) bots.rounds.length = 120;
 
       if (!quiet && mult >= 15 && payout >= 5000 && Date.now() - bots.lastToast > 45000 && (currentView === "lobby" || currentView === "leaderboard")) {
@@ -1185,7 +1348,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.user) return parsed;
+          if (parsed && parsed.user) { if (!Array.isArray(parsed.user.inventory)) parsed.user.inventory = []; return parsed; }
         }
       } catch (_) {}
       const colors = ["#F59E0B", "#10B981", "#8B5CF6", "#06B6D4", "#EC4899"];
@@ -1201,6 +1364,7 @@
           biggestWin: 0,
           gamesPlayed: 0,
           lastFaucetAt: 0,
+          inventory: [],
           isBot: false,
         },
         rounds: initialSeedRounds(),
@@ -1283,6 +1447,7 @@
       soundOn: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
       soundOff: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
       crown: '<path d="M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.1H4.9z" fill="currentColor" stroke="none"/><circle cx="3" cy="7.6" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="7.6" r="1.6" fill="currentColor" stroke="none"/><rect x="4.9" y="19.4" width="14.2" height="2" rx="1" fill="currentColor" stroke="none"/>',
+      cases: '<path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z" fill="currentColor" stroke="none" opacity=".25"/><path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v8"/><path d="M7.8 6.2l8.5 4.5"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     };
     function icon(name, extra) {
@@ -1296,19 +1461,20 @@
       { id: "roulette", label: "Roulette", icon: "◎" },
       { id: "blackjack", label: "Blackjack", icon: "♠" },
       { id: "slots", label: "Slots", icon: "✦" },
+      { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
 
     function navigate(view) {
-      if (rouletteState.spinning || slotsState.spinning) {
+      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy())) {
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
       slotsState.autoLeft = 0;
       currentView = view;
       if (view === "leaderboard" || view === "lobby") cloudFetchLeaderboard();
-      if (["mines", "slots", "blackjack", "roulette"].includes(view)) predTab = view;
+      if (["mines", "slots", "blackjack", "roulette", "cases"].includes(view)) predTab = view;
       window.location.hash = view === "lobby" ? "" : view;
       renderNav();
       renderCurrentView();
@@ -2852,6 +3018,7 @@
       else if (currentView === "blackjack") root.innerHTML = renderBlackjack();
       else if (currentView === "slots") root.innerHTML = renderSlots();
       else if (currentView === "leaderboard") root.innerHTML = renderLeaderboard();
+      else if (currentView === "cases") root.innerHTML = renderCases();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -2877,12 +3044,12 @@
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
     // =========================================================================
-    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt"];
+    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory"];
     const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"];
     let authMode = "login";
     let idRevealed = false;
 
-    function pick(obj, keys) { const o = {}; keys.forEach((k) => { o[k] = obj[k] ?? 0; }); return o; }
+    function pick(obj, keys) { const o = {}; keys.forEach((k) => { o[k] = obj[k] ?? (k === "inventory" ? [] : 0); }); return o; }
 
     function makePublicId() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid mix-ups
@@ -2937,6 +3104,7 @@
       (state.rounds || []).forEach((r) => { if (r.userId === "me") { r.username = state.user.username; r.avatarColor = state.user.avatarColor; } });
       idRevealed = false;
       predCheckOwner();
+      if (typeof casesCloudSync === "function") setTimeout(casesCloudSync, 0);
       saveState();
       renderCurrentView();
       updateProfileModalUI();
@@ -2958,7 +3126,7 @@
         email: u.email || "",
         username: name,
         avatarColor: colors[secureRandomInt(colors.length)],
-        balance: STARTING_BALANCE, totalWagered: 0, totalWon: 0, biggestWin: 0, gamesPlayed: 0, lastFaucetAt: 0,
+        balance: STARTING_BALANCE, totalWagered: 0, totalWon: 0, biggestWin: 0, gamesPlayed: 0, lastFaucetAt: 0, inventory: [],
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       };
       const nameRef = db.collection("usernames").doc(name.toLowerCase());
@@ -3001,6 +3169,11 @@
       const batch = cloud.db.batch();
       batch.set(cloud.db.collection("users").doc(uid), pick(state.user, PROFILE_FIELDS), { merge: true });
       batch.set(cloud.db.collection("leaderboard").doc(uid), { ...pick(state.user, PUBLIC_FIELDS), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      // public copy of the inventory so other players can pick items when trading
+      batch.set(cloud.db.collection("inventories").doc(uid), {
+        username: state.user.username, avatarColor: state.user.avatarColor,
+        items: (state.user.inventory || []).slice(0, 400).map((e) => ({ u: e.u, i: e.i })), updatedAt: Date.now(),
+      });
       return batch.commit().catch((err) => {
         console.warn("Save failed:", err);
         if (!cloud.saveWarned) { cloud.saveWarned = true; notify("Couldn't save to your account — will retry.", "red"); }
@@ -3023,6 +3196,7 @@
       cloud.user = null;
       cloud.profile = null;
       predCheckOwner();
+      if (typeof mk !== "undefined") { mk.real = []; mk.mine = []; tr.incoming = []; tr.outgoing = []; csUI.trade = null; csUI.listModal = null; csUI.invSel.clear(); }
       state = loadState(); // back to this browser's guest save
       renderCurrentView();
       updateProfileModalUI();
@@ -3204,7 +3378,7 @@
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
     let predTab = "mines";
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off" };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -3244,7 +3418,7 @@
     function openPredictor() {
       if (!predOn()) return;
       if (predIsOpen()) { closePredictor(); return; }
-      if (["mines", "slots", "blackjack", "roulette"].includes(currentView)) predTab = currentView;
+      if (["mines", "slots", "blackjack", "roulette", "cases"].includes(currentView)) predTab = currentView;
       renderPredictor();
       predWin().classList.add("open");
       let pos = null;
@@ -3327,7 +3501,7 @@
     }
 
     function renderPredictor() {
-      const tabs = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"]];
+      const tabs = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["cases", "Cases"]];
       let body = `<div class="pred-tabs">${tabs.map(([id, l]) => `<button class="pred-tab ${predTab === id ? "active" : ""}" onclick="predTab='${id}';renderPredictor()">${icon(id)}${l}</button>`).join("")}</div>`;
 
       if (predTab === "mines") {
@@ -3360,6 +3534,11 @@
           <label class="pred-switch"><div><div style="font-size:13px;font-weight:700">Always hit to 21</div>
           <div class="pred-note" style="margin-top:4px">Hit (or Double) always lands you on exactly 21, even from 19. If you're far below, it gives the biggest card that won't bust. The dealer can't get Blackjack or tie you at 21.</div></div>
           <input type="checkbox" ${pred.bj21 ? "checked" : ""} onchange="pred.bj21=this.checked;predSave()" /><span class="pred-knob"></span></label></div>`;
+      } else if (predTab === "cases") {
+        const opts = [["off", "Random (normal)", "🎲"], ["best", "Best item in the case", "🏆"], ["gold", "Gold", "🟡"], ["legendary", "Legendary", "🔴"], ["epic", "Epic", "🩷"], ["rare", "Rare", "🟣"], ["common", "Force common", "⚪"]];
+        body += `<div class="pred-sec"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Your case pulls land on</div>
+          <div class="pred-opts">${opts.map(([id, l, g]) => `<button class="pred-opt ${pred.cases === id ? "on" : ""}" onclick="pred.cases='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${g}</span>${l}</button>`).join("")}</div>
+          <div class="pred-note">Works for case opening and for your seat in case battles. Stays on until you pick Random.</div></div>`;
       } else {
         const colour = (n) => (n === 0 ? "#059669" : RED_NUMS.has(n) ? "#dc2626" : "#27272a");
         body += `<div class="pred-sec"><div style="display:flex;justify-content:space-between;align-items:center">
@@ -3372,6 +3551,1085 @@
       const top = sc ? sc.scrollTop : 0;
       document.getElementById("pred-body").innerHTML = body;
       if (sc) sc.scrollTop = top;
+    }
+
+    // =========================================================================
+    // 9. CASES — catalog, opening, inventory, battles, market, trades
+    // =========================================================================
+    const RARITIES = {
+      common:    { label: "Common",    color: "#9ca3af", w: 70 },
+      uncommon:  { label: "Uncommon",  color: "#3b82f6", w: 20 },
+      rare:      { label: "Rare",      color: "#a855f7", w: 7 },
+      epic:      { label: "Epic",      color: "#ec4899", w: 2.3 },
+      legendary: { label: "Legendary", color: "#ef4444", w: 0.6 },
+      gold:      { label: "Gold",      color: "#facc15", w: 0.1 },
+    };
+    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold"];
+    // value range per rarity, as a multiple of the case price (rescaled below)
+    const RAR_MULT = { common: [0.2, 0.55], uncommon: [0.9, 1.6], rare: [2.4, 4.2], epic: [7, 12], legendary: [22, 40], gold: [80, 160] };
+    const CASE_RTP = 0.92; // average item value = 92% of case price
+
+    // weapon silhouettes, drawn in a 100x40 box
+    const WEAPON_PATHS = {
+      rifle: "M3 17 L12 15 L14 13 L56 13 L58 11 L70 11 L71 14 L97 14 L97 17.5 L72 17.5 L70 20 L52 20 L48 21 Q51 28 52 33 Q52.4 35 50.4 35.4 L45.6 35.6 Q43.6 35.6 43.4 33.6 L42 22 L35 22 L33 27 Q32.6 28.4 31 28.4 L27.4 28.4 Q26 28.4 26.4 27 L28 21 L14 21 L6 25.4 Q4 26 3 24 Z",
+      pistol: "M10 11 L68 11 Q70 11 70 13 L70 17 Q70 18.6 68.4 18.6 L41 18.6 L39 21 L34 21 L37.4 34 Q37.8 36 35.8 36 L24.6 36 Q22.6 36 23 34 L25.8 21.4 L14 20.4 Q10 20 10 17 Z M39 21 Q40 27 33.6 27.4 L33 25.6 Q37 25.2 36.6 21 Z",
+      smg: "M7 14 Q7 12 9 12 L60 12 L62 10 L75 10 L75 14 L86 14 L86 17.6 L62 17.6 L60 20 L46 20 L48.6 33.4 Q49 35 47.4 35 L42.6 35 Q41 35 40.8 33.4 L39 20 L31 20 L29.4 26.4 Q29 27.6 27.6 27.6 L24 27.6 Q22.6 27.6 23 26.4 L25 20 L13 20 L9 22.6 Q7 23.4 7 21.4 Z",
+      sniper: "M2 18.6 L15 16.6 L19 14.6 L62 14.6 L62 16.4 L98.6 16.4 L98.6 19 L64 19 L62 21.4 L42 21.4 L39.6 29.6 Q39.2 31 37.8 31 L34.4 31 Q33 31 33.4 29.6 L35 21.4 L19 21.4 L8 26 Q3 27 2 25 Z M28 7.6 Q28 6 29.6 6 L56.4 6 Q58 6 58 7.6 L58 10.4 Q58 12 56.4 12 L29.6 12 Q28 12 28 10.4 Z M34 12 L36 14.6 L40 14.6 L42 12 Z M46 12 L48 14.6 L51 14.6 L53 12 Z",
+      knife: "M34 17.6 L70 15.4 Q88 13.6 97 6 Q95 21 74 25 L34 25.4 Z",
+      knifeHandle: "M5 20.4 Q5 16.4 9 16.4 L34 16.4 L36 18.4 L36 24.4 L34 26.4 L9 26.4 Q5 26.4 5 22.4 Z",
+    };
+
+    // [name, skin, type, rarity, colors|glyph, hue?]
+    const CASE_DEFS = [
+      { id: "penny", name: "Penny Crate", price: 25, theme: "Mixed", colors: ["#a8a29e", "#57534e"], items: [
+        ["P-9", "Rust Bucket", "pistol", "common", ["#a16207", "#57534e"]],
+        ["Pocket Change", "", "emoji", "common", "🪙"],
+        ["SMG", "Gravel", "smg", "common", ["#78716c", "#3f3f46"]],
+        ["Shades", "Street", "emoji", "uncommon", "🕶️"],
+        ["AR-7", "Blue Steel", "rifle", "uncommon", ["#60a5fa", "#1e3a8a"]],
+        ["Ring", "Amethyst", "emoji", "rare", "💍", 230],
+        ["Sniper", "Lavender", "sniper", "epic", ["#c4b5fd", "#7c3aed"]],
+        ["Dagger", "Sunset", "knife", "legendary", ["#fb923c", "#db2777"]],
+        ["Gold Bar", "24K", "emoji", "gold", "🧈"],
+      ]},
+      { id: "rookie", name: "Rookie Crate", price: 100, theme: "Weapons", colors: ["#4ade80", "#166534"], items: [
+        ["P-9", "Sand Dune", "pistol", "common", ["#d6b679", "#8a7346"]],
+        ["SMG", "Concrete", "smg", "common", ["#a1a1aa", "#52525b"]],
+        ["AR-7", "Forest Camo", "rifle", "common", ["#65a30d", "#3f6212"]],
+        ["P-9", "Ocean Drift", "pistol", "uncommon", ["#38bdf8", "#1d4ed8"]],
+        ["SMG", "Static", "smg", "uncommon", ["#93c5fd", "#4338ca"]],
+        ["AR-7", "Violet Haze", "rifle", "rare", ["#c084fc", "#6d28d9"]],
+        ["Sniper", "Bubblegum", "sniper", "epic", ["#f9a8d4", "#db2777"]],
+        ["Dagger", "Red Ember", "knife", "legendary", ["#f87171", "#7f1d1d"]],
+        ["Karambit", "Gold Rush", "knife", "gold", ["#fde68a", "#b45309"]],
+      ]},
+      { id: "goldvault", name: "Gold Vault", price: 750, theme: "Luxury", colors: ["#fde047", "#a16207"], items: [
+        ["Silver Coin", "", "emoji", "common", "🪙", 180],
+        ["Pearl Necklace", "", "emoji", "common", "📿"],
+        ["Designer Shades", "", "emoji", "common", "🕶️"],
+        ["Gold Watch", "", "emoji", "uncommon", "⌚"],
+        ["Handbag", "Couture", "emoji", "uncommon", "👜"],
+        ["Ruby", "Pigeon Blood", "emoji", "rare", "💎", 140],
+        ["Diamond Ring", "", "emoji", "epic", "💍"],
+        ["Royal Crown", "", "emoji", "legendary", "👑"],
+        ["Supercar", "Rosso", "emoji", "gold", "🏎️"],
+      ]},
+      { id: "neon", name: "Neon Strike", price: 1000, theme: "Weapons", colors: ["#22d3ee", "#7c3aed"], items: [
+        ["P-9", "Glowstick", "pistol", "common", ["#a3e635", "#15803d"]],
+        ["SMG", "Night Drive", "smg", "common", ["#60a5fa", "#1e293b"]],
+        ["AR-7", "Synthwave", "rifle", "common", ["#f472b6", "#6366f1"]],
+        ["Sniper", "Cyber Teal", "sniper", "uncommon", ["#2dd4bf", "#0e7490"]],
+        ["AR-7", "Laser Grid", "rifle", "uncommon", ["#22d3ee", "#a21caf"]],
+        ["SMG", "Hot Pink", "smg", "rare", ["#f9a8d4", "#be185d"]],
+        ["Gloves", "Neon Rider", "emoji", "epic", "🧤", 200],
+        ["Sniper", "Dragonfire", "sniper", "legendary", ["#fbbf24", "#dc2626"]],
+        ["Butterfly", "Prism", "knife", "gold", ["#67e8f9", "#e879f9"]],
+      ]},
+      { id: "midnight", name: "Midnight Ops", price: 5000, theme: "Weapons", colors: ["#64748b", "#0f172a"], items: [
+        ["P-9", "Blackout", "pistol", "common", ["#52525b", "#18181b"]],
+        ["SMG", "Graphite", "smg", "common", ["#71717a", "#27272a"]],
+        ["AR-7", "Ghost", "rifle", "uncommon", ["#e5e7eb", "#6b7280"]],
+        ["Sniper", "Shadow", "sniper", "uncommon", ["#475569", "#020617"]],
+        ["AR-7", "Blood Moon", "rifle", "rare", ["#ef4444", "#450a0a"]],
+        ["Gloves", "Tactical", "emoji", "epic", "🧤", 60],
+        ["Bayonet", "Night Sky", "knife", "legendary", ["#818cf8", "#1e1b4b"]],
+        ["Karambit", "Black Pearl", "knife", "gold", ["#a78bfa", "#0f172a"]],
+      ]},
+      { id: "treasury", name: "Royal Treasury", price: 10000, theme: "Luxury", colors: ["#c084fc", "#581c87"], items: [
+        ["Champagne", "Vintage", "emoji", "common", "🍾"],
+        ["Gold Trophy", "", "emoji", "common", "🏆"],
+        ["Top Hat", "Gentleman", "emoji", "common", "🎩"],
+        ["Emerald", "Colombian", "emoji", "uncommon", "💎", 260],
+        ["Diamond Watch", "", "emoji", "uncommon", "⌚", 190],
+        ["Blue Diamond", "Flawless", "emoji", "rare", "💎"],
+        ["Yacht", "Azure", "emoji", "epic", "🛥️"],
+        ["Private Jet", "", "emoji", "legendary", "🛩️"],
+        ["Castle", "Aurum Estate", "emoji", "gold", "🏰"],
+      ]},
+      { id: "highroller", name: "High Roller", price: 25000, theme: "Mixed", colors: ["#fbbf24", "#be123c"], items: [
+        ["AR-7", "Inferno", "rifle", "common", ["#f97316", "#7c2d12"]],
+        ["Gold Watch", "Platinum", "emoji", "common", "⌚", 200],
+        ["Sniper", "Royal Blue", "sniper", "common", ["#3b82f6", "#1e1b4b"]],
+        ["Supercar", "Midnight", "emoji", "uncommon", "🏎️", 210],
+        ["Karambit", "Fade", "knife", "uncommon", ["#f472b6", "#fbbf24"]],
+        ["Royal Crown", "Imperial", "emoji", "rare", "👑", 300],
+        ["Butterfly", "Emerald Web", "knife", "epic", ["#34d399", "#064e3b"]],
+        ["Yacht", "Gold Edition", "emoji", "legendary", "🛥️", 30],
+        ["Dagger", "Aurum Sovereign", "knife", "gold", ["#fef08a", "#ca8a04"]],
+      ]},
+    ];
+
+    const ITEMS = {};   // itemId -> item
+    const CASES = {};   // caseId -> case
+    (function buildCatalog() {
+      for (const def of CASE_DEFS) {
+        const items = def.items.map((row, i) => {
+          const [name, skin, type, rarity, look, hue] = row;
+          const it = { id: def.id + "_" + i, caseId: def.id, name, skin, type, rarity, hue: hue || 0 };
+          if (type === "emoji") it.glyph = look; else it.colors = look;
+          return it;
+        });
+        // spread values inside each rarity
+        for (const r of RAR_ORDER) {
+          const group = items.filter((x) => x.rarity === r);
+          group.forEach((x, k) => {
+            const [lo, hi] = RAR_MULT[r];
+            const t = group.length === 1 ? 0.5 : k / (group.length - 1);
+            x.raw = def.price * (lo + (hi - lo) * t);
+          });
+        }
+        const totalW = items.reduce((s, x) => s + RARITIES[x.rarity].w / items.filter((y) => y.rarity === x.rarity).length, 0);
+        items.forEach((x) => { x.weight = RARITIES[x.rarity].w / items.filter((y) => y.rarity === x.rarity).length / totalW; });
+        const ev = items.reduce((s, x) => s + x.raw * x.weight, 0);
+        const k = (def.price * CASE_RTP) / ev;
+        items.forEach((x) => { x.value = Math.max(1, Math.round(x.raw * k)); delete x.raw; ITEMS[x.id] = x; });
+        CASES[def.id] = { ...def, items };
+      }
+    })();
+
+    function rollCase(caseId) {
+      const c = CASES[caseId];
+      let r = Math.random();
+      for (const it of c.items) { if (r < it.weight) return it; r -= it.weight; }
+      return c.items[0];
+    }
+
+    let artSeq = 0;
+    function itemArt(it) {
+      if (!it) return "";
+      if (it.type === "emoji") {
+        return `<span class="it-emoji" style="${it.hue ? `filter:hue-rotate(${it.hue}deg) saturate(1.4) drop-shadow(0 6px 8px rgba(0,0,0,.6))` : ""}">${it.glyph}</span>`;
+      }
+      const g = "ig" + ++artSeq;
+      const [c1, c2] = it.colors;
+      const sheen = `<linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+      const grad = `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+      let body;
+      if (it.type === "knife") {
+        body = `<path d="${WEAPON_PATHS.knifeHandle}" fill="#27272a" stroke="rgba(0,0,0,.6)" stroke-width="1"/><path d="M9 19 L32 19" stroke="${c1}" stroke-width="1.4" opacity=".6"/>` +
+          `<path d="${WEAPON_PATHS.knife}" fill="url(#${g})" stroke="rgba(0,0,0,.55)" stroke-width="1"/><path d="${WEAPON_PATHS.knife}" fill="url(#${g}s)"/>`;
+      } else {
+        const d = WEAPON_PATHS[it.type];
+        body = `<path d="${d}" fill="url(#${g})" stroke="rgba(0,0,0,.6)" stroke-width="1.1" stroke-linejoin="round" fill-rule="evenodd"/><path d="${d}" fill="url(#${g}s)" fill-rule="evenodd"/>`;
+      }
+      return `<svg class="it-svg" viewBox="0 0 100 40" aria-hidden="true"><defs>${grad}${sheen}</defs>${body}</svg>`;
+    }
+
+    function caseArt(c, cls) {
+      const g = "cg" + ++artSeq;
+      const [c1, c2] = c.colors;
+      return `<svg class="${cls || "case-art"}" viewBox="0 0 120 100" aria-hidden="true"><defs>
+        <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+        <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient></defs>
+        <path d="M12 40 L60 56 L60 96 L12 80 Z" fill="url(#${g})"/>
+        <path d="M108 40 L60 56 L60 96 L108 80 Z" fill="url(#${g}d)"/>
+        <path d="M12 40 L60 56 L108 40" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+        <path d="M8 32 L60 14 L112 32 L60 50 Z" fill="url(#${g})" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>
+        <path d="M8 32 L8 38 L60 56 L112 38 L112 32 L60 50 Z" fill="rgba(0,0,0,.35)"/>
+        <path d="M22 45 L22 84 M98 45 L98 84" stroke="rgba(0,0,0,.35)" stroke-width="4"/>
+        <rect x="52" y="58" width="16" height="18" rx="3" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/>
+        <circle cx="60" cy="66" r="2.6" fill="#78350f"/><rect x="59" y="66" width="2" height="6" fill="#78350f"/>
+      </svg>`;
+    }
+
+    function coinSvg() {
+      return `<span class="coin-s"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#f59e0b"/><circle cx="16" cy="16" r="15" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-dasharray="4.2 3.65" opacity=".9"/><circle cx="16" cy="16" r="9.6" fill="#1a1204" opacity=".88"/><path d="M16 10.4l4.2 5.6-4.2 5.6-4.2-5.6z" fill="#fbbf24"/></svg></span>`;
+    }
+
+    function itemTile(it, opts) {
+      opts = opts || {};
+      const rc = RARITIES[it.rarity].color;
+      const l1 = it.skin ? it.name : RARITIES[it.rarity].label;
+      const l2 = it.skin ? it.skin : it.name;
+      return `<div class="it-tile ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
+        ${opts.noPill ? "" : `<span class="rar-pill">${RARITIES[it.rarity].label}</span>`}
+        ${opts.check ? `<span class="it-check">${opts.selected ? "✓" : ""}</span>` : ""}
+        ${opts.glow ? `<div class="glow"></div>` : ""}
+        <div class="it-art">${itemArt(it)}</div>
+        <div class="it-name1">${esc(l1)}</div>
+        <div class="it-name2">${esc(l2)}</div>
+        <div class="it-val">${coinSvg()}${fmt(it.value)}</div>
+        ${opts.extra || ""}
+      </div>`;
+    }
+
+    function itemFullName(it) { return it.skin ? `${it.name} | ${it.skin}` : it.name; }
+    function newItemUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+    // ---- inventory helpers (state.user.inventory = [{u, i, t}]) ----
+    function inv() { if (!Array.isArray(state.user.inventory)) state.user.inventory = []; return state.user.inventory; }
+    function invAdd(itemId) { const e = { u: newItemUid(), i: itemId, t: Date.now() }; inv().unshift(e); return e; }
+    function invRemove(uids) { const set = new Set(uids); state.user.inventory = inv().filter((e) => !set.has(e.u)); }
+    function invValue(list) { return (list || inv()).reduce((s, e) => s + (ITEMS[e.i] ? ITEMS[e.i].value : 0), 0); }
+
+    function sellItems(uids) {
+      const set = new Set(uids);
+      const sold = inv().filter((e) => set.has(e.u) && ITEMS[e.i]);
+      if (!sold.length) return;
+      const total = invValue(sold);
+      invRemove(sold.map((e) => e.u));
+      state.user.balance += total;
+      state.user.totalWon += total;
+      saveState();
+      playSound("win");
+      notify(`Sold ${sold.length} item${sold.length > 1 ? "s" : ""} for ${fmt(total)} VC`, "emerald");
+    }
+
+    // ---- UI state ----
+    const csUI = {
+      tab: "cases",
+      openCase: null, qty: 1, fast: false,
+      spin: null, // { caseId, results:[item], invUids:[uid], strips:[[itemId]], start, dur, done }
+      invSort: "value", invFilter: "all", invSel: new Set(),
+      battle: null, battleDraft: { cases: [], mode: "1v1", crazy: false }, battleView: "lobby",
+      mkFilter: "all", mkSort: "new", listModal: null,
+      trade: null, // { partner: {uid,name,bot}, theirItems:[], offer:Set, request:Set, loading }
+    };
+    function casesBusy() { return !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase === "rolling"); }
+    function csGo(tab) {
+      if (casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
+      csUI.tab = tab;
+      if (tab !== "cases") { csUI.openCase = null; csUI.spin = null; }
+      if (tab === "market") mkRefresh();
+      if (tab === "trades") trRefresh();
+      renderCurrentView();
+    }
+
+    // ---- horizontal opening reel ----
+    const REEL_LEN = 56, REEL_WIN = 48;
+    function reelPitch() { return window.innerWidth <= 760 ? 118 : 140; }
+    function openCaseStart() {
+      const c = CASES[csUI.openCase];
+      if (!c || casesBusy()) return;
+      const n = csUI.qty;
+      const cost = c.price * n;
+      if (cost > state.user.balance) { notify("Not enough chips for that.", "red"); return; }
+      state.user.balance -= cost;
+      state.user.totalWagered += cost;
+      const results = [], strips = [], uids = [];
+      for (let k = 0; k < n; k++) {
+        const won = predOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCase(c.id);
+        results.push(won);
+        uids.push(invAdd(won.id).u);
+        const strip = Array.from({ length: REEL_LEN }, () => rollCase(c.id).id);
+        // tease: sometimes park a rare item right next to the winner
+        if (Math.random() < 0.35) { const rare = c.items.filter((x) => ["legendary", "gold", "epic"].includes(x.rarity)); strip[REEL_WIN + (Math.random() < 0.5 ? 1 : -1)] = rare[secureRandomInt(rare.length)].id; }
+        strip[REEL_WIN] = won.id;
+        strips.push({ ids: strip, jitter: Math.round((Math.random() - 0.5) * (reelPitch() - 40)) });
+      }
+      saveState();
+      const total = results.reduce((s, x) => s + x.value, 0);
+      const best = [...results].sort((a, b) => b.value - a.value)[0];
+      logRound("cases", cost, total, Math.round((total / cost) * 100) / 100, `${c.name}: ${itemFullName(best)} (${RARITIES[best.rarity].label})`);
+      csUI.spin = { caseId: c.id, results, invUids: uids, strips, start: performance.now(), dur: csUI.fast ? 1600 : 5600, done: false };
+      playSound("spin");
+      renderCurrentView();
+      reelTicker();
+      setTimeout(() => {
+        if (!csUI.spin || csUI.spin.done) return;
+        csUI.spin.done = true;
+        const top = RAR_ORDER.indexOf(best.rarity);
+        playSound(top >= 4 ? "bigwin" : top >= 2 ? "win" : "gem");
+        if (top >= 4) notify(`${RARITIES[best.rarity].label.toUpperCase()}! ${itemFullName(best)} — ${fmt(best.value)} VC`, "gold");
+        if (currentView === "cases") renderCurrentView();
+      }, csUI.spin.dur + 250 + (n - 1) * 120);
+    }
+
+    function reelTicker() {
+      let last = -1;
+      const step = () => {
+        if (!csUI.spin || csUI.spin.done || currentView !== "cases") return;
+        const el = document.querySelector(".reel-track");
+        if (el) {
+          const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+          const idx = Math.floor(-m.m41 / reelPitch());
+          if (idx !== last) { if (last !== -1) playSound("click"); last = idx; }
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function renderReel(strip, k, sp) {
+      const P = reelPitch();
+      const from = -(3 * P + P / 2);
+      const to = -(REEL_WIN * P + P / 2 + strip.jitter);
+      const elapsed = performance.now() - sp.start - k * 120;
+      const cls = sp.done ? "done" : "spin";
+      const style = sp.done ? `transform:translateX(${to}px)` : `--from:${from}px;--to:${to}px;--dur:${sp.dur}ms;--delay:${-Math.max(0, elapsed).toFixed(0)}ms`;
+      return `<div class="reel-box"><div class="reel-marker"></div>
+        <div class="reel-track ${cls}" style="${style}">
+          ${strip.ids.map((id, i) => itemTile(ITEMS[id], { noPill: true, cls: sp.done && i === REEL_WIN ? "win" : "" })).join("")}
+        </div></div>`;
+    }
+
+    // ---- page ----
+    function renderCases() {
+      const tabs = [["cases", "Cases"], ["battles", "Battles"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
+      const incoming = trIncomingCount();
+      const head = `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">Cases • Battles • Market</span><span style="font-size:12px;color:var(--muted)">Inventory value: <strong class="font-mono" style="color:var(--gold-light)">${fmt(invValue())} VC</strong> • ${inv().length} items</span></div>
+            <h1 class="page-title">Aurum Cases</h1>
+            <p class="page-sub">Open cases, battle other players, and sell or trade what you pull. Items are virtual and have no real-world value.</p>
+          </div>
+        </div>
+        <div class="cs-tabs">${tabs.map(([id, l]) => `<button class="cs-tab ${csUI.tab === id ? "active" : ""}" onclick="csGo('${id}')">${l}${id === "inventory" ? ` <span style="opacity:.6;font-family:var(--font-mono);font-size:11px">${inv().length}</span>` : ""}${id === "trades" && incoming ? `<span class="cs-badge">${incoming}</span>` : ""}</button>`).join("")}</div>`;
+      let body = "";
+      if (csUI.tab === "cases") body = csUI.openCase ? renderOpenCase() : renderCaseList();
+      else if (csUI.tab === "battles") body = renderBattles();
+      else if (csUI.tab === "inventory") body = renderInventory();
+      else if (csUI.tab === "market") body = renderMarket();
+      else body = renderTrades();
+      return head + body;
+    }
+
+    function renderCaseList() {
+      return `<div class="case-grid">${Object.values(CASES).map((c) => `
+        <div class="case-card" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="if(!casesBusy()){csUI.openCase='${c.id}';csUI.spin=null;renderCurrentView();window.scrollTo({top:0,behavior:'smooth'})}">
+          ${caseArt(c)}
+          <div class="case-name">${esc(c.name)}</div>
+          <div class="case-theme">${c.theme} • ${c.items.length} items</div>
+          <div class="case-price">${coinSvg()}${fmt(c.price)}</div>
+        </div>`).join("")}</div>`;
+    }
+
+    function renderOpenCase() {
+      const c = CASES[csUI.openCase];
+      const sp = csUI.spin && csUI.spin.caseId === c.id ? csUI.spin : null;
+      const spinning = sp && !sp.done;
+      let reels;
+      if (sp) reels = sp.strips.map((s, k) => renderReel(s, k, sp)).join("");
+      else {
+        // idle preview reel
+        const ids = c.items.concat(c.items).slice(0, 12).map((x) => x.id);
+        reels = `<div class="reel-box" style="opacity:.55"><div class="reel-marker"></div><div class="reel-track" style="transform:translateX(${-(6 * reelPitch() + reelPitch() / 2)}px)">${ids.map((id) => itemTile(ITEMS[id], { noPill: true })).join("")}</div></div>`;
+      }
+      let results = "";
+      if (sp && sp.done) {
+        const stillOwned = new Set(inv().map((e) => e.u));
+        const keepUids = sp.invUids.filter((u) => stillOwned.has(u));
+        results = `<div class="result-row">${sp.results.map((it, k) => {
+          const owned = stillOwned.has(sp.invUids[k]);
+          return `<div class="result-card" style="animation-delay:${k * 0.08}s">${itemTile(it, { glow: RAR_ORDER.indexOf(it.rarity) >= 2, extra: owned ?
+            `<button class="btn-subtle" style="width:100%;margin-top:9px;padding:8px" onclick="sellItems(['${sp.invUids[k]}']);renderCurrentView()">Sell for ${fmt(it.value)} VC</button>` :
+            `<div style="margin-top:9px;font-size:11.5px;color:var(--emerald-light);font-weight:700">Sold ✓</div>` })}</div>`;
+        }).join("")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px">
+          ${keepUids.length > 1 ? `<button class="btn-emerald" style="padding:11px 18px;font-size:12.5px" onclick="sellItems(${JSON.stringify(keepUids).replace(/"/g, "'")});renderCurrentView()">Sell all (${fmt(invValue(inv().filter((e) => keepUids.includes(e.u))))} VC)</button>` : ""}
+          <button class="btn-subtle" onclick="csGo('inventory')">View inventory</button>
+        </div>`;
+      }
+      return `
+        <div class="card open-head">
+          <div style="display:flex;align-items:center;gap:16px;white-space:nowrap">
+            <button class="btn-subtle" ${spinning ? "disabled" : ""} onclick="csUI.openCase=null;csUI.spin=null;renderCurrentView()">← Back</button>
+            ${caseArt(c, "mini-case")}
+            <div><div class="case-name" style="font-size:20px">${esc(c.name)}</div><div class="case-theme">${c.theme} case</div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+            <label class="toggle-row"><input type="checkbox" ${csUI.fast ? "checked" : ""} ${spinning ? "disabled" : ""} onchange="csUI.fast=this.checked"> Fast open</label>
+            <div style="display:flex;gap:5px">${[1, 2, 3, 4].map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${q};csUI.spin=null;renderCurrentView()">${q}×</button>`).join("")}</div>
+            <button class="btn-gold" ${spinning ? "disabled" : ""} onclick="openCaseStart()">${spinning ? "Opening…" : `Open ${csUI.qty > 1 ? csUI.qty + "× " : ""}for ${fmt(c.price * csUI.qty)} VC`}</button>
+          </div>
+        </div>
+        ${reels}
+        ${results}
+        <div class="card" style="padding:18px;margin-top:22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <strong class="font-display" style="font-size:15px">Case contents</strong>
+            <span style="font-size:11.5px;color:var(--muted)">Average pull: ${fmt(Math.round(c.items.reduce((s, x) => s + x.value * x.weight, 0)))} VC</span>
+          </div>
+          <div class="content-grid">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { extra: `<div class="chance">${(it.weight * 100).toFixed(it.weight < 0.01 ? 2 : 1)}%</div>` })).join("")}</div>
+        </div>`;
+    }
+
+    // ---- inventory ----
+    function invSorted() {
+      let list = inv().filter((e) => ITEMS[e.i]);
+      if (csUI.invFilter !== "all") list = list.filter((e) => ITEMS[e.i].rarity === csUI.invFilter);
+      const by = csUI.invSort;
+      list.sort((a, b) => by === "new" ? b.t - a.t : by === "rarity" ? RAR_ORDER.indexOf(ITEMS[b.i].rarity) - RAR_ORDER.indexOf(ITEMS[a.i].rarity) || ITEMS[b.i].value - ITEMS[a.i].value : ITEMS[b.i].value - ITEMS[a.i].value);
+      return list;
+    }
+    function invToggle(u) { csUI.invSel.has(u) ? csUI.invSel.delete(u) : csUI.invSel.add(u); renderCurrentView(); }
+    function invSellSelected() { const u = [...csUI.invSel]; csUI.invSel.clear(); sellItems(u); renderCurrentView(); }
+
+    function renderInventory() {
+      const list = invSorted();
+      [...csUI.invSel].forEach((u) => { if (!inv().some((e) => e.u === u)) csUI.invSel.delete(u); });
+      const selVal = invValue(inv().filter((e) => csUI.invSel.has(e.u)));
+      const one = csUI.invSel.size === 1 ? inv().find((e) => csUI.invSel.has(e.u)) : null;
+      return `
+        <div class="inv-toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <select class="input-dark" style="width:auto;padding:8px 10px;font-size:12.5px" onchange="csUI.invSort=this.value;renderCurrentView()">
+              ${[["value", "Highest value"], ["rarity", "Rarity"], ["new", "Newest"]].map(([v, l]) => `<option value="${v}" ${csUI.invSort === v ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+            <select class="input-dark" style="width:auto;padding:8px 10px;font-size:12.5px" onchange="csUI.invFilter=this.value;renderCurrentView()">
+              <option value="all">All rarities</option>${RAR_ORDER.map((r) => `<option value="${r}" ${csUI.invFilter === r ? "selected" : ""}>${RARITIES[r].label}</option>`).join("")}
+            </select>
+            <button class="btn-subtle" onclick="${list.length && list.every((e) => csUI.invSel.has(e.u)) ? "csUI.invSel.clear()" : `invSorted().forEach(e=>csUI.invSel.add(e.u))`};renderCurrentView()">${list.length && list.every((e) => csUI.invSel.has(e.u)) ? "Clear selection" : "Select all"}</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            ${csUI.invSel.size ? `<span style="font-size:12.5px;color:var(--muted)">${csUI.invSel.size} selected • <strong class="font-mono" style="color:var(--gold-light)">${fmt(selVal)} VC</strong></span>` : ""}
+            ${one ? `<button class="btn-subtle" onclick="mkOpenList('${one.u}')">List on market</button>` : ""}
+            <button class="btn-emerald" style="padding:10px 16px;font-size:12px" ${csUI.invSel.size ? "" : "disabled"} onclick="invSellSelected()">Sell${csUI.invSel.size ? " for " + fmt(selVal) + " VC" : ""}</button>
+          </div>
+        </div>
+        ${list.length ? `<div class="inv-grid">${list.map((e) => itemTile(ITEMS[e.i], { cls: "clickable" + (csUI.invSel.has(e.u) ? " sel" : ""), check: true, selected: csUI.invSel.has(e.u), attrs: `onclick="invToggle('${e.u}')"` })).join("")}</div>`
+          : `<div class="empty-box">Your inventory is empty. <button class="auth-link" onclick="csGo('cases')">Open a case →</button></div>`}
+        ${mkListModalHtml()}`;
+    }
+
+    // =========================================================================
+    // Case battles (vs the live fake players)
+    // =========================================================================
+    const BATTLE_MODES = { "1v1": { seats: 2, teams: [0, 1] }, "1v1v1": { seats: 3, teams: [0, 1, 2] }, "1v1v1v1": { seats: 4, teams: [0, 1, 2, 3] }, "2v2": { seats: 4, teams: [0, 0, 1, 1] } };
+    let battleLobby = [];
+    function botSeat() { const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)]; return { name: b.username, color: b.avatarColor, bot: true, id: b.id }; }
+    function genLobbyBattle() {
+      const ids = Object.keys(CASES).filter((id) => CASES[id].price <= 5000);
+      const n = 1 + secureRandomInt(4);
+      const cases = Array.from({ length: n }, () => ids[secureRandomInt(ids.length)]);
+      const modes = Object.keys(BATTLE_MODES);
+      const mode = modes[secureRandomInt(modes.length)];
+      const filled = 1 + secureRandomInt(BATTLE_MODES[mode].seats - 1);
+      return { id: newItemUid(), cases, mode, crazy: secureRandomInt(5) === 0, seats: Array.from({ length: filled }, botSeat), made: Date.now() };
+    }
+    function battleCost(b) { return b.cases.reduce((s, id) => s + CASES[id].price, 0); }
+    function refreshBattleLobby() {
+      battleLobby = battleLobby.filter((b) => Date.now() - b.made < 90000);
+      while (battleLobby.length < 5) battleLobby.push(genLobbyBattle());
+    }
+    setInterval(() => {
+      if (battleLobby.length && secureRandomInt(3) === 0) battleLobby.splice(secureRandomInt(battleLobby.length), 1);
+      refreshBattleLobby();
+      if (currentView === "cases" && csUI.tab === "battles" && csUI.battleView === "lobby" && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderCurrentView();
+    }, 8000);
+
+    function battleStart(def) {
+      if (casesBusy()) return;
+      const cost = battleCost(def);
+      if (cost > state.user.balance) { notify("Not enough chips to join this battle.", "red"); return; }
+      const mode = BATTLE_MODES[def.mode];
+      state.user.balance -= cost;
+      state.user.totalWagered += cost;
+      saveState();
+      const me = { name: state.user.username, color: state.user.avatarColor, me: true };
+      const seats = [...(def.seats || [])];
+      const mySeat = seats.length; // join the first empty seat
+      seats.push(me);
+      const players = seats.map((s, k) => ({ ...s, team: mode.teams[k], items: [], total: 0 }));
+      csUI.battle = { cases: [...def.cases], mode: def.mode, crazy: !!def.crazy, players, seatsTotal: mode.seats, round: -1, phase: "waiting", mySeat, cost };
+      csUI.battleView = "arena";
+      playSound("chip");
+      renderCurrentView();
+      // bots fill the remaining seats one by one
+      const fill = () => {
+        const b = csUI.battle;
+        if (!b || b.phase !== "waiting") return;
+        if (b.players.length < b.seatsTotal) {
+          const s = botSeat();
+          b.players.push({ ...s, team: mode.teams[b.players.length], items: [], total: 0 });
+          playSound("click");
+          if (currentView === "cases") renderCurrentView();
+          setTimeout(fill, 500 + secureRandomInt(900));
+        } else setTimeout(battleNextRound, 700);
+      };
+      setTimeout(fill, 600);
+    }
+
+    function battleNextRound() {
+      const b = csUI.battle;
+      if (!b) return;
+      b.round++;
+      if (b.round >= b.cases.length) return battleFinish();
+      b.phase = "rolling";
+      const caseId = b.cases[b.round];
+      b.spinStart = performance.now();
+      b.dur = csUI.fast ? 1300 : 3200;
+      b.rolls = b.players.map((p) => {
+        const won = p.me && predOn() && pred.cases && pred.cases !== "off" ? predCaseItem(CASES[caseId]) : rollCase(caseId);
+        const strip = Array.from({ length: 34 }, () => rollCase(caseId).id);
+        strip[28] = won.id;
+        return { won, strip };
+      });
+      playSound("spin");
+      if (currentView === "cases") renderCurrentView();
+      setTimeout(() => {
+        b.rolls.forEach((r, k) => { b.players[k].items.push(r.won); b.players[k].total += r.won.value; });
+        b.phase = "between";
+        playSound("gem");
+        if (currentView === "cases") renderCurrentView();
+        setTimeout(battleNextRound, csUI.fast ? 500 : 1100);
+      }, b.dur + 150);
+    }
+
+    function battleFinish() {
+      const b = csUI.battle;
+      const teamTotals = {};
+      b.players.forEach((p) => { teamTotals[p.team] = (teamTotals[p.team] || 0) + p.total; });
+      const vals = Object.values(teamTotals);
+      const target = b.crazy ? Math.min(...vals) : Math.max(...vals);
+      const tied = Object.keys(teamTotals).filter((t) => teamTotals[t] === target);
+      const winTeam = Number(tied[secureRandomInt(tied.length)]);
+      b.winTeam = winTeam;
+      b.phase = "done";
+      const myTeam = b.players[b.mySeat].team;
+      const allItems = b.players.flatMap((p) => p.items);
+      const pot = allItems.reduce((s, x) => s + x.value, 0);
+      let summary;
+      if (myTeam === winTeam) {
+        // winners split the pot: in 2v2 you keep your own pulls + every other item goes round-robin
+        const winners = b.players.filter((p) => p.team === winTeam);
+        let mine;
+        if (winners.length === 1) mine = allItems;
+        else {
+          const others = b.players.filter((p) => p.team !== winTeam).flatMap((p) => p.items).sort((x, y) => y.value - x.value);
+          mine = [...b.players[b.mySeat].items, ...others.filter((_, k) => k % winners.length === 0)];
+        }
+        mine.forEach((it) => invAdd(it.id));
+        const val = mine.reduce((s, x) => s + x.value, 0);
+        b.myWin = { count: mine.length, value: val };
+        summary = `Won ${b.mode}${b.crazy ? " Crazy" : ""} battle • ${mine.length} items`;
+        logRound("battle", b.cost, val, Math.round((val / b.cost) * 100) / 100, summary);
+        playSound("bigwin");
+        notify(`You won the battle! ${mine.length} items worth ${fmt(val)} VC added to your inventory.`, "emerald");
+      } else {
+        summary = `Lost ${b.mode}${b.crazy ? " Crazy" : ""} battle (${fmt(pot)} VC pot)`;
+        logRound("battle", b.cost, 0, 0, summary);
+        playSound("mine");
+      }
+      saveState();
+      if (currentView === "cases") renderCurrentView();
+    }
+
+    function battleDraftAdd(id) { if (csUI.battleDraft.cases.length < 10) csUI.battleDraft.cases.push(id); renderCurrentView(); }
+    function battleDraftRemove(k) { csUI.battleDraft.cases.splice(k, 1); renderCurrentView(); }
+
+    function renderBattles() {
+      if (csUI.battleView === "arena" && csUI.battle) return renderArena();
+      if (csUI.battleView === "create") return renderBattleCreate();
+      refreshBattleLobby();
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px"><span class="anim-dot" style="width:8px;height:8px;border-radius:50%;background:var(--emerald-light)"></span><strong class="font-display" style="font-size:16px">Open battles</strong><span style="font-size:12px;color:var(--muted)">Join a seat — the rest fill up automatically</span></div>
+          <button class="btn-gold" style="padding:11px 18px;font-size:12.5px" onclick="csUI.battleView='create';renderCurrentView()">+ Create battle</button>
+        </div>
+        <div class="battle-list">${battleLobby.map((bt) => {
+          const seats = BATTLE_MODES[bt.mode].seats;
+          return `<div class="battle-row">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <div><div class="font-display" style="font-weight:700">${bt.mode.replace(/v/g, " v ")}${bt.crazy ? ` <span class="tag" style="background:rgba(236,72,153,.18);color:#f9a8d4">Crazy</span>` : ""}</div><div style="font-size:11.5px;color:var(--muted)">${bt.cases.length} round${bt.cases.length > 1 ? "s" : ""}</div></div>
+              <div class="battle-cases">${bt.cases.map((id) => caseArt(CASES[id], "mini-case")).join("")}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <div class="slots-row">${Array.from({ length: seats }, (_, k) => bt.seats[k] ? `<span class="seat" title="${esc(bt.seats[k].name)}" style="background:${bt.seats[k].color}">${esc(bt.seats[k].name[0])}</span>` : `<span class="seat empty">+</span>`).join("")}</div>
+              <div class="case-price" style="margin:0">${coinSvg()}${fmt(battleCost(bt))}</div>
+              <button class="btn-gold" style="padding:10px 16px;font-size:12px" onclick="battleStart(battleLobby.find(x=>x.id==='${bt.id}'))">Join</button>
+            </div>
+          </div>`;
+        }).join("")}</div>`;
+    }
+
+    function renderBattleCreate() {
+      const d = csUI.battleDraft;
+      const counts = {};
+      d.cases.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+      const cost = d.cases.reduce((s, id) => s + CASES[id].price, 0);
+      return `
+        <div class="card" style="padding:18px;margin-bottom:18px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button class="btn-subtle" onclick="csUI.battleView='lobby';renderCurrentView()">← Back</button>
+              ${Object.keys(BATTLE_MODES).map((m) => `<button class="qty-btn ${d.mode === m ? "active" : ""}" style="width:auto;padding:0 12px" onclick="csUI.battleDraft.mode='${m}';renderCurrentView()">${m}</button>`).join("")}
+              <label class="toggle-row"><input type="checkbox" ${d.crazy ? "checked" : ""} onchange="csUI.battleDraft.crazy=this.checked"> Crazy mode (lowest total wins)</label>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="font-size:12.5px;color:var(--muted)">${d.cases.length}/10 rounds • Cost <strong class="font-mono" style="color:var(--gold-light)">${fmt(cost)} VC</strong></span>
+              <button class="btn-gold" ${d.cases.length ? "" : "disabled"} onclick="battleStart({cases:csUI.battleDraft.cases,mode:csUI.battleDraft.mode,crazy:csUI.battleDraft.crazy,seats:[]})">Create & start</button>
+            </div>
+          </div>
+          <div class="battle-cases" style="margin-top:12px;min-height:40px">${d.cases.length ? d.cases.map((id, k) => `<button title="Remove" onclick="battleDraftRemove(${k})" style="position:relative">${caseArt(CASES[id], "mini-case")}</button>`).join("") : `<span style="font-size:12.5px;color:var(--dim)">Click cases below to add rounds (click a round above to remove it).</span>`}</div>
+        </div>
+        <div class="case-grid">${Object.values(CASES).map((c) => `
+          <div class="case-card picker-case" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="battleDraftAdd('${c.id}')">
+            ${counts[c.id] ? `<span class="pc-count">${counts[c.id]}</span>` : ""}
+            ${caseArt(c)}<div class="case-name">${esc(c.name)}</div><div class="case-price">${coinSvg()}${fmt(c.price)}</div>
+          </div>`).join("")}</div>`;
+    }
+
+    function renderArena() {
+      const b = csUI.battle;
+      const n = b.seatsTotal;
+      const cols = Array.from({ length: n }, (_, k) => b.players[k] || null);
+      const teamTotals = {};
+      b.players.forEach((p) => { teamTotals[p.team] = (teamTotals[p.team] || 0) + p.total; });
+      const VP = 110; // vertical pitch (104 + 6 gap)
+      const elapsed = b.phase === "rolling" ? performance.now() - b.spinStart : 0;
+      return `
+        <div class="card" style="padding:14px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button class="btn-subtle" ${b.phase === "done" ? "" : "disabled"} onclick="csUI.battle=null;csUI.battleView='lobby';renderCurrentView()">← Lobby</button>
+            <strong class="font-display">${b.mode.replace(/v/g, " v ")}${b.crazy ? " • Crazy" : ""}</strong>
+            <span style="font-size:12px;color:var(--muted)">${b.phase === "waiting" ? "Waiting for players…" : b.phase === "done" ? "Battle over" : `Round ${b.round + 1} of ${b.cases.length}`}</span>
+          </div>
+          <div class="round-dots">${b.cases.map((id, k) => `<div class="round-dot ${k === b.round && b.phase !== "done" ? "cur" : k < b.round || b.phase === "done" ? "past" : ""}">${caseArt(CASES[id], "")}</div>`).join("")}</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <label class="toggle-row"><input type="checkbox" ${csUI.fast ? "checked" : ""} onchange="csUI.fast=this.checked"> Fast</label>
+            <span class="case-price" style="margin:0">Pot ${coinSvg()}${fmt(b.players.reduce((s, p) => s + p.total, 0))}</span>
+          </div>
+        </div>
+        ${b.phase === "done" ? `<div class="card anim-pop" style="padding:14px 18px;margin-bottom:14px;text-align:center;border-color:${b.myWin ? "rgba(16,185,129,.6)" : "rgba(239,68,68,.45)"};background:${b.myWin ? "rgba(16,185,129,.1)" : "rgba(239,68,68,.08)"}">
+            <div class="font-display" style="font-size:20px;font-weight:800;color:${b.myWin ? "var(--emerald-light)" : "var(--red-light)"}">${b.myWin ? `You won ${b.myWin.count} items worth ${fmt(b.myWin.value)} VC!` : "You lost this battle"}</div>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+              <button class="btn-gold" style="padding:10px 16px;font-size:12px" onclick="battleStart({cases:csUI.battle.cases,mode:csUI.battle.mode,crazy:csUI.battle.crazy,seats:[]})">Play again (${fmt(b.cost)} VC)</button>
+              ${b.myWin ? `<button class="btn-subtle" onclick="csGo('inventory')">View inventory</button>` : ""}
+            </div></div>` : ""}
+        <div class="arena" style="grid-template-columns:repeat(${n},minmax(0,1fr))">
+          ${cols.map((p, k) => {
+            if (!p) return `<div class="arena-col" style="display:flex;align-items:center;justify-content:center;min-height:260px;color:var(--dim)"><div style="text-align:center"><span class="seat empty" style="margin:0 auto 8px">+</span>Waiting…</div></div>`;
+            const res = b.phase === "done" ? (p.team === b.winTeam ? "win" : "lose") : "";
+            let reel;
+            if (b.phase === "rolling" && b.rolls) {
+              const r = b.rolls[k];
+              const from = -(2 * VP + 52), to = -(28 * VP + 52);
+              reel = `<div class="vreel"><div class="vreel-marker"></div><div class="vtrack spin" style="--from:${from}px;--to:${to}px;--dur:${b.dur}ms;--delay:${-elapsed.toFixed(0)}ms">${r.strip.map((id) => itemTile(ITEMS[id], { noPill: true })).join("")}</div></div>`;
+            } else {
+              const last = p.items[p.items.length - 1];
+              reel = `<div class="vreel" style="display:flex;align-items:center;justify-content:center"><div style="width:calc(100% - 12px)">${last ? itemTile(last, { cls: "result-card" }) : `<div style="text-align:center;color:var(--dim);font-size:12px">${caseArt(CASES[b.cases[Math.max(0, b.round)]] || CASES[b.cases[0]], "mini-case")}<div>Ready</div></div>`}</div></div>`;
+            }
+            const teamLabel = b.mode === "2v2" ? `<span class="tag" style="background:${p.team ? "rgba(59,130,246,.18)" : "rgba(239,68,68,.18)"};color:${p.team ? "#93c5fd" : "#fca5a5"}">Team ${p.team ? "B" : "A"}</span>` : "";
+            return `<div class="arena-col ${res}">
+              <div class="arena-head">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0"><span class="avatar" style="background:${p.color}">${esc((p.name || "?")[0].toUpperCase())}</span><strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}${p.me ? ' <span style="color:var(--gold);font-size:11px">(You)</span>' : ""}</strong>${teamLabel}</div>
+                <span class="arena-total">${fmt(p.total)}</span>
+              </div>
+              ${reel}
+              <div class="won-list">${p.items.map((it) => itemTile(it, { noPill: true })).join("")}</div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    // =========================================================================
+    // Market (real players via Firebase + fake players)
+    // =========================================================================
+    const MK_KEY = "aurum_market_bots_v1";
+    const mk = { real: [], bots: [], mine: [], loading: false, lastFetch: 0 };
+    try { const s = JSON.parse(localStorage.getItem(MK_KEY) || "null"); if (s && Array.isArray(s.bots)) mk.bots = s.bots.filter((l) => ITEMS[l.itemId]); } catch (_) {}
+    function mkSaveBots() { try { localStorage.setItem(MK_KEY, JSON.stringify({ bots: mk.bots })); } catch (_) {} }
+    function genBotListing() {
+      const ids = Object.keys(CASES);
+      const it = rollCase(ids[secureRandomInt(ids.length)]);
+      const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
+      const price = Math.max(1, Math.round(it.value * (0.88 + Math.random() * 0.4)));
+      return { id: "bot_" + newItemUid(), itemId: it.id, price, sellerName: b.username, sellerColor: b.avatarColor, bot: true, createdAt: Date.now() - secureRandomInt(3600000) };
+    }
+    function mkTopUpBots() {
+      while (mk.bots.length < 24) mk.bots.push(genBotListing());
+      mkSaveBots();
+    }
+    mkTopUpBots();
+    setInterval(() => { // fake players keep buying and listing
+      if (mk.bots.length && secureRandomInt(2) === 0) mk.bots.splice(secureRandomInt(mk.bots.length), 1);
+      const fresh = genBotListing(); fresh.createdAt = Date.now(); mk.bots.unshift(fresh);
+      if (mk.bots.length > 30) mk.bots.length = 30;
+      mkSaveBots();
+      if (currentView === "cases" && csUI.tab === "market" && !csUI.listModal && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderCurrentView();
+    }, 12000);
+
+    async function mkRefresh() {
+      if (!cloud.enabled || mk.loading) return;
+      mk.loading = true;
+      try {
+        const snap = await cloud.db.collection("market").where("status", "==", "open").limit(100).get();
+        mk.real = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((l) => ITEMS[l.itemId] && (!cloud.user || l.sellerUid !== cloud.user.uid));
+        if (cloud.user) {
+          const mine = await cloud.db.collection("market").where("sellerUid", "==", cloud.user.uid).get();
+          mk.mine = mine.docs.map((d) => ({ id: d.id, ...d.data() }));
+          await mkClaimSold();
+        }
+        mk.lastFetch = Date.now();
+      } catch (err) { console.warn("Market load failed:", err); }
+      mk.loading = false;
+      if (currentView === "cases" && csUI.tab === "market") renderCurrentView();
+    }
+
+    async function mkClaimSold() {
+      const sold = mk.mine.filter((l) => l.status === "sold");
+      for (const l of sold) {
+        try {
+          await cloud.db.collection("market").doc(l.id).delete();
+          state.user.balance += l.price;
+          state.user.totalWon += l.price;
+          notify(`${l.buyerName || "Someone"} bought your ${itemFullName(ITEMS[l.itemId] || { name: "item" })} for ${fmt(l.price)} VC!`, "emerald");
+        } catch (err) { console.warn(err); }
+      }
+      if (sold.length) { mk.mine = mk.mine.filter((l) => l.status !== "sold"); saveState(); playSound("win"); }
+    }
+
+    async function mkBuy(id) {
+      const bot = mk.bots.find((l) => l.id === id);
+      const real = mk.real.find((l) => l.id === id);
+      const l = bot || real;
+      if (!l) return;
+      if (l.price > state.user.balance) { notify("Not enough chips.", "red"); return; }
+      if (bot) {
+        mk.bots = mk.bots.filter((x) => x.id !== id); mkSaveBots();
+      } else {
+        if (!cloud.user) { openAuthModal("login"); return; }
+        try {
+          const ref = cloud.db.collection("market").doc(id);
+          await cloud.db.runTransaction(async (tx) => {
+            const d = await tx.get(ref);
+            if (!d.exists || d.data().status !== "open") throw new Error("gone");
+            tx.update(ref, { status: "sold", buyerUid: cloud.user.uid, buyerName: state.user.username, soldAt: firebase.firestore.FieldValue.serverTimestamp() });
+          });
+        } catch (err) {
+          notify(err.message === "gone" ? "Someone else bought that first." : "Couldn't buy that — try again.", "red");
+          mk.real = mk.real.filter((x) => x.id !== id); renderCurrentView(); return;
+        }
+        mk.real = mk.real.filter((x) => x.id !== id);
+      }
+      state.user.balance -= l.price;
+      state.user.totalWagered += l.price;
+      invAdd(l.itemId);
+      saveState();
+      playSound("chip");
+      notify(`Bought ${itemFullName(ITEMS[l.itemId])} for ${fmt(l.price)} VC`, "emerald");
+      renderCurrentView();
+    }
+
+    function mkOpenList(u) {
+      if (!cloud.user) { notify("Log in to list items on the market.", "red"); if (cloud.enabled) openAuthModal("login"); return; }
+      const e = inv().find((x) => x.u === u);
+      if (!e) return;
+      csUI.listModal = { u, price: ITEMS[e.i].value };
+      renderCurrentView();
+    }
+    function mkListModalHtml() {
+      const m = csUI.listModal;
+      if (!m) return "";
+      const e = inv().find((x) => x.u === m.u);
+      if (!e) { csUI.listModal = null; return ""; }
+      const it = ITEMS[e.i];
+      return `<div class="modal-backdrop open" onclick="if(event.target===this){csUI.listModal=null;renderCurrentView()}"><div class="modal-box anim-pop">
+        <button class="modal-close" onclick="csUI.listModal=null;renderCurrentView()">✕</button>
+        <h2 class="font-display" style="font-size:18px;font-weight:700;margin-bottom:12px">List on market</h2>
+        <div style="max-width:200px;margin:0 auto 14px">${itemTile(it)}</div>
+        <label style="font-size:12px;color:var(--muted);font-weight:600">Your price (item value ${fmt(it.value)} VC)</label>
+        <input id="mk-price" type="number" class="input-dark font-mono" style="margin-top:6px" min="1" max="100000000" value="${m.price}" />
+        <div style="display:flex;gap:6px;margin-top:8px">${[0.9, 1, 1.1, 1.25].map((f) => `<button class="preset-btn" style="flex:1" onclick="document.getElementById('mk-price').value=${Math.max(1, Math.round(it.value * f))}">${Math.round(f * 100)}%</button>`).join("")}</div>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5">The item leaves your inventory while it's listed. Cancel anytime to get it back. When someone buys it, the chips are added next time you open the Market.</p>
+        <button class="btn-gold" style="width:100%;margin-top:12px" onclick="mkList()">List item</button>
+      </div></div>`;
+    }
+    async function mkList() {
+      const m = csUI.listModal;
+      const e = m && inv().find((x) => x.u === m.u);
+      if (!e) return;
+      const price = Math.floor(Number(document.getElementById("mk-price").value) || 0);
+      if (price < 1 || price > 100000000) { notify("Pick a price between 1 and 100,000,000.", "red"); return; }
+      try {
+        const doc = { sellerUid: cloud.user.uid, sellerName: state.user.username, sellerColor: state.user.avatarColor, itemId: e.i, itemUid: e.u, price, status: "open", createdAt: Date.now() };
+        const ref = await cloud.db.collection("market").add(doc);
+        invRemove([e.u]);
+        csUI.invSel.delete(e.u);
+        mk.mine.unshift({ id: ref.id, ...doc });
+        saveState();
+        csUI.listModal = null;
+        notify(`Listed ${itemFullName(ITEMS[e.i])} for ${fmt(price)} VC`, "emerald");
+        renderCurrentView();
+      } catch (err) { console.warn(err); notify("Couldn't list that item. Check the database rules.", "red"); }
+    }
+    async function mkCancel(id) {
+      const l = mk.mine.find((x) => x.id === id);
+      if (!l) return;
+      try {
+        let stillOpen = false;
+        const ref = cloud.db.collection("market").doc(id);
+        await cloud.db.runTransaction(async (tx) => {
+          const d = await tx.get(ref);
+          if (d.exists && d.data().status === "open") { stillOpen = true; tx.delete(ref); }
+        });
+        if (!stillOpen) { await mkRefresh(); return; } // it sold in the meantime: chips get claimed instead
+        mk.mine = mk.mine.filter((x) => x.id !== id);
+        inv().unshift({ u: l.itemUid || newItemUid(), i: l.itemId, t: Date.now() });
+        saveState();
+        notify("Listing cancelled — item is back in your inventory.", "gold");
+        renderCurrentView();
+      } catch (err) { console.warn(err); notify("Couldn't cancel — try again.", "red"); }
+    }
+
+    function renderMarket() {
+      let list = [...mk.real.map((l) => ({ ...l, bot: false })), ...mk.bots];
+      if (csUI.mkFilter !== "all") list = list.filter((l) => ITEMS[l.itemId].rarity === csUI.mkFilter);
+      const s = csUI.mkSort;
+      list.sort((a, b) => s === "low" ? a.price - b.price : s === "high" ? b.price - a.price : s === "deal" ? (a.price / ITEMS[a.itemId].value) - (b.price / ITEMS[b.itemId].value) : b.createdAt - a.createdAt);
+      const mine = mk.mine.filter((l) => l.status === "open");
+      return `
+        ${cloud.user && mine.length ? `<div class="card" style="padding:16px;margin-bottom:18px">
+          <strong class="font-display" style="font-size:15px">Your listings</strong>
+          <div class="mk-grid" style="margin-top:12px">${mine.map((l) => `<div class="mk-card">${itemTile(ITEMS[l.itemId])}
+            <div class="mk-price"><b>${coinSvg()}${fmt(l.price)}</b><button class="mini-btn" onclick="mkCancel('${l.id}')">Cancel</button></div></div>`).join("")}</div>
+        </div>` : ""}
+        <div class="inv-toolbar">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select class="input-dark" style="width:auto;padding:8px 10px;font-size:12.5px" onchange="csUI.mkSort=this.value;renderCurrentView()">
+              ${[["new", "Newest"], ["low", "Price: low to high"], ["high", "Price: high to low"], ["deal", "Best deals"]].map(([v, l]) => `<option value="${v}" ${s === v ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+            <select class="input-dark" style="width:auto;padding:8px 10px;font-size:12.5px" onchange="csUI.mkFilter=this.value;renderCurrentView()">
+              <option value="all">All rarities</option>${RAR_ORDER.map((r) => `<option value="${r}" ${csUI.mkFilter === r ? "selected" : ""}>${RARITIES[r].label}</option>`).join("")}
+            </select>
+            <button class="btn-subtle" onclick="mkRefresh()">↻ Refresh</button>
+          </div>
+          <span style="font-size:12px;color:var(--muted)">${cloud.user ? "To sell: Inventory → pick one item → List on market" : "Log in to list your own items"}</span>
+        </div>
+        <div class="mk-grid">${list.map((l) => {
+          const it = ITEMS[l.itemId];
+          const d = Math.round((l.price / it.value - 1) * 100);
+          return `<div class="mk-card">
+            <div class="mk-seller"><span style="display:flex;align-items:center;gap:6px;min-width:0"><span class="avatar" style="width:18px;height:18px;font-size:9px;background:${l.sellerColor || "#71717a"}">${esc((l.sellerName || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.sellerName || "Player")}</span></span></div>
+            ${itemTile(it)}
+            <div class="mk-price"><b>${coinSvg()}${fmt(l.price)}</b><span class="delta" style="color:${d <= 0 ? "var(--emerald-light)" : "var(--red-light)"}">${d > 0 ? "+" : ""}${d}%</span></div>
+            <button class="btn-gold" style="padding:9px;font-size:12px" onclick="mkBuy('${l.id}')">Buy</button>
+          </div>`;
+        }).join("") || `<div class="empty-box">No listings right now.</div>`}</div>`;
+    }
+
+    // =========================================================================
+    // Trades (real players via Firebase + fake players)
+    // =========================================================================
+    const tr = { incoming: [], outgoing: [], loading: false, botInv: {} };
+    function botInventory(botId) {
+      if (!tr.botInv[botId]) {
+        const ids = Object.keys(CASES);
+        const n = 8 + secureRandomInt(10);
+        tr.botInv[botId] = Array.from({ length: n }, () => ({ u: newItemUid(), i: rollCase(ids[secureRandomInt(ids.length)]).id }));
+      }
+      return tr.botInv[botId];
+    }
+    function trIncomingCount() { return tr.incoming.filter((t) => t.status === "pending").length; }
+
+    async function trRefresh() {
+      if (!cloud.user || tr.loading) return;
+      tr.loading = true;
+      try {
+        const [inc, out] = await Promise.all([
+          cloud.db.collection("trades").where("toUid", "==", cloud.user.uid).get(),
+          cloud.db.collection("trades").where("fromUid", "==", cloud.user.uid).get(),
+        ]);
+        tr.incoming = inc.docs.map((d) => ({ id: d.id, ...d.data() }));
+        tr.outgoing = out.docs.map((d) => ({ id: d.id, ...d.data() }));
+        await trSettleOutgoing();
+      } catch (err) { console.warn("Trades load failed:", err); }
+      tr.loading = false;
+      if (currentView === "cases") renderCurrentView(); else updateHeaderUI();
+    }
+
+    // sender's side: apply results of trades the other person answered
+    async function trSettleOutgoing() {
+      for (const t of tr.outgoing.filter((x) => x.status !== "pending")) {
+        try {
+          await cloud.db.collection("trades").doc(t.id).delete();
+          if (t.status === "accepted") {
+            (t.request || []).forEach((x) => { if (ITEMS[x.i]) inv().unshift({ u: newItemUid(), i: x.i, t: Date.now() }); });
+            notify(`${t.toName} accepted your trade!`, "emerald");
+            playSound("win");
+          } else {
+            (t.offer || []).forEach((x) => { if (ITEMS[x.i]) inv().unshift({ u: x.u || newItemUid(), i: x.i, t: Date.now() }); });
+            if (t.status === "declined") notify(`${t.toName} declined your trade. Your items are back.`, "gold");
+          }
+        } catch (err) { console.warn(err); }
+      }
+      const before = tr.outgoing.length;
+      tr.outgoing = tr.outgoing.filter((x) => x.status === "pending");
+      if (before !== tr.outgoing.length) saveState();
+    }
+
+    async function trRespond(id, accept) {
+      const t = tr.incoming.find((x) => x.id === id);
+      if (!t) return;
+      if (accept) {
+        const mine = new Set(inv().map((e) => e.u));
+        if (!(t.request || []).every((x) => mine.has(x.u))) { notify("You no longer have all the items they asked for.", "red"); return; }
+      }
+      try {
+        const ref = cloud.db.collection("trades").doc(id);
+        await cloud.db.runTransaction(async (tx) => {
+          const d = await tx.get(ref);
+          if (!d.exists || d.data().status !== "pending") throw new Error("gone");
+          tx.update(ref, { status: accept ? "accepted" : "declined", respondedAt: Date.now() });
+        });
+      } catch (err) { notify(err.message === "gone" ? "That trade was cancelled." : "Couldn't answer the trade.", "red"); trRefresh(); return; }
+      if (accept) {
+        invRemove((t.request || []).map((x) => x.u));
+        (t.offer || []).forEach((x) => { if (ITEMS[x.i]) inv().unshift({ u: newItemUid(), i: x.i, t: Date.now() }); });
+        saveState();
+        playSound("win");
+        notify(`Trade with ${t.fromName} complete!`, "emerald");
+      }
+      tr.incoming = tr.incoming.filter((x) => x.id !== id);
+      renderCurrentView();
+    }
+
+    async function trCancel(id) {
+      const t = tr.outgoing.find((x) => x.id === id);
+      if (!t) return;
+      try {
+        const ref = cloud.db.collection("trades").doc(id);
+        let cancelled = false;
+        await cloud.db.runTransaction(async (tx) => {
+          const d = await tx.get(ref);
+          if (d.exists && d.data().status === "pending") { cancelled = true; tx.update(ref, { status: "cancelled", respondedAt: Date.now() }); }
+        });
+        if (!cancelled) { await trRefresh(); return; }
+        t.status = "cancelled";
+        await trSettleOutgoing();
+        notify("Trade cancelled — your items are back.", "gold");
+        renderCurrentView();
+      } catch (err) { console.warn(err); notify("Couldn't cancel the trade.", "red"); }
+    }
+
+    async function trStartWith(name) {
+      name = (name || "").trim();
+      if (!name) return;
+      const bot = SEED_RIVALS.find((b) => b.username.toLowerCase() === name.toLowerCase());
+      if (bot) {
+        csUI.trade = { partner: { id: bot.id, name: bot.username, color: bot.avatarColor, bot: true }, theirItems: botInventory(bot.id), offer: new Set(), request: new Set() };
+        renderCurrentView();
+        return;
+      }
+      if (!cloud.user) { notify("Log in to trade with real players.", "red"); return; }
+      try {
+        const u = await cloud.db.collection("usernames").doc(name.toLowerCase()).get();
+        if (!u.exists) { notify("No player with that username.", "red"); return; }
+        const uid = u.data().uid;
+        if (uid === cloud.user.uid) { notify("That's you!", "red"); return; }
+        const invDoc = await cloud.db.collection("inventories").doc(uid).get();
+        const data = invDoc.exists ? invDoc.data() : { items: [], username: name };
+        csUI.trade = { partner: { uid, name: data.username || name, color: data.avatarColor || "#71717a", bot: false }, theirItems: (data.items || []).filter((x) => ITEMS[x.i]), offer: new Set(), request: new Set() };
+        renderCurrentView();
+      } catch (err) { console.warn(err); notify("Couldn't load that player.", "red"); }
+    }
+
+    function trToggle(side, u) { const s = csUI.trade[side]; s.has(u) ? s.delete(u) : s.add(u); renderCurrentView(); }
+
+    async function trSend() {
+      const t = csUI.trade;
+      if (!t || (!t.offer.size && !t.request.size)) return;
+      const offer = inv().filter((e) => t.offer.has(e.u)).map((e) => ({ u: e.u, i: e.i }));
+      const request = t.theirItems.filter((e) => t.request.has(e.u)).map((e) => ({ u: e.u, i: e.i }));
+      const offerV = invValue(offer), reqV = invValue(request);
+      if (t.partner.bot) {
+        const botName = t.partner.name;
+        const accept = reqV === 0 ? offerV > 0 : offerV >= reqV * 1.05;
+        notify(`Trade sent to ${botName}…`, "gold");
+        invRemove(offer.map((x) => x.u));
+        saveState();
+        csUI.trade = null;
+        renderCurrentView();
+        setTimeout(() => {
+          if (accept) {
+            const b = botInventory(t.partner.id);
+            tr.botInv[t.partner.id] = b.filter((x) => !t.request.has(x.u)).concat(offer.map((x) => ({ u: newItemUid(), i: x.i })));
+            request.forEach((x) => inv().unshift({ u: newItemUid(), i: x.i, t: Date.now() }));
+            playSound("win");
+            notify(`${botName} accepted your trade!`, "emerald");
+          } else {
+            offer.forEach((x) => inv().unshift({ u: x.u, i: x.i, t: Date.now() }));
+            notify(`${botName} declined — they want a better deal (at least +5% value).`, "red");
+          }
+          saveState();
+          if (currentView === "cases") renderCurrentView();
+        }, 1800 + secureRandomInt(2200));
+        return;
+      }
+      try {
+        const doc = { fromUid: cloud.user.uid, fromName: state.user.username, toUid: t.partner.uid, toName: t.partner.name, offer, request, status: "pending", createdAt: Date.now() };
+        const ref = await cloud.db.collection("trades").add(doc);
+        invRemove(offer.map((x) => x.u)); // held until they answer
+        tr.outgoing.unshift({ id: ref.id, ...doc });
+        saveState();
+        csUI.trade = null;
+        notify(`Trade offer sent to ${t.partner.name}.`, "emerald");
+        renderCurrentView();
+      } catch (err) { console.warn(err); notify("Couldn't send the trade. Check the database rules.", "red"); }
+    }
+
+    function tradeItemsHtml(list) { return `<div class="trade-items">${list.filter((x) => ITEMS[x.i]).map((x) => itemTile(ITEMS[x.i])).join("") || `<span style="font-size:12px;color:var(--dim)">nothing</span>`}</div>`; }
+
+    function renderTrades() {
+      const t = csUI.trade;
+      if (t) {
+        const mine = invSorted();
+        const offerV = invValue(inv().filter((e) => t.offer.has(e.u)));
+        const reqV = invValue(t.theirItems.filter((e) => t.request.has(e.u)));
+        return `
+          <div class="card" style="padding:14px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+            <div style="display:flex;align-items:center;gap:10px"><button class="btn-subtle" onclick="csUI.trade=null;renderCurrentView()">← Back</button>
+              <span class="avatar" style="background:${t.partner.color}">${esc(t.partner.name[0].toUpperCase())}</span><strong>Trading with ${esc(t.partner.name)}</strong></div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <span style="font-size:12.5px;color:var(--muted)">You give <strong class="font-mono" style="color:var(--red-light)">${fmt(offerV)}</strong> • You get <strong class="font-mono" style="color:var(--emerald-light)">${fmt(reqV)}</strong></span>
+              <button class="btn-gold" ${t.offer.size || t.request.size ? "" : "disabled"} onclick="trSend()">Send offer</button>
+            </div>
+          </div>
+          <div class="trade-cols">
+            <div class="trade-pane"><div style="font-weight:700;margin-bottom:10px">Your items <span style="color:var(--muted);font-weight:500;font-size:12px">— pick what you give</span></div>
+              ${mine.length ? `<div class="inv-grid">${mine.map((e) => itemTile(ITEMS[e.i], { cls: "clickable" + (t.offer.has(e.u) ? " sel" : ""), check: true, selected: t.offer.has(e.u), noPill: true, attrs: `onclick="trToggle('offer','${e.u}')"` })).join("")}</div>` : `<div class="empty-box">No items yet.</div>`}</div>
+            <div class="trade-pane"><div style="font-weight:700;margin-bottom:10px">${esc(t.partner.name)}'s items <span style="color:var(--muted);font-weight:500;font-size:12px">— pick what you want</span></div>
+              ${t.theirItems.length ? `<div class="inv-grid">${[...t.theirItems].sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).map((e) => itemTile(ITEMS[e.i], { cls: "clickable" + (t.request.has(e.u) ? " sel" : ""), check: true, selected: t.request.has(e.u), noPill: true, attrs: `onclick="trToggle('request','${e.u}')"` })).join("")}</div>` : `<div class="empty-box">They have no items.</div>`}</div>
+          </div>`;
+      }
+      const pend = tr.incoming.filter((x) => x.status === "pending");
+      return `
+        <div class="card" style="padding:16px 18px;margin-bottom:18px">
+          <strong class="font-display" style="font-size:15px">Start a trade</strong>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <input id="tr-name" class="input-dark" style="max-width:280px" placeholder="Player username" onkeydown="if(event.key==='Enter')trStartWith(this.value)" />
+            <button class="btn-gold" style="padding:10px 18px" onclick="trStartWith(document.getElementById('tr-name').value)">Trade</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center"><span style="font-size:11.5px;color:var(--dim)">Online now:</span>
+            ${SEED_RIVALS.map((b) => `<button class="mini-btn" onclick="trStartWith('${b.username}')">${esc(b.username)}</button>`).join("")}
+            ${cloud.players.filter((p) => !cloud.user || p.id !== cloud.user.uid).slice(0, 6).map((p) => `<button class="mini-btn" onclick="trStartWith(${JSON.stringify(p.username).replace(/"/g, "&quot;")})">${esc(p.username)}</button>`).join("")}
+          </div>
+          ${cloud.user ? "" : `<p style="font-size:11.5px;color:var(--muted);margin-top:10px">Log in to trade with real players. You can trade with the players above as a guest.</p>`}
+        </div>
+        <div class="split-2">
+          <div class="card" style="padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><strong class="font-display" style="font-size:15px">Incoming offers</strong>${cloud.user ? `<button class="mini-btn" onclick="trRefresh()">↻</button>` : ""}</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${pend.map((x) => `
+              <div class="trade-row" style="flex-direction:column;align-items:stretch">
+                <div style="font-size:12.5px"><strong>${esc(x.fromName)}</strong> <span style="color:var(--muted)">offers</span></div>${tradeItemsHtml(x.offer || [])}
+                <div style="font-size:12.5px;color:var(--muted)">for your</div>${tradeItemsHtml(x.request || [])}
+                <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span style="font-size:11.5px;color:var(--muted)">You get ${fmt(invValue(x.offer || []))} • give ${fmt(invValue(x.request || []))}</span>
+                  <span style="display:flex;gap:6px"><button class="mini-btn" onclick="trRespond('${x.id}',false)">Decline</button><button class="btn-emerald" style="padding:7px 12px;font-size:11.5px" onclick="trRespond('${x.id}',true)">Accept</button></span></div>
+              </div>`).join("") || `<div style="font-size:12.5px;color:var(--dim)">No offers right now.</div>`}</div>
+          </div>
+          <div class="card" style="padding:16px 18px">
+            <strong class="font-display" style="font-size:15px">Your sent offers</strong>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${tr.outgoing.filter((x) => x.status === "pending").map((x) => `
+              <div class="trade-row" style="flex-direction:column;align-items:stretch">
+                <div style="font-size:12.5px"><span style="color:var(--muted)">To</span> <strong>${esc(x.toName)}</strong> <span style="color:var(--muted)">• waiting</span></div>
+                ${tradeItemsHtml(x.offer || [])}<div style="font-size:12.5px;color:var(--muted)">for</div>${tradeItemsHtml(x.request || [])}
+                <div style="text-align:right"><button class="mini-btn" onclick="trCancel('${x.id}')">Cancel</button></div>
+              </div>`).join("") || `<div style="font-size:12.5px;color:var(--dim)">Nothing pending.</div>`}</div>
+          </div>
+        </div>`;
+    }
+
+    // keep market sales + trades in sync while logged in
+    function casesCloudSync() { if (cloud.user) { mkRefresh(); trRefresh(); } }
+    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 20000);
+
+    // Predictor hook for cases (owner only)
+    function predCaseItem(c) {
+      const target = pred.cases;
+      const pool = target === "best" ? [[...c.items].sort((a, b) => b.value - a.value)[0]] : c.items.filter((x) => x.rarity === target);
+      return pool.length ? pool[secureRandomInt(pool.length)] : rollCase(c.id);
     }
 
     // Boot
