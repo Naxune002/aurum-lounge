@@ -105,14 +105,16 @@
       display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-align: left;
     }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b, #b45309);
-      color: #09090b; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
-      font-weight: 800; font-size: 18px;
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 30%, #f59e0b 60%, #b45309 100%);
+      color: #1a1204; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.15);
     }
-    .brand-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-    .brand-title span { color: var(--gold); font-weight: 600; margin-left: 3px; }
+    .brand-icon svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 1px 0 rgba(255,255,255,0.35)); }
+    .brand-title { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: 0.01em; line-height: 1.1; }
+    .brand-title span { color: var(--gold); font-weight: 700; margin-left: 4px; }
+    .ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; flex-shrink: 0; }
+    .nav-btn .ico { width: 16px; height: 16px; vertical-align: 0; opacity: 0.9; }
     .brand-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); }
 
     .nav { display: flex; align-items: center; gap: 4px; }
@@ -148,16 +150,13 @@
     .policy-pill:hover { background: rgba(245, 158, 11, 0.2); }
 
     .wallet-pill {
-      display: flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 12px;
+      display: flex; align-items: center; gap: 9px; height: 40px;
+      padding: 0 14px 0 8px; border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.1);
       background: #141720;
     }
-    .coin-badge {
-      width: 24px; height: 24px; border-radius: 50%;
-      background: rgba(245, 158, 11, 0.2); color: var(--gold);
-      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
-    }
+    .coin-badge { width: 26px; height: 26px; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.35)); }
+    .coin-badge svg { width: 100%; height: 100%; display: block; }
     .wallet-amt { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #fff; }
     .wallet-vc { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--gold); margin-left: 3px; }
     .faucet-mini {
@@ -167,16 +166,17 @@
     .faucet-mini:hover { background: var(--emerald-light); }
 
     .icon-btn {
-      width: 36px; height: 36px; border-radius: 11px;
-      border: 1px solid var(--border); background: #141720; color: var(--muted);
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border); background: #141720; color: #d4d4d8;
       display: flex; align-items: center; justify-content: center; font-size: 15px;
       transition: all 0.15s;
     }
+    .icon-btn svg { width: 18px; height: 18px; display: block; }
     .icon-btn:hover { border-color: var(--border-strong); color: #fff; }
 
     .profile-btn {
-      display: flex; align-items: center; gap: 8px;
-      padding: 5px 10px 5px 6px; border-radius: 11px;
+      display: flex; align-items: center; gap: 8px; height: 40px;
+      padding: 0 12px 0 7px; border-radius: 12px;
       border: 1px solid var(--border); background: #141720;
       font-size: 13px; font-weight: 600; color: #e4e4e7;
       transition: border-color 0.15s;
@@ -185,7 +185,8 @@
     .avatar {
       width: 26px; height: 26px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; color: #09090b; flex-shrink: 0;
+      font-size: 12px; font-weight: 800; color: #09090b; flex-shrink: 0; line-height: 1;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25);
     }
 
     /* Main Container */
@@ -726,7 +727,7 @@
   <header class="header">
     <div class="header-inner">
       <button class="brand" onclick="navigate('lobby')">
-        <div class="brand-icon">♛</div>
+        <div class="brand-icon"><svg class="ico-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.1H4.9z" fill="currentColor"/><circle cx="3" cy="7.6" r="1.6" fill="currentColor"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor"/><circle cx="21" cy="7.6" r="1.6" fill="currentColor"/><rect x="4.9" y="19.4" width="14.2" height="2" rx="1" fill="currentColor"/></svg></div>
         <div>
           <div class="brand-title">AURUM<span>LOUNGE</span></div>
           <div class="brand-sub">Virtual Social Casino</div>
@@ -737,11 +738,11 @@
 
       <div class="header-right">
         <button class="policy-pill" onclick="openPolicyModal()" title="Virtual currency only — no real money">
-          ⚠ PLAY MONEY
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg> PLAY MONEY
         </button>
 
         <div class="wallet-pill">
-          <div class="coin-badge">◈</div>
+          <div class="coin-badge"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="chipg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><circle cx="16" cy="16" r="15" fill="url(#chipg)"/><circle cx="16" cy="16" r="15" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-dasharray="4.2 3.65" opacity=".9"/><circle cx="16" cy="16" r="9.6" fill="#1a1204" opacity=".88"/><path d="M16 10.4l4.2 5.6-4.2 5.6-4.2-5.6z" fill="url(#chipg)"/></svg></div>
           <div>
             <span class="wallet-amt" id="header-balance">10,000</span>
             <span class="wallet-vc">VC</span>
@@ -749,7 +750,7 @@
           <button class="faucet-mini" id="header-faucet-btn" style="display:none" onclick="claimFaucet()">+5K</button>
         </div>
 
-        <button class="icon-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound"></button>
 
         <button class="login-pill" id="header-login-btn" style="display:none" onclick="openAuthModal('login')">Log In</button>
 
@@ -830,7 +831,7 @@
     <div class="modal-box auth-box anim-pop">
       <button class="modal-close" onclick="closeAuthModal()">✕</button>
       <div style="display:flex;align-items:center;gap:12px">
-        <div class="brand-icon">♛</div>
+        <div class="brand-icon"><svg class="ico-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.1H4.9z" fill="currentColor"/><circle cx="3" cy="7.6" r="1.6" fill="currentColor"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor"/><circle cx="21" cy="7.6" r="1.6" fill="currentColor"/><rect x="4.9" y="19.4" width="14.2" height="2" rx="1" fill="currentColor"/></svg></div>
         <div>
           <h2 class="font-display" id="auth-title" style="font-size:19px;font-weight:700">Welcome back</h2>
           <p style="font-size:12px;color:var(--muted)">Your chips and stats follow you to any device.</p>
@@ -864,7 +865,7 @@
   <div class="modal-backdrop" id="policy-modal" onclick="if(event.target===this)closePolicyModal()">
     <div class="modal-box anim-pop" style="border-color:rgba(245,158,11,0.3)">
       <button class="modal-close" onclick="closePolicyModal()">✕</button>
-      <div style="width:46px;height:46px;border-radius:14px;background:rgba(245,158,11,0.16);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px">⚠</div>
+      <div style="width:46px;height:46px;border-radius:14px;background:rgba(245,158,11,0.16);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></div>
       <h2 class="font-display" style="font-size:20px;font-weight:700">Virtual Currency Only — Strictly For Fun</h2>
       <p style="font-size:13.5px;color:#d4d4d8;line-height:1.6;margin-top:8px">
         Aurum Lounge is a free-to-play social casino built purely for entertainment and friendly leaderboard competition.
@@ -1094,6 +1095,24 @@
       if (state.soundEnabled) playSound("click");
     }
 
+    // ---- Icons (SVG, so they're centered and crisp at any size) ----
+    const ICON_PATHS = {
+      lobby: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+      mines: '<circle cx="11" cy="14" r="7" fill="currentColor" stroke="none"/><path d="M15.5 9.5l2.2-2.2M17 5.5l1.5-1.5M19.5 7l1.5.2M18.6 3.2l.2 1.4" /><circle cx="8.8" cy="11.8" r="1.6" fill="#0b0d12" stroke="none" opacity=".55"/>',
+      roulette: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v4.8M12 16.2V21M3 12h4.8M16.2 12H21M5.6 5.6l3.4 3.4M15 15l3.4 3.4M18.4 5.6L15 9M9 15l-3.4 3.4"/>',
+      blackjack: '<path d="M12 3.2C9 7.4 4.4 9.6 4.4 13.4a3.9 3.9 0 0 0 6.6 2.8L10 20.5h4l-1-4.3a3.9 3.9 0 0 0 6.6-2.8C19.6 9.6 15 7.4 12 3.2z" fill="currentColor" stroke="none"/>',
+      slots: '<path d="M12 2.8l2.3 6.1 6.5.3-5.1 4 1.8 6.3L12 15.9l-5.5 3.6 1.8-6.3-5.1-4 6.5-.3z" fill="currentColor" stroke="none"/>',
+      leaderboard: '<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor" stroke="none"/><path d="M7 6H4.5a3 3 0 0 0 3 4M17 6h2.5a3 3 0 0 1-3 4M12 14v3.5M8.5 20.5h7M9.5 17.5h5"/>',
+      warn: '<path d="M12 3.5l9.5 16.5h-19z" fill="currentColor" stroke="none" opacity=".2"/><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
+      soundOn: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+      soundOff: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+      crown: '<path d="M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.1H4.9z" fill="currentColor" stroke="none"/><circle cx="3" cy="7.6" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="7.6" r="1.6" fill="currentColor" stroke="none"/><rect x="4.9" y="19.4" width="14.2" height="2" rx="1" fill="currentColor" stroke="none"/>',
+      lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    };
+    function icon(name, extra) {
+      return `<svg class="ico ${extra || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+    }
+
     // ---- Navigation & Header ----
     const NAV_ITEMS = [
       { id: "lobby", label: "Lobby", icon: "⊞" },
@@ -1121,7 +1140,7 @@
 
     function renderNav() {
       const html = NAV_ITEMS.map(
-        (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')"><span>${n.icon}</span>${n.label}</button>`
+        (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`
       ).join("");
       document.getElementById("desktop-nav").innerHTML = html;
       document.getElementById("mobile-nav").innerHTML = html;
@@ -1133,7 +1152,9 @@
       const av = document.getElementById("header-avatar");
       av.textContent = (state.user.username[0] || "P").toUpperCase();
       av.style.background = state.user.avatarColor;
-      document.getElementById("sound-toggle-btn").textContent = state.soundEnabled ? "🔊" : "🔇";
+      const sb = document.getElementById("sound-toggle-btn");
+      const sk = state.soundEnabled ? "soundOn" : "soundOff";
+      if (sb.dataset.icon !== sk) { sb.innerHTML = icon(sk); sb.dataset.icon = sk; }
       document.getElementById("header-faucet-btn").style.display = canClaimFaucet() ? "inline-block" : "none";
       const showLogin = cloud.enabled && !cloud.user;
       document.getElementById("header-login-btn").style.display = showLogin ? "inline-block" : "none";
@@ -1321,14 +1342,14 @@
             </p>
             <div class="hero-actions">
               <button class="btn-gold" onclick="navigate('mines')">Start Playing Now →</button>
-              <button class="btn-subtle" style="padding:13px 20px;font-size:14px" onclick="navigate('leaderboard')">🏆 View Leaderboard</button>
+              <button class="btn-subtle" style="padding:13px 20px;font-size:14px" onclick="navigate('leaderboard')"><span style="display:inline-flex;align-items:center;gap:8px">${icon("leaderboard")}View Leaderboard</span></button>
             </div>
           </div>
 
           <div class="hero-wallet">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)">
               <span>Your Virtual Wallet</span>
-              <span style="color:var(--gold);font-size:16px">♛</span>
+              <span style="color:var(--gold);font-size:18px;display:flex">${icon("crown")}</span>
             </div>
             <div style="margin-top:8px;display:flex;align-items:baseline;gap:6px">
               <span class="font-mono" style="font-size:32px;font-weight:800;color:#fff">${fmt(state.user.balance)}</span>
@@ -2423,7 +2444,7 @@
             ${Array.from({ length: 22 }, (_, i) => `<span class="slot-bulb" style="--c:${SLOT_COLOURS[i % SLOT_COLOURS.length]};animation-delay:${(i % 4) * -0.35}s"></span>`).join("")}
           </div>
           <div class="slot-marquee">
-            <div class="slot-title">♛ Aurum Royale</div>
+            <div class="slot-title" style="display:flex;align-items:center;gap:10px"><span style="color:#facc15;font-size:22px;display:flex">${icon("crown")}</span>Aurum Royale</div>
             <div style="text-align:right">
               <div style="font-size:10px;text-transform:uppercase;color:#c4b5fd;letter-spacing:0.1em">Last Win</div>
               <div class="font-mono" style="font-size:16px;font-weight:800;color:${ss.lastSpin && ss.lastSpin.totalPayout>0?'var(--emerald-light)':'var(--muted)'}">
@@ -2944,7 +2965,7 @@
         box.innerHTML = `
           <div class="account-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <div style="font-size:12.5px;font-weight:700;color:#d8b4fe">🔒 Your Private User ID</div>
+              <div style="font-size:12.5px;font-weight:700;color:#d8b4fe"><span style="display:inline-flex;align-items:center;gap:6px">${icon("lock")}Your Private User ID</span></div>
               <button class="mini-btn" onclick="logOut()">Log Out</button>
             </div>
             <div class="private-id">
