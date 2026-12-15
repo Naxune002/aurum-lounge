@@ -670,7 +670,27 @@
     }
     .pred-fab.show { display: inline-flex; }
     .pred-fab:hover { filter: brightness(1.1); }
-    .pred-box { max-width: 520px; border-color: rgba(168,85,247,0.45); max-height: calc(100vh - 32px); overflow-y: auto; }
+    .pred-win {
+      position: fixed; z-index: 58; width: 420px; max-width: calc(100vw - 16px); display: none; flex-direction: column;
+      max-height: calc(100vh - 16px); border-radius: 18px; border: 1px solid rgba(168,85,247,0.5);
+      background: rgba(18, 21, 30, 0.97); backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04), 0 0 40px rgba(168,85,247,0.18);
+      resize: none; overflow: hidden;
+    }
+    .pred-win.open { display: flex; animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    .pred-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 16px;
+      cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+      background: linear-gradient(90deg, rgba(124,58,237,0.28), rgba(219,39,119,0.18));
+      border-bottom: 1px solid rgba(168,85,247,0.3);
+    }
+    .pred-win.dragging .pred-head { cursor: grabbing; }
+    .pred-win.dragging { box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 50px rgba(168,85,247,0.3); }
+    .pred-grip { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; opacity: 0.5; }
+    .pred-grip i { width: 4px; height: 4px; border-radius: 50%; background: #e9d5ff; }
+    .pred-x { width: 30px; height: 30px; border-radius: 8px; color: #d4d4d8; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .pred-x:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .pred-scroll { padding: 2px 16px 16px; overflow-y: auto; }
     .pred-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 14px 0; }
     .pred-tab { padding: 9px 4px; border-radius: 9px; font-weight: 700; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
     .pred-tab.active { background: rgba(168,85,247,0.2); color: #e9d5ff; box-shadow: inset 0 0 0 1px rgba(168,85,247,0.45); }
@@ -863,13 +883,18 @@
 
   <!-- Owner control panel (only shown to one account) -->
   <button class="pred-fab" id="pred-fab" onclick="openPredictor()">🔮 Predictor</button>
-  <div class="modal-backdrop" id="pred-modal" onclick="if(event.target===this)closePredictor()">
-    <div class="modal-box pred-box anim-pop">
-      <button class="modal-close" onclick="closePredictor()">✕</button>
-      <h2 class="font-display" style="font-size:19px;font-weight:700">🔮 Predictor</h2>
-      <p style="font-size:12px;color:var(--muted)">Owner controls • only visible on your account</p>
-      <div id="pred-body"></div>
+  <div class="pred-win" id="pred-win" role="dialog" aria-label="Predictor">
+    <div class="pred-head" id="pred-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="pred-grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <div>
+          <div class="font-display" style="font-size:15px;font-weight:700">🔮 Predictor</div>
+          <div style="font-size:11px;color:#c4b5fd">Drag me around • only on your account</div>
+        </div>
+      </div>
+      <button class="pred-x" onclick="closePredictor()" title="Close">✕</button>
     </div>
+    <div class="pred-scroll"><div id="pred-body"></div></div>
   </div>
 
   <!-- Log In / Sign Up Modal -->
@@ -1283,6 +1308,7 @@
       slotsState.autoLeft = 0;
       currentView = view;
       if (view === "leaderboard" || view === "lobby") cloudFetchLeaderboard();
+      if (["mines", "slots", "blackjack", "roulette"].includes(view)) predTab = view;
       window.location.hash = view === "lobby" ? "" : view;
       renderNav();
       renderCurrentView();
@@ -3199,14 +3225,65 @@
       if (!predOwner) closePredictor();
     }
 
+    // The Predictor is a floating window: drag it by its top bar, keep playing while it's open.
+    const PRED_POS_KEY = "aurum_pred_pos_v1";
+    function predWin() { return document.getElementById("pred-win"); }
+    function predIsOpen() { return predWin().classList.contains("open"); }
+
+    function predPlace(x, y) {
+      const w = predWin();
+      const maxX = Math.max(8, window.innerWidth - w.offsetWidth - 8);
+      const maxY = Math.max(8, window.innerHeight - Math.min(w.offsetHeight, 60) - 8);
+      x = Math.min(Math.max(8, x), maxX);
+      y = Math.min(Math.max(8, y), maxY);
+      w.style.left = x + "px";
+      w.style.top = y + "px";
+      return { x, y };
+    }
+
     function openPredictor() {
       if (!predOn()) return;
+      if (predIsOpen()) { closePredictor(); return; }
       if (["mines", "slots", "blackjack", "roulette"].includes(currentView)) predTab = currentView;
       renderPredictor();
-      document.getElementById("pred-modal").classList.add("open");
+      predWin().classList.add("open");
+      let pos = null;
+      try { pos = JSON.parse(localStorage.getItem(PRED_POS_KEY) || "null"); } catch (_) {}
+      if (!pos) pos = { x: window.innerWidth - predWin().offsetWidth - 24, y: 90 };
+      predPlace(pos.x, pos.y);
     }
-    function closePredictor() { document.getElementById("pred-modal").classList.remove("open"); }
-    function predRefresh() { if (document.getElementById("pred-modal").classList.contains("open")) renderPredictor(); }
+    function closePredictor() { predWin().classList.remove("open"); }
+    function predRefresh() { if (predIsOpen()) renderPredictor(); }
+
+    (function predDrag() {
+      const head = document.getElementById("pred-head");
+      let start = null;
+      head.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("button")) return;
+        const r = predWin().getBoundingClientRect();
+        start = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+        head.setPointerCapture(e.pointerId);
+        predWin().classList.add("dragging");
+        e.preventDefault();
+      });
+      head.addEventListener("pointermove", (e) => {
+        if (start) predPlace(e.clientX - start.dx, e.clientY - start.dy);
+      });
+      const end = () => {
+        if (!start) return;
+        start = null;
+        predWin().classList.remove("dragging");
+        const r = predWin().getBoundingClientRect();
+        try { localStorage.setItem(PRED_POS_KEY, JSON.stringify({ x: r.left, y: r.top })); } catch (_) {}
+      };
+      head.addEventListener("pointerup", end);
+      head.addEventListener("pointercancel", end);
+      window.addEventListener("resize", () => {
+        if (!predIsOpen()) return;
+        const r = predWin().getBoundingClientRect();
+        predPlace(r.left, r.top);
+      });
+    })();
 
     // Slots: build a grid that lands the chosen result
     const PRED_SLOT_CHOICES = [
@@ -3291,7 +3368,10 @@
           <div class="pred-nums">${Array.from({ length: 37 }, (_, n) => `<button class="pred-num ${pred.roulette === n ? "on" : ""}" style="background:${colour(n)}" onclick="pred.roulette=${n};predSave();renderPredictor()">${n}</button>`).join("")}</div>
           <div class="pred-note">Every spin lands on this number until you press Random.</div></div>`;
       }
+      const sc = document.querySelector(".pred-scroll");
+      const top = sc ? sc.scrollTop : 0;
       document.getElementById("pred-body").innerHTML = body;
+      if (sc) sc.scrollTop = top;
     }
 
     // Boot
