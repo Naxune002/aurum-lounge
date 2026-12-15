@@ -25,6 +25,10 @@
   var html = el('html'), head = el('head'), title = el('title', '', NAME);
   var body = el('body', 'margin:0;background:' + BG + ';overflow:hidden;font-family:-apple-system,system-ui,sans-serif;color:#a1a1aa');
   var msg = el('div', 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px', 'Loading…');
+  // Phones: without this they draw the page 980px wide and shrink it down
+  var vp = el('meta'); vp.setAttribute('name', 'viewport'); vp.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+  var tc = el('meta'); tc.setAttribute('name', 'theme-color'); tc.setAttribute('content', BG);
+  head.appendChild(vp); head.appendChild(tc);
   head.appendChild(title); html.appendChild(head); html.appendChild(body); body.appendChild(msg);
   document.replaceChild(html, document.documentElement);
 
@@ -44,7 +48,7 @@
       return r.text();
     });
   }).then(function (text) {
-    var frame = el('iframe', 'position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block;background:' + BG);
+    var frame = el('iframe', 'position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:' + BG);
     frame.setAttribute('allow', 'autoplay; clipboard-write');
     frame.srcdoc = text;
     frame.onload = function () {
