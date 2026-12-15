@@ -88,6 +88,8 @@
     .anim-reel { animation: reelBlur 0.11s linear infinite; filter: blur(1.4px); opacity: 0.8; }
     .anim-gold-pulse { animation: goldPulse 1.9s ease-in-out infinite; }
     .anim-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+    @keyframes feedIn { 0% { opacity: 0; transform: translateY(-8px); background: rgba(16,185,129,0.18); } 100% { opacity: 1; transform: none; } }
+    .feed-new { animation: feedIn 0.6s ease-out; }
 
     /* Header */
     .header {
@@ -1048,6 +1050,111 @@
       ];
     }
 
+    // ---- Live rival simulation: the seeded players keep playing in the background ----
+    const BOTS_KEY = "aurum_bots_v1";
+    const bots = (() => {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(BOTS_KEY) || "null"); } catch (_) {}
+      const stats = {};
+      SEED_RIVALS.forEach((b) => {
+        const s = saved && saved.stats && saved.stats[b.id];
+        stats[b.id] = s ? { ...pick5(s) } : { balance: b.balance, totalWagered: b.totalWagered, totalWon: b.totalWon, biggestWin: b.biggestWin, gamesPlayed: b.gamesPlayed };
+      });
+      return { stats, rounds: (saved && Array.isArray(saved.rounds)) ? saved.rounds : [], lastTick: (saved && saved.lastTick) || Date.now(), lastToast: 0 };
+    })();
+    function pick5(s) { return { balance: +s.balance || 0, totalWagered: +s.totalWagered || 0, totalWon: +s.totalWon || 0, biggestWin: +s.biggestWin || 0, gamesPlayed: +s.gamesPlayed || 0 }; }
+    function botsSave() {
+      try { localStorage.setItem(BOTS_KEY, JSON.stringify({ stats: bots.stats, rounds: bots.rounds.slice(0, 120), lastTick: bots.lastTick })); } catch (_) {}
+    }
+    function botPlayers() { return SEED_RIVALS.map((b) => ({ ...b, ...bots.stats[b.id] })); }
+    function allRounds() { return [...state.rounds, ...bots.rounds].sort((a, b) => b.ts - a.ts); }
+
+    function botWager(balance) {
+      const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+      const target = balance * (0.004 + Math.random() * 0.035);
+      let w = steps[0];
+      for (const x of steps) if (x <= target) w = x;
+      return Math.min(w, balance);
+    }
+
+    function botPlayRound(ts, quiet) {
+      const bot = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
+      const st = bots.stats[bot.id];
+      if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
+      const w = botWager(st.balance);
+      const games = ["mines", "roulette", "blackjack", "slots"];
+      const game = games[secureRandomInt(4)];
+      let payout = 0, summary = "";
+
+      if (game === "mines") {
+        const mc = [1, 3, 3, 3, 5, 5, 8, 10][secureRandomInt(8)];
+        const goal = 1 + secureRandomInt(mc >= 8 ? 4 : 7);
+        let found = 0, hit = false;
+        for (; found < goal; found++) {
+          if (secureRandomInt(25 - found) < mc) { hit = true; break; }
+        }
+        if (hit) summary = `Hit mine after ${found} gems (${mc} mines)`;
+        else { payout = Math.floor(w * calcMinesMult(mc, goal)); summary = `${goal} gems • ${mc} mines`; }
+      } else if (game === "roulette") {
+        const n = secureRandomInt(37);
+        const col = n === 0 ? "Green" : RED_NUMS.has(n) ? "Red" : "Black";
+        const kind = secureRandomInt(10);
+        if (kind < 2) { const pickN = secureRandomInt(37); if (pickN === n) payout = w * 36; summary = `Straight ${pickN} • landed ${n} ${col}`; }
+        else if (kind < 5) { const d = 1 + secureRandomInt(3); if (n && Math.ceil(n / 12) === d) payout = w * 3; summary = `${["1st", "2nd", "3rd"][d - 1]} Dozen • ${n} ${col}`; }
+        else { const bet = secureRandomInt(2) ? "Red" : "Black"; if (bet === col) payout = w * 2; summary = `${bet} • ${n} ${col}`; }
+      } else if (game === "blackjack") {
+        const r = Math.random();
+        const pt = 17 + secureRandomInt(4), dt = 17 + secureRandomInt(4);
+        if (r < 0.045) { payout = Math.floor(w * 2.5); summary = "Natural Blackjack 21 (3:2)"; }
+        else if (r < 0.441) { payout = w * 2; summary = secureRandomInt(3) ? `${Math.max(pt, dt === 20 ? 21 : dt + 1)} vs Dealer ${dt}` : `Dealer Bust (${22 + secureRandomInt(5)}) • You ${pt}`; }
+        else if (r < 0.526) { payout = w; summary = `Push ${pt} vs ${pt}`; }
+        else { summary = secureRandomInt(3) ? `Dealer ${Math.max(dt, pt === 20 ? 21 : pt + 1)} beat ${pt}` : `Bust (${22 + secureRandomInt(5)})`; }
+      } else {
+        // The real slots machine pays out more than it takes in (~135%), so bots
+        // keep only ~76% of their wins to stay near a normal 97% return.
+        let res = evalSlots(w);
+        if (res.totalPayout > 0 && Math.random() > 0.76) { for (let i = 0; i < 50 && res.totalPayout > 0; i++) res = evalSlots(w); }
+        payout = res.totalPayout;
+        if (res.lineWins.length) {
+          const top = [...res.lineWins].sort((a, b) => b.payout - a.payout)[0];
+          summary = `${top.count}x ${SYM_MAP[top.symbol].label}${res.lineWins.length > 1 ? ` +${res.lineWins.length - 1} more` : ""}`;
+        } else summary = res.scatterPayout > 0 ? `${res.scatterCount}x Crown Scatter Bonus` : "No matching paylines";
+      }
+
+      st.balance += payout - w;
+      st.totalWagered += w;
+      st.totalWon += payout;
+      st.gamesPlayed += 1;
+      if (payout > st.biggestWin) st.biggestWin = payout;
+      const mult = Math.round((payout / w) * 100) / 100;
+      bots.rounds.unshift({ id: ts + Math.random(), userId: bot.id, username: bot.username, avatarColor: bot.avatarColor, game, wager: w, payout, netProfit: payout - w, multiplier: mult, summary, ts, bot: true });
+      if (bots.rounds.length > 120) bots.rounds.length = 120;
+
+      if (!quiet && mult >= 15 && payout >= 5000 && Date.now() - bots.lastToast > 45000 && (currentView === "lobby" || currentView === "leaderboard")) {
+        bots.lastToast = Date.now();
+        notify(`${bot.username} just won ${fmt(payout)} VC (${mult}×) on ${game[0].toUpperCase() + game.slice(1)}!`, "gold");
+      }
+    }
+
+    function botsStart() {
+      // Catch up on rounds "played" while the page was closed (capped)
+      const missed = Math.min(150, Math.floor((Date.now() - bots.lastTick) / 4500));
+      for (let i = missed; i > 0; i--) botPlayRound(Date.now() - i * 4500 + secureRandomInt(3000), true);
+      bots.lastTick = Date.now();
+      botsSave();
+      const loop = () => {
+        setTimeout(() => {
+          botPlayRound(Date.now(), false);
+          bots.lastTick = Date.now();
+          botsSave();
+          const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+          if ((currentView === "lobby" || currentView === "leaderboard") && !typing) renderCurrentView();
+          loop();
+        }, 2500 + secureRandomInt(4000));
+      };
+      loop();
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1265,7 +1372,7 @@
     let lbState = { sort: "balance", period: "all" };
 
     function computeLeaderboard(sort, period) {
-      const players = [...SEED_RIVALS, ...cloud.players.filter((p) => !cloud.user || p.id !== cloud.user.uid), state.user];
+      const players = [...botPlayers(), ...cloud.players.filter((p) => !cloud.user || p.id !== cloud.user.uid), state.user];
       let rows = [];
       if (period === "all") {
         rows = players.map((p) => ({
@@ -1276,7 +1383,7 @@
       } else {
         const cutoff = Date.now() - (period === "24h" ? 86400000 : 7 * 86400000);
         rows = players.map((p) => {
-          const pr = state.rounds.filter((r) => r.userId === p.id && r.ts >= cutoff);
+          const pr = allRounds().filter((r) => r.userId === p.id && r.ts >= cutoff);
           const totalWagered = pr.reduce((s, r) => s + r.wager, 0);
           const totalWon = pr.reduce((s, r) => s + r.payout, 0);
           const biggestWin = pr.reduce((m, r) => Math.max(m, r.payout), 0);
@@ -1307,7 +1414,7 @@
     // =========================================================================
     function renderLobby() {
       const top5 = computeLeaderboard("balance", "all").slice(0, 5);
-      const recent = state.rounds.slice(0, 6);
+      const recent = allRounds().slice(0, 6);
 
       const gameCards = [
         {
@@ -1467,7 +1574,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:8px">
               ${recent.map(r => `
-                <div class="list-row">
+                <div class="list-row ${Date.now() - r.ts < 1500 ? "feed-new" : ""}">
                   <div style="min-width:0">
                     <div style="display:flex;align-items:center;gap:7px">
                       <span style="font-size:12.5px;font-weight:700">${esc(r.username)}</span>
@@ -2580,7 +2687,7 @@
       const entries = computeLeaderboard(lbState.sort, lbState.period);
       const me = entries.find((e) => e.isMe);
       const podium = [entries[1], entries[0], entries[2]].filter(Boolean);
-      const bigWins = state.rounds.filter((r) => r.payout > 0).slice(0, 10);
+      const bigWins = allRounds().filter((r) => r.payout > 0).slice(0, 10);
       const sortLabel = { balance: "Chip Balance", profit: "Net Profit", biggestWin: "Biggest Win", wagered: "Total Wagered" }[lbState.sort];
 
       return `
@@ -3193,6 +3300,7 @@
     renderNav();
     renderCurrentView();
     cloudInit();
+    botsStart();
   </script>
 </body>
 </html>
