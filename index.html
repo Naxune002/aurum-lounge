@@ -485,30 +485,145 @@
     }
 
     /* Slots */
-    .slot-cabinet {
-      border-radius: 26px; border: 2px solid rgba(245, 158, 11, 0.35);
-      background: linear-gradient(180deg, #171b26 0%, #0e1119 55%, #0a0c12 100%);
-      padding: 26px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    @property --rim { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    @keyframes rimSpin { to { --rim: 360deg; } }
+    @keyframes hueShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    @keyframes bulbBlink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.75); } }
+    @keyframes reelStrip { from { transform: translateY(var(--from)); } to { transform: translateY(var(--to)); } }
+    @keyframes reelMotionBlur { 0% { filter: blur(0); } 12% { filter: blur(2.4px) saturate(1.4); } 70% { filter: blur(1.6px) saturate(1.3); } 100% { filter: blur(0); } }
+    @keyframes reelGlow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+    @keyframes cellLand { 0% { transform: scale(0.92); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    @keyframes winBeat { 0%, 100% { transform: scale(1.03); } 50% { transform: scale(1.09) rotate(-1.5deg); } }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
     }
+    @keyframes bannerIn {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      55% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      80% { transform: translate(-50%, -50%) scale(0.96); }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    @keyframes bannerOut { to { opacity: 0; transform: translate(-50%, -50%) scale(1.15); } }
+    @keyframes spinBtnPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(236, 72, 153, 0); } }
+
+    .slot-cabinet {
+      position: relative; border-radius: 28px; padding: 22px 26px 24px;
+      border: 3px solid transparent;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(168, 85, 247, 0.28), transparent 55%),
+        radial-gradient(ellipse at 0% 110%, rgba(236, 72, 153, 0.18), transparent 50%),
+        radial-gradient(ellipse at 100% 110%, rgba(34, 211, 238, 0.16), transparent 50%),
+        linear-gradient(180deg, #1a1430 0%, #0f1020 55%, #0a0b14 100%) padding-box,
+        conic-gradient(from var(--rim), #f59e0b, #ef4444, #ec4899, #a855f7, #3b82f6, #22d3ee, #10b981, #facc15, #f59e0b) border-box;
+      animation: rimSpin 6s linear infinite;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 60px rgba(168, 85, 247, 0.18);
+      overflow: hidden;
+    }
+    .slot-cabinet.is-spinning { animation-duration: 1.1s; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 80px rgba(236, 72, 153, 0.35); }
+    .slot-bulbs { display: flex; justify-content: space-between; padding: 0 6px; margin-bottom: 14px; }
+    .slot-bulb {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--c); box-shadow: 0 0 8px var(--c), 0 0 16px var(--c);
+      animation: bulbBlink 1.4s ease-in-out infinite;
+    }
+    .slot-cabinet.is-spinning .slot-bulb { animation-duration: 0.35s; }
+    .slot-marquee {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 18px; border-radius: 16px; margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(90deg, rgba(236,72,153,0.12), rgba(59,130,246,0.12), rgba(16,185,129,0.12)), #0b0a16;
+    }
+    .slot-title {
+      font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+      background: linear-gradient(90deg, #facc15, #f97316, #ec4899, #a855f7, #22d3ee, #10b981, #facc15);
+      background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: hueShift 4s linear infinite;
+    }
+    .slot-frame { display: flex; align-items: stretch; gap: 10px; max-width: 800px; margin: 0 auto; }
+    .slot-lines { display: flex; flex-direction: column; justify-content: space-around; padding: 14px 0; }
+    .slot-line-dot {
+      width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: #09090b;
+      background: var(--c); box-shadow: 0 0 10px var(--c); opacity: 0.85;
+    }
+    .slot-line-dot.hit { opacity: 1; transform: scale(1.2); box-shadow: 0 0 0 3px #fff, 0 0 18px var(--c); }
     .slot-window {
-      max-width: 720px; margin: 0 auto; padding: 14px; border-radius: 18px;
-      border: 2px solid rgba(245, 158, 11, 0.22); background: #07090e;
+      position: relative; flex: 1; min-width: 0; padding: 14px; border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: radial-gradient(ellipse at 50% 50%, #151233 0%, #07060f 80%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(168, 85, 247, 0.25);
       display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
     }
-    .slot-col { display: flex; flex-direction: column; gap: 10px; }
+    .slot-window::before, .slot-window::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 26px; z-index: 3; pointer-events: none;
+    }
+    .slot-window::before { top: 0; border-radius: 18px 18px 0 0; background: linear-gradient(180deg, rgba(7,6,15,0.95), transparent); }
+    .slot-window::after { bottom: 0; border-radius: 0 0 18px 18px; background: linear-gradient(0deg, rgba(7,6,15,0.95), transparent); }
+    .slot-col { position: relative; display: flex; flex-direction: column; gap: 10px; }
+    .slot-col.spinning > .slot-cell { visibility: hidden; }
+    .reel-viewport { position: absolute; inset: 0; overflow: hidden; border-radius: 13px; }
+    .reel-viewport::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 13px;
+      background: linear-gradient(180deg, rgba(236,72,153,0.25), transparent 30%, transparent 70%, rgba(34,211,238,0.25));
+      animation: reelGlow 0.5s ease-in-out infinite;
+    }
+    .reel-strip {
+      position: absolute; left: 0; right: 0; top: 0;
+      animation: reelStrip var(--dur) cubic-bezier(0.2, 0.55, 0.25, 1.04) var(--delay) both,
+                 reelMotionBlur var(--dur) linear var(--delay) both;
+      will-change: transform;
+    }
+    .reel-item { padding-bottom: 10px; }
     .slot-cell {
       position: relative; aspect-ratio: 1; border-radius: 13px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
       display: flex; align-items: center; justify-content: center;
-      font-size: 36px; transition: transform 0.2s, border-color 0.2s;
+      font-size: 38px; transition: transform 0.2s, border-color 0.2s;
+      box-shadow: inset 0 -6px 14px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.04);
+      overflow: hidden;
     }
+    .slot-cell::before {
+      content: ""; position: absolute; left: 8%; right: 8%; top: 4%; height: 38%; border-radius: 50% / 40%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0)); pointer-events: none;
+    }
+    .slot-glyph { position: relative; z-index: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55)); line-height: 1; }
+    .slot-cell.landed { animation: cellLand 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
     .slot-cell.win {
-      border-color: var(--gold); transform: scale(1.03);
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 0 24px rgba(245, 158, 11, 0.3);
+      border-color: #fff; transform: scale(1.03); z-index: 2;
+      box-shadow: 0 0 0 2px var(--win, #f59e0b), 0 0 26px var(--win, #f59e0b), inset 0 0 18px rgba(255,255,255,0.25);
+      animation: winBeat 0.9s ease-in-out infinite;
     }
     .slot-badge {
-      position: absolute; bottom: 5px; padding: 1px 5px; border-radius: 4px;
+      position: absolute; bottom: 5px; padding: 1px 5px; border-radius: 4px; z-index: 1;
       font-family: var(--font-mono); font-size: 8px; font-weight: 800; letter-spacing: 0.06em;
+    }
+    .slot-fx { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+    .confetti {
+      position: absolute; width: 9px; height: 14px; border-radius: 2px;
+      animation: confettiFall var(--t) cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+    }
+    .win-banner {
+      position: absolute; left: 50%; top: 50%; z-index: 11; pointer-events: none; text-align: center; white-space: nowrap;
+      padding: 14px 30px; border-radius: 18px; border: 2px solid rgba(255,255,255,0.6);
+      background: linear-gradient(135deg, rgba(236,72,153,0.92), rgba(168,85,247,0.92), rgba(59,130,246,0.92));
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 50px rgba(236,72,153,0.5);
+      animation: bannerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, bannerOut 0.4s ease-in 2.2s forwards;
+    }
+    .win-banner .wb-top { font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: 0.3em; color: #fde68a; }
+    .win-banner .wb-amt { font-family: var(--font-mono); font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,0.4); }
+    .btn-spin {
+      position: relative; padding: 14px 38px; border-radius: 14px; font-weight: 800; font-size: 15px; letter-spacing: 0.04em; color: #fff;
+      background: linear-gradient(90deg, #ec4899, #a855f7, #3b82f6, #22d3ee, #ec4899); background-size: 200% 100%;
+      animation: hueShift 3s linear infinite, spinBtnPulse 1.8s ease-in-out infinite;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.4); text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .btn-spin:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn-spin:disabled { opacity: 0.75; cursor: default; animation: hueShift 0.6s linear infinite; }
+    @media (max-width: 760px) {
+      .slot-lines { display: none; }
+      .slot-cabinet { padding: 16px; }
+      .slot-title { font-size: 15px; }
     }
 
     /* Leaderboard */
@@ -574,6 +689,9 @@
       .brand-sub { display: none; }
       .playing-card { width: 76px; height: 112px; padding: 6px 8px; }
       .slot-cell { font-size: 26px; }
+      .slot-window { gap: 6px; padding: 10px; }
+      .slot-col, .reel-item { gap: 6px; }
+      .reel-item { padding-bottom: 6px; }
     }
   </style>
 </head>
@@ -1974,13 +2092,13 @@
     // 5. AURUM ROYALE 5-REEL SLOTS ENGINE & VIEW
     // =========================================================================
     const SLOT_SYMS = [
-      { id: "diamond", label: "Diamond Wild", glyph: "💎", badge: "WILD", badgeBg: "#22d3ee", badgeFg: "#09090b", bg: "linear-gradient(135deg,rgba(34,211,238,0.22),rgba(15,23,42,0.75))", weight: 5, p: { 2: 3, 3: 45, 4: 180, 5: 750 } },
-      { id: "seven", label: "Lucky 7", glyph: `<span class="font-display" style="font-size:40px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#fde68a,#f59e0b,#b45309);-webkit-background-clip:text;color:transparent">7</span>`, badge: "JACKPOT", badgeBg: "#fbbf24", badgeFg: "#09090b", bg: "linear-gradient(135deg,rgba(245,158,11,0.22),rgba(24,24,27,0.75))", weight: 8, p: { 3: 28, 4: 90, 5: 350 } },
-      { id: "crown", label: "Royal Crown", glyph: "👑", badge: "SCATTER", badgeBg: "rgba(245,158,11,0.25)", badgeFg: "#fde68a", bg: "linear-gradient(135deg,rgba(245,158,11,0.16),rgba(24,24,27,0.75))", weight: 12, p: { 3: 16, 4: 50, 5: 175 } },
-      { id: "bell", label: "Gold Bell", glyph: "🔔", badge: "", bg: "linear-gradient(135deg,rgba(250,204,21,0.12),rgba(24,24,27,0.75))", weight: 16, p: { 3: 10, 4: 30, 5: 90 } },
-      { id: "clover", label: "Emerald Clover", glyph: "🍀", badge: "", bg: "linear-gradient(135deg,rgba(16,185,129,0.15),rgba(24,24,27,0.75))", weight: 20, p: { 3: 6, 4: 18, 5: 50 } },
-      { id: "cherry", label: "Ruby Cherry", glyph: "🍒", badge: "", bg: "linear-gradient(135deg,rgba(244,63,94,0.16),rgba(24,24,27,0.75))", weight: 24, p: { 2: 1.5, 3: 4.5, 4: 12, 5: 35 } },
-      { id: "lemon", label: "Gold Citrus", glyph: "🍋", badge: "", bg: "linear-gradient(135deg,rgba(163,230,53,0.12),rgba(24,24,27,0.75))", weight: 26, p: { 3: 3, 4: 8, 5: 25 } },
+      { id: "diamond", label: "Diamond Wild", glyph: "💎", badge: "WILD", badgeBg: "#22d3ee", badgeFg: "#09090b", bg: "radial-gradient(circle at 50% 40%,rgba(103,232,249,0.55),rgba(14,116,144,0.55) 55%,rgba(8,47,73,0.9))", win: "#22d3ee", weight: 5, p: { 2: 3, 3: 45, 4: 180, 5: 750 } },
+      { id: "seven", label: "Lucky 7", glyph: `<span class="font-display" style="font-size:44px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#fff7ae,#facc15 35%,#f97316 70%,#dc2626);-webkit-background-clip:text;color:transparent">7</span>`, badge: "JACKPOT", badgeBg: "#fbbf24", badgeFg: "#09090b", bg: "radial-gradient(circle at 50% 40%,rgba(252,211,77,0.5),rgba(220,38,38,0.5) 55%,rgba(69,10,10,0.9))", win: "#f97316", weight: 8, p: { 3: 28, 4: 90, 5: 350 } },
+      { id: "crown", label: "Royal Crown", glyph: "👑", badge: "SCATTER", badgeBg: "rgba(245,158,11,0.25)", badgeFg: "#fde68a", bg: "radial-gradient(circle at 50% 40%,rgba(216,180,254,0.5),rgba(126,34,206,0.55) 55%,rgba(46,16,101,0.9))", win: "#a855f7", weight: 12, p: { 3: 16, 4: 50, 5: 175 } },
+      { id: "bell", label: "Gold Bell", glyph: "🔔", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(253,224,71,0.5),rgba(202,138,4,0.5) 55%,rgba(66,32,6,0.9))", win: "#facc15", weight: 16, p: { 3: 10, 4: 30, 5: 90 } },
+      { id: "clover", label: "Emerald Clover", glyph: "🍀", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(110,231,183,0.5),rgba(5,150,105,0.5) 55%,rgba(2,44,34,0.9))", win: "#10b981", weight: 20, p: { 3: 6, 4: 18, 5: 50 } },
+      { id: "cherry", label: "Ruby Cherry", glyph: "🍒", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(253,164,175,0.5),rgba(225,29,72,0.55) 55%,rgba(76,5,25,0.9))", win: "#f43f5e", weight: 24, p: { 2: 1.5, 3: 4.5, 4: 12, 5: 35 } },
+      { id: "lemon", label: "Gold Citrus", glyph: "🍋", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(217,249,157,0.5),rgba(132,204,22,0.45) 55%,rgba(26,46,5,0.9))", win: "#a3e635", weight: 26, p: { 3: 3, 4: 8, 5: 25 } },
     ];
     const SYM_MAP = Object.fromEntries(SLOT_SYMS.map((s) => [s.id, s]));
     const PAYLINES = [
@@ -2046,6 +2164,41 @@
       return { grid, lineWins, scatterCount, scatterPayout, totalPayout, multiplier };
     }
 
+    const SLOT_STOP_MS = (col) => 900 + col * 300;
+    const SLOT_COLOURS = ["#f43f5e", "#f97316", "#facc15", "#10b981", "#22d3ee", "#3b82f6", "#a855f7", "#ec4899"];
+
+    function slotCellHTML(symId, cls, winColour) {
+      const s = SYM_MAP[symId];
+      return `<div class="slot-cell ${cls || ""}" style="background:${s.bg};${winColour ? `--win:${winColour}` : ""}">
+        <span class="slot-glyph">${s.glyph}</span>
+        ${s.badge ? `<span class="slot-badge" style="background:${s.badgeBg};color:${s.badgeFg}">${s.badge}</span>` : ""}
+      </div>`;
+    }
+
+    function slotsCelebrate(res) {
+      const cab = document.getElementById("slot-cabinet");
+      if (!cab) return;
+      const fx = document.createElement("div");
+      fx.className = "slot-fx";
+      const big = res.multiplier >= 5;
+      const n = big ? 140 : 60;
+      let html = "";
+      for (let i = 0; i < n; i++) {
+        const c = SLOT_COLOURS[i % SLOT_COLOURS.length];
+        const x = 50 + (Math.random() - 0.5) * 20;
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 180 + Math.random() * (big ? 520 : 340);
+        const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * 0.7 + 220;
+        const t = 1.2 + Math.random() * 1.2;
+        const shape = i % 3 === 0 ? "border-radius:50%;width:10px;height:10px;" : i % 3 === 1 ? "width:6px;height:16px;" : "";
+        html += `<span class="confetti" style="left:${x}%;top:45%;background:${c};box-shadow:0 0 6px ${c};${shape}--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--rot:${(Math.random() * 900 - 450).toFixed(0)}deg;--t:${t.toFixed(2)}s;animation-delay:${(Math.random() * 0.25).toFixed(2)}s"></span>`;
+      }
+      html += `<div class="win-banner"><div class="wb-top">${big ? "★ BIG WIN ★" : "WIN"}</div><div class="wb-amt">+${fmt(res.totalPayout)} VC</div></div>`;
+      fx.innerHTML = html;
+      cab.appendChild(fx);
+      setTimeout(() => fx.remove(), 3200);
+    }
+
     function slotsSpin() {
       if (slotsState.spinning) return;
       slotsState.error = "";
@@ -2058,9 +2211,18 @@
       saveState();
 
       const res = evalSlots(w);
+      const prevGrid = slotsState.grid.map((c) => c.slice());
       slotsState.spinning = true;
       slotsState.lastSpin = null;
       slotsState.spinCols = [true, true, true, true, true];
+      slotsState.spinStart = performance.now();
+      slotsState.landedAt = [0, 0, 0, 0, 0];
+      // Each reel gets a strip: [2 fillers, final x3, random fillers..., previous x3].
+      // It slides down from the old symbols to the new ones.
+      slotsState.strips = res.grid.map((finalCol, col) => {
+        const fillers = Array.from({ length: 12 + col * 4 }, pickSlotSym);
+        return [pickSlotSym(), pickSlotSym(), ...finalCol, ...fillers, ...prevGrid[col]];
+      });
       playSound("spin");
       renderCurrentView();
 
@@ -2068,6 +2230,7 @@
         setTimeout(() => {
           slotsState.grid[col] = res.grid[col];
           slotsState.spinCols[col] = false;
+          slotsState.landedAt[col] = performance.now();
           playSound("click");
           if (col === 4) {
             slotsState.spinning = false;
@@ -2085,7 +2248,10 @@
               playSound(res.multiplier >= 5 ? "bigwin" : "win");
               if (res.multiplier >= 5) notify(`BIG WIN on Aurum Royale! +${fmt(res.totalPayout)} VC (${res.multiplier}x)!`, "emerald");
             }
-            if (currentView === "slots") renderCurrentView();
+            if (currentView === "slots") {
+              renderCurrentView();
+              if (res.totalPayout > 0) slotsCelebrate(res);
+            }
 
             if (slotsState.autoLeft > 0 && currentView === "slots") {
               setTimeout(() => {
@@ -2098,17 +2264,23 @@
           } else if (currentView === "slots") {
             renderCurrentView();
           }
-        }, 360 + col * 170);
+        }, SLOT_STOP_MS(col));
       }
     }
 
     function renderSlots() {
       const ss = slotsState;
-      const hi = new Set();
+      const now = performance.now();
+      const lineColour = (id) => ["#f43f5e", "#facc15", "#10b981", "#22d3ee", "#a855f7"][id - 1];
+      const hi = new Map();
+      const hitLines = new Set();
       if (!ss.spinning && ss.lastSpin) {
-        ss.lastSpin.lineWins.forEach((w) => w.positions.forEach(([c, r]) => hi.add(c + "-" + r)));
+        ss.lastSpin.lineWins.forEach((w) => {
+          hitLines.add(w.lineId);
+          w.positions.forEach(([c, r]) => hi.set(c + "-" + r, lineColour(w.lineId)));
+        });
         if (ss.lastSpin.scatterPayout > 0) {
-          for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) if (ss.grid[c][r] === "crown") hi.add(c + "-" + r);
+          for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) if (ss.grid[c][r] === "crown") hi.set(c + "-" + r, "#a855f7");
         }
       }
 
@@ -2146,11 +2318,14 @@
           </div>
         ` : ""}
 
-        <div class="slot-cabinet">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-radius:14px;border:1px solid rgba(245,158,11,0.25);background:#090b10;margin-bottom:18px">
-            <div class="font-display" style="font-size:13.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold-light)">♛ Aurum Royale • 5-Reel</div>
+        <div class="slot-cabinet ${ss.spinning ? "is-spinning" : ""}" id="slot-cabinet">
+          <div class="slot-bulbs">
+            ${Array.from({ length: 22 }, (_, i) => `<span class="slot-bulb" style="--c:${SLOT_COLOURS[i % SLOT_COLOURS.length]};animation-delay:${(i % 4) * -0.35}s"></span>`).join("")}
+          </div>
+          <div class="slot-marquee">
+            <div class="slot-title">♛ Aurum Royale</div>
             <div style="text-align:right">
-              <div style="font-size:10px;text-transform:uppercase;color:var(--dim)">Last Win</div>
+              <div style="font-size:10px;text-transform:uppercase;color:#c4b5fd;letter-spacing:0.1em">Last Win</div>
               <div class="font-mono" style="font-size:16px;font-weight:800;color:${ss.lastSpin && ss.lastSpin.totalPayout>0?'var(--emerald-light)':'var(--muted)'}">
                 ${fmt(ss.lastSpin ? ss.lastSpin.totalPayout : 0)} VC
                 ${ss.lastSpin && ss.lastSpin.multiplier > 0 ? `<span style="font-size:12px;color:var(--gold)">(${ss.lastSpin.multiplier.toFixed(2)}×)</span>` : ""}
@@ -2158,20 +2333,30 @@
             </div>
           </div>
 
-          <div class="slot-window">
-            ${ss.grid.map((col, ci) => `
-              <div class="slot-col">
-                ${col.map((symId, ri) => {
-                  const s = SYM_MAP[symId];
-                  const isWin = hi.has(ci + "-" + ri);
-                  const isSpin = ss.spinCols[ci];
-                  return `<div class="slot-cell ${isWin ? "win anim-gold-pulse" : ""} ${isSpin ? "anim-reel" : ""}" style="background:${s.bg}">
-                    ${s.glyph}
-                    ${s.badge && !isSpin ? `<span class="slot-badge" style="background:${s.badgeBg};color:${s.badgeFg}">${s.badge}</span>` : ""}
-                  </div>`;
-                }).join("")}
-              </div>
-            `).join("")}
+          <div class="slot-frame">
+            <div class="slot-lines">${[2, 4, 1, 5, 3].map(id => `<span class="slot-line-dot ${hitLines.has(id) ? "hit" : ""}" style="--c:${lineColour(id)}">${id}</span>`).join("")}</div>
+            <div class="slot-window">
+              ${ss.grid.map((col, ci) => {
+                const spinning = ss.spinCols[ci];
+                const justLanded = !spinning && ss.landedAt && now - ss.landedAt[ci] < 300;
+                const cells = col.map((symId, ri) => {
+                  const win = hi.get(ci + "-" + ri);
+                  return slotCellHTML(symId, (win ? "win " : "") + (justLanded ? "landed" : ""), win);
+                }).join("");
+                if (!spinning || !ss.strips) return `<div class="slot-col">${cells}</div>`;
+                const strip = ss.strips[ci];
+                const n = strip.length;
+                const elapsed = now - ss.spinStart;
+                return `<div class="slot-col spinning">${cells}
+                  <div class="reel-viewport">
+                    <div class="reel-strip" style="--from:${(-(n - 3) / n * 100).toFixed(4)}%;--to:${(-2 / n * 100).toFixed(4)}%;--dur:${SLOT_STOP_MS(ci)}ms;--delay:${-elapsed.toFixed(0)}ms">
+                      ${strip.map(id => `<div class="reel-item">${slotCellHTML(id)}</div>`).join("")}
+                    </div>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+            <div class="slot-lines">${[2, 4, 1, 5, 3].map(id => `<span class="slot-line-dot ${hitLines.has(id) ? "hit" : ""}" style="--c:${lineColour(id)}">${id}</span>`).join("")}</div>
           </div>
 
           <div style="min-height:36px;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px">
@@ -2195,7 +2380,7 @@
               ${ss.autoLeft > 0
                 ? `<button class="btn-subtle" style="border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.16);color:#fca5a5" onclick="slotsState.autoLeft=0;renderCurrentView()">■ Stop Auto (${ss.autoLeft})</button>`
                 : `<button class="btn-subtle" ${ss.spinning?"disabled":""} onclick="slotsState.autoLeft=4;slotsSpin()">▶ Auto 5×</button>`}
-              <button class="btn-gold" style="padding:14px 36px" ${ss.spinning?"disabled":""} onclick="slotsSpin()">
+              <button class="btn-spin" ${ss.spinning?"disabled":""} onclick="slotsSpin()">
                 ${ss.spinning ? "Spinning..." : "✦ Spin Reels"}
               </button>
             </div>
