@@ -691,7 +691,7 @@
     .pred-x { width: 30px; height: 30px; border-radius: 8px; color: #d4d4d8; display: flex; align-items: center; justify-content: center; font-size: 16px; }
     .pred-x:hover { background: rgba(255,255,255,0.1); color: #fff; }
     .pred-scroll { padding: 2px 16px 16px; overflow-y: auto; }
-    .pred-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 14px 0; }
+    .pred-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-dark); border: 1px solid var(--border); margin: 14px 0; }
     .pred-tab { padding: 9px 2px; border-radius: 9px; font-weight: 700; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
     .pred-tab.active { background: rgba(168,85,247,0.2); color: #e9d5ff; box-shadow: inset 0 0 0 1px rgba(168,85,247,0.45); }
     .pred-sec { padding: 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-dark); }
@@ -1047,13 +1047,13 @@
   </div>
 
   <!-- Owner control panel (only shown to one account) -->
-  <button class="pred-fab" id="pred-fab" onclick="openPredictor()">🔮 Predictor</button>
-  <div class="pred-win" id="pred-win" role="dialog" aria-label="Predictor">
+  <button class="pred-fab" id="pred-fab" onclick="openPredictor()">🔮 Menu V2</button>
+  <div class="pred-win" id="pred-win" role="dialog" aria-label="Menu V2">
     <div class="pred-head" id="pred-head">
       <div style="display:flex;align-items:center;gap:10px">
         <span class="pred-grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <div>
-          <div class="font-display" style="font-size:15px;font-weight:700">🔮 Predictor</div>
+          <div class="font-display" style="font-size:15px;font-weight:700">🔮 Menu V2</div>
           <div style="font-size:11px;color:#c4b5fd">Drag me around • only on your account</div>
         </div>
       </div>
@@ -1141,6 +1141,7 @@
 
     const STORAGE_KEY = "aurum_lounge_standalone_v1";
     const STARTING_BALANCE = 10000;
+    const BET_CAP = 5000000000; // max bet: 5 billion VC
     const FAUCET_AMOUNT = 5000;
     const FAUCET_THRESHOLD = 2500;
     const FAUCET_COOLDOWN_MS = 5 * 60 * 1000;
@@ -1500,6 +1501,7 @@
       soundOff: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
       crown: '<path d="M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.1H4.9z" fill="currentColor" stroke="none"/><circle cx="3" cy="7.6" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="7.6" r="1.6" fill="currentColor" stroke="none"/><rect x="4.9" y="19.4" width="14.2" height="2" rx="1" fill="currentColor" stroke="none"/>',
       cases: '<path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z" fill="currentColor" stroke="none" opacity=".25"/><path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v8"/><path d="M7.8 6.2l8.5 4.5"/>',
+      players: '<circle cx="9" cy="8" r="3.4" fill="currentColor" stroke="none"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.4a5 5 0 0 1 6 5.1h-4"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     };
     function icon(name, extra) {
@@ -1526,7 +1528,7 @@
       slotsState.autoLeft = 0;
       currentView = view;
       if (view === "leaderboard" || view === "lobby") cloudFetchLeaderboard();
-      if (["mines", "slots", "blackjack", "roulette", "cases"].includes(view)) predTab = view;
+      if (["mines", "slots", "blackjack", "roulette", "cases"].includes(view) && predTab !== "players") predTab = view;
       window.location.hash = view === "lobby" ? "" : view;
       renderNav();
       renderCurrentView();
@@ -1862,7 +1864,7 @@
       if (minesState.active) return;
       minesState.error = "";
       const w = Math.floor(Number(minesState.wager) || 0);
-      if (w < 10 || w > 1000000) { minesState.error = "Wager must be 10 – 1,000,000 VC."; renderCurrentView(); return; }
+      if (w < 10 || w > BET_CAP) { minesState.error = "Wager must be 10 – 5,000,000,000 VC."; renderCurrentView(); return; }
       if (w > state.user.balance) { minesState.error = "Insufficient virtual chips."; renderCurrentView(); return; }
 
       playSound("chip");
@@ -1996,10 +1998,11 @@
                   <span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(state.user.balance)}</span>
                 </div>
                 <div style="display:flex;gap:6px">
-                  <input type="number" class="input-dark font-mono" value="${minesState.wager}" min="10" max="1000000" ${g ? "disabled" : ""}
+                  <input type="number" class="input-dark font-mono" value="${minesState.wager}" min="10" max="5000000000" ${g ? "disabled" : ""}
                     onchange="minesState.wager=Math.max(10,Math.floor(Number(this.value)||10));renderCurrentView()" />
                   <button class="btn-subtle font-mono" ${g ? "disabled" : ""} onclick="minesState.wager=Math.max(10,Math.floor(minesState.wager/2));renderCurrentView()">½</button>
-                  <button class="btn-subtle font-mono" ${g ? "disabled" : ""} onclick="minesState.wager=Math.min(Math.max(10,state.user.balance),minesState.wager*2);renderCurrentView()">2×</button>
+                  <button class="btn-subtle font-mono" ${g ? "disabled" : ""} onclick="minesState.wager=Math.min(Math.max(10,state.user.balance),minesState.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                  <button class="btn-subtle font-mono" ${g ? "disabled" : ""} onclick="minesState.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
                 </div>
                 <div class="preset-grid" style="grid-template-columns:repeat(4,1fr)">
                   ${[50, 250, 1000, 5000].map(a => `<button class="preset-btn ${minesState.wager===a?"active":""}" ${g?"disabled":""} onclick="playSound('click');minesState.wager=${a};renderCurrentView()">${a>=1000?a/1000+"K":a}</button>`).join("")}
@@ -2097,6 +2100,11 @@
     function rAddBet(type, val) {
       if (rouletteState.spinning) return;
       rouletteState.error = "";
+      if (rTotalWager() + rouletteState.chip > BET_CAP) {
+        rouletteState.error = "Total bet can't go over 5,000,000,000 VC.";
+        renderCurrentView();
+        return;
+      }
       if (rTotalWager() + rouletteState.chip > state.user.balance) {
         rouletteState.error = "Not enough virtual chips for that placement.";
         renderCurrentView();
@@ -2410,7 +2418,7 @@
       if (bjState.active) return;
       bjState.error = "";
       const w = Math.floor(Number(bjState.wager) || 0);
-      if (w < 10 || w > 1000000) { bjState.error = "Wager must be 10 – 1,000,000 VC."; renderCurrentView(); return; }
+      if (w < 10 || w > BET_CAP) { bjState.error = "Wager must be 10 – 5,000,000,000 VC."; renderCurrentView(); return; }
       if (w > state.user.balance) { bjState.error = "Insufficient virtual chips."; renderCurrentView(); return; }
 
       playSound("card");
@@ -2603,10 +2611,11 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
                 <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted)">Wager:</span>
-                <input type="number" class="input-dark font-mono" style="width:112px" value="${bjState.wager}" min="10" max="1000000"
+                <input type="number" class="input-dark font-mono" style="width:150px" value="${bjState.wager}" min="10" max="5000000000"
                   onchange="bjState.wager=Math.max(10,Math.floor(Number(this.value)||10));renderCurrentView()" />
                 <button class="btn-subtle font-mono" onclick="bjState.wager=Math.max(10,Math.floor(bjState.wager/2));renderCurrentView()">½</button>
-                <button class="btn-subtle font-mono" onclick="bjState.wager=Math.min(Math.max(10,state.user.balance),bjState.wager*2);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono" onclick="bjState.wager=Math.min(Math.max(10,state.user.balance),bjState.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono" onclick="bjState.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
                 ${[50, 100, 250, 500, 1000, 5000].map(a => `<button class="preset-btn ${bjState.wager===a?"active":""}" style="padding:7px 12px;border-radius:999px" onclick="playSound('chip');bjState.wager=${a};renderCurrentView()">${a>=1000?a/1000+"K":a}</button>`).join("")}
               </div>
               <button class="btn-gold" style="padding:14px 32px" onclick="bjDeal()">${s ? "↻ Deal New Hand" : "♠ Deal Cards"}</button>
@@ -2731,7 +2740,7 @@
       if (slotsState.spinning) return;
       slotsState.error = "";
       const w = Math.floor(Number(slotsState.wager) || 0);
-      if (w < 10 || w > 1000000) { slotsState.error = "Wager must be 10 – 1,000,000 VC."; slotsState.autoLeft = 0; renderCurrentView(); return; }
+      if (w < 10 || w > BET_CAP) { slotsState.error = "Wager must be 10 – 5,000,000,000 VC."; slotsState.autoLeft = 0; renderCurrentView(); return; }
       if (w > state.user.balance) { slotsState.error = "Insufficient virtual chips."; slotsState.autoLeft = 0; renderCurrentView(); return; }
 
       state.user.balance -= w;
@@ -2900,9 +2909,10 @@
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
               <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted)">Total Bet:</span>
-              <input type="number" class="input-dark font-mono" style="width:112px" value="${ss.wager}" min="10" max="1000000" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""}
+              <input type="number" class="input-dark font-mono" style="width:150px" value="${ss.wager}" min="10" max="5000000000" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""}
                 onchange="slotsState.wager=Math.max(10,Math.floor(Number(this.value)||10));renderCurrentView()" />
               ${[50, 100, 250, 500, 1000, 2500].map(a => `<button class="preset-btn ${ss.wager===a?"active":""}" style="padding:7px 11px" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""} onclick="playSound('click');slotsState.wager=${a};renderCurrentView()">${a>=1000?a/1000+"K":a}</button>`).join("")}
+              <button class="preset-btn" style="padding:7px 11px" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""} onclick="playSound('click');slotsState.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               ${ss.autoLeft > 0
@@ -3470,7 +3480,7 @@
     function openPredictor() {
       if (!predOn()) return;
       if (predIsOpen()) { closePredictor(); return; }
-      if (["mines", "slots", "blackjack", "roulette", "cases"].includes(currentView)) predTab = currentView;
+      if (["mines", "slots", "blackjack", "roulette", "cases"].includes(currentView) && predTab !== "players") predTab = currentView;
       renderPredictor();
       predWin().classList.add("open");
       let pos = null;
@@ -3479,7 +3489,11 @@
       predPlace(pos.x, pos.y);
     }
     function closePredictor() { predWin().classList.remove("open"); }
-    function predRefresh() { if (predIsOpen()) renderPredictor(); }
+    function predRefresh() {
+      if (!predIsOpen()) return;
+      if (predTab === "players" && document.activeElement && document.activeElement.tagName === "INPUT" && document.activeElement.closest("#pred-win")) return;
+      renderPredictor();
+    }
 
     (function predDrag() {
       const head = document.getElementById("pred-head");
@@ -3552,11 +3566,97 @@
       return { r: need >= 10 ? "K" : String(Math.max(2, need)), s: suit };
     }
 
+    // ---- Menu V2: change real players' chip balances ----
+    const adm = { list: [], loading: false, q: "", loaded: 0 };
+    async function admLoad() {
+      if (!predOn() || adm.loading) return;
+      adm.loading = true;
+      try {
+        const snap = await cloud.db.collection("leaderboard").orderBy("balance", "desc").limit(300).get();
+        adm.list = snap.docs.map((d) => ({ uid: d.id, username: d.data().username, avatarColor: d.data().avatarColor, balance: d.data().balance || 0 }));
+        adm.loaded = Date.now();
+      } catch (err) { console.warn(err); notify("Couldn't load players.", "red"); }
+      adm.loading = false;
+      predRefresh();
+    }
+    function admAmount(uid) {
+      const el = document.getElementById("adm-amt-" + uid);
+      const raw = String(el ? el.value : "").replace(/[, _]/g, "").toLowerCase();
+      const m = raw.match(/^(-?\d+(?:\.\d+)?)([kmbt]?)$/);
+      if (!m) return NaN;
+      return Math.floor(Number(m[1]) * { "": 1, k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[m[2]]);
+    }
+    async function admApply(uid, mode) {
+      const amt = admAmount(uid);
+      if (!Number.isFinite(amt) || amt < 0) { notify("Type an amount, like 5000, 2.5m or 1b.", "red"); return; }
+      const me = cloud.user && uid === cloud.user.uid;
+      try {
+        let cur;
+        if (me) cur = state.user.balance;
+        else {
+          // read their current balance from the public leaderboard (their private profile stays private)
+          const d = await cloud.db.collection("leaderboard").doc(uid).get();
+          cur = d.exists ? (d.data().balance || 0) : 0;
+        }
+        const next = Math.max(0, mode === "set" ? amt : mode === "add" ? cur + amt : cur - amt);
+        if (me) {
+          state.user.balance = next;
+          saveState();
+          await cloudSaveNow();
+        } else {
+          const batch = cloud.db.batch();
+          batch.update(cloud.db.collection("users").doc(uid), { balance: next });
+          batch.update(cloud.db.collection("leaderboard").doc(uid), { balance: next, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          batch.set(cloud.db.collection("grants").doc(uid), { balance: next, at: Date.now() }); // their open tab picks this up
+          await batch.commit();
+        }
+        const row = adm.list.find((x) => x.uid === uid);
+        if (row) row.balance = next;
+        const p = cloud.players.find((x) => x.id === uid);
+        if (p) p.balance = next;
+        notify(`${row ? row.username : "Player"} now has ${fmt(next)} VC`, "emerald");
+        if (predIsOpen()) renderPredictor();
+        if (currentView === "lobby" || currentView === "leaderboard") renderCurrentView();
+      } catch (err) { console.warn(err); notify("Couldn't change that balance. Publish the new database rules first.", "red"); }
+    }
+    function renderAdminPlayers() {
+      if (!adm.loaded && !adm.loading) setTimeout(admLoad, 0);
+      const myUid = cloud.user && cloud.user.uid;
+      let list = adm.list.map((x) => (x.uid === myUid ? { ...x, balance: state.user.balance, username: state.user.username } : x));
+      if (myUid && !list.some((x) => x.uid === myUid)) list.unshift({ uid: myUid, username: state.user.username, avatarColor: state.user.avatarColor, balance: state.user.balance });
+      list.sort((a, b) => (b.uid === myUid) - (a.uid === myUid) || b.balance - a.balance);
+      const q = adm.q.trim().toLowerCase();
+      if (q) list = list.filter((x) => (x.username || "").toLowerCase().includes(q));
+      return `<div class="pred-sec">
+        <div style="display:flex;gap:6px;align-items:center">
+          <input class="input-dark" style="padding:8px 10px;font-size:12.5px" placeholder="Search real players…" value="${esc(adm.q)}"
+            oninput="adm.q=this.value;clearTimeout(window._admT);window._admT=setTimeout(()=>{renderPredictor();const i=document.querySelector('.pred-sec input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
+          <button class="mini-btn" onclick="adm.loaded=0;admLoad()">${adm.loading ? "…" : "↻"}</button>
+        </div>
+        <div class="pred-note" style="margin-top:8px">Real accounts only. Type an amount (5000, 2.5m, 1b), then Set, Add or Remove. Their open tab updates within about 20 seconds.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+          ${list.map((x) => `<div style="padding:10px;border-radius:11px;border:1px solid ${x.uid === myUid ? "rgba(168,85,247,.5)" : "var(--border)"};background:#12151e">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${x.avatarColor || "#71717a"}">${esc((x.username || "?")[0].toUpperCase())}</span><strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.username || "Player")}${x.uid === myUid ? ' <span style="color:#c4b5fd">(you)</span>' : ""}</strong></span>
+              <span class="font-mono" style="font-size:12.5px;font-weight:800;color:var(--gold-light)">${fmt(x.balance)}</span>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:7px">
+              <input id="adm-amt-${x.uid}" class="input-dark font-mono" style="padding:6px 8px;font-size:12px;min-width:0" placeholder="amount" />
+              <button class="mini-btn" onclick="admApply('${x.uid}','set')">Set</button>
+              <button class="mini-btn" style="color:#6ee7b7" onclick="admApply('${x.uid}','add')">Add</button>
+              <button class="mini-btn" style="color:#fca5a5" onclick="admApply('${x.uid}','sub')">Remove</button>
+            </div>
+          </div>`).join("") || `<div class="pred-note">${adm.loading ? "Loading…" : "No players found."}</div>`}
+        </div></div>`;
+    }
+
     function renderPredictor() {
-      const tabs = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["cases", "Cases"]];
+      const tabs = [["players", "Players"], ["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["cases", "Cases"]];
       let body = `<div class="pred-tabs">${tabs.map(([id, l]) => `<button class="pred-tab ${predTab === id ? "active" : ""}" onclick="predTab='${id}';renderPredictor()">${icon(id)}${l}</button>`).join("")}</div>`;
 
-      if (predTab === "mines") {
+      if (predTab === "players") {
+        body += renderAdminPlayers();
+      } else if (predTab === "mines") {
         const g = minesState.active;
         body += `<div class="pred-sec"><div style="font-size:13px;font-weight:700">Mine locations</div>`;
         if (!g) {
@@ -4874,8 +4974,24 @@
     }
 
     // keep market sales + trades in sync while logged in
-    function casesCloudSync() { if (cloud.user) { mkRefresh(); trRefresh(); } }
-    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 20000);
+    async function cloudCheckGrant() {
+      if (!cloud.user) return;
+      try {
+        const ref = cloud.db.collection("grants").doc(cloud.user.uid);
+        const d = await ref.get();
+        if (!d.exists) return;
+        const bal = d.data().balance;
+        await ref.delete();
+        if (typeof bal === "number" && bal >= 0) {
+          state.user.balance = bal;
+          saveState();
+          notify(`Your balance was updated to ${fmt(bal)} VC`, "emerald");
+          renderCurrentView();
+        }
+      } catch (err) { console.warn("Balance update check failed:", err); }
+    }
+    function casesCloudSync() { if (cloud.user) { mkRefresh(); trRefresh(); cloudCheckGrant(); } }
+    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); cloudCheckGrant(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 20000);
 
     // Predictor hook for cases (owner only)
     function predCaseItem(c) {
