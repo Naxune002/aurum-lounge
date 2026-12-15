@@ -1242,6 +1242,46 @@
       .evb-item { font-size: 11.5px; }
       .m2-items { grid-template-columns: repeat(3, 1fr); }
     }
+    /* ===================== Crash ===================== */
+    .cr-board { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: radial-gradient(ellipse at 70% 10%, rgba(168,85,247,0.12), transparent 60%), #141720; }
+    .cr-hist { display: flex; gap: 6px; padding: 12px 14px 0; overflow: hidden; justify-content: flex-end; flex-wrap: nowrap; }
+    .cr-hist span { flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; background: #252a36; color: #a1a1aa; }
+    .cr-hist span.hi { background: #22c55e; color: #052e16; }
+    .cr-hist span.mid { background: rgba(34,197,94,0.22); color: #86efac; }
+    .cr-hist span.new { animation: popIn 0.3s ease-out; }
+    .cr-stage { position: relative; height: 400px; }
+    .cr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .cr-big {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; text-align: center;
+      font-family: var(--font-display); font-weight: 900; font-size: 76px; letter-spacing: -0.02em; color: #fff; line-height: 1;
+      text-shadow: 0 2px 0 #d8b4fe, 0 4px 0 #a855f7, 0 6px 0 #7c3aed, 0 10px 24px rgba(124,58,237,0.6);
+      font-variant-numeric: tabular-nums;
+    }
+    .cr-big.crashed { color: #fecaca; text-shadow: 0 2px 0 #f87171, 0 4px 0 #dc2626, 0 6px 0 #991b1b, 0 10px 24px rgba(220,38,38,0.6); }
+    .cr-big.wait { font-size: 30px; color: #e4e4e7; text-shadow: 0 4px 18px rgba(0,0,0,0.6); }
+    .cr-sub { font-family: var(--font-sans); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; margin-top: 10px; text-shadow: none; color: #a1a1aa; }
+    .cr-big.crashed .cr-sub { color: #fca5a5; }
+    .cr-bar { width: 220px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); margin: 14px auto 0; overflow: hidden; }
+    .cr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #a855f7, #f59e0b); border-radius: inherit; }
+    .cr-cashed { position: absolute; z-index: 3; right: 18px; top: 16px; padding: 9px 14px; border-radius: 12px; background: rgba(16,185,129,0.92); color: #fff; font-weight: 800; font-size: 13.5px; animation: popIn 0.3s ease-out; }
+    .cr-net { position: absolute; left: 16px; top: 16px; z-index: 2; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .cr-net i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .cr-players { margin-top: 12px; }
+    .cr-players .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 10px; font-size: 12.5px; }
+    .cr-players .row:nth-child(odd) { background: rgba(255,255,255,0.025); }
+    .cr-players .row.won { color: #86efac; }
+    .cr-players .row.lost { color: #a1a1aa; opacity: 0.7; }
+    .cr-players .row.me { box-shadow: inset 0 0 0 1px rgba(245,158,11,0.45); }
+    .cr-auto { display: flex; gap: 0; }
+    .cr-auto .input-dark { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .cr-auto button { width: 42px; border: 1px solid var(--border-strong); background: #1a1e29; color: #e4e4e7; font-weight: 800; }
+    .cr-auto button:last-child { border-top-right-radius: 11px; border-bottom-right-radius: 11px; }
+    @media (max-width: 640px) {
+      .cr-stage { height: 280px; }
+      .cr-net { display: none; }
+      .cr-big { font-size: 52px; }
+      .cr-big.wait { font-size: 22px; }
+    }
   </style>
 </head>
 <body>
@@ -1827,6 +1867,7 @@
       players: '<circle cx="9" cy="8" r="3.4" fill="currentColor" stroke="none"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.4a5 5 0 0 1 6 5.1h-4"/>',
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
+      crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     };
     function icon(name, extra) {
@@ -1842,6 +1883,7 @@
       { id: "slots", label: "Slots", icon: "✦" },
       { id: "chicken", label: "Chicken", icon: "🐔" },
       { id: "rps", label: "RPS", icon: "✊" },
+      { id: "crash", label: "Crash", icon: "📈" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
@@ -1862,8 +1904,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
@@ -2115,7 +2157,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all six games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all seven games</p>
         </div>
 
         <section class="games-grid">
@@ -3174,6 +3216,18 @@
             <text x="140" y="70" font-size="40" text-anchor="middle" transform="translate(280 0) scale(-1 1)">✌️</text>
             <text x="95" y="62" font-size="16" font-weight="800" fill="#f59e0b" text-anchor="middle" font-family="sans-serif">VS</text>
           </svg>`
+        },
+        {
+          id: "crash", title: "Crash", badge: "📈 New • Up to 1,000,000×",
+          desc: "Watch the multiplier climb and cash out before it crashes. New round every few seconds with live players.",
+          artBg: "radial-gradient(circle at 70% 25%, rgba(168,85,247,0.35), #13111c 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <defs><linearGradient id="crl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset="1" stop-color="#a855f7" stop-opacity=".45"/></linearGradient></defs>
+            <path d="M14 108 C 80 104, 130 84, 172 18 L172 108 Z" fill="url(#crl)"/>
+            <path d="M14 108 C 80 104, 130 84, 172 18" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="172" cy="18" r="7" fill="#fff"/>
+            <text x="84" y="62" font-size="30" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">8.42×</text>
+          </svg>`
         }, SLOT_STOP_MS(col));
       }
     }
@@ -3456,6 +3510,7 @@
       else if (currentView === "cases") root.innerHTML = renderCases();
       else if (currentView === "chicken") root.innerHTML = renderChicken();
       else if (currentView === "rps") root.innerHTML = renderRps();
+      else if (currentView === "crash") root.innerHTML = renderCrash();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -3817,7 +3872,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off" };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0 };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -5645,7 +5700,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "games", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"]];
 
     function renderPredictor() {
       const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
@@ -5701,6 +5756,8 @@
         const a = ckState.active;
         h += `<div class="m2-h">Chicken Cross</div><div class="m2-card">${m2Switch("Never get hit", "Cars can't hit your chicken. Applies to new rounds and the one you're in.", pred.ckSafe, "pred.ckSafe=this.checked;predSave();renderPredictor()")}</div>
           <div class="m2-card"><div style="font-size:12.5px;font-weight:700">This round</div><div class="pred-note" style="margin-top:4px">${a ? (pred.ckSafe || a.deathLane === Infinity ? "🟢 No car will hit you — cross every lane." : `🚗 A car hits at <strong style="color:#fca5a5">lane ${a.deathLane}</strong>. Safe to cash out at lane ${a.deathLane - 1} (${ckMult(a.diff, a.deathLane - 1).toFixed(2)}×).`) : "Start a round to see where the car is."}</div></div>`;
+      } else if (g === "crash") {
+        h += m2Crash();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -6146,6 +6203,346 @@
       if (typeof ref.onSnapshot === "function") cloud.grantsUnsub = ref.onSnapshot(handle, (err) => console.warn("Grants listener:", err));
     }
     function grantsStop() { if (cloud.grantsUnsub) { try { cloud.grantsUnsub(); } catch (_) {} cloud.grantsUnsub = null; } }
+
+    // =========================================================================
+    // 13. CRASH — the multiplier climbs until it crashes. Cash out before it does.
+    //     Rounds run back to back: 5s to place bets, then the climb, then a short pause.
+    // =========================================================================
+    const CR_WAIT = 5000, CR_AFTER = 3000, CR_K = Math.LN2 / 7000; // 2× at 7s, 10× at ~23s, 100× at ~46s
+    const crMultAt = (ms) => Math.exp(CR_K * ms);
+    const crTimeFor = (m) => Math.log(Math.max(1, m)) / CR_K;
+    function crGenPoint() {
+      const r = Math.random();
+      if (r < 0.01) return 1; // 1% instant crash
+      return Math.min(1000000, Math.max(1, Math.floor((0.99 / (1 - r)) * 100) / 100));
+    }
+    const cr = { phase: "waiting", phaseStart: Date.now(), runStart: 0, point: crGenPoint(), mult: 1, hist: [], bet: null, queued: null, bots: [], crashedT: 0 };
+    const crUI = { wager: 100, auto: 2, autoOn: true, drawing: false };
+    for (let i = 0; i < 12; i++) cr.hist.push(crGenPoint());
+
+    function crNewBots() {
+      const n = 5 + secureRandomInt(6);
+      const pool = [...SEED_RIVALS].sort(() => Math.random() - 0.5).slice(0, n);
+      cr.bots = pool.map((b) => {
+        const st = bots.stats[b.id];
+        const amount = Math.max(10, botWager(st ? st.balance : 50000));
+        const target = Math.min(50, Math.round((1.08 + -Math.log(Math.random()) * 1.6) * 100) / 100);
+        return { id: b.id, name: b.username, color: b.avatarColor, amount, target, cashedAt: null };
+      });
+    }
+    crNewBots();
+
+    function crPlace() {
+      if (cr.bet && !cr.bet.cashedAt && cr.phase === "waiting") { // cancel
+        state.user.balance += cr.bet.amount; state.user.totalWagered -= cr.bet.amount; cr.bet = null; saveState(); crUpdate(); return;
+      }
+      if (cr.queued) { state.user.balance += cr.queued.amount; state.user.totalWagered -= cr.queued.amount; cr.queued = null; saveState(); crUpdate(); return; }
+      const w = Math.floor(crUI.wager);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
+      const auto = crUI.autoOn && crUI.auto >= 1.01 ? Math.round(crUI.auto * 100) / 100 : null;
+      state.user.balance -= w;
+      state.user.totalWagered += w;
+      const b = { amount: w, auto, cashedAt: null, payout: 0 };
+      if (cr.phase === "waiting") cr.bet = b; else cr.queued = b;
+      saveState();
+      playSound("chip");
+      crUpdate();
+    }
+
+    function crCashout(atMult) {
+      const b = cr.bet;
+      if (!b || b.cashedAt || cr.phase !== "running") return;
+      const m = Math.floor((atMult || cr.mult) * 100) / 100;
+      b.cashedAt = m;
+      b.payout = Math.floor(b.amount * m);
+      state.user.balance += b.payout;
+      state.user.totalWon += b.payout;
+      logRound("crash", b.amount, b.payout, m, `Cashed out at ${m.toFixed(2)}×`);
+      playSound(m >= 10 ? "bigwin" : "win");
+      crUpdate();
+    }
+
+    function crCrashNow() { if (cr.phase === "running") cr.point = Math.max(1, Math.floor(cr.mult * 100) / 100); }
+
+    function crTick() {
+      const now = Date.now();
+      if (cr.phase === "waiting") {
+        if (now - cr.phaseStart >= CR_WAIT) {
+          if (predOn() && pred.crashMode && pred.crashMode !== "off" && pred.crashAt >= 1) {
+            cr.point = Math.round(pred.crashAt * 100) / 100;
+            if (pred.crashMode === "next") { pred.crashMode = "off"; predSave(); }
+          }
+          cr.phase = "running"; cr.runStart = now; cr.mult = 1;
+          if (currentView === "crash") playSound("spin");
+          crUpdate();
+        }
+      } else if (cr.phase === "running") {
+        const m = crMultAt(now - cr.runStart);
+        if (m >= cr.point) {
+          cr.mult = cr.point;
+          cr.crashedT = crTimeFor(cr.point);
+          cr.phase = "crashed"; cr.phaseStart = now;
+          cr.hist.unshift(cr.point); if (cr.hist.length > 30) cr.hist.length = 30;
+          if (cr.bet && !cr.bet.cashedAt) { logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`); if (currentView === "crash") playSound("mine"); }
+          crSettleBots();
+          crUpdate();
+          return;
+        }
+        cr.mult = m;
+        if (cr.bet && !cr.bet.cashedAt && cr.bet.auto && m >= cr.bet.auto) crCashout(cr.bet.auto);
+        let changed = false;
+        cr.bots.forEach((b) => { if (!b.cashedAt && m >= b.target) { b.cashedAt = b.target; changed = true; } });
+        if (changed) crUpdatePlayers();
+      } else if (now - cr.phaseStart >= CR_AFTER) {
+        cr.phase = "waiting"; cr.phaseStart = now; cr.point = crGenPoint(); cr.mult = 1;
+        cr.bet = cr.queued; cr.queued = null;
+        crNewBots();
+        crUpdate();
+      }
+    }
+    setInterval(crTick, 40);
+
+    function crSettleBots() {
+      let shown = false;
+      cr.bots.forEach((b) => {
+        const st = bots.stats[b.id];
+        if (!st) return;
+        const payout = b.cashedAt ? Math.floor(b.amount * b.cashedAt) : 0;
+        st.balance += payout - b.amount; st.totalWagered += b.amount; st.totalWon += payout; st.gamesPlayed += 1;
+        if (payout > st.biggestWin) st.biggestWin = payout;
+        if (!shown && Math.random() < 0.5) {
+          shown = true;
+          bots.rounds.unshift({ id: Date.now() + Math.random(), userId: b.id, username: b.name, avatarColor: b.color, game: "crash", wager: b.amount, payout, netProfit: payout - b.amount, multiplier: b.cashedAt || 0, summary: b.cashedAt ? `Cashed out at ${b.cashedAt.toFixed(2)}×` : `Crashed at ${cr.point.toFixed(2)}×`, ts: Date.now(), bot: true });
+          if (bots.rounds.length > 120) bots.rounds.length = 120;
+        }
+      });
+      botsSave();
+    }
+
+    // ---- partial updates so typing in the bet box isn't interrupted ----
+    function crUpdate() {
+      if (currentView !== "crash") return;
+      const a = document.getElementById("cr-actions"); if (a) a.innerHTML = crActionsHtml();
+      const h = document.getElementById("cr-hist"); if (h) h.innerHTML = crHistHtml();
+      crUpdatePlayers();
+      updateHeaderUI();
+      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash") renderPredictor();
+    }
+    function crUpdatePlayers() { const p = document.getElementById("cr-players"); if (p && currentView === "crash") p.innerHTML = crPlayersHtml(); }
+
+    function crHistHtml() {
+      return cr.hist.slice(0, 12).map((x, k) => `<span class="${x >= 10 ? "hi" : x >= 2 ? "mid" : ""} ${k === 0 && cr.phase !== "running" ? "new" : ""}">${x.toFixed(2)}×</span>`).join("");
+    }
+    function crActionsHtml() {
+      const b = cr.bet, q = cr.queued;
+      if (b && cr.phase === "running" && !b.cashedAt) return `<button class="btn-emerald" id="cr-main" style="width:100%;padding:16px;font-size:15px" onclick="crCashout()">Cash out ${fmt(Math.floor(b.amount * cr.mult))} VC</button>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;text-align:center">${b.auto ? `Auto cash out at ${b.auto.toFixed(2)}×` : "No auto cash out"} • Space to cash out</div>`;
+      if (b && cr.phase === "waiting") return `<button class="btn-subtle" style="width:100%;padding:15px" onclick="crPlace()">Cancel bet (${fmt(b.amount)} VC)</button>
+        <div style="font-size:11.5px;color:var(--emerald-light);margin-top:6px;text-align:center">You're in! ${b.auto ? `Auto cash out at ${b.auto.toFixed(2)}×` : ""}</div>`;
+      if (q) return `<button class="btn-subtle" style="width:100%;padding:15px" onclick="crPlace()">Cancel next-round bet (${fmt(q.amount)} VC)</button>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;text-align:center">Your bet joins the next round</div>`;
+      const label = cr.phase === "waiting" ? `Bet ${fmt(crUI.wager)} VC` : "Bet on next round";
+      return `<button class="btn-gold" id="cr-main" style="width:100%;padding:16px;font-size:15px" onclick="crPlace()">${label}</button>
+        ${b && b.cashedAt ? `<div style="font-size:11.5px;color:var(--emerald-light);margin-top:6px;text-align:center">Cashed out at ${b.cashedAt.toFixed(2)}× • +${fmt(b.payout)} VC</div>` : ""}`;
+    }
+    function crPlayersHtml() {
+      const rows = [];
+      const mine = cr.bet || cr.queued;
+      if (cr.bet) rows.push({ name: state.user.username + " (you)", color: state.user.avatarColor, amount: cr.bet.amount, cashedAt: cr.bet.cashedAt, me: true });
+      cr.bots.forEach((b) => rows.push(b));
+      const total = rows.reduce((s, r) => s + r.amount, 0);
+      return `<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 10px 6px"><span>${rows.length} players • ${fmt(total)} VC bet</span><span>Cash out</span></div>
+        ${rows.map((r) => {
+          const lost = cr.phase === "crashed" && !r.cashedAt;
+          return `<div class="row ${r.cashedAt ? "won" : lost ? "lost" : ""} ${r.me ? "me" : ""}">
+            <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:20px;height:20px;font-size:9px;background:${r.color}">${esc((r.name || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span></span>
+            <span class="font-mono">${fmt(r.amount)}</span>
+            <span class="font-mono" style="min-width:74px;text-align:right">${r.cashedAt ? `${r.cashedAt.toFixed(2)}× +${fmtShort(Math.floor(r.amount * r.cashedAt))}` : lost ? "—" : cr.phase === "running" ? "…" : ""}</span>
+          </div>`;
+        }).join("")}${mine === cr.queued && cr.queued ? "" : ""}`;
+    }
+    function fmtShort(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : fmt(n); }
+
+    // ---- the chart ----
+    function crDraw() {
+      if (currentView !== "crash") { crUI.drawing = false; return; }
+      requestAnimationFrame(crDraw);
+      const cv = document.getElementById("cr-canvas");
+      const big = document.getElementById("cr-big");
+      if (!cv || !big) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const padL = 46, padB = 28, padT = 20, padR = 26;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const now = Date.now();
+      const t = cr.phase === "running" ? now - cr.runStart : cr.phase === "crashed" ? cr.crashedT : 0;
+      const m = cr.phase === "running" ? crMultAt(t) : cr.phase === "crashed" ? cr.point : 1;
+      const tmax = Math.max(8000, t * 1.12);
+      const ymax = Math.max(2, 1 + (m - 1) * 1.18);
+      const X = (ms) => padL + (ms / tmax) * pw;
+      const Y = (v) => padT + ph - ((v - 1) / (ymax - 1)) * ph;
+      // grid + labels
+      ctx.font = "600 11px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = "rgba(161,161,170,0.8)"; ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 1;
+      const ySteps = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 50000, 100000];
+      const yStep = ySteps.find((s) => (ymax - 1) / s <= 5) || 100000;
+      for (let v = 1; v <= ymax + 1e-9; v += yStep) {
+        const y = Y(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.textAlign = "right"; ctx.fillText((v >= 100 ? Math.round(v) : v.toFixed(1)) + "×", padL - 8, y + 4);
+      }
+      const tStep = [2000, 5000, 10000, 20000, 30000, 60000, 120000].find((s) => tmax / s <= 6) || 120000;
+      ctx.textAlign = "center";
+      for (let s = 0; s <= tmax; s += tStep) ctx.fillText(Math.round(s / 1000) + "s", X(s), H - 9);
+      // curve
+      if (cr.phase !== "waiting") {
+        const crashed = cr.phase === "crashed";
+        const pts = [];
+        const N = 90;
+        for (let i = 0; i <= N; i++) { const ms = (t * i) / N; pts.push([X(ms), Y(crMultAt(ms))]); }
+        const grad = ctx.createLinearGradient(0, padT + ph, 0, padT);
+        grad.addColorStop(0, crashed ? "rgba(239,68,68,0)" : "rgba(168,85,247,0.02)");
+        grad.addColorStop(1, crashed ? "rgba(239,68,68,0.38)" : "rgba(168,85,247,0.45)");
+        ctx.beginPath(); ctx.moveTo(pts[0][0], padT + ph);
+        pts.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(pts[pts.length - 1][0], padT + ph); ctx.closePath();
+        ctx.fillStyle = grad; ctx.fill();
+        ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        const lg = ctx.createLinearGradient(padL, 0, W - padR, 0);
+        lg.addColorStop(0, crashed ? "#f87171" : "#a855f7"); lg.addColorStop(1, crashed ? "#ef4444" : "#e9d5ff");
+        ctx.strokeStyle = lg; ctx.shadowColor = crashed ? "rgba(239,68,68,0.6)" : "rgba(168,85,247,0.7)"; ctx.shadowBlur = 14;
+        ctx.stroke(); ctx.shadowBlur = 0;
+        const [ex, ey] = pts[pts.length - 1];
+        if (crashed) {
+          ctx.font = "28px sans-serif"; ctx.textAlign = "center"; ctx.fillText("💥", ex, ey + 10);
+        } else {
+          ctx.beginPath(); ctx.arc(ex, ey, 9, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0;
+        }
+        // your cash-out marker
+        if (cr.bet && cr.bet.cashedAt) {
+          const cx = X(crTimeFor(cr.bet.cashedAt)), cy = Y(cr.bet.cashedAt);
+          ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fillStyle = "#34d399"; ctx.fill();
+          ctx.font = "700 11px sans-serif"; ctx.fillStyle = "#6ee7b7"; ctx.textAlign = "left"; ctx.fillText("You " + cr.bet.cashedAt.toFixed(2) + "×", cx + 9, cy - 8);
+        }
+      } else {
+        ctx.beginPath(); ctx.moveTo(padL, Y(1)); ctx.lineTo(W - padR, Y(1)); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(168,85,247,0.35)"; ctx.stroke();
+      }
+      // big number
+      let html, cls;
+      if (cr.phase === "waiting") {
+        const left = Math.max(0, CR_WAIT - (now - cr.phaseStart));
+        cls = "cr-big wait"; html = `Next round in ${(left / 1000).toFixed(1)}s<div class="cr-bar"><i style="width:${(100 * left) / CR_WAIT}%"></i></div>`;
+      } else if (cr.phase === "running") { cls = "cr-big"; html = m.toFixed(2) + "×"; }
+      else { cls = "cr-big crashed"; html = cr.point.toFixed(2) + "×<div class=\"cr-sub\">Crashed!</div>"; }
+      if (big.className !== cls) big.className = cls;
+      if (big.innerHTML !== html) big.innerHTML = html;
+      const mb = document.getElementById("cr-main");
+      if (mb && cr.bet && cr.phase === "running" && !cr.bet.cashedAt) mb.textContent = `Cash out ${fmt(Math.floor(cr.bet.amount * m))} VC`;
+    }
+
+    function renderCrash() {
+      if (!crUI.drawing) { crUI.drawing = true; requestAnimationFrame(crDraw); }
+      const net = Math.floor(crUI.wager * (crUI.autoOn ? crUI.auto : 2) - crUI.wager);
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Cash out before it crashes</span></div>
+            <h1 class="page-title">Crash</h1>
+            <p class="page-sub">The multiplier climbs until it crashes. Cash out in time and win your bet × the multiplier. Space = bet / cash out.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" id="cr-wager" class="input-dark font-mono" value="${crUI.wager}" min="10" oninput="crUI.wager=Math.max(10,Math.floor(Number(this.value)||10));crUpdate()" />
+                <button class="btn-subtle font-mono" onclick="crUI.wager=Math.max(10,Math.floor(crUI.wager/2));document.getElementById('cr-wager').value=crUI.wager;crUpdate()">½</button>
+                <button class="btn-subtle font-mono" onclick="crUI.wager=Math.min(Math.max(10,state.user.balance),crUI.wager*2,BET_CAP);document.getElementById('cr-wager').value=crUI.wager;crUpdate()">2×</button>
+                <button class="btn-subtle font-mono" onclick="crUI.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));document.getElementById('cr-wager').value=crUI.wager;crUpdate()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">
+                <span>AUTO CASH OUT AT</span>
+                <label class="toggle-row" style="font-size:11.5px"><input type="checkbox" ${crUI.autoOn ? "checked" : ""} onchange="crUI.autoOn=this.checked;renderCurrentView()"> On</label>
+              </div>
+              <div class="cr-auto">
+                <input type="number" id="cr-auto" class="input-dark font-mono" step="0.01" min="1.01" value="${crUI.auto.toFixed(2)}" ${crUI.autoOn ? "" : "disabled"} oninput="crUI.auto=Math.max(1.01,Number(this.value)||2)" />
+                <button ${crUI.autoOn ? "" : "disabled"} onclick="crUI.auto=Math.max(1.01,Math.round((crUI.auto>2?crUI.auto-1:crUI.auto-0.1)*100)/100);document.getElementById('cr-auto').value=crUI.auto.toFixed(2)">▾</button>
+                <button ${crUI.autoOn ? "" : "disabled"} onclick="crUI.auto=Math.round((crUI.auto>=2?crUI.auto+1:crUI.auto+0.1)*100)/100;document.getElementById('cr-auto').value=crUI.auto.toFixed(2)">▴</button>
+              </div>
+              <div style="font-size:11px;color:var(--dim);margin-top:6px">${crUI.autoOn ? `Net gain on win: <span class="font-mono" style="color:var(--emerald-light)">+${fmt(Math.max(0, net))} VC</span>` : "You cash out by hand"}</div>
+            </div>
+            <div id="cr-actions">${crActionsHtml()}</div>
+            <div class="pred-note" style="margin:0;line-height:1.5">Pays back about 99% on average. 1 in 100 rounds crashes instantly at 1.00×.</div>
+          </div>
+          <div>
+            <div class="cr-board">
+              <div class="cr-hist" id="cr-hist">${crHistHtml()}</div>
+              <div class="cr-stage"><canvas id="cr-canvas"></canvas><div class="cr-big wait" id="cr-big"></div></div>
+              <div class="cr-net"><i></i>Live</div>
+            </div>
+            <div class="card cr-players" style="padding:12px 6px" id="cr-players">${crPlayersHtml()}</div>
+          </div>
+        </div>`;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "crash" || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
+      if (e.key === " ") { e.preventDefault(); if (cr.bet && cr.phase === "running" && !cr.bet.cashedAt) crCashout(); else crPlace(); }
+    });
+
+    // Menu V2 section for Crash
+    function m2Crash() {
+      const mode = pred.crashMode || "off";
+      const phaseTxt = cr.phase === "waiting" ? "Waiting to start" : cr.phase === "running" ? `Climbing — ${cr.mult.toFixed(2)}×` : "Crashed";
+      const override = mode !== "off" && pred.crashAt >= 1;
+      const thisRound = cr.phase === "waiting" && override ? pred.crashAt : cr.point;
+      return `<div class="m2-h">Crash</div>
+        <div class="m2-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div><div style="font-size:12.5px;font-weight:700">This round</div><div class="pred-note" style="margin-top:2px">${phaseTxt}</div></div>
+            <div class="font-mono" style="font-size:20px;font-weight:900;color:${cr.phase === "crashed" ? "#fca5a5" : "#e9d5ff"}">${thisRound.toFixed(2)}×</div>
+          </div>
+          <div class="pred-note">${cr.phase === "crashed" ? "Already crashed." : `It will crash at <strong style="color:#fff">${thisRound.toFixed(2)}×</strong>.`}</div>
+          ${cr.phase === "running" ? `<button class="m2-chip bad" style="margin-top:8px;width:100%" onclick="crCrashNow()">💥 Crash it now</button>` : ""}
+        </div>
+        <div class="m2-h">Set the crash point</div>
+        <div class="m2-card">
+          <div class="m2-row">
+            <input id="m2-crash-at" class="input-dark font-mono" placeholder="e.g. 2.5 or 100" value="${esc(m2crDraft !== null ? m2crDraft : pred.crashAt ? String(pred.crashAt) : "")}" oninput="m2crDraft=this.value" />
+            <span style="font-weight:800;color:var(--muted)">×</span>
+          </div>
+          <div class="m2-row" style="flex-wrap:wrap;margin-top:6px">
+            ${[1, 1.5, 2, 5, 10, 100, 1000].map((v) => `<button class="m2-chip" onclick="m2crDraft='${v}';document.getElementById('m2-crash-at').value='${v}'">${v === 1 ? "1.00 (instant)" : v + "×"}</button>`).join("")}
+          </div>
+          <div class="m2-row" style="margin-top:8px">
+            <button class="m2-chip ${mode === "next" ? "pur" : ""}" style="flex:1" onclick="m2SetCrash('next')">Next round only</button>
+            <button class="m2-chip ${mode === "always" ? "pur" : ""}" style="flex:1" onclick="m2SetCrash('always')">Every round</button>
+            <button class="m2-chip ${mode === "off" ? "pur" : ""}" style="flex:1" onclick="m2SetCrash('off')">Random</button>
+          </div>
+          <div class="pred-note">${mode === "off" ? "Rounds crash at random." : mode === "next" ? `The next round crashes at <strong style="color:#fff">${Number(pred.crashAt).toFixed(2)}×</strong>, then back to random.` : `Every round crashes at <strong style="color:#fff">${Number(pred.crashAt).toFixed(2)}×</strong> until you pick Random.`}${cr.phase === "waiting" && mode !== "off" ? " The round that's about to start uses it." : ""}</div>
+        </div>`;
+    }
+    let m2crDraft = null;
+    function m2SetCrash(mode) {
+      if (mode !== "off") {
+        const v = Number(String(m2crDraft !== null ? m2crDraft : document.getElementById("m2-crash-at").value).replace(/[×x, ]/gi, ""));
+        if (!Number.isFinite(v) || v < 1 || v > 1000000) { notify("Type a crash point from 1.00 to 1,000,000.", "red"); return; }
+        pred.crashAt = Math.round(v * 100) / 100;
+      }
+      pred.crashMode = mode;
+      m2crDraft = null;
+      predSave();
+      renderPredictor();
+    }
+    setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !(document.activeElement && document.activeElement.id === "m2-crash-at")) renderPredictor(); }, 500);
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
