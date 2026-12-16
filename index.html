@@ -6398,7 +6398,66 @@
       else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); evt.unsub = setInterval(poll, 15000); }
     }
 
+    // ---- confetti: 3 seconds across the whole screen when an event starts (not for announcements) ----
+    const confettiSeen = new Set();
+    function evtConfettiCheck() {
+      const now = Date.now();
+      for (const e of evtActive()) {
+        if (confettiSeen.has(e.id)) continue;
+        confettiSeen.add(e.id);
+        if (e.type !== "announce" && now - (e.startedAt || 0) < 30000) confettiBurst(3000);
+      }
+    }
+    function confettiBurst(ms) {
+      let cv = document.getElementById("confetti-layer");
+      if (!cv) {
+        cv = document.createElement("canvas");
+        cv.id = "confetti-layer";
+        cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998";
+        document.body.appendChild(cv);
+      }
+      const st = confettiBurst.st || (confettiBurst.st = { parts: [], until: 0, running: false });
+      st.until = Math.max(st.until, performance.now() + ms);
+      if (st.running) return;
+      st.running = true;
+      const colors = ["#fbbf24", "#f472b6", "#60a5fa", "#34d399", "#a78bfa", "#f87171", "#fde047", "#22d3ee"];
+      const ctx = cv.getContext("2d");
+      let last = performance.now();
+      const frame = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
+        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        // keep dropping new pieces for the length of the burst
+        if (now < st.until) {
+          const n = Math.ceil((W / 1400) * 260 * dt * 1.4) + 1;
+          for (let i = 0; i < n; i++) st.parts.push({
+            x: Math.random() * W, y: -20 - Math.random() * 40, vx: (Math.random() - 0.5) * 60, vy: 260 + Math.random() * 220,
+            w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10,
+            flip: Math.random() * 6.28, vf: 6 + Math.random() * 8, sway: Math.random() * 6.28, c: colors[(Math.random() * colors.length) | 0], round: Math.random() < 0.25,
+          });
+        }
+        st.parts = st.parts.filter((p) => p.y < H + 30);
+        const fade = now < st.until ? 1 : Math.max(0, 1 - (now - st.until) / 900); // fade out right after the 3 seconds
+        if (fade <= 0) st.parts = [];
+        ctx.globalAlpha = fade;
+        for (const p of st.parts) {
+          p.sway += dt * 3; p.x += (p.vx + Math.sin(p.sway) * 40) * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.flip += p.vf * dt;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.flip));
+          ctx.fillStyle = p.c;
+          if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); }
+          else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        if (st.parts.length || now < st.until) requestAnimationFrame(frame);
+        else { st.running = false; ctx.clearRect(0, 0, W, H); }
+      };
+      requestAnimationFrame(frame);
+    }
+
     function evtApply() {
+      evtConfettiCheck();
       const who = evtWho();
       for (const e of evtActive()) {
         const key = e.id + ":" + who;
