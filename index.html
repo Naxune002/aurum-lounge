@@ -61,6 +61,7 @@
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
 
     /* Animations */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.88) translateY(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -1430,6 +1431,73 @@
     .lf-pay { font-weight: 700; }
     /* 3D slot machine */
     .slots3d-stage { position: relative; aspect-ratio: 1000 / 760; width: 100%; max-width: 1000px; margin: 0 auto; border-radius: 22px; overflow: hidden; border: 1px solid rgba(245,158,11,0.18); background: #07040c; box-shadow: 0 24px 70px rgba(0,0,0,0.55); touch-action: none; }
+
+    /* ---- in-game admin panel ---- */
+    .adm-panel { max-width: 1500px; margin: 22px auto 0; border-radius: 18px; border: 1px solid rgba(168,85,247,0.45); background: linear-gradient(180deg, rgba(76,29,149,0.22), rgba(12,10,20,0.92)); box-shadow: 0 0 0 1px rgba(168,85,247,0.08), 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05); overflow: hidden; }
+    #app-root > .adm-panel { width: calc(100% - 48px); }
+    @media (max-width: 640px) { #app-root > .adm-panel { width: calc(100% - 24px); } }
+    .adm-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: rgba(168,85,247,0.12); border-bottom: 1px solid rgba(168,85,247,0.25); color: #fff; text-align: left; }
+    .adm-panel.collapsed .adm-head { border-bottom: 0; }
+    .adm-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; }
+    .adm-shield { font-size: 18px; filter: drop-shadow(0 0 8px rgba(168,85,247,0.8)); }
+    .adm-game { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(168,85,247,0.3); color: #e9d5ff; text-transform: uppercase; letter-spacing: 0.08em; }
+    .adm-right { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #c4b5fd; font-weight: 700; white-space: nowrap; }
+    .adm-chev { padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); }
+    .adm-body { padding: 4px 16px 16px; display: flex; flex-wrap: wrap; gap: 0 14px; align-items: flex-start; }
+    .adm-body > .m2-h { flex: 1 1 100%; }
+    .adm-body > .m2-card { flex: 1 1 320px; min-width: 0; }
+    .m2-card .pred-opts + .pred-switch, .m2-card select + .pred-switch { margin-top: 10px; }
+    .adm-body > .m2-card + .m2-card { margin-top: 0; }
+    .adm-body > .m2-card { margin-bottom: 8px; }
+    .adm-panel .pred-opts { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    @media (max-width: 640px) { .adm-only { display: none; } .adm-body { padding: 4px 12px 12px; } .adm-body > .m2-card { flex-basis: 100%; } }
+    /* ---- Menu V2 new tabs ---- */
+    .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
+    .m2-main button { font-size: 11px; }
+    .m2-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .m2-stat { padding: 10px; border-radius: 12px; background: #12151e; border: 1px solid var(--border); }
+    .m2-stat-l { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .m2-stat-v { font-size: 17px; font-weight: 800; margin-top: 3px; }
+    .m2-online { display: flex; flex-wrap: wrap; gap: 6px; }
+    .m2-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); font-size: 12px; font-weight: 700; }
+    .m2-pill em { color: var(--muted); font-style: normal; font-weight: 600; }
+    .m2-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .m2-rank { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 4px 0; }
+    .m2-rank + .m2-rank { border-top: 1px solid rgba(255,255,255,0.05); }
+    .m2-rank-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .fx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .fx-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 11px; border: 1px solid var(--border-strong); background: linear-gradient(180deg, #1a1630, #12151e); font-size: 12.5px; font-weight: 700; color: #e4e4e7; text-align: left; transition: transform .12s, border-color .12s; }
+    .fx-btn:hover { border-color: rgba(168,85,247,0.7); transform: translateY(-1px); }
+    .fx-btn:active { transform: scale(0.97); }
+    .fx-btn:disabled { opacity: .5; }
+    .fx-e { font-size: 18px; width: 22px; text-align: center; }
+    .gw-reel { position: relative; padding: 22px 10px 16px; border-radius: 14px; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(251,191,36,0.25), rgba(0,0,0,0) 70%), #0b0a12; border: 1px solid rgba(251,191,36,0.35); overflow: hidden; }
+    .gw-pointer { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); color: #fbbf24; font-size: 14px; }
+    .gw-name { font-size: 24px; font-weight: 900; color: #fff; min-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gw-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+    .gw-reel.spin .gw-name { color: #fde68a; text-shadow: 0 0 12px rgba(251,191,36,0.6); }
+    .gw-reel.won { border-color: #fbbf24; box-shadow: 0 0 30px rgba(251,191,36,0.35) inset; animation: gwWin 0.6s ease; }
+    .gw-reel.won .gw-sub { color: #6ee7b7; }
+    @keyframes gwWin { 0% { transform: scale(0.96); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+    .gw-go { width: 100%; margin-top: 10px; padding: 12px; font-size: 14px; }
+    /* ---- broadcast effects ---- */
+    .fx-rain { position: fixed; inset: 0; pointer-events: none; z-index: 9997; overflow: hidden; }
+    .fx-rain span { position: absolute; top: -60px; animation-name: fxFall; animation-timing-function: linear; animation-fill-mode: both; will-change: transform; }
+    @keyframes fxFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(calc(100vh + 120px)) rotate(var(--rot)); } }
+    html.fx-shake body { animation: fxShake 0.13s linear 10; }
+    @keyframes fxShake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-7px,4px) rotate(-0.4deg); } 50% { transform: translate(6px,-5px) rotate(0.4deg); } 75% { transform: translate(-4px,-3px); } }
+    html.fx-flip body { transform: rotate(180deg); transition: transform 0.6s cubic-bezier(.5,1.6,.5,1); }
+    html body { transition: transform 0.6s ease; }
+    html.fx-rainbow body { animation: fxHue 2s linear infinite; }
+    @keyframes fxHue { from { filter: hue-rotate(0deg) saturate(1.4); } to { filter: hue-rotate(360deg) saturate(1.4); } }
+    html.fx-disco body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9996; mix-blend-mode: screen; animation: fxDisco 0.5s steps(1) infinite; }
+    @keyframes fxDisco { 0% { background: radial-gradient(circle at 20% 30%, rgba(236,72,153,0.45), transparent 40%), radial-gradient(circle at 80% 70%, rgba(34,211,238,0.4), transparent 40%); } 33% { background: radial-gradient(circle at 70% 20%, rgba(250,204,21,0.45), transparent 40%), radial-gradient(circle at 30% 80%, rgba(168,85,247,0.45), transparent 40%); } 66% { background: radial-gradient(circle at 50% 50%, rgba(34,197,94,0.4), transparent 45%), radial-gradient(circle at 90% 10%, rgba(244,63,94,0.45), transparent 40%); } }
+    .fx-jackpot { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); animation: fadeIn 0.25s ease; }
+    .fx-jackpot.out { opacity: 0; transition: opacity 0.45s; }
+    .fx-jp-card { padding: 28px 40px; border-radius: 22px; text-align: center; background: linear-gradient(180deg, #2a1a00, #120b00); border: 2px solid #fbbf24; box-shadow: 0 0 60px rgba(251,191,36,0.5); animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fx-jp-t { font-size: clamp(26px, 6vw, 46px); font-weight: 900; color: #fde68a; text-shadow: 0 0 20px rgba(251,191,36,0.8); }
+    .fx-jp-v { font-size: clamp(20px, 4.5vw, 34px); font-weight: 800; color: #6ee7b7; margin-top: 6px; }
+    .fx-jp-s { font-size: 15px; color: #e4e4e7; margin-top: 8px; font-weight: 700; }
     @media (min-width: 820px) { .slots3d-stage { aspect-ratio: 1500 / 760; max-width: 1500px; } }
     .slots3d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   </style>
@@ -2964,7 +3032,7 @@
       rouletteState.spinning = true;
       playSound("spin");
 
-      const winNum = predOn() && pred.roulette !== null ? pred.roulette : secureRandomInt(37);
+      const winNum = admOn() && pred.roulette !== null ? pred.roulette : secureRandomInt(37);
       const winColor = rColor(winNum);
       const totalPayout = list.reduce((s, b) => s + rEvalBet(b, winNum), 0);
       const mult = Math.round((totalPayout / totalWager) * 100) / 100;
@@ -3205,7 +3273,7 @@
       const shoe = createShoe();
       const player = [shoe[0], shoe[2]];
       const dealer = [shoe[1], shoe[3]];
-      if (predOn() && pred.bj21) {
+      if (admOn() && pred.bj21) {
         // No dealer blackjack while "Always 21" is on
         while (evalBJ(dealer).isBJ) dealer[1] = shoe.splice(4 + secureRandomInt(20), 1)[0];
       }
@@ -3239,7 +3307,7 @@
         while (evalBJ(g.dealer).total < 17 && g.deck.length) {
           let card = g.deck.shift();
           // With "Always 21" on and you at 21, the dealer can't also land on 21
-          if (predOn() && pred.bj21 && pe.total === 21) {
+          if (admOn() && pred.bj21 && pe.total === 21) {
             let tries = 0;
             while (evalBJ([...g.dealer, card]).total === 21 && tries++ < 30 && g.deck.length) { g.deck.push(card); card = g.deck.shift(); }
           }
@@ -3274,13 +3342,13 @@
         state.user.totalWagered += g.wager;
         g.wager *= 2;
         g.doubled = true;
-        g.player.push(predOn() && pred.bj21 ? predCardTo21(g) : g.deck.shift());
+        g.player.push(admOn() && pred.bj21 ? predCardTo21(g) : g.deck.shift());
         bjResolveDealer(g, true);
         return;
       }
       if (act === "hit") {
         playSound("card");
-        g.player.push(predOn() && pred.bj21 ? predCardTo21(g) : g.deck.shift());
+        g.player.push(admOn() && pred.bj21 ? predCardTo21(g) : g.deck.shift());
         const pe = evalBJ(g.player);
         if (pe.isBust || pe.total === 21) { bjResolveDealer(g, false); return; }
         renderCurrentView();
@@ -4254,6 +4322,7 @@
     // =========================================================================
     function renderCurrentView() {
       const root = document.getElementById("app-root");
+      const focusKeep = typeof admFocusSave === "function" ? admFocusSave() : null;
       if (currentView === "mines") root.innerHTML = renderMines();
       else if (currentView === "roulette") root.innerHTML = renderRoulette();
       else if (currentView === "blackjack") root.innerHTML = renderBlackjack();
@@ -4269,6 +4338,7 @@
       else if (currentView === "cups") root.innerHTML = renderCups();
       else if (currentView === "glass") root.innerHTML = renderGlass();
       else root.innerHTML = renderLobby();
+      if (typeof admEnsure === "function") admEnsure(focusKeep);
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
     }
@@ -4285,7 +4355,7 @@
           bjDeal();
         }
       }
-      if (currentView === "slots" && e.key === " " && !e.repeat && !(e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))) { e.preventDefault(); slotsPull(); }
+      if (currentView === "slots" && e.key === " " && !e.repeat && !(e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))) { e.preventDefault(); slotsPull(); }
     });
 
     // =========================================================================
@@ -4636,6 +4706,8 @@
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
+    // In-game admin controls (and their effect on results) belong to the owner account only.
+    function admOn() { return predIsOwner && !!cloud.user && !!cloud.profile; }
     function predSave() { try { localStorage.setItem(PRED_KEY, JSON.stringify(pred)); } catch (_) {} }
 
     async function predCheckOwner() {
@@ -4658,7 +4730,8 @@
       predOwner = !!cloud.user && (predIsOwner || predGranted);
       document.getElementById("pred-fab").classList.toggle("show", predOwner);
       if (!predOwner) closePredictor();
-      else if (predIsOpen()) renderPredictor();
+      else if (predIsOpen()) renderPredictorGUI();
+      if (typeof admEnsure === "function") admEnsure();
     }
     function predAdminListen() {
       const uid = cloud.user ? cloud.user.uid : null;
@@ -4696,9 +4769,7 @@
     function openPredictor() {
       if (!predOn()) return;
       if (predIsOpen()) { closePredictor(); return; }
-      if (M2_GAMES.some((g) => g[0] === currentView)) { predGame = currentView; predMain = "games"; }
-      else if (currentView === "cases") predMain = "cases";
-      renderPredictor();
+      renderPredictorGUI();
       predWin().classList.add("open");
       let pos = null;
       try { pos = JSON.parse(localStorage.getItem(PRED_POS_KEY) || "null"); } catch (_) {}
@@ -4708,8 +4779,8 @@
     function closePredictor() { predWin().classList.remove("open"); }
     function predRefresh() {
       if (!predIsOpen()) return;
-      if (predMain !== "games" && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName) && document.activeElement.closest("#pred-win")) return;
-      renderPredictor();
+      if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.closest("#pred-win")) return;
+      renderPredictorGUI();
     }
 
     (function predDrag() {
@@ -4755,7 +4826,7 @@
       { id: "lose", label: "Force a loss" },
     ];
     function predSlotsResult(w) {
-      if (!predOn() || pred.slots === "off") return evalSlots(w);
+      if (!admOn() || pred.slots === "off") return evalSlots(w);
       if (pred.slots === "lose") {
         for (let i = 0; i < 300; i++) { const r = evalSlots(w); if (r.totalPayout === 0) return r; }
         return evalSlots(w);
@@ -5577,7 +5648,7 @@
       state.user.totalWagered += cost;
       const results = [], strips = [], uids = [];
       for (let k = 0; k < n; k++) {
-        const won = predOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
+        const won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
         results.push(won);
         uids.push(invAdd(won.id).u);
         const strip = Array.from({ length: REEL_LEN }, () => rollCase(c.id).id);
@@ -5829,7 +5900,7 @@
       b.spinStart = performance.now();
       b.dur = csUI.fast ? 1300 : 3200;
       b.rolls = b.players.map((p) => {
-        const won = p.me && predOn() && pred.cases && pred.cases !== "off" ? predCaseItem(CASES[caseId]) : p.me ? rollCaseLucky(caseId) : rollCase(caseId);
+        const won = p.me && admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(CASES[caseId]) : p.me ? rollCaseLucky(caseId) : rollCase(caseId);
         const strip = Array.from({ length: 34 }, () => rollCase(caseId).id);
         strip[28] = won.id;
         return { won, strip };
@@ -6473,7 +6544,7 @@
       state.user.totalWagered += w;
       let deathLane = Infinity;
       for (let n = 1; n <= d.lanes; n++) { if (Math.random() < d.p) { deathLane = n; break; } }
-      if (predOn() && pred.ckSafe) deathLane = Infinity;
+      if (admOn() && pred.ckSafe) deathLane = Infinity;
       ckState.active = { wager: w, diff: ckState.diff, lane: 0, deathLane };
       ckState.settled = null;
       ckUI.cars = ckGenCars(d.lanes);
@@ -6488,7 +6559,7 @@
       if (!g) { ckStart(); return; }
       if (ckState.busy) return;
       const next = g.lane + 1;
-      if (next === g.deathLane && !(predOn() && pred.ckSafe)) {
+      if (next === g.deathLane && !(admOn() && pred.ckSafe)) {
         ckState.busy = true;
         g.dying = next;
         ckUI.hop = true;
@@ -6641,7 +6712,7 @@
     function rpsOutcome(a, b) { return a === b ? "tie" : RPS[a].beats === b ? "win" : "lose"; }
     function rpsHousePick(pick) {
       const keys = Object.keys(RPS);
-      const force = predOn() && pred.rps && pred.rps !== "off" ? pred.rps : null;
+      const force = admOn() && pred.rps && pred.rps !== "off" ? pred.rps : null;
       if (force === "win") return RPS[pick].beats;
       if (force === "tie") return pick;
       if (force === "lose") return keys.find((k) => RPS[k].beats === pick);
@@ -6781,15 +6852,19 @@
     // =========================================================================
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
-    let predMain = "games", predGame = "mines";
+    let predMain = "live", predGame = "mines";
     const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"]];
 
-    function renderPredictor() {
-      const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
+    // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
+    function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
+    function renderPredictorGUI() {
+      if (!["live", "players", "events", "fun", "giveaway"].includes(predMain)) predMain = "live";
+      const mains = [["live", "📡", "Live"], ["players", "👥", "Players"], ["events", "🎉", "Events"], ["fun", "🎪", "Fun"], ["giveaway", "🎁", "Giveaway"]];
       let body = `<div class="m2-main" style="padding:10px 0 0">${mains.map(([id, e, l]) => `<button class="${predMain === id ? "on" : ""}" onclick="predMain='${id}';renderPredictor()"><span class="e">${e}</span>${l}</button>`).join("")}</div>`;
-      if (predMain === "games") body += m2Games();
-      else if (predMain === "cases") body += m2Cases();
+      if (predMain === "live") body += m2Live();
       else if (predMain === "players") body += m2Players();
+      else if (predMain === "fun") body += m2Fun();
+      else if (predMain === "giveaway") body += m2Give();
       else body += m2Events();
       const sc = document.querySelector(".pred-scroll");
       const top = sc ? sc.scrollTop : 0;
@@ -6803,9 +6878,8 @@
     }
 
     // ---------- Games ----------
-    function m2Games() {
-      let h = `<div class="m2-sub">${M2_GAMES.map(([id, l]) => `<button class="${predGame === id ? "on" : ""}" onclick="predGame='${id}';renderPredictor()">${icon(id)}${l}</button>`).join("")}</div>`;
-      const g = predGame;
+    function m2GameBody(g) {
+      let h = "";
       if (g === "mines") {
         const a = minesState.active;
         h += `<div class="m2-h">Mine locations</div><div class="m2-card">`;
@@ -6856,6 +6930,304 @@
           <div class="pred-note">The house picks whatever gives this result.</div></div>`;
       }
       return h;
+    }
+
+    // =========================================================================
+    // ADMIN PANEL — the owner's game & case controls, built into each game page.
+    // Only the owner account (AUR-VLVY-RG42) ever sees it.
+    // =========================================================================
+    const ADM_COLLAPSE_KEY = "aurum_adm_collapsed_v1";
+    let admCollapsed = false;
+    try { admCollapsed = localStorage.getItem(ADM_COLLAPSE_KEY) === "1"; } catch (_) {}
+    function admViewHasPanel(v) { return v === "cases" || M2_GAMES.some((g) => g[0] === v); }
+    function admShowing(g) { return currentView === g && !!document.getElementById("adm-panel"); }
+    function admBodyHtml() {
+      const v = currentView;
+      if (v === "cases") return m2Cases();
+      return m2GameBody(v);
+    }
+    function admPanelHtml() {
+      if (!admOn() || !admViewHasPanel(currentView)) return "";
+      const name = currentView === "cases" ? "Cases" : (M2_GAMES.find((g) => g[0] === currentView) || [0, ""])[1];
+      return `<section id="adm-panel" class="adm-panel ${admCollapsed ? "collapsed" : ""}">
+        <button class="adm-head" onclick="admToggle()">
+          <span class="adm-title"><span class="adm-shield">🛡️</span>Admin Controls <span class="adm-game">${esc(name)}</span></span>
+          <span class="adm-right"><span class="adm-only">👁 Only you can see this</span><span class="adm-chev">${admCollapsed ? "▸ Show" : "▾ Hide"}</span></span>
+        </button>
+        <div class="adm-body">${admCollapsed ? "" : admBodyHtml()}</div>
+      </section>`;
+    }
+    function admToggle() {
+      admCollapsed = !admCollapsed;
+      try { localStorage.setItem(ADM_COLLAPSE_KEY, admCollapsed ? "1" : "0"); } catch (_) {}
+      const el = document.getElementById("adm-panel");
+      if (el) el.outerHTML = admPanelHtml();
+    }
+    function admFocusSave() {
+      const a = document.activeElement, el = document.getElementById("adm-panel");
+      if (!a || !el || !el.contains(a) || !a.id) return null;
+      return { id: a.id, v: a.value, s: a.selectionStart, e: a.selectionEnd };
+    }
+    function admFocusRestore(k) {
+      if (!k) return;
+      const a = document.getElementById(k.id); if (!a) return;
+      if (typeof k.v === "string" && "value" in a) a.value = k.v;
+      a.focus({ preventScroll: true });
+      try { if (k.s != null) a.setSelectionRange(k.s, k.e); } catch (_) {}
+    }
+    // add / remove the panel to match the current page and account
+    function admEnsure(keep) {
+      const root = document.getElementById("app-root"), el = document.getElementById("adm-panel");
+      const want = admOn() && admViewHasPanel(currentView);
+      if (!want) { if (el) el.remove(); return; }
+      if (el) { admRefresh(); return; }
+      root.insertAdjacentHTML("beforeend", admPanelHtml());
+      admFocusRestore(keep);
+    }
+    // re-draw just the panel body (the game itself isn't touched)
+    function admRefresh() {
+      const el = document.getElementById("adm-panel");
+      if (!el) return;
+      if (!admOn() || !admViewHasPanel(currentView)) { el.remove(); return; }
+      if (admCollapsed) return;
+      const keep = admFocusSave();
+      const body = el.querySelector(".adm-body");
+      body.innerHTML = admBodyHtml();
+      admFocusRestore(keep);
+    }
+    // =========================================================================
+    // MENU V2 — new tabs: Live • Fun • Giveaway
+    // =========================================================================
+    function m2Me() { return cloud.user ? cloud.user.uid : null; }
+    function m2Targets(onlineOnly) {
+      if (!adm.loaded && !adm.loading) setTimeout(admLoad, 0);
+      return adm.list.filter((x) => x.uid !== m2Me() && !x.banned && x.uid !== adm.ownerUid && (!onlineOnly || m2Online(x)));
+    }
+    async function m2SendAll(list, opsFor) {
+      const res = await Promise.allSettled(list.map((x) => m2PushOps(x.uid, opsFor(x))));
+      const ok = res.filter((r) => r.status === "fulfilled").length;
+      return { ok, fail: res.length - ok };
+    }
+
+    // ---------- 📡 Live ----------
+    function m2Live() {
+      if ((!adm.loaded || Date.now() - adm.loaded > 20000) && !adm.loading) setTimeout(admLoad, 0);
+      const me = m2Me();
+      const list = adm.list.map((x) => (x.uid === me ? { ...x, ...pick(state.user, PUBLIC_FIELDS) } : x));
+      const online = list.filter((x) => x.uid === me || m2Online(x));
+      const sum = (k) => list.reduce((a, x) => a + (Number(x[k]) || 0), 0);
+      const top = (k, n) => [...list].sort((a, b) => (b[k] || 0) - (a[k] || 0)).slice(0, n);
+      const perMin = liveFeed.list.filter((r) => Date.now() - r.ts < 60000).length;
+      const ev = (typeof evt !== "undefined" ? evt.list : []).filter((e) => e.endsAt > Date.now());
+      const tile = (e, l, v, c) => `<div class="m2-stat"><div class="m2-stat-l">${e} ${l}</div><div class="m2-stat-v font-mono" style="color:${c}">${v}</div></div>`;
+      const row = (x, v) => `<div class="m2-rank"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${esc(x.avatarColor || "#71717a")}">${esc((x.username || "?")[0].toUpperCase())}</span><span class="m2-rank-n">${esc(x.username || "Player")}</span><span class="font-mono">${v}</span></div>`;
+      return `
+        <div class="m2-h">Right now ${adm.loading ? `<span style="text-transform:none;letter-spacing:0;color:var(--muted)">updating…</span>` : `<button class="m2-chip" onclick="adm.loaded=0;admLoad()">↻</button>`}</div>
+        <div class="m2-stats">
+          ${tile("🟢", "Online", online.length, "#6ee7b7")}
+          ${tile("👥", "Real players", list.length, "#e4e4e7")}
+          ${tile("⚡", "Bets / min", perMin, "#fde68a")}
+          ${tile("💰", "VC in play", fmtShort(sum("balance")), "#fbbf24")}
+          ${tile("🎰", "All-time wagered", fmtShort(sum("totalWagered")), "#c4b5fd")}
+          ${tile("🚫", "Banned", list.filter((x) => x.banned).length, "#fca5a5")}
+        </div>
+        <div class="m2-h">Online players</div>
+        <div class="m2-card">${online.length ? `<div class="m2-online">${online.map((x) => `<span class="m2-pill"><span class="m2-dot on"></span>${esc(x.username || "Player")}${x.uid === me ? " <em>(you)</em>" : ""}</span>`).join("")}</div>` : `<div class="pred-note" style="margin:0">Nobody else is online.</div>`}</div>
+        <div class="m2-h">Live events</div>
+        <div class="m2-card">${ev.length ? ev.map((e) => `<div class="m2-rank"><span>${(EVENT_TYPES[e.type] || {}).icon || "🎉"}</span><span class="m2-rank-n">${esc((EVENT_TYPES[e.type] || {}).name || e.type)}</span><span class="font-mono">${Math.max(0, Math.ceil((e.endsAt - Date.now()) / 1000))}s</span></div>`).join("") : `<div class="pred-note" style="margin:0">No events running. Start one in the Events tab.</div>`}</div>
+        <div class="m2-two">
+          <div><div class="m2-h">Richest</div><div class="m2-card">${top("balance", 5).map((x) => row(x, fmtShort(x.balance || 0))).join("") || "—"}</div></div>
+          <div><div class="m2-h">Most games</div><div class="m2-card">${top("gamesPlayed", 5).map((x) => row(x, fmt(x.gamesPlayed || 0))).join("") || "—"}</div></div>
+        </div>`;
+    }
+    function fmtShort(n) {
+      n = Number(n) || 0; const a = Math.abs(n);
+      if (a >= 1e12) return (n / 1e12).toFixed(1) + "T"; if (a >= 1e9) return (n / 1e9).toFixed(1) + "B";
+      if (a >= 1e6) return (n / 1e6).toFixed(1) + "M"; if (a >= 1e4) return (n / 1e3).toFixed(1) + "K"; return fmt(n);
+    }
+    setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "live") predRefresh(); }, 3000);
+
+    // ---------- 🎪 Fun ----------
+    const FX_LIST = [
+      ["confetti", "🎊", "Confetti storm"], ["coins", "🪙", "Coin shower"], ["money", "💸", "Money rain"], ["emoji", "😂", "Emoji rain"],
+      ["shake", "📳", "Screen shake"], ["flip", "🙃", "Upside down"], ["rainbow", "🌈", "Rainbow mode"], ["disco", "🪩", "Disco lights"],
+      ["jackpot", "💰", "Fake jackpot"], ["sound", "🔊", "Play a sound"],
+    ];
+    const fun = { to: "online", one: "", emoji: "🎉", sound: "bigwin", rain: "10000", shout: "", preview: false, busy: false };
+    function m2FunTargets() {
+      if (fun.to === "one") return m2Targets(false).filter((x) => x.uid === fun.one);
+      return m2Targets(fun.to === "online");
+    }
+    function m2Fun() {
+      const everyone = m2Targets(false), online = m2Targets(true), n = m2FunTargets().length;
+      const who = fun.preview ? "only you (preview)" : `${n} player${n === 1 ? "" : "s"}`;
+      return `
+        <div class="m2-h">Send to</div>
+        <div class="m2-card">
+          <div class="pred-opts" style="grid-template-columns:repeat(3,1fr)">
+            <button class="pred-opt ${fun.to === "online" ? "on" : ""}" onclick="fun.to='online';renderPredictor()">🟢 Online (${online.length})</button>
+            <button class="pred-opt ${fun.to === "all" ? "on" : ""}" onclick="fun.to='all';renderPredictor()">👥 Everyone (${everyone.length})</button>
+            <button class="pred-opt ${fun.to === "one" ? "on" : ""}" onclick="fun.to='one';renderPredictor()">👤 One player</button>
+          </div>
+          ${fun.to === "one" ? `<select class="input-dark" style="margin-top:8px;padding:8px 10px;font-size:12.5px" onchange="fun.one=this.value;renderPredictor()"><option value="">Pick a player…</option>${everyone.map((x) => `<option value="${x.uid}" ${fun.one === x.uid ? "selected" : ""}>${m2Online(x) ? "🟢 " : ""}${esc(x.username || "Player")}</option>`).join("")}</select>` : ""}
+          ${m2Switch("Preview on my screen only", "Try an effect on yourself before sending it.", fun.preview, "fun.preview=this.checked;renderPredictor()")}
+        </div>
+        <div class="m2-h">Screen effects <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">→ ${who}</span></div>
+        <div class="m2-card">
+          <div class="fx-grid">${FX_LIST.map(([k, e, l]) => `<button class="fx-btn" ${fun.busy ? "disabled" : ""} onclick="m2SendFx('${k}')"><span class="fx-e">${k === "emoji" ? esc(fun.emoji) : e}</span>${l}</button>`).join("")}</div>
+          <div class="m2-row" style="margin-top:8px">
+            <span class="pred-note" style="margin:0;white-space:nowrap">Emoji:</span>
+            <input class="input-dark" style="width:70px;text-align:center;font-size:18px;padding:6px" maxlength="4" value="${esc(fun.emoji)}" id="fun-emoji" oninput="fun.emoji=this.value||'🎉'" />
+            <span class="pred-note" style="margin:0;white-space:nowrap">Sound:</span>
+            <select class="input-dark" style="padding:7px 8px;font-size:12px" onchange="fun.sound=this.value">${["bigwin", "win", "spin", "chip", "gem", "mine", "click"].map((x) => `<option ${fun.sound === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="m2-h">Make it rain 💸</div>
+        <div class="m2-card">
+          <div class="m2-row">
+            <input class="input-dark font-mono" id="fun-rain" value="${esc(fun.rain)}" oninput="fun.rain=this.value" placeholder="Amount, like 50k" />
+            <button class="m2-chip good" ${fun.busy ? "disabled" : ""} onclick="m2Rain()">Give each ${fun.preview ? "(preview)" : ""}</button>
+          </div>
+          <div class="m2-row" style="margin-top:6px">${["10000", "100000", "1000000", "10000000"].map((v) => `<button class="m2-chip" style="flex:1" onclick="fun.rain='${v}';renderPredictor()">${fmtShort(Number(v))}</button>`).join("")}</div>
+          <div class="pred-note">Every player in "Send to" gets the chips with a money-rain effect.</div>
+        </div>
+        <div class="m2-h">Shout-out</div>
+        <div class="m2-card">
+          <div class="m2-row">
+            <input class="input-dark" id="fun-shout" maxlength="200" value="${esc(fun.shout)}" oninput="fun.shout=this.value" placeholder="Pop a message on their screen…" />
+            <button class="m2-chip pur" ${fun.busy ? "disabled" : ""} onclick="m2Shout()">Send</button>
+          </div>
+        </div>`;
+    }
+    async function m2Broadcast(ops, label) {
+      if (fun.preview) { applyOps({ ops: ops.map((o) => ({ ...o, at: Date.now() })) }); return; }
+      const list = m2FunTargets();
+      if (!list.length) { notify(fun.to === "one" ? "Pick a player first." : "Nobody to send to right now.", "red"); return; }
+      fun.busy = true; renderPredictor();
+      try {
+        const r = await m2SendAll(list, () => ops.map((o) => ({ ...o, at: Date.now(), from: state.user.username })));
+        notify(`${label} sent to ${r.ok} player${r.ok === 1 ? "" : "s"}${r.fail ? ` (${r.fail} failed)` : ""}.`, r.ok ? "emerald" : "red");
+      } finally { fun.busy = false; renderPredictor(); }
+    }
+    function m2SendFx(k) {
+      const op = { t: "fx", k };
+      if (k === "emoji") op.e = String(fun.emoji || "🎉").slice(0, 4);
+      if (k === "sound") op.s = fun.sound;
+      m2Broadcast([op], (FX_LIST.find((x) => x[0] === k) || [0, "", "Effect"])[2]);
+    }
+    function m2Rain() {
+      const v = parseAmount(fun.rain);
+      if (!Number.isFinite(v) || v <= 0 || v > 1e12) { notify("Type an amount, like 50k or 2m.", "red"); return; }
+      m2Broadcast([{ t: "add", v: Math.floor(v), icon: "💸", title: "Make it rain!", why: "The owner made it rain:" }, { t: "fx", k: "money" }], `${fmt(Math.floor(v))} VC`);
+    }
+    function m2Shout() {
+      const text = String(fun.shout || "").trim().slice(0, 200);
+      if (!text) { notify("Type a message first.", "red"); return; }
+      m2Broadcast([{ t: "msg", text }], "Message").then(() => { if (!fun.preview) { fun.shout = ""; renderPredictor(); } });
+    }
+
+    // ---------- 🎁 Giveaway ----------
+    const gw = { pool: "online", prize: "100000", announce: true, spinning: false, winner: null, history: [] };
+    function m2Give() {
+      const pool = m2Targets(gw.pool === "online");
+      return `
+        <div class="m2-h">Giveaway wheel</div>
+        <div class="m2-card">
+          <div class="gw-reel ${gw.spinning ? "spin" : gw.winner ? "won" : ""}" id="gw-reel">
+            <div class="gw-pointer">▼</div>
+            <div class="gw-name" id="gw-name">${gw.winner ? "🏆 " + esc(gw.winner.username || "Player") : pool.length ? "Ready?" : "No players"}</div>
+            <div class="gw-sub" id="gw-sub">${gw.winner ? `won ${fmt(gw.winner.prize)} VC!` : `${pool.length} player${pool.length === 1 ? "" : "s"} in the draw`}</div>
+          </div>
+          <div class="m2-row" style="margin-top:10px">
+            <span class="pred-note" style="margin:0;white-space:nowrap">Prize</span>
+            <input class="input-dark font-mono" id="gw-prize" value="${esc(gw.prize)}" oninput="gw.prize=this.value" ${gw.spinning ? "disabled" : ""} />
+          </div>
+          <div class="pred-opts" style="margin-top:8px">
+            <button class="pred-opt ${gw.pool === "online" ? "on" : ""}" ${gw.spinning ? "disabled" : ""} onclick="gw.pool='online';gw.winner=null;renderPredictor()">🟢 Online players</button>
+            <button class="pred-opt ${gw.pool === "all" ? "on" : ""}" ${gw.spinning ? "disabled" : ""} onclick="gw.pool='all';gw.winner=null;renderPredictor()">👥 Everyone</button>
+          </div>
+          ${m2Switch("Announce the winner", "Everyone online gets a popup saying who won.", gw.announce, "gw.announce=this.checked")}
+          <button class="btn-gold gw-go" ${gw.spinning || !pool.length ? "disabled" : ""} onclick="m2GiveSpin()">${gw.spinning ? "Spinning…" : "🎡 Spin the wheel"}</button>
+        </div>
+        ${gw.history.length ? `<div class="m2-h">Past winners</div><div class="m2-card">${gw.history.map((h) => `<div class="m2-rank"><span>🏆</span><span class="m2-rank-n">${esc(h.username)}</span><span class="font-mono">${fmtShort(h.prize)}</span></div>`).join("")}</div>` : ""}`;
+    }
+    function m2GiveSpin() {
+      if (gw.spinning) return;
+      const prize = parseAmount(gw.prize);
+      if (!Number.isFinite(prize) || prize <= 0 || prize > 1e12) { notify("Type a prize, like 100k.", "red"); return; }
+      const pool = m2Targets(gw.pool === "online");
+      if (!pool.length) { notify("Nobody is in the draw.", "red"); return; }
+      const win = pool[secureRandomInt(pool.length)];
+      gw.spinning = true; gw.winner = null; renderPredictor();
+      // name ticker that slows down, then lands on the winner
+      const ticks = 34; let i = 0;
+      const step = () => {
+        const nameEl = document.getElementById("gw-name");
+        i++;
+        const done = i >= ticks;
+        const pickP = done ? win : pool[(secureRandomInt(pool.length))];
+        if (nameEl) nameEl.textContent = pickP.username || "Player";
+        playSound("click");
+        if (!done) { setTimeout(step, 40 + Math.pow(i / ticks, 3) * 380); return; }
+        m2GiveFinish(win, Math.floor(prize));
+      };
+      step();
+    }
+    async function m2GiveFinish(win, prize) {
+      gw.spinning = false; gw.winner = { ...win, prize };
+      gw.history.unshift({ username: win.username || "Player", prize }); gw.history.length = Math.min(gw.history.length, 6);
+      playSound("bigwin"); confettiBurst(2500);
+      renderPredictor();
+      try {
+        await m2PushOps(win.uid, [{ t: "add", v: prize, icon: "🎁", title: "You won the giveaway!", why: "You were picked in the giveaway:", at: Date.now() }, { t: "fx", k: "confetti", at: Date.now() }]);
+        notify(`🎁 ${win.username} won ${fmt(prize)} VC!`, "emerald");
+      } catch (err) { console.warn(err); notify("Couldn't send the prize. Publish the database rules.", "red"); return; }
+      if (gw.announce) {
+        const others = m2Targets(true).filter((x) => x.uid !== win.uid);
+        m2SendAll(others, () => [{ t: "msg", text: `🎁 ${win.username || "A player"} just won the giveaway — ${fmt(prize)} VC!`, from: state.user.username, at: Date.now() }]);
+      }
+    }
+
+    // ---------- effects that play on a player's screen ----------
+    function fxRain(chars, n, ms) {
+      const box = document.createElement("div");
+      box.className = "fx-rain";
+      for (let i = 0; i < n; i++) {
+        const sp = document.createElement("span");
+        sp.textContent = chars[i % chars.length];
+        const dur = 1.8 + Math.random() * 2.2;
+        sp.style.cssText = `left:${Math.random() * 100}vw;font-size:${18 + Math.random() * 26}px;animation-duration:${dur}s;animation-delay:${Math.random() * (ms / 1000) * 0.6}s;--rot:${(Math.random() * 720 - 360) | 0}deg`;
+        box.appendChild(sp);
+      }
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), ms + 4500);
+    }
+    function fxClass(cls, ms) {
+      const h = document.documentElement;
+      h.classList.remove(cls); void h.offsetWidth; h.classList.add(cls);
+      clearTimeout(fxClass["t" + cls]); fxClass["t" + cls] = setTimeout(() => h.classList.remove(cls), ms);
+    }
+    function fxJackpot(from) {
+      const o = document.createElement("div");
+      o.className = "fx-jackpot";
+      o.innerHTML = `<div class="fx-jp-card"><div class="fx-jp-t">💰 MEGA JACKPOT 💰</div><div class="fx-jp-v font-mono">+1,000,000,000 VC</div></div>`;
+      document.body.appendChild(o);
+      playSound("bigwin"); confettiBurst(2000);
+      setTimeout(() => { const c = o.querySelector(".fx-jp-card"); if (c) c.innerHTML = `<div class="fx-jp-t">😜 Just kidding!</div><div class="fx-jp-s">Pranked by ${esc(from || "the owner")}</div>`; }, 2600);
+      setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 500); }, 4600);
+    }
+    function fxPlay(k, op) {
+      op = op || {};
+      if (k === "confetti") confettiBurst(4000);
+      else if (k === "coins") { fxRain(["🪙"], 70, 3500); playSound("chip"); }
+      else if (k === "money") { fxRain(["💸", "💵", "💰"], 60, 3500); }
+      else if (k === "emoji") fxRain([String(op.e || "🎉").slice(0, 4)], 60, 3500);
+      else if (k === "shake") fxClass("fx-shake", 1300);
+      else if (k === "flip") fxClass("fx-flip", 5200);
+      else if (k === "rainbow") fxClass("fx-rainbow", 8000);
+      else if (k === "disco") { fxClass("fx-disco", 6000); playSound("spin"); }
+      else if (k === "jackpot") fxJackpot(op.from);
+      else if (k === "sound" && /^(bigwin|win|spin|chip|gem|mine|click)$/.test(op.s || "")) playSound(op.s);
     }
 
     // ---------- Cases ----------
@@ -6965,7 +7337,11 @@
       } catch (err) { console.warn(err); notify("Couldn't do that. Publish the new database rules.", "red"); }
     }
 
-    function m2GiveFromPlayer(name) { m2c.toName = name; predMain = "cases"; renderPredictor(); }
+    function m2GiveFromPlayer(name) {
+      if (!admOn()) { notify("Item giving is in the admin panel on the Cases page (owner account only).", "gold"); return; }
+      m2c.toName = name; navigate("cases");
+      setTimeout(() => { const el = document.getElementById("adm-panel"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250);
+    }
 
     // ---- Menu V2: edit real players' leaderboard stats ----
     const ADM_STATS = [["balance", "Balance"], ["totalWagered", "Total wagered"], ["totalWon", "Total won"], ["biggestWin", "Biggest win"], ["gamesPlayed", "Rounds played"]];
@@ -7699,6 +8075,11 @@
           changed = true;
         }
         else if (op.t === "msg" && op.text) { sysPopup("📨", `Message from ${esc(op.from || "the owner")}`, esc(op.text)); }
+        else if (op.t === "add" && typeof op.v === "number" && op.v > 0 && op.v <= 1e12) {
+          state.user.balance += Math.floor(op.v); changed = true; playSound("bigwin");
+          sysPopup(String(op.icon || "💸").slice(0, 4), esc(String(op.title || "You got chips!").slice(0, 60)), `${esc(String(op.why || "The owner sent you").slice(0, 80))} <strong>+${fmt(Math.floor(op.v))} VC</strong>`);
+        }
+        else if (op.t === "fx" && op.k && (!op.at || Date.now() - op.at < 120000)) { try { fxPlay(op.k, op); } catch (_) {} }
         else if (op.t === "ban") { state.user.banned = !!op.on; state.user.banReason = op.reason || ""; changed = true; if (!op.on) notify("Your account was unbanned.", "emerald"); }
       }
       if (changed) { saveState(); renderCurrentView(); }
@@ -7732,7 +8113,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121503; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121601; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -8008,7 +8389,7 @@
       const h = document.getElementById("cr-hist"); if (h) h.innerHTML = crHistHtml();
       crUpdatePlayers();
       updateHeaderUI();
-      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !(typeof m2crTyping === "function" && m2crTyping())) renderPredictor();
+      if (admShowing("crash") && !(typeof m2crTyping === "function" && m2crTyping())) admRefresh();
     }
     function crUpdatePlayers() { const p = document.getElementById("cr-players"); if (p && currentView === "crash") p.innerHTML = crPlayersHtml(); }
 
@@ -8271,10 +8652,10 @@
     let skyM2Was = false;
     setInterval(() => { // keep Menu V2's "Current flight" box in sync with the plane
       const on = typeof sky !== "undefined" && sky.busy;
-      if ((on || skyM2Was) && typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "sky") renderPredictor();
+      if ((on || skyM2Was) && admShowing("sky")) admRefresh();
       skyM2Was = on;
     }, 400);
-    setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !m2crTyping()) renderPredictor(); }, 500);
+    setInterval(() => { if (admShowing("crash") && !m2crTyping()) admRefresh(); }, 500);
     function m2crTyping() { const a = document.activeElement; return !!(a && (a.id === "m2-crash-at" || a.id === "m2-crash-cur")); }
 
     // =========================================================================
@@ -8328,8 +8709,8 @@
       const events = []; let m = 1;
       for (let k = 0; k < M.n; k++) { const ev = skyPickEvent(sky.mode); m = skyApply(m, ev); events.push({ t: 1.8 + k * M.gap, ev, after: m }); }
       let land = Math.random() < M.pLand;
-      if (predOn() && pred.sky === "land") land = true;
-      if (predOn() && pred.sky === "miss") land = false;
+      if (admOn() && pred.sky === "land") land = true;
+      if (admOn() && pred.sky === "miss") land = false;
       const tLand = 1.8 + M.n * M.gap + 0.4;
       sky.flight = { wager: w, mode: sky.mode, events, final: m, land, tLand, tEnd: tLand + 2.6, start: performance.now(), done: false, popped: new Set() };
       skyBuildPath(sky.flight);
@@ -8915,7 +9296,7 @@
     }
     window.addEventListener("pagehide", () => { if (sky.busy) { skyFinish(); try { cloudSaveNow(); } catch (_) {} } });
     window.addEventListener("keydown", (e) => {
-      if (e.repeat || (e.target && e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))) return;
+      if (e.repeat || (e.target && e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))) return;
       if (currentView !== "sky" || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
       if (e.key === " ") { e.preventDefault(); skyStart(); }
     });
@@ -8953,7 +9334,7 @@
     // the next shot's result is rolled ahead so Menu V2 can show (and flip) it
     function penPeek() { if (pen.next === null) pen.next = Math.random() < PEN_P; return pen.next; }
     function penDecide(level) {
-      if (predOn()) {
+      if (admOn()) {
         if (pred.pen === "goal") return true;
         if (pred.pen === "save") return false;
         if (pred.pen === "stop") return PEN_LADDER[level] < (pred.penStop || 4);
@@ -9305,7 +9686,7 @@
       const lock = !!pen.round || !!pen.anim;
       document.querySelectorAll(".pen-lock").forEach((el) => { el.disabled = lock; });
       updateHeaderUI();
-      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "penalty") renderPredictor();
+      if (admShowing("penalty")) admRefresh();
     }
 
     function renderPenalty() {
@@ -9338,7 +9719,7 @@
         </div>`;
     }
     window.addEventListener("keydown", (e) => {
-      if (currentView !== "penalty" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))))) return;
+      if (currentView !== "penalty" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))))) return;
       if (e.key === " ") { e.preventDefault(); penRandomShot(); }
     });
     // closing the tab with goals banked cashes them out instead of losing them
@@ -9407,7 +9788,7 @@
     function plkMults() { return PLK_TABLE[plk.risk][plk.rows]; }
     // which slot this ball lands in (owner overrides from Menu V2, otherwise a fair coin at every peg)
     function plkPickSlot(rows) {
-      if (predOn()) {
+      if (admOn()) {
         if (pred.plinko === "max") return Math.random() < 0.5 ? 0 : rows;
         if (pred.plinko === "min") { const m = PLK_TABLE[plk.risk][rows]; const lo = Math.min(...m); const c = m.map((v, i) => (v === lo ? i : -1)).filter((i) => i >= 0); return c[(Math.random() * c.length) | 0]; }
         if (pred.plinko === "pick" && typeof pred.plinkoSlot === "number") return Math.max(0, Math.min(rows, pred.plinkoSlot));
@@ -9560,7 +9941,7 @@
       const c = document.getElementById("plk-controls"); if (c) c.innerHTML = plkControlsHtml();
       updateHeaderUI();
     }
-    function plkSet(k, v) { if (plkInFlight()) return; plk[k] = v; if (k === "rows" && pred.plinko === "pick" && pred.plinkoSlot > v) { pred.plinkoSlot = v; predSave(); } renderCurrentView(); if (typeof predIsOpen === "function" && predIsOpen() && predGame === "plinko") renderPredictor(); }
+    function plkSet(k, v) { if (plkInFlight()) return; plk[k] = v; if (k === "rows" && pred.plinko === "pick" && pred.plinkoSlot > v) { pred.plinkoSlot = v; predSave(); } renderCurrentView(); if (admShowing("plinko")) admRefresh(); }
 
     function renderPlinko() {
       if (!plk.drawing) { plk.drawing = true; requestAnimationFrame(plkDraw); }
@@ -9601,7 +9982,7 @@
         </div>`;
     }
     window.addEventListener("keydown", (e) => {
-      if (currentView !== "plinko" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))))) return;
+      if (currentView !== "plinko" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))))) return;
       if (e.key === " ") { e.preventDefault(); plkBet(); }
     });
     window.addEventListener("pagehide", () => { if (plkInFlight()) { plk.flying.forEach(plkSettle); try { cloudSaveNow(); } catch (_) {} } });
@@ -9690,7 +10071,7 @@
       const R = cups.round;
       if (!R || R.phase !== "pick") return;
       // owner overrides decide where the ball "really" is when the cup is lifted
-      if (predOn()) {
+      if (admOn()) {
         if (pred.cups === "win") R.ballCup = c;
         else if (pred.cups === "lose" && R.ballCup === c) { const others = [...Array(R.n).keys()].filter((i) => i !== c); R.ballCup = others[(Math.random() * others.length) | 0]; }
       }
@@ -9916,7 +10297,7 @@
       for (let c = 0; c < n; c++) { const g = geo[c]; ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(g.x, tableY + pos[c].dy + 4, g.w * 0.56, 11 * g.sc, 0, 0, 7); ctx.fill(); }
       const bp = pos[ballCup], bg = geo[ballCup];
       const drawBall = () => { ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(bp.x, tableY + bp.dy + 2, ballR * bg.sc, ballR * 0.3 * bg.sc, 0, 0, 7); ctx.fill(); drawCupBall(ctx, bp.x, tableY + bp.dy - ballR * bg.sc, ballR * bg.sc); };
-      if (R && predOn() && pred.cupsPeek && (R.phase === "shuffle" || R.phase === "pick")) {
+      if (R && admOn() && pred.cupsPeek && (R.phase === "shuffle" || R.phase === "pick")) {
         ctx.fillStyle = "rgba(192,132,252,0.95)"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("▼", bp.x, tableY + bp.dy + 44);
       }
       // back lane first so crossings overlap correctly
@@ -9969,7 +10350,7 @@
         const lock = cupsBusy(); document.querySelectorAll(".cups-lock").forEach((el) => { el.disabled = lock; });
         updateHeaderUI();
       }
-      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "cups") renderPredictor();
+      if (admShowing("cups")) admRefresh();
     }
     function renderCups() {
       if (!cups.drawing) { cups.drawing = true; requestAnimationFrame(cupsDraw); }
@@ -10055,7 +10436,7 @@
       const row = G.step, R = GL_RISK[G.risk];
       if (tile == null) tile = (Math.random() * R.tiles) | 0;
       // Menu V2 overrides: move the broken panels so the pick does / doesn't break
-      if (predOn()) {
+      if (admOn()) {
         const wantSafe = pred.glass === "safe" || (pred.glass === "stop" && row + 1 < (pred.glassStop || 3));
         const wantBreak = pred.glass === "break" || (pred.glass === "stop" && row + 1 >= (pred.glassStop || 3));
         if (wantSafe || wantBreak) {
@@ -10298,7 +10679,7 @@
       ctx.fillStyle = "rgba(59,130,246,0.18)"; ctx.strokeStyle = "rgba(147,197,253,0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.lineTo(pb.x, pb.y); ctx.lineTo(1000 - pb.x, pb.y); ctx.closePath(); ctx.fill(); ctx.stroke();
       { const zr = Math.max(0.6, pz - gl.camCur), grow = Math.pow(Math.min(2.2, pz / zr), 0.55); const op = glProj(0, pz); glOrb(ctx, 500, Math.min(op.y - 84 * grow, 200), 74 * grow, now, G && G.cashed && G.step >= GL_ROWS ? 1 : 0); }
       // tiles, far to near
-      const peek = G && predOn() && pred.glassPeek;
+      const peek = G && admOn() && pred.glassPeek;
       for (let row = GL_ROWS - 1; row >= 0; row--) {
         if (1 + row * GL_ROW_D - gl.camCur < 0.5) continue; // behind the camera
         for (let c = 0; c < n; c++) {
@@ -10372,7 +10753,7 @@
         const lock = !!(gl.round && !gl.round.over); document.querySelectorAll(".gl-lock").forEach((el) => { el.disabled = lock; });
         updateHeaderUI();
       }
-      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "glass") renderPredictor();
+      if (admShowing("glass")) admRefresh();
     }
     function renderGlass() {
       if (!gl.drawing) { gl.drawing = true; requestAnimationFrame(glDraw); }
