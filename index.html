@@ -7168,7 +7168,7 @@
       const h = document.getElementById("cr-hist"); if (h) h.innerHTML = crHistHtml();
       crUpdatePlayers();
       updateHeaderUI();
-      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash") renderPredictor();
+      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !(typeof m2crTyping === "function" && m2crTyping())) renderPredictor();
     }
     function crUpdatePlayers() { const p = document.getElementById("cr-players"); if (p && currentView === "crash") p.innerHTML = crPlayersHtml(); }
 
@@ -7374,6 +7374,13 @@
             <div class="font-mono" style="font-size:20px;font-weight:900;color:${cr.phase === "crashed" ? "#fca5a5" : "#e9d5ff"}">${cr.point.toFixed(2)}×</div>
           </div>
           <div class="pred-note">${cr.phase === "crashed" ? `Crashed. Next round crashes at <strong style="color:#fff">${nextP.toFixed(2)}×</strong>.` : `It will crash at <strong style="color:#fff">${cr.point.toFixed(2)}×</strong> for everyone.`}</div>
+          ${cr.phase !== "crashed" ? `
+          <div class="m2-row" style="margin-top:8px">
+            <input id="m2-crash-cur" class="input-dark font-mono" placeholder="${cr.phase === "running" ? "above " + cr.mult.toFixed(2) : "e.g. 3.5"}" value="${esc(m2crCurDraft || "")}" oninput="m2crCurDraft=this.value" />
+            <button class="m2-chip pur" style="white-space:nowrap" onclick="m2SetCrashNow()">Set this round</button>
+          </div>
+          <div class="m2-row" style="flex-wrap:wrap;margin-top:6px">${[1.5, 2, 5, 10, 50, 100].map((v) => `<button class="m2-chip" ${cr.phase === "running" && v <= cr.mult ? "disabled" : ""} onclick="m2crCurDraft='${v}';m2SetCrashNow()">${v}×</button>`).join("")}</div>
+          <div class="pred-note">Changes the round that's on screen right now — everyone sees it crash at the new number.${cr.phase === "running" ? " It has to be higher than where it's at now, or use Crash it now." : ""}</div>` : ""}
           ${cr.phase === "running" ? `<button class="m2-chip bad" style="margin-top:8px;width:100%" onclick="crCrashNow()">💥 Crash it now (for everyone)</button>` : ""}
         </div>
         <div class="m2-h">Set the crash point</div>
@@ -7393,7 +7400,18 @@
           <div class="pred-note">${mode === "off" ? "Rounds crash at random." : mode === "next" ? `The next round crashes at <strong style="color:#fff">${at.toFixed(2)}×</strong>, then back to random.` : `Every round crashes at <strong style="color:#fff">${at.toFixed(2)}×</strong> until you pick Random.`}${cr.phase === "waiting" && mode !== "off" ? " The round that's about to start uses it." : ""} Every player sees the same thing; nobody is told you changed it.</div>
         </div>`;
     }
-    let m2crDraft = null;
+    let m2crDraft = null, m2crCurDraft = "";
+    // change the crash point of the round that's on screen right now
+    function m2SetCrashNow() {
+      if (cr.phase === "crashed") { notify("This round already crashed — set the next one below.", "red"); return; }
+      const raw = String(m2crCurDraft || (document.getElementById("m2-crash-cur") || {}).value || "").replace(/[×x, ]/gi, "");
+      let v = Number(raw);
+      if (!Number.isFinite(v) || v < 1 || v > 1000000) { notify("Type a crash point from 1.00 to 1,000,000.", "red"); return; }
+      v = Math.round(v * 100) / 100;
+      if (cr.phase === "running" && v <= cr.mult + 0.01) { notify(`It's already at ${cr.mult.toFixed(2)}× — pick a higher number, or use Crash it now.`, "red"); return; }
+      const k = crClock.k;
+      crWriteCtl((c) => { c.ov[k] = v; }).then((ok) => { if (ok) { m2crCurDraft = ""; notify(`This round will crash at ${v.toFixed(2)}×.`, "emerald"); } renderPredictor(); });
+    }
     function m2SetCrash(mode) {
       let v = 0;
       if (mode !== "off") {
@@ -7416,7 +7434,8 @@
       if ((on || skyM2Was) && typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "sky") renderPredictor();
       skyM2Was = on;
     }, 400);
-    setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !(document.activeElement && document.activeElement.id === "m2-crash-at")) renderPredictor(); }, 500);
+    setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !m2crTyping()) renderPredictor(); }, 500);
+    function m2crTyping() { const a = document.activeElement; return !!(a && (a.id === "m2-crash-at" || a.id === "m2-crash-cur")); }
 
     // =========================================================================
     // 14. SKY ACE — the plane takes off, grabs multipliers, dodges rockets,
