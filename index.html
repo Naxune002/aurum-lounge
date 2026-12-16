@@ -8744,7 +8744,7 @@
     // =========================================================================
     const CUP_MULT = { 3: 2.91, 4: 3.88, 5: 4.85, 6: 5.82 };
     const cups = { wager: 100, n: 3, round: null, last: null, drawing: false, view: null };
-    const CUP_SHOW = 0.9, CUP_LOWER = 0.5;
+    const CUP_SHOW = 1.1, CUP_LOWER = 0.35;
 
     function cupsBusy() { return !!(cups.round && cups.round.phase !== "done"); }
     function cupSlotX(n, slot) { const sp = Math.min(230, 820 / (n - 0.2)); return 500 + (slot - (n - 1) / 2) * sp; }
@@ -8763,7 +8763,7 @@
       const total = 12 + n * 4;
       const slots = Array.from({ length: n }, (_, i) => i); // slots[cupId] = slot
       for (let k = 0; k < total; k++) {
-        const prog = k / total, dur = 0.34 - 0.2 * prog; // gets faster and faster
+        const dur = 0.13; // full speed from the very first swap
         const order = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
         const pairs = [];
         const two = n >= 4 && Math.random() < 0.45; // sometimes two swaps at once
@@ -8774,7 +8774,7 @@
           slots[a] = sb; slots[b] = sa;
         }
         moves.push({ t0: t, dur, pairs });
-        t += dur + 0.02;
+        t += dur + 0.008;
       }
       cups.round = { wager: w, n, ballCup, moves, endT: t, finalSlots: slots.slice(), t0: performance.now(), phase: "shuffle", pick: null, reveal: null };
       cups.last = null;
@@ -8799,7 +8799,7 @@
         const f = (t - active.t0) / active.dur, e = f * f * (3 - 2 * f);
         for (const [c, from, to, lane] of active.pairs) {
           const x0 = cupSlotX(n, from), x1 = cupSlotX(n, to);
-          pos[c] = { x: x0 + (x1 - x0) * e, dy: lane * Math.sin(Math.PI * f) * 26, lane, vx: (x1 - x0) * 6 * f * (1 - f) / active.dur / 1000 };
+          pos[c] = { x: x0 + (x1 - x0) * e, dy: lane * Math.sin(Math.PI * f) * 22, lane, vx: (x1 - x0) * 6 * f * (1 - f) / active.dur / 1000 };
         }
       }
       return pos;
@@ -8828,50 +8828,121 @@
       cupsUpdateUI();
     }
 
-    function drawCupShape(ctx, x, yBottom, w, h) {
-      const top = yBottom - h, tw = w * 0.64;
-      const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-      g.addColorStop(0, "#7f1d1d"); g.addColorStop(0.22, "#dc2626"); g.addColorStop(0.42, "#f87171"); g.addColorStop(0.6, "#dc2626"); g.addColorStop(1, "#5f1313");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(x - tw / 2, top); ctx.lineTo(x + tw / 2, top); ctx.lineTo(x + w / 2, yBottom); ctx.lineTo(x - w / 2, yBottom); ctx.closePath(); ctx.fill();
-      // rings
-      ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2;
-      for (const k of [0.3, 0.55]) { const yy = top + h * k, ww = tw + (w - tw) * k; ctx.beginPath(); ctx.moveTo(x - ww / 2, yy); ctx.lineTo(x + ww / 2, yy); ctx.stroke(); }
-      // mouth rim
-      const rim = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-      rim.addColorStop(0, "#991b1b"); rim.addColorStop(0.4, "#fca5a5"); rim.addColorStop(1, "#7f1d1d");
-      ctx.fillStyle = rim; ctx.beginPath(); ctx.roundRect(x - w / 2 - 3, yBottom - 11, w + 6, 11, 4); ctx.fill();
-      // closed base on top
-      ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.ellipse(x, top, tw / 2, 6, 0, 0, 7); ctx.fill();
-      // shine
-      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.moveTo(x - tw * 0.18, top + 8); ctx.lineTo(x - tw * 0.06, top + 8); ctx.lineTo(x - w * 0.1, yBottom - 16); ctx.lineTo(x - w * 0.26, yBottom - 16); ctx.closePath(); ctx.fill();
+    // ---- art: cups sit on the table; a hand behind each one tips it back to show what's under it ----
+    function cupGeom(x, yT, w, h, tilt, sc) {
+      // tilt 0 = flat on the table, 1 = tipped back so the opening faces you
+      w *= sc; h *= sc;
+      const lift = tilt * h * 0.42;
+      const ry = 5 * sc + tilt * w * 0.24;           // how much of the opening we see
+      const mouthY = yT - lift * 0.55;
+      const topY = mouthY - h * (1 - 0.42 * tilt);   // the cup leans away, so it looks shorter
+      return { x, w, h, tw: w * 0.62, mouthY, topY, ry, sc };
     }
-    function drawArmHand(ctx, x, handY, w, tilt) {
-      // sleeve from the top of the screen down to the wrist
-      const wristY = handY - 26, sx = x - tilt * 60;
-      const sg = ctx.createLinearGradient(sx - 20, 0, sx + 20, 0);
-      sg.addColorStop(0, "#172554"); sg.addColorStop(0.45, "#2f4aa8"); sg.addColorStop(1, "#13204a");
+    function drawCupDetailed(ctx, g, tilt) {
+      const { x, w, tw, mouthY, topY, ry, sc } = g;
+      // body
+      const body = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      body.addColorStop(0, "#5c1010"); body.addColorStop(0.14, "#a51d1d"); body.addColorStop(0.36, "#ef4444"); body.addColorStop(0.46, "#fb8a8a"); body.addColorStop(0.58, "#dc2626"); body.addColorStop(0.86, "#8f1717"); body.addColorStop(1, "#4a0d0d");
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.moveTo(x - tw / 2, topY); ctx.lineTo(x + tw / 2, topY); ctx.lineTo(x + w / 2, mouthY); ctx.lineTo(x - w / 2, mouthY); ctx.closePath(); ctx.fill();
+      // embossed ridges near the base
+      const H = mouthY - topY;
+      for (const k of [0.12, 0.2, 0.28]) {
+        const yy = topY + H * k, ww = tw + (w - tw) * k;
+        ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 1.6 * sc; ctx.beginPath(); ctx.moveTo(x - ww / 2 + 2, yy); ctx.lineTo(x + ww / 2 - 2, yy); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.13)"; ctx.lineWidth = 1 * sc; ctx.beginPath(); ctx.moveTo(x - ww / 2 + 2, yy + 1.6 * sc); ctx.lineTo(x + ww / 2 - 2, yy + 1.6 * sc); ctx.stroke();
+      }
+      // fill line band
+      { const k = 0.62, yy = topY + H * k, ww = tw + (w - tw) * k; ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2.2 * sc; ctx.beginPath(); ctx.moveTo(x - ww / 2 + 1, yy); ctx.lineTo(x + ww / 2 - 1, yy); ctx.stroke(); }
+      // specular streaks
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath(); ctx.moveTo(x - tw * 0.2, topY + 6 * sc); ctx.lineTo(x - tw * 0.08, topY + 6 * sc); ctx.lineTo(x - w * 0.12, mouthY - 12 * sc); ctx.lineTo(x - w * 0.27, mouthY - 12 * sc); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.beginPath(); ctx.moveTo(x + tw * 0.22, topY + 8 * sc); ctx.lineTo(x + tw * 0.28, topY + 8 * sc); ctx.lineTo(x + w * 0.34, mouthY - 12 * sc); ctx.lineTo(x + w * 0.27, mouthY - 12 * sc); ctx.closePath(); ctx.fill();
+      // closed base on top
+      const bt = ctx.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0); bt.addColorStop(0, "#7f1d1d"); bt.addColorStop(0.5, "#dc2626"); bt.addColorStop(1, "#7f1d1d");
+      ctx.fillStyle = bt; ctx.beginPath(); ctx.ellipse(x, topY, tw / 2, (4 + tilt * 3) * sc, 0, 0, 7); ctx.fill();
+      // opening (the inside shows as it tips back) + rolled rim
+      if (tilt > 0.02) {
+        const ig = ctx.createLinearGradient(0, mouthY - ry, 0, mouthY + ry);
+        ig.addColorStop(0, "#1a0505"); ig.addColorStop(0.7, "#3b0a0a"); ig.addColorStop(1, "#5c1414");
+        ctx.fillStyle = ig; ctx.beginPath(); ctx.ellipse(x, mouthY, w / 2, ry, 0, 0, 7); ctx.fill();
+      }
+      const rim = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      rim.addColorStop(0, "#7f1d1d"); rim.addColorStop(0.35, "#fecaca"); rim.addColorStop(0.55, "#f87171"); rim.addColorStop(1, "#6b1414");
+      ctx.strokeStyle = rim; ctx.lineWidth = 6 * sc;
+      ctx.beginPath(); ctx.ellipse(x, mouthY, w / 2 + 1, Math.max(3 * sc, ry), 0, tilt > 0.02 ? 0 : 0, tilt > 0.02 ? Math.PI * 2 : Math.PI); ctx.stroke();
+    }
+    // arm + hand behind the cup (drawn before it); fingertips come over the top edge (drawn after)
+    function drawHandBack(ctx, g, lean) {
+      const { x, tw, topY, sc } = g;
+      const hx = x, hy = topY - 6 * sc;
+      const shoulderX = x - lean * 70;
+      // sleeve with folds
+      const sg = ctx.createLinearGradient(shoulderX - 26, 0, shoulderX + 26, 0);
+      sg.addColorStop(0, "#0f1a3d"); sg.addColorStop(0.45, "#2d4596"); sg.addColorStop(1, "#111c45");
       ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.moveTo(sx - 24, -20); ctx.lineTo(sx + 24, -20); ctx.lineTo(x + 19, wristY - 12); ctx.lineTo(x - 19, wristY - 12); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#e5e7eb"; ctx.beginPath(); ctx.roundRect(x - 21, wristY - 18, 42, 10, 4); ctx.fill(); // shirt cuff
-      ctx.fillStyle = "#e9b384"; ctx.fillRect(x - 13, wristY - 9, 26, 14); // wrist
-      // hand gripping the cup's base
-      const hw = Math.max(w * 0.7, 60);
-      const hg = ctx.createLinearGradient(0, handY - 30, 0, handY + 16);
-      hg.addColorStop(0, "#f6cda3"); hg.addColorStop(1, "#d99a68");
-      ctx.fillStyle = hg;
-      ctx.beginPath(); ctx.roundRect(x - hw / 2, handY - 26, hw, 34, 14); ctx.fill();
-      // fingers wrapping down over the cup
-      for (let i = 0; i < 4; i++) { const fx = x - hw / 2 + 10 + i * ((hw - 20) / 3); ctx.beginPath(); ctx.roundRect(fx - 7, handY - 4, 14, 24 - Math.abs(i - 1.5) * 3, 7); ctx.fill(); }
-      ctx.strokeStyle = "rgba(120,60,30,0.35)"; ctx.lineWidth = 1.4;
-      for (let i = 1; i < 4; i++) { const fx = x - hw / 2 + 10 + (i - 0.5) * ((hw - 20) / 3); ctx.beginPath(); ctx.moveTo(fx, handY - 2); ctx.lineTo(fx, handY + 14); ctx.stroke(); }
-      // thumb
-      ctx.fillStyle = "#e9b384"; ctx.beginPath(); ctx.ellipse(x - hw / 2 - 2, handY - 6, 8, 14, 0.4, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(shoulderX - 27, -20); ctx.lineTo(shoulderX + 27, -20); ctx.lineTo(hx + 21 * sc, hy - 46 * sc); ctx.lineTo(hx - 21 * sc, hy - 46 * sc); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5;
+      for (const f of [0.3, 0.55, 0.8]) { const yy = -20 + (hy - 46 * sc + 20) * f, xx = shoulderX + (hx - shoulderX) * f; ctx.beginPath(); ctx.moveTo(xx - 14 * sc, yy); ctx.quadraticCurveTo(xx, yy + 6, xx + 12 * sc, yy - 2); ctx.stroke(); }
+      // shirt cuff with button
+      ctx.fillStyle = "#f1f5f9"; ctx.beginPath(); ctx.roundRect(hx - 23 * sc, hy - 52 * sc, 46 * sc, 13 * sc, 4 * sc); ctx.fill();
+      ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.arc(hx + 12 * sc, hy - 45.5 * sc, 2 * sc, 0, 7); ctx.fill();
+      // back of the hand (mostly behind the cup)
+      const pw = Math.max(tw + 18 * sc, 62 * sc);
+      const hg = ctx.createLinearGradient(0, hy - 42 * sc, 0, hy + 8 * sc);
+      hg.addColorStop(0, "#f3c69b"); hg.addColorStop(1, "#d4945f");
+      ctx.fillStyle = "#e3a877"; ctx.fillRect(hx - 13 * sc, hy - 42 * sc, 26 * sc, 10 * sc); // wrist
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.roundRect(hx - pw / 2, hy - 34 * sc, pw, 40 * sc, 16 * sc); ctx.fill();
+      // knuckles + tendons
+      ctx.strokeStyle = "rgba(130,70,35,0.3)"; ctx.lineWidth = 1.3 * sc;
+      for (let i = 0; i < 4; i++) { const kx = hx - pw / 2 + 12 * sc + i * ((pw - 24 * sc) / 3); ctx.beginPath(); ctx.arc(kx, hy - 8 * sc, 4 * sc, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.moveTo(kx, hy - 14 * sc); ctx.lineTo(hx + (kx - hx) * 0.4, hy - 30 * sc); ctx.stroke(); }
+    }
+    function drawFingertips(ctx, g) {
+      const { x, tw, topY, sc } = g;
+      const pw = Math.max(tw + 18 * sc, 62 * sc);
+      for (let i = 0; i < 4; i++) {
+        const fx = x - pw / 2 + 12 * sc + i * ((pw - 24 * sc) / 3), len = (15 - Math.abs(i - 1.5) * 2.4) * sc;
+        const fg = ctx.createLinearGradient(0, topY - 6 * sc, 0, topY + len);
+        fg.addColorStop(0, "#efbd90"); fg.addColorStop(1, "#d99a68");
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.roundRect(fx - 6.5 * sc, topY - 6 * sc, 13 * sc, len + 6 * sc, 6.5 * sc); ctx.fill();
+        ctx.fillStyle = "rgba(255,236,220,0.85)"; ctx.beginPath(); ctx.roundRect(fx - 4 * sc, topY + len - 7 * sc, 8 * sc, 6 * sc, 3 * sc); ctx.fill(); // nail
+        ctx.strokeStyle = "rgba(120,60,30,0.3)"; ctx.lineWidth = 1 * sc; ctx.beginPath(); ctx.moveTo(fx - 4 * sc, topY + 2 * sc); ctx.lineTo(fx + 4 * sc, topY + 2 * sc); ctx.stroke();
+      }
+      // thumb wrapping round the left side
+      ctx.fillStyle = "#e5a877"; ctx.beginPath(); ctx.ellipse(x - pw / 2 + 2 * sc, topY + 6 * sc, 7.5 * sc, 15 * sc, 0.35, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,236,220,0.8)"; ctx.beginPath(); ctx.ellipse(x - pw / 2 + 5 * sc, topY + 16 * sc, 3.5 * sc, 4 * sc, 0.35, 0, 7); ctx.fill();
     }
     function drawCupBall(ctx, x, y, r) {
       const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-      g.addColorStop(0, "#fffbe6"); g.addColorStop(0.4, "#facc15"); g.addColorStop(1, "#a16207");
+      g.addColorStop(0, "#fffbea"); g.addColorStop(0.35, "#fde047"); g.addColorStop(0.75, "#eab308"); g.addColorStop(1, "#854d0e");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.13, -0.6, 0, 7); ctx.fill();
+    }
+    function cupsBackdrop(ctx, now) {
+      // velvet curtain
+      const cg = ctx.createLinearGradient(0, 0, 0, 420); cg.addColorStop(0, "#2a0f22"); cg.addColorStop(1, "#160814");
+      ctx.fillStyle = cg; ctx.fillRect(-300, -50, 1600, 470);
+      for (let i = -6; i < 34; i++) {
+        const x = i * 34, g = ctx.createLinearGradient(x, 0, x + 34, 0);
+        g.addColorStop(0, "rgba(0,0,0,0.35)"); g.addColorStop(0.45, "rgba(160,40,90,0.16)"); g.addColorStop(1, "rgba(0,0,0,0.35)");
+        ctx.fillStyle = g; ctx.fillRect(x, -50, 34, 470);
+      }
+      ctx.fillStyle = "#3b1230"; for (let i = -6; i < 34; i++) { ctx.beginPath(); ctx.arc(i * 34 + 17, -4, 22, 0, Math.PI); ctx.fill(); }
+      // spotlight
+      const sl = ctx.createRadialGradient(500, 420, 30, 500, 380, 520); sl.addColorStop(0, "rgba(255,236,190,0.32)"); sl.addColorStop(0.5, "rgba(255,236,190,0.08)"); sl.addColorStop(1, "rgba(255,236,190,0)");
+      ctx.fillStyle = sl; ctx.fillRect(-300, -50, 1600, 660);
+      // felt table + wooden edge
+      const tg = ctx.createLinearGradient(0, 390, 0, 520); tg.addColorStop(0, "#155e33"); tg.addColorStop(1, "#0d3f22");
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(-40, 395); ctx.lineTo(1040, 395); ctx.lineTo(1120, 520); ctx.lineTo(-120, 520); ctx.closePath(); ctx.fill();
+      if (!cups.felt) { const r = skyRng(7); cups.felt = []; for (let i = 0; i < 700; i++) cups.felt.push([r() * 1160 - 80, 396 + r() * 124, r() < 0.5]); }
+      for (const [fx, fy, l] of cups.felt) { ctx.fillStyle = l ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.08)"; ctx.fillRect(fx, fy, 2, 2); }
+      ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 2; ctx.setLineDash([10, 7]); ctx.beginPath(); ctx.moveTo(70, 508); ctx.lineTo(930, 508); ctx.stroke(); ctx.setLineDash([]);
+      const wg = ctx.createLinearGradient(0, 520, 0, 580); wg.addColorStop(0, "#7c4a21"); wg.addColorStop(0.15, "#a8692f"); wg.addColorStop(1, "#4a2a10");
+      ctx.fillStyle = wg; ctx.fillRect(-300, 520, 1600, 60);
+      ctx.strokeStyle = "rgba(40,20,5,0.35)"; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-300, 530 + i * 8); for (let x = -300; x <= 1300; x += 40) ctx.lineTo(x, 530 + i * 8 + Math.sin(x * 0.02 + i) * 2); ctx.stroke(); }
+      ctx.fillStyle = "rgba(255,220,170,0.25)"; ctx.fillRect(-300, 520, 1600, 2);
     }
 
     function cupsDraw() {
@@ -8884,60 +8955,55 @@
       const ctx = cv.getContext("2d");
       const sc = Math.min(W / 1000, H / 560), ox = (W - 1000 * sc) / 2, oy = (H - 560 * sc) / 2;
       cups.view = { sc, ox, oy };
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a1430"); bg.addColorStop(1, "#0d0a18");
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#160814"; ctx.fillRect(0, 0, W, H);
       ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
       const now = performance.now();
-      // spotlight + table
-      const sl = ctx.createRadialGradient(500, 330, 40, 500, 330, 520); sl.addColorStop(0, "rgba(255,230,180,0.18)"); sl.addColorStop(1, "rgba(255,230,180,0)");
-      ctx.fillStyle = sl; ctx.fillRect(-200, 0, 1400, 560);
-      const tg = ctx.createLinearGradient(0, 400, 0, 560); tg.addColorStop(0, "#14532d"); tg.addColorStop(1, "#0a2e18");
-      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(40, 400); ctx.lineTo(960, 400); ctx.lineTo(1040, 560); ctx.lineTo(-40, 560); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(250,204,21,0.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40, 400); ctx.lineTo(960, 400); ctx.stroke();
-      const R = cups.round, n = R ? R.n : cups.n, { w, h } = cupSize(n), tableY = 452, ballR = Math.min(22, w * 0.17);
-      let pos, lift = [], ballCup = R ? R.ballCup : Math.floor((n - 1) / 2), showBall = true;
+      cupsBackdrop(ctx, now);
+      const R = cups.round, n = R ? R.n : cups.n, { w, h } = cupSize(n), tableY = 458, ballR = Math.min(22, w * 0.16);
+      let pos, tilt = [], ballCup = R ? R.ballCup : Math.floor((n - 1) / 2);
       if (R) {
         const t = (now - R.t0) / 1000;
         pos = cupsLayout(R, Math.min(t, R.endT));
-        const L = t < CUP_SHOW ? 1 : t < CUP_SHOW + CUP_LOWER ? 1 - (t - CUP_SHOW) / CUP_LOWER : 0;
-        for (let c = 0; c < n; c++) lift[c] = L * L * (3 - 2 * L);
+        const T = t < CUP_SHOW ? 1 : t < CUP_SHOW + CUP_LOWER ? 1 - (t - CUP_SHOW) / CUP_LOWER : 0;
+        for (let c = 0; c < n; c++) tilt[c] = T * T * (3 - 2 * T);
         if (R.phase === "reveal" || R.phase === "done") {
-          const u = Math.min(1, (now - R.reveal) / 350); lift[R.pick] = u * (2 - u);
-          if (R.pick !== R.ballCup) { const u2 = Math.max(0, Math.min(1, (now - R.reveal - 650) / 350)); lift[R.ballCup] = u2 * (2 - u2); }
+          const u = Math.min(1, (now - R.reveal) / 320); tilt[R.pick] = u * (2 - u);
+          if (R.pick !== R.ballCup) { const u2 = Math.max(0, Math.min(1, (now - R.reveal - 600) / 320)); tilt[R.ballCup] = u2 * (2 - u2); }
         }
       } else {
         pos = Array.from({ length: n }, (_, c) => ({ x: cupSlotX(n, c), dy: 0, lane: 0, vx: 0 }));
-        for (let c = 0; c < n; c++) lift[c] = 0.85 + Math.sin(now / 500 + c) * 0.03;
+        for (let c = 0; c < n; c++) tilt[c] = 1;
       }
-      // shadows
-      for (let c = 0; c < n; c++) { ctx.fillStyle = `rgba(0,0,0,${0.35 - lift[c] * 0.2})`; ctx.beginPath(); ctx.ellipse(pos[c].x, tableY + 6 + pos[c].dy, w * 0.58, 12, 0, 0, 7); ctx.fill(); }
-      // ball (under its cup)
-      const bp = pos[ballCup];
-      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(bp.x, tableY + bp.dy + 2, ballR, ballR * 0.3, 0, 0, 7); ctx.fill();
-      if (showBall) drawCupBall(ctx, bp.x, tableY + bp.dy - ballR, ballR);
-      // owner peek
+      const depth = (p) => 1 + p.dy / 400; // back lane slightly smaller, front lane slightly bigger
+      const geo = pos.map((p, c) => cupGeom(p.x, tableY + p.dy, w, h, tilt[c] * 0.95, depth(p)));
+      // contact shadows
+      for (let c = 0; c < n; c++) { const g = geo[c]; ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(g.x, tableY + pos[c].dy + 4, g.w * 0.56, 11 * g.sc, 0, 0, 7); ctx.fill(); }
+      const bp = pos[ballCup], bg = geo[ballCup];
+      const drawBall = () => { ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(bp.x, tableY + bp.dy + 2, ballR * bg.sc, ballR * 0.3 * bg.sc, 0, 0, 7); ctx.fill(); drawCupBall(ctx, bp.x, tableY + bp.dy - ballR * bg.sc, ballR * bg.sc); };
       if (R && predOn() && pred.cupsPeek && (R.phase === "shuffle" || R.phase === "pick")) {
-        ctx.fillStyle = "rgba(168,85,247,0.9)"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("▼", bp.x, tableY + bp.dy + 46);
+        ctx.fillStyle = "rgba(192,132,252,0.95)"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("▼", bp.x, tableY + bp.dy + 44);
       }
-      // cups + hands, back lane first
+      // back lane first so crossings overlap correctly
       const order = [...Array(n).keys()].sort((a, b) => pos[a].dy - pos[b].dy);
       for (const c of order) {
-        const p = pos[c], yB = tableY + p.dy - lift[c] * 150;
-        drawCupShape(ctx, p.x, yB, w, h);
-        drawArmHand(ctx, p.x, yB - h + 6, w, Math.max(-0.6, Math.min(0.6, p.vx)));
+        const g = geo[c];
+        drawHandBack(ctx, g, Math.max(-0.7, Math.min(0.7, pos[c].vx)));
+        if (c === ballCup && tilt[c] <= 0.15) drawBall();
+        drawCupDetailed(ctx, g, tilt[c]);
+        if (c === ballCup && tilt[c] > 0.15) drawBall();
+        drawFingertips(ctx, g);
       }
-      // pick prompt / labels
+      // prompts
       ctx.textAlign = "center";
       if (R && R.phase === "pick") {
-        ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fde68a"; ctx.fillText("Where's the ball? Click a cup!", 500, 530);
-        if (cups.hover != null) { const p = pos[cups.hover]; ctx.strokeStyle = "rgba(253,230,138,0.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, tableY + 6, w * 0.62, 14, 0, 0, 7); ctx.stroke(); }
+        if (cups.hover != null) { const p = pos[cups.hover]; ctx.strokeStyle = "rgba(253,230,138,0.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, tableY + 6, w * 0.64, 15, 0, 0, 7); ctx.stroke(); }
+        ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,5,15,0.8)"; ctx.strokeText("Where's the ball? Click a cup!", 500, 498); ctx.fillStyle = "#fde68a"; ctx.fillText("Where's the ball? Click a cup!", 500, 498);
       } else if (R && R.phase === "done" && cups.last) {
-        ctx.font = "900 44px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 8; ctx.strokeStyle = "rgba(10,8,20,0.85)";
+        ctx.font = "900 44px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 8; ctx.strokeStyle = "rgba(10,5,15,0.85)";
         const txt = cups.last.win ? `FOUND IT! ×${cups.last.mult}` : "WRONG CUP";
-        ctx.strokeText(txt, 500, 90); ctx.fillStyle = cups.last.win ? "#86efac" : "#fca5a5"; ctx.fillText(txt, 500, 90);
+        ctx.strokeText(txt, 500, 80); ctx.fillStyle = cups.last.win ? "#86efac" : "#fca5a5"; ctx.fillText(txt, 500, 80);
       } else if (!R) {
-        ctx.font = "700 19px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillText("Keep your eye on the ball — press Play", 500, 530);
+        ctx.font = "700 19px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,5,15,0.8)"; ctx.strokeText("Keep your eye on the ball — press Play", 500, 498); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText("Keep your eye on the ball — press Play", 500, 498);
       }
     }
 
@@ -8949,7 +9015,7 @@
     function cupsHit(p) {
       const R = cups.round; if (!R || R.phase !== "pick" || !p) return null;
       const { w } = cupSize(R.n); const pos = cupsLayout(R, R.endT);
-      for (let c = 0; c < R.n; c++) if (Math.abs(p.x - pos[c].x) < w * 0.6 && p.y > 200 && p.y < 480) return c;
+      for (let c = 0; c < R.n; c++) if (Math.abs(p.x - pos[c].x) < w * 0.6 && p.y > 230 && p.y < 490) return c;
       return null;
     }
     function cupsMove(e) { const c = cupsHit(cupsPt(e)); cups.hover = c; const cv = document.getElementById("cups-canvas"); if (cv) cv.style.cursor = c != null ? "pointer" : "default"; }
@@ -8977,7 +9043,7 @@
           <div>
             <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Follow the ball</span></div>
             <h1 class="page-title">Cup Shuffle</h1>
-            <p class="page-sub">The ball starts under the middle cup. The cups drop and get shuffled — fast. Pick the cup with the ball to win. More cups = bigger payout.</p>
+            <p class="page-sub">Watch the ball under the middle cup. The cups tip down and get shuffled — fast. Pick the cup with the ball to win. More cups = bigger payout.</p>
           </div>
         </div>
         <div class="ck-layout">
