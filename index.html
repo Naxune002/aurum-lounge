@@ -3625,6 +3625,7 @@
         cloud.db = firebase.firestore();
         cloud.enabled = true;
         setTimeout(evtListen, 0);
+        setTimeout(() => { if (typeof crCtlListen === "function") crCtlListen(); }, 0);
       } catch (err) {
         console.warn("Firebase failed to start:", err);
         return;
@@ -6501,30 +6502,116 @@
     const CR_WAIT = 5000, CR_AFTER = 3000, CR_K = Math.LN2 / 7000; // 2× at 7s, 10× at ~23s, 100× at ~46s
     const crMultAt = (ms) => Math.exp(CR_K * ms);
     const crTimeFor = (m) => Math.log(Math.max(1, m)) / CR_K;
-    function crGenPoint() {
-      const r = Math.random();
+    // ---- One shared schedule: every player computes the exact same rounds from the clock ----
+    // crash/live = { seed, k0, t0, ov: { round: point }, always, alwaysFrom }
+    // Round k0 starts at time t0; each round lasts wait + climb + pause, so the start of every later
+    // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
+    const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
+    let crCtl = { ...CR_DEFAULT };
+    function crHash(seed, k, salt) {
+      let h = (seed ^ Math.imul((k + 0x632be5ab) | 0, 0x85ebca6b) ^ Math.imul((salt + 0x165667b1) | 0, 0xc2b2ae35)) >>> 0;
+      h = Math.imul(h ^ (h >>> 16), 0x7feb352d) >>> 0;
+      h = Math.imul(h ^ (h >>> 15), 0x846ca68b) >>> 0;
+      h = (h ^ (h >>> 16)) >>> 0;
+      return h / 4294967296;
+    }
+    function crPointOf(k) {
+      const c = crCtl;
+      if (c.ov && c.ov[k] != null && Number(c.ov[k]) >= 1) return Math.round(Number(c.ov[k]) * 100) / 100;
+      if (c.always >= 1 && k >= c.alwaysFrom) return c.always;
+      const r = crHash(c.seed, k, 7);
       if (r < 0.01) return 1; // 1% instant crash
       return Math.min(1000000, Math.max(1, Math.floor((0.99 / (1 - r)) * 100) / 100));
     }
-    const cr = { phase: "waiting", phaseStart: Date.now(), runStart: 0, point: crGenPoint(), mult: 1, hist: [], bet: null, queued: null, bots: [], crashedT: 0 };
-    const crUI = { wager: 100, auto: 2, autoOn: true, drawing: false };
-    for (let i = 0; i < 12; i++) cr.hist.push(crGenPoint());
-
-    function crNewBots() {
-      const n = 5 + secureRandomInt(6);
-      const pool = [...SEED_RIVALS].sort(() => Math.random() - 0.5).slice(0, n);
-      cr.bots = pool.map((b) => {
-        const st = bots.stats[b.id];
-        const amount = Math.max(10, botWager(st ? st.balance : 50000));
-        const target = Math.min(50, Math.round((1.08 + -Math.log(Math.random()) * 1.6) * 100) / 100);
-        return { id: b.id, name: b.username, color: b.avatarColor, amount, target, cashedAt: null };
-      });
+    const crDur = (p) => CR_WAIT + crTimeFor(p) + CR_AFTER;
+    const crClock = { k: 0, S: 0, hist: [] }; // round k starts at time S
+    function crResetClock() { crClock.k = crCtl.k0; crClock.S = crCtl.t0; crClock.hist = []; crAdvance(Date.now()); }
+    function crAdvance(now) {
+      for (let guard = 0; guard < 5e6; guard++) {
+        const p = crPointOf(crClock.k);
+        const end = crClock.S + crDur(p);
+        if (now < end) break;
+        crClock.hist.unshift(p); if (crClock.hist.length > 30) crClock.hist.length = 30;
+        crClock.S = end; crClock.k++;
+      }
     }
-    crNewBots();
+    crResetClock();
+
+    const cr = { k: null, phase: "crashed", phaseStart: 0, runStart: 0, point: 1, mult: 1, hist: crClock.hist.slice(), bet: null, queued: null, bots: [], crashedT: 0 };
+    const crUI = { wager: 100, auto: 2, autoOn: true, drawing: false };
+
+    // the bots in a round are picked from the round number, so everyone sees the same ones
+    function crNewBots() {
+      const R = (i) => crHash(crCtl.seed, cr.k, 100 + i);
+      const n = 5 + Math.floor(R(0) * 6);
+      const pool = SEED_RIVALS.map((b, i) => [R(10 + i), b]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+      const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
+      cr.bots = pool.map((b, i) => ({
+        id: b.id, name: b.username, color: b.avatarColor,
+        amount: steps[Math.floor(R(200 + i) * steps.length)],
+        target: Math.min(50, Math.round((1.08 + -Math.log(1 - R(300 + i)) * 1.6) * 100) / 100),
+        cashedAt: null,
+      }));
+    }
+
+    // ---- real players' bets for this round (crashbets/{uid}) ----
+    const crReal = { list: [], unsub: null, k: null };
+    function crBetsStop() { if (crReal.unsub) { try { typeof crReal.unsub === "function" ? crReal.unsub() : clearInterval(crReal.unsub); } catch (_) {} } crReal.unsub = null; crReal.k = null; crReal.list = []; }
+    function crBetsListen() {
+      if (!cloud.enabled || !cloud.db || cr.k == null || crReal.k === cr.k) return;
+      crBetsStop();
+      crReal.k = cr.k;
+      const k = cr.k;
+      const q = cloud.db.collection("crashbets").where("k", "==", k);
+      const apply = (snap) => {
+        if (crReal.k !== k) return;
+        crReal.list = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).filter((x) => x.k === k && (!cloud.user || x.uid !== cloud.user.uid) && typeof x.amount === "number");
+        crUpdatePlayers();
+      };
+      if (typeof q.onSnapshot === "function") crReal.unsub = q.onSnapshot(apply, (err) => console.warn("Crash bets:", err));
+      else { const poll = () => q.get().then(apply).catch(() => {}); poll(); crReal.unsub = setInterval(poll, 2000); }
+    }
+    function crPushBet() {
+      if (!cloud.user || !cloud.db || !cr.bet) return;
+      cloud.db.collection("crashbets").doc(cloud.user.uid).set({ k: cr.k, name: state.user.username, color: state.user.avatarColor, amount: cr.bet.amount, cashedAt: cr.bet.cashedAt || null, at: Date.now() }).catch((err) => console.warn(err));
+    }
+    function crPullBet() { if (cloud.user && cloud.db) cloud.db.collection("crashbets").doc(cloud.user.uid).delete().catch(() => {}); }
+
+    // ---- the owner's controls are written to crash/live so every player follows them ----
+    function crCtlListen() {
+      if (!cloud.enabled || !cloud.db || crCtl.unsub) return;
+      const ref = cloud.db.collection("crash").doc("live");
+      const apply = (d) => {
+        const data = d && d.exists ? d.data() : null;
+        const next = data && typeof data.t0 === "number" ? { ...CR_DEFAULT, ...data, ov: data.ov || {} } : { ...CR_DEFAULT };
+        const unsub = crCtl.unsub;
+        crCtl = next; crCtl.unsub = unsub;
+        crResetClock();
+        crTick();
+      };
+      if (typeof ref.onSnapshot === "function") crCtl.unsub = ref.onSnapshot(apply, (err) => console.warn("Crash sync:", err));
+      else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); crCtl.unsub = setInterval(poll, 5000); }
+    }
+    function crNextK() { return cr.phase === "waiting" ? crClock.k : crClock.k + 1; }
+    async function crWriteCtl(mut) {
+      // re-anchor on the current round so the schedule stays short, keep overrides for this round and later
+      const c = { seed: crCtl.seed, k0: crClock.k, t0: crClock.S, ov: {}, always: crCtl.always || 0, alwaysFrom: crCtl.alwaysFrom || 0 };
+      for (const [k, v] of Object.entries(crCtl.ov || {})) if (Number(k) >= crClock.k) c.ov[k] = v;
+      if (c.always >= 1 && c.alwaysFrom < c.k0) c.alwaysFrom = c.k0;
+      mut(c);
+      const unsub = crCtl.unsub;
+      crCtl = { ...c, unsub };
+      crResetClock();
+      crTick();
+      if (cloud.enabled && cloud.db && cloud.user) {
+        try { await cloud.db.collection("crash").doc("live").set(c); }
+        catch (err) { console.warn(err); notify("Couldn't sync Crash to other players. Publish the new database rules.", "red"); }
+      }
+    }
 
     function crPlace() {
       if (cr.bet && !cr.bet.cashedAt && cr.phase === "waiting") { // cancel
-        state.user.balance += cr.bet.amount; state.user.totalWagered -= cr.bet.amount; cr.bet = null; saveState(); crUpdate(); return;
+        state.user.balance += cr.bet.amount; state.user.totalWagered -= cr.bet.amount; cr.bet = null; saveState(); crPullBet(); crUpdate(); return;
       }
       if (cr.queued) { state.user.balance += cr.queued.amount; state.user.totalWagered -= cr.queued.amount; cr.queued = null; saveState(); crUpdate(); return; }
       const w = Math.floor(crUI.wager);
@@ -6534,7 +6621,7 @@
       state.user.balance -= w;
       state.user.totalWagered += w;
       const b = { amount: w, auto, cashedAt: null, payout: 0 };
-      if (cr.phase === "waiting") cr.bet = b; else cr.queued = b;
+      if (cr.phase === "waiting") { cr.bet = b; crPushBet(); } else cr.queued = b;
       saveState();
       playSound("chip");
       crUpdate();
@@ -6543,53 +6630,77 @@
     function crCashout(atMult) {
       const b = cr.bet;
       if (!b || b.cashedAt || cr.phase !== "running") return;
-      const m = Math.floor((atMult || cr.mult) * 100) / 100;
+      const m = Math.min(cr.point, Math.floor((atMult || cr.mult) * 100) / 100);
       b.cashedAt = m;
       b.payout = Math.floor(b.amount * m);
       state.user.balance += b.payout;
       state.user.totalWon += b.payout;
       logRound("crash", b.amount, b.payout, m, `Cashed out at ${m.toFixed(2)}×`);
       playSound(m >= 10 ? "bigwin" : "win");
+      crPushBet();
       crUpdate();
     }
 
-    function crCrashNow() { if (cr.phase === "running") cr.point = Math.max(1, Math.floor(cr.mult * 100) / 100); }
+    // Owner: end the round right now, for everyone (no one is told why)
+    function crCrashNow() {
+      if (cr.phase !== "running") return;
+      const k = crClock.k, at = Math.max(1, Math.floor(cr.mult * 100) / 100);
+      crWriteCtl((c) => { c.ov[k] = at; });
+    }
 
+    function crOnCrash() {
+      // a tab that was asleep still honours an auto cash out the round reached
+      if (cr.bet && !cr.bet.cashedAt && cr.bet.auto && cr.bet.auto < cr.point) { cr.phase = "running"; crCashout(cr.bet.auto); }
+      cr.bots.forEach((b) => { if (!b.cashedAt && b.target < cr.point) b.cashedAt = b.target; });
+      cr.mult = cr.point;
+      cr.crashedT = crTimeFor(cr.point);
+      cr.phase = "crashed";
+      cr.hist.unshift(cr.point); if (cr.hist.length > 30) cr.hist.length = 30;
+      if (cr.bet && !cr.bet.cashedAt) { logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`); if (currentView === "crash") playSound("mine"); }
+      crSettleBots();
+      crUpdate();
+    }
+
+    let crReanchorAsked = false;
     function crTick() {
       const now = Date.now();
-      if (cr.phase === "waiting") {
-        if (now - cr.phaseStart >= CR_WAIT) {
-          if (predOn() && pred.crashMode && pred.crashMode !== "off" && pred.crashAt >= 1) {
-            cr.point = Math.round(pred.crashAt * 100) / 100;
-            if (pred.crashMode === "next") { pred.crashMode = "off"; predSave(); }
-          }
-          cr.phase = "running"; cr.runStart = now; cr.mult = 1;
-          if (currentView === "crash") playSound("spin");
-          crUpdate();
+      crAdvance(now);
+      if (crClock.k !== cr.k) {
+        if (cr.k != null && cr.phase !== "crashed") {
+          const idx = crClock.k - cr.k - 1;
+          cr.point = idx >= 0 && idx < crClock.hist.length ? crClock.hist[idx] : crPointOf(cr.k);
+          crOnCrash();
         }
-      } else if (cr.phase === "running") {
-        const m = crMultAt(now - cr.runStart);
-        if (m >= cr.point) {
-          cr.mult = cr.point;
-          cr.crashedT = crTimeFor(cr.point);
-          cr.phase = "crashed"; cr.phaseStart = now;
-          cr.hist.unshift(cr.point); if (cr.hist.length > 30) cr.hist.length = 30;
-          if (cr.bet && !cr.bet.cashedAt) { logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`); if (currentView === "crash") playSound("mine"); }
-          crSettleBots();
-          crUpdate();
-          return;
-        }
+        const first = cr.k == null;
+        cr.k = crClock.k;
+        cr.bet = first ? null : cr.queued; cr.queued = null;
+        cr.phase = "waiting"; cr.mult = 1;
+        cr.hist = crClock.hist.slice();
+        crNewBots();
+        if (cr.bet) crPushBet();
+        crUpdate();
+      }
+      const p = crPointOf(cr.k), S = crClock.S, runAt = S + CR_WAIT, endAt = runAt + crTimeFor(p);
+      cr.point = p; cr.phaseStart = S; cr.runStart = runAt;
+      if (now < runAt) {
+        if (cr.phase !== "waiting") { cr.phase = "waiting"; crUpdate(); }
+        cr.mult = 1;
+      } else if (now < endAt) {
+        if (cr.phase === "waiting") { cr.phase = "running"; if (currentView === "crash") playSound("spin"); crUpdate(); }
+        if (cr.phase !== "running") return;
+        const m = crMultAt(now - runAt);
         cr.mult = m;
         if (cr.bet && !cr.bet.cashedAt && cr.bet.auto && m >= cr.bet.auto) crCashout(cr.bet.auto);
         let changed = false;
         cr.bots.forEach((b) => { if (!b.cashedAt && m >= b.target) { b.cashedAt = b.target; changed = true; } });
         if (changed) crUpdatePlayers();
-      } else if (now - cr.phaseStart >= CR_AFTER) {
-        cr.phase = "waiting"; cr.phaseStart = now; cr.point = crGenPoint(); cr.mult = 1;
-        cr.bet = cr.queued; cr.queued = null;
-        crNewBots();
-        crUpdate();
+      } else if (cr.phase !== "crashed") {
+        crOnCrash();
       }
+      // live list of real players' bets only while someone is looking at Crash
+      if (currentView === "crash") crBetsListen(); else if (crReal.unsub) crBetsStop();
+      // keep the shared schedule short: the owner's tab moves the anchor forward now and then
+      if (!crReanchorAsked && crClock.k - crCtl.k0 > 20000 && typeof predOn === "function" && predOn() && cloud.user) { crReanchorAsked = true; crWriteCtl(() => {}); }
     }
     setInterval(crTick, 40);
 
@@ -6640,13 +6751,14 @@
       const rows = [];
       const mine = cr.bet || cr.queued;
       if (cr.bet) rows.push({ name: state.user.username + " (you)", color: state.user.avatarColor, amount: cr.bet.amount, cashedAt: cr.bet.cashedAt, me: true });
+      if (crReal.k === cr.k) crReal.list.forEach((x) => rows.push({ name: x.name || "Player", color: x.color || "#71717a", amount: x.amount, cashedAt: x.cashedAt || null, real: true }));
       cr.bots.forEach((b) => rows.push(b));
       const total = rows.reduce((s, r) => s + r.amount, 0);
       return `<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 10px 6px"><span>${rows.length} players • ${fmt(total)} VC bet</span><span>Cash out</span></div>
         ${rows.map((r) => {
           const lost = cr.phase === "crashed" && !r.cashedAt;
           return `<div class="row ${r.cashedAt ? "won" : lost ? "lost" : ""} ${r.me ? "me" : ""}">
-            <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:20px;height:20px;font-size:9px;background:${r.color}">${esc((r.name || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span></span>
+            <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:20px;height:20px;font-size:9px;background:${esc(r.color)}">${esc((r.name || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span></span>
             <span class="font-mono">${fmt(r.amount)}</span>
             <span class="font-mono" style="min-width:74px;text-align:right">${r.cashedAt ? `${r.cashedAt.toFixed(2)}× +${fmtShort(Math.floor(r.amount * r.cashedAt))}` : lost ? "—" : cr.phase === "running" ? "…" : ""}</span>
           </div>`;
@@ -6725,7 +6837,7 @@
       // big number
       let html, cls;
       if (cr.phase === "waiting") {
-        const left = Math.max(0, CR_WAIT - (now - cr.phaseStart));
+        const left = Math.min(CR_WAIT, Math.max(0, CR_WAIT - (now - cr.phaseStart)));
         cls = "cr-big wait"; html = `Next round in ${(left / 1000).toFixed(1)}s<div class="cr-bar"><i style="width:${(100 * left) / CR_WAIT}%"></i></div>`;
       } else if (cr.phase === "running") { cls = "cr-big"; html = m.toFixed(2) + "×"; }
       else { cls = "cr-big crashed"; html = cr.point.toFixed(2) + "×<div class=\"cr-sub\">Crashed!</div>"; }
@@ -6789,24 +6901,30 @@
     });
 
     // Menu V2 section for Crash
+    function crCtlMode() {
+      const nk = crNextK();
+      if (crCtl.always >= 1) return { mode: "always", at: crCtl.always };
+      if (crCtl.ov && crCtl.ov[nk] != null) return { mode: "next", at: Number(crCtl.ov[nk]) };
+      return { mode: "off", at: 0 };
+    }
     function m2Crash() {
-      const mode = pred.crashMode || "off";
-      const phaseTxt = cr.phase === "waiting" ? "Waiting to start" : cr.phase === "running" ? `Climbing — ${cr.mult.toFixed(2)}×` : "Crashed";
-      const override = mode !== "off" && pred.crashAt >= 1;
-      const thisRound = cr.phase === "waiting" && override ? pred.crashAt : cr.point;
-      return `<div class="m2-h">Crash</div>
+      const { mode, at } = crCtlMode();
+      const phaseTxt = cr.phase === "waiting" ? "Betting — starts soon" : cr.phase === "running" ? `Climbing — ${cr.mult.toFixed(2)}×` : "Crashed";
+      const nextP = crPointOf(crNextK());
+      const real = crReal.k === cr.k ? crReal.list.length : 0;
+      return `<div class="m2-h">Crash <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">round #${cr.k} • shared with every player</span></div>
         <div class="m2-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <div><div style="font-size:12.5px;font-weight:700">This round</div><div class="pred-note" style="margin-top:2px">${phaseTxt}</div></div>
-            <div class="font-mono" style="font-size:20px;font-weight:900;color:${cr.phase === "crashed" ? "#fca5a5" : "#e9d5ff"}">${thisRound.toFixed(2)}×</div>
+            <div><div style="font-size:12.5px;font-weight:700">This round</div><div class="pred-note" style="margin-top:2px">${phaseTxt}${real ? ` • ${real} other real player${real > 1 ? "s" : ""} in` : ""}</div></div>
+            <div class="font-mono" style="font-size:20px;font-weight:900;color:${cr.phase === "crashed" ? "#fca5a5" : "#e9d5ff"}">${cr.point.toFixed(2)}×</div>
           </div>
-          <div class="pred-note">${cr.phase === "crashed" ? "Already crashed." : `It will crash at <strong style="color:#fff">${thisRound.toFixed(2)}×</strong>.`}</div>
-          ${cr.phase === "running" ? `<button class="m2-chip bad" style="margin-top:8px;width:100%" onclick="crCrashNow()">💥 Crash it now</button>` : ""}
+          <div class="pred-note">${cr.phase === "crashed" ? `Crashed. Next round crashes at <strong style="color:#fff">${nextP.toFixed(2)}×</strong>.` : `It will crash at <strong style="color:#fff">${cr.point.toFixed(2)}×</strong> for everyone.`}</div>
+          ${cr.phase === "running" ? `<button class="m2-chip bad" style="margin-top:8px;width:100%" onclick="crCrashNow()">💥 Crash it now (for everyone)</button>` : ""}
         </div>
         <div class="m2-h">Set the crash point</div>
         <div class="m2-card">
           <div class="m2-row">
-            <input id="m2-crash-at" class="input-dark font-mono" placeholder="e.g. 2.5 or 100" value="${esc(m2crDraft !== null ? m2crDraft : pred.crashAt ? String(pred.crashAt) : "")}" oninput="m2crDraft=this.value" />
+            <input id="m2-crash-at" class="input-dark font-mono" placeholder="e.g. 2.5 or 100" value="${esc(m2crDraft !== null ? m2crDraft : at ? String(at) : "")}" oninput="m2crDraft=this.value" />
             <span style="font-weight:800;color:var(--muted)">×</span>
           </div>
           <div class="m2-row" style="flex-wrap:wrap;margin-top:6px">
@@ -6817,19 +6935,24 @@
             <button class="m2-chip ${mode === "always" ? "pur" : ""}" style="flex:1" onclick="m2SetCrash('always')">Every round</button>
             <button class="m2-chip ${mode === "off" ? "pur" : ""}" style="flex:1" onclick="m2SetCrash('off')">Random</button>
           </div>
-          <div class="pred-note">${mode === "off" ? "Rounds crash at random." : mode === "next" ? `The next round crashes at <strong style="color:#fff">${Number(pred.crashAt).toFixed(2)}×</strong>, then back to random.` : `Every round crashes at <strong style="color:#fff">${Number(pred.crashAt).toFixed(2)}×</strong> until you pick Random.`}${cr.phase === "waiting" && mode !== "off" ? " The round that's about to start uses it." : ""}</div>
+          <div class="pred-note">${mode === "off" ? "Rounds crash at random." : mode === "next" ? `The next round crashes at <strong style="color:#fff">${at.toFixed(2)}×</strong>, then back to random.` : `Every round crashes at <strong style="color:#fff">${at.toFixed(2)}×</strong> until you pick Random.`}${cr.phase === "waiting" && mode !== "off" ? " The round that's about to start uses it." : ""} Every player sees the same thing; nobody is told you changed it.</div>
         </div>`;
     }
     let m2crDraft = null;
     function m2SetCrash(mode) {
+      let v = 0;
       if (mode !== "off") {
-        const v = Number(String(m2crDraft !== null ? m2crDraft : document.getElementById("m2-crash-at").value).replace(/[×x, ]/gi, ""));
+        v = Number(String(m2crDraft !== null ? m2crDraft : document.getElementById("m2-crash-at").value).replace(/[×x, ]/gi, ""));
         if (!Number.isFinite(v) || v < 1 || v > 1000000) { notify("Type a crash point from 1.00 to 1,000,000.", "red"); return; }
-        pred.crashAt = Math.round(v * 100) / 100;
+        v = Math.round(v * 100) / 100;
       }
-      pred.crashMode = mode;
+      const nk = crNextK();
+      crWriteCtl((c) => {
+        if (mode === "next") { c.ov[nk] = v; c.always = 0; }
+        else if (mode === "always") { c.always = v; c.alwaysFrom = nk; Object.keys(c.ov).forEach((k) => { if (Number(k) >= nk) delete c.ov[k]; }); }
+        else { c.always = 0; Object.keys(c.ov).forEach((k) => { if (Number(k) >= nk) delete c.ov[k]; }); }
+      });
       m2crDraft = null;
-      predSave();
       renderPredictor();
     }
     let skyM2Was = false;
