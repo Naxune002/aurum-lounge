@@ -8904,9 +8904,36 @@
       ctx.bezierCurveTo(x + pw / 2 + 2 * sc, topY - 20 * sc, wx + 17 * sc, wristY + 10 * sc, wx + 15 * sc, wristY - 10 * sc);
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = SKIN.line; ctx.lineWidth = 1 * sc; ctx.stroke();
+      // the palm continues down behind the cup (the cup covers it)
+      ctx.fillStyle = SKIN.mid; ctx.beginPath(); ctx.roundRect(x - pw / 2, topY - 4 * sc, pw, 48 * sc, 14 * sc); ctx.fill();
+      // fingers wrap around the right edge of the cup, thumb around the left edge
+      const { w, mouthY } = g, H = mouthY - topY;
+      const half = (yy) => tw / 2 + ((g.w - tw) / 2) * Math.max(0, Math.min(1, (yy - topY) / H));
+      const slope = Math.atan2((g.w - tw) / 2, H);
+      const fing = [[0.1, 11, 1], [0.2, 12, 1], [0.3, 11.5, 1], [0.39, 9.5, 1]];
+      for (const [k, len, side] of fing) {
+        const yy = topY + H * k, ex = x + side * half(yy);
+        drawWrapFinger(ctx, ex, yy, side, len * sc, 9.5 * sc, slope, sc);
+      }
+      { const yy = topY + H * 0.2; drawWrapFinger(ctx, x - half(yy), yy, -1, 12 * sc, 11 * sc, -slope, sc); }
       // faint tendons fanning toward the fingers
       ctx.strokeStyle = "rgba(255,240,225,0.18)"; ctx.lineWidth = 1.4 * sc;
       for (let i = 0; i < 4; i++) { const fx = x - pw / 2 + pw * (0.17 + i * 0.22); ctx.beginPath(); ctx.moveTo(wx + (i - 1.5) * 4 * sc, wristY + 4 * sc); ctx.quadraticCurveTo((wx + fx) / 2, topY - 18 * sc, fx, topY - 6 * sc); ctx.stroke(); }
+    }
+    // a fingertip curling round the side of the cup from behind: only the part past the edge shows
+    function drawWrapFinger(ctx, ex, y, side, out, thick, slope, sc) {
+      ctx.save(); ctx.translate(ex, y); ctx.rotate(side > 0 ? slope * 0.9 + 0.08 : -slope * 0.9 - 0.08);
+      const x0 = -side * 18 * sc, x1 = side * out; // starts hidden behind the cup, ends just past the edge
+      const g2 = ctx.createLinearGradient(0, -thick / 2, 0, thick / 2);
+      g2.addColorStop(0, SKIN.hi); g2.addColorStop(0.55, SKIN.mid); g2.addColorStop(1, SKIN.lo);
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      const L = Math.min(x0, x1), R = Math.max(x0, x1);
+      ctx.roundRect(L, -thick / 2, R - L, thick, thick / 2); ctx.fill();
+      ctx.strokeStyle = SKIN.line; ctx.lineWidth = 0.9 * sc; ctx.stroke();
+      // nail on the tip, seen edge-on
+      ctx.fillStyle = "rgba(246,206,186,0.75)"; ctx.beginPath(); ctx.ellipse(x1 - side * thick * 0.42, -thick * 0.18, thick * 0.26, thick * 0.2, 0, 0, 7); ctx.fill();
+      ctx.restore();
     }
     // one finger seen from the back, hanging down over the cup's rim
     function drawFinger(ctx, cx, y0, wb, len, ang, sc) {
@@ -8928,7 +8955,7 @@
       ctx.restore();
     }
     // fingers over the rim + thumb along the side (drawn after the cup)
-    function drawFingertips(ctx, g) {
+    function drawFingertips(ctx, g) { return; // fingers now grip from behind (see drawHandBack)
       const { x, tw, topY, sc } = g;
       const pw = Math.max(tw * 1.02, 56 * sc);
       const wb = (pw / 4) * 0.92, y0 = topY - 4 * sc;
