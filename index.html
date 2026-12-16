@@ -1329,6 +1329,9 @@
     .m2-ranks span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; }
     .m2-ranks b { font-family: var(--font-mono); color: #fff; font-size: 14px; }
     .cr-real { flex-shrink: 0; font-size: 8.5px; font-weight: 900; letter-spacing: .06em; padding: 2px 5px; border-radius: 5px; background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .cr-sync { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px; font-family: var(--font-mono); }
+    .cr-sync.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .cr-sync.bad { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
   </style>
 </head>
 <body>
@@ -6510,6 +6513,8 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
+    const APP_BUILD = 2026121503; // bump on every release; older tabs are told to refresh
+    const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
     const crNow = () => Date.now() + crOff;
@@ -6526,6 +6531,8 @@
         if (ms) {
           const off = ms - (t0 + t1) / 2;
           if (Math.abs(off - crOff) > 150) { crOff = off; crResetClock(); crTick(); }
+          crSt.clock = "server"; crUpdatePlayers();
+          crOwnerStamp();
         }
       } catch (err) { console.warn("Clock sync:", err); }
     }
@@ -6614,10 +6621,18 @@
         const next = data && typeof data.t0 === "number" ? { ...CR_DEFAULT, ...data, ov: data.ov || {} } : { ...CR_DEFAULT };
         const unsub = crCtl.unsub;
         crCtl = next; crCtl.unsub = unsub;
+        crSt.ctl = "server";
+        if (data && data.build > APP_BUILD && !crSt.refreshShown) {
+          crSt.refreshShown = true;
+          sysPopup("🔄", "New version available", "Aurum Lounge was just updated. Refresh to stay in sync with everyone else (Crash rounds won't line up until you do).",
+            `<button class="btn-gold" onclick="try{window.top.location.reload()}catch(e){location.reload()}">Refresh now</button>`);
+        }
         crResetClock();
         crTick();
+        crUpdatePlayers();
+        crOwnerStamp();
       };
-      if (typeof ref.onSnapshot === "function") crCtl.unsub = ref.onSnapshot(apply, (err) => console.warn("Crash sync:", err));
+      if (typeof ref.onSnapshot === "function") crCtl.unsub = ref.onSnapshot(apply, (err) => { console.warn("Crash sync:", err); crSt.ctl = "error"; crSt.lastErr = String(err && err.code || err); crUpdatePlayers(); });
       else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); crCtl.unsub = setInterval(poll, 5000); }
     }
     function crNextK() { return cr.phase === "waiting" ? crClock.k : crClock.k + 1; }
@@ -6627,14 +6642,29 @@
       for (const [k, v] of Object.entries(crCtl.ov || {})) if (Number(k) >= crClock.k) c.ov[k] = v;
       if (c.always >= 1 && c.alwaysFrom < c.k0) c.alwaysFrom = c.k0;
       mut(c);
+      c.build = APP_BUILD;
+      if (cloud.enabled && cloud.db && cloud.user) {
+        try { await cloud.db.collection("crash").doc("live").set(c); }
+        catch (err) {
+          console.warn(err);
+          crSt.lastErr = String(err && err.code || err);
+          notify("Crash change NOT applied — Firebase refused it, so other players wouldn't see it. Publish the latest database rules.", "red");
+          return false;
+        }
+      }
       const unsub = crCtl.unsub;
       crCtl = { ...c, unsub };
       crResetClock();
       crTick();
-      if (cloud.enabled && cloud.db && cloud.user) {
-        try { await cloud.db.collection("crash").doc("live").set(c); }
-        catch (err) { console.warn(err); notify("Couldn't sync Crash to other players. Publish the new database rules.", "red"); }
-      }
+      return true;
+    }
+    // the owner's tab stamps the current build on crash/live once its clock is synced
+    let crStamped = false;
+    function crOwnerStamp() {
+      if (crStamped || typeof predOn !== "function" || !predOn() || !cloud.user || crSt.clock !== "server" || crSt.ctl === "error") return;
+      crStamped = true;
+      if ((crCtl.build || 0) >= APP_BUILD && crClock.k - crCtl.k0 < 20000) return;
+      crWriteCtl(() => {});
     }
 
     function crPlace() {
@@ -6689,7 +6719,6 @@
       crUpdate();
     }
 
-    let crReanchorAsked = false;
     function crTick() {
       const now = crNow();
       crAdvance(now);
@@ -6728,7 +6757,7 @@
       // live list of real players' bets only while someone is looking at Crash
       if (currentView === "crash") crBetsListen(); else if (crReal.unsub) crBetsStop();
       // keep the shared schedule short: the owner's tab moves the anchor forward now and then
-      if (!crReanchorAsked && crClock.k - crCtl.k0 > 20000 && typeof predOn === "function" && predOn() && cloud.user) { crReanchorAsked = true; crWriteCtl(() => {}); }
+
     }
     setInterval(crTick, 40);
     setInterval(() => { if (cloud.user) crSyncClock(); }, 5 * 60 * 1000);
@@ -6778,6 +6807,19 @@
       return `<button class="btn-gold" id="cr-main" style="width:100%;padding:16px;font-size:15px" onclick="crPlace()">${label}</button>
         ${b && b.cashedAt ? `<div style="font-size:11.5px;color:var(--emerald-light);margin-top:6px;text-align:center">Cashed out at ${b.cashedAt.toFixed(2)}× • +${fmt(b.payout)} VC</div>` : ""}`;
     }
+    function crSyncOk() { return !cloud.enabled || (crSt.ctl === "server" && (crSt.clock === "server" || !cloud.user) && !crReal.err); }
+    function crSyncInfo() {
+      const rows = [
+        ["Round", "#" + cr.k],
+        ["Round settings", crSt.ctl === "server" ? "✓ from Firebase" : crSt.ctl === "error" ? "⚠ blocked by Firebase rules" : "default (not loaded yet)"],
+        ["Clock", crSt.clock === "server" ? `✓ Firebase time (${crOff >= 0 ? "+" : ""}${(crOff / 1000).toFixed(2)}s)` : cloud.user ? "syncing…" : "this device (log in to sync)"],
+        ["Live bets", crReal.err ? "⚠ blocked by Firebase rules" : cloud.user ? "✓ sharing" : "log in to share"],
+        ["Version", String(APP_BUILD) + ((crCtl.build || 0) > APP_BUILD ? " — OUTDATED, refresh" : "")],
+      ];
+      if (crSt.lastErr) rows.push(["Last error", esc(crSt.lastErr)]);
+      sysPopup("📡", "Crash sync", `<div style="text-align:left;font-size:13px;line-height:1.9">${rows.map(([a, b]) => `<div style="display:flex;justify-content:space-between;gap:16px"><span style="color:var(--muted)">${a}</span><strong>${b}</strong></div>`).join("")}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px">Everyone on the same version sees the same round number at the same time.</div>`);
+    }
     function crPlayersHtml() {
       const rows = [];
       const mine = cr.bet || cr.queued;
@@ -6786,8 +6828,9 @@
       cr.bots.forEach((b) => rows.push(b));
       const total = rows.reduce((s, r) => s + r.amount, 0);
       const realN = crReal.k === cr.k ? crReal.list.length : 0;
-      const live = !cloud.enabled ? "" : crReal.err ? `<span style="color:#fca5a5">⚠ Live bets not syncing</span>` : !cloud.user ? `<span>Log in to show your bet to others</span>` : `<span style="color:#6ee7b7">● Live${realN ? ` • ${realN} other real player${realN > 1 ? "s" : ""}` : ""}</span>`;
-      return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 10px 6px"><span>${rows.length} players • ${fmt(total)} VC bet</span>${live}<span>Cash out</span></div>
+      const live0 = !cloud.enabled ? "" : crReal.err ? `<span style="color:#fca5a5">⚠ Live bets not syncing</span>` : !cloud.user ? `<span>Log in to show your bet to others</span>` : `<span style="color:#6ee7b7">● Live${realN ? ` • ${realN} other real player${realN > 1 ? "s" : ""}` : ""}</span>`;
+      const live = `<button class="cr-sync ${crSyncOk() ? "ok" : "bad"}" onclick="crSyncInfo()" title="Compare this round number with other players">Round #${cr.k} ${crSyncOk() ? "✓" : "⚠"}</button>${live0}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 10px 6px"><span>${rows.length} players • ${fmt(total)} VC bet</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${live}</span><span>Cash out</span></div>
         ${rows.map((r) => {
           const lost = cr.phase === "crashed" && !r.cashedAt;
           return `<div class="row ${r.cashedAt ? "won" : lost ? "lost" : ""} ${r.me ? "me" : ""}">
@@ -6921,7 +6964,6 @@
             <div class="cr-board">
               <div class="cr-hist" id="cr-hist">${crHistHtml()}</div>
               <div class="cr-stage"><canvas id="cr-canvas"></canvas><div class="cr-big wait" id="cr-big"></div></div>
-              <div class="cr-net"><i></i>Live</div>
             </div>
             <div class="card cr-players" style="padding:12px 6px" id="cr-players">${crPlayersHtml()}</div>
           </div>
@@ -6980,13 +7022,13 @@
         v = Math.round(v * 100) / 100;
       }
       const nk = crNextK();
-      crWriteCtl((c) => {
+      const done = crWriteCtl((c) => {
         if (mode === "next") { c.ov[nk] = v; c.always = 0; }
         else if (mode === "always") { c.always = v; c.alwaysFrom = nk; Object.keys(c.ov).forEach((k) => { if (Number(k) >= nk) delete c.ov[k]; }); }
         else { c.always = 0; Object.keys(c.ov).forEach((k) => { if (Number(k) >= nk) delete c.ov[k]; }); }
       });
       m2crDraft = null;
-      renderPredictor();
+      done.then(() => renderPredictor());
     }
     let skyM2Was = false;
     setInterval(() => { // keep Menu V2's "Current flight" box in sync with the plane
