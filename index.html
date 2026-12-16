@@ -1388,6 +1388,19 @@
     /* ===================== Glass Steps ===================== */
     .gl-stage { position: relative; aspect-ratio: 1000 / 620; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(147,197,253,0.14); background: #02040d; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
     .gl-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    /* new events */
+    .evt-chest { position: fixed; z-index: 9997; width: 74px; height: 64px; padding: 0; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 0 14px rgba(251,191,36,0.85)); animation: chestIn .45s cubic-bezier(.2,1.6,.4,1), chestBob 1.4s ease-in-out .45s infinite; transition: opacity .45s, transform .45s; }
+    .evt-chest:hover { transform: scale(1.12); }
+    .evt-chest.gone { opacity: 0; transform: scale(0.6); }
+    @keyframes chestIn { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+    @keyframes chestBob { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+    .mbox { position: relative; width: 260px; height: 150px; margin: 0 auto; }
+    .mbox-box { width: 150px; height: 150px; margin: 0 auto; animation: mboxShake .5s ease-in-out infinite; }
+    .mbox.open .mbox-box { animation: none; opacity: 0.35; transform: scale(0.9); transition: all .4s; }
+    .mbox.open .mbox-lid { transform: translate(18px, -30px) rotate(25deg); transition: transform .4s; }
+    .mbox-prize { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 26px; font-weight: 900; color: #fde68a; white-space: nowrap; text-shadow: 0 0 18px rgba(251,191,36,0.8), 0 2px 0 #000; opacity: 0; transform: scale(0.4); transition: all .45s cubic-bezier(.2,1.6,.4,1); }
+    .mbox.open .mbox-prize { opacity: 1; transform: scale(1); }
+    @keyframes mboxShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-7deg) translateY(-2px); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg) translateY(-3px); } 80% { transform: rotate(3deg); } }
   </style>
 </head>
 <body>
@@ -6547,8 +6560,14 @@
       gift:     { icon: "🎁", name: "Gift Drop", desc: "Every player gets free chips once.", params: [["amount", "VC per player", 50000]], dur: 600 },
       luck:     { icon: "🍀", name: "Lucky Cases", desc: "Case pulls get extra rolls and keep the best item.", params: [["rolls", "Extra rolls", 2, [1, 2, 4, 9]]], dur: 900 },
       freecase: { icon: "📦", name: "Free Case", desc: "Everyone gets one free opening of a case.", params: [["caseId", "Case", "neon", "cases"]], dur: 900 },
+      jackpot:  { icon: "🎰", name: "Jackpot Hour", desc: "Every winning bet has a chance to hit a surprise jackpot on top.", params: [["chance", "Chance", 5, [1, 5, 10, 25]], ["amount", "Jackpot (VC)", 250000]], dur: 3600 },
+      freebets: { icon: "🎟️", name: "Free Bets", desc: "Each player's next few bets are on the house — if they lose, the bet comes back.", params: [["count", "Free bets", 5, [3, 5, 10, 25]], ["cap", "Max refund per bet", 50000]], dur: 900 },
+      streak:   { icon: "🔥", name: "Hot Streak", desc: "Win in a row to stack bonus profit. Each win in the streak adds more (up to 10 in a row).", params: [["pct", "Bonus per win", 10, [5, 10, 25, 50]]], dur: 900 },
+      treasure: { icon: "🗝️", name: "Treasure Hunt", desc: "Treasure chests pop up anywhere on everyone's screen. Click them before they vanish.", params: [["amount", "VC per chest", 25000], ["max", "Chests per player", 5]], dur: 300 },
+      mystery:  { icon: "🎲", name: "Mystery Box", desc: "Everyone gets one mystery box with a random prize — most are small, a few are huge.", params: [["min", "Smallest prize", 1000], ["max", "Biggest prize", 1000000]], dur: 600 },
       announce: { icon: "📣", name: "Announcement", desc: "A message banner at the top of everyone's screen.", params: [["text", "Message", "Welcome to Aurum Lounge!"]], dur: 300 },
     };
+    const EVENT_OPT_FMT = { double: (o) => o + "× wins", cashback: (o) => o + "% back", luck: (o) => "+" + o + " rolls", jackpot: (o) => o + "% chance", freebets: (o) => o + " free bets", streak: (o) => "+" + o + "% per win" };
     const EVENT_DURS = [[60, "1 min"], [300, "5 min"], [900, "15 min"], [3600, "1 hour"], [86400, "1 day"]];
     const evt = { list: [], unsub: null, claimed: new Set() };
     try { JSON.parse(localStorage.getItem("aurum_evt_claimed") || "[]").forEach((k) => evt.claimed.add(k)); } catch (_) {}
@@ -6570,7 +6589,7 @@
             <div class="m2-row" style="margin-top:8px;flex-wrap:wrap;align-items:flex-end">
               ${t.params.map(([k, label, def, opts]) => opts === "cases"
                 ? `<select id="ev-${type}-${k}" class="input-dark" style="flex:1;padding:7px 9px;font-size:12.5px" title="${label}">${Object.values(CASES).sort((a, b) => a.price - b.price).map((c) => `<option value="${c.id}" ${c.id === def ? "selected" : ""}>${esc(c.name)} (${fmt(c.price)})</option>`).join("")}</select>`
-                : opts ? `<select id="ev-${type}-${k}" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px" title="${label}">${opts.map((o) => `<option value="${o}" ${o === def ? "selected" : ""}>${type === "double" ? o + "× wins" : type === "cashback" ? o + "% back" : "+" + o + " rolls"}</option>`).join("")}</select>`
+                : opts ? `<select id="ev-${type}-${k}" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px" title="${label}">${opts.map((o) => `<option value="${o}" ${o === def ? "selected" : ""}>${(EVENT_OPT_FMT[type] || String)(o)}</option>`).join("")}</select>`
                 : `<label style="flex:1;min-width:100px;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted)">${label}<input id="ev-${type}-${k}" class="input-dark ${typeof def === "number" ? "font-mono" : ""}" placeholder="${label}" value="${esc(String(def))}" /></label>`).join("")}
               <select id="ev-${type}-dur" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px">${EVENT_DURS.map(([s, l]) => `<option value="${s}" ${s === t.dur ? "selected" : ""}>${l}</option>`).join("")}</select>
               <button class="m2-chip pur" onclick="m2StartEvent('${type}')">Start</button>
@@ -6585,6 +6604,11 @@
       if (e.type === "gift") return `${fmt(p.amount)} VC`;
       if (e.type === "luck") return `+${p.rolls} rolls`;
       if (e.type === "freecase") return CASES[p.caseId] ? CASES[p.caseId].name : "";
+      if (e.type === "jackpot") return `${p.chance}% • ${fmt(p.amount)} VC`;
+      if (e.type === "freebets") return `${p.count} bets`;
+      if (e.type === "streak") return `+${p.pct}%/win`;
+      if (e.type === "treasure") return `${fmt(p.amount)} × ${p.max}`;
+      if (e.type === "mystery") return `${fmt(p.min)}–${fmt(p.max)}`;
       if (e.type === "announce") return `"${String(p.text || "").slice(0, 24)}${String(p.text || "").length > 24 ? "…" : ""}"`;
       return "";
     }
@@ -6732,6 +6756,10 @@
           const used = evt.claimed.has(e.id + ":" + who);
           return `<span class="evb-item">📦 Free ${esc((CASES[e.params.caseId] || {}).name || "case")} ${used ? "<span style='opacity:.7'>• used</span>" : `<button onclick="evtOpenFreeCase('${e.id}')">Open</button>`} ${left}</span>`;
         }
+        if (e.type === "mystery") { const used = evt.claimed.has(e.id + ":" + who); return `<span class="evb-item">🎲 Mystery Box ${used ? "<span style='opacity:.7'>• opened</span>" : `<button onclick="evtOpenMystery('${e.id}')">Open</button>`} ${left}</span>`; }
+        if (e.type === "treasure") return `<span class="evb-item">🗝️ Treasure Hunt — watch for chests! <span class="t">${evtCount("tr", e)}/${e.params.max}</span> ${left}</span>`;
+        if (e.type === "freebets") { const n = Math.max(0, (e.params.count || 0) - evtCount("fb", e)); return `<span class="evb-item">🎟️ Free Bets <span class="t">${n} left</span> ${left}</span>`; }
+        if (e.type === "streak") return `<span class="evb-item">🔥 Hot Streak <span style="opacity:.8">+${e.params.pct}%/win</span> ${evt.streak ? `<span class="t">${evt.streak} in a row</span>` : ""} ${left}</span>`;
         if (e.type === "rain") return `<span class="evb-item">💸 Money Rain — tap the coins! <span class="t">${fmt(evtRainGot(e))}/${fmt(e.params.max)}</span> ${left}</span>`;
         const got = e.type === "gift" && evt.claimed.has(e.id + ":" + who) ? ` <span style="color:#86efac">✓ received</span>` : "";
         return `<span class="evb-item">${t.icon} ${t.name} <span style="opacity:.8">${m2EventDesc(e)}</span>${got} ${left}</span>`;
@@ -6747,8 +6775,96 @@
       if (d && payout > wager) bonus += Math.floor((payout - wager) * ((d.params.mult || 2) - 1));
       const cb = evtActive("cashback")[0];
       if (cb && payout < wager) bonus += Math.floor((wager - payout) * Math.min(100, cb.params.pct || 0) / 100);
+      // free bets: the first few bets of each player get refunded if they lose
+      const fb = evtActive("freebets")[0];
+      if (fb && evtCount("fb", fb) < (fb.params.count || 0)) { evtCountAdd("fb", fb); if (payout < wager) bonus += Math.min(fb.params.cap || Infinity, wager - payout); }
+      // hot streak: every win in a row adds pct% more of the profit (max 10 stacks)
+      const st = evtActive("streak")[0];
+      if (st) {
+        if (payout > wager) { evt.streak = Math.min(10, (evt.streak || 0) + 1); bonus += Math.floor((payout - wager) * (st.params.pct || 0) * evt.streak / 100); }
+        else if (payout < wager) evt.streak = 0;
+      }
+      // jackpot hour: a lucky win also hits the jackpot
+      const jp = evtActive("jackpot")[0];
+      if (jp && payout > wager && Math.random() < Math.min(100, jp.params.chance || 0) / 100) {
+        const amt = Math.floor(jp.params.amount || 0);
+        bonus += amt;
+        setTimeout(() => { playSound("bigwin"); confettiBurst(2500); sysPopup("🎰", "JACKPOT!", `Your win hit the Jackpot Hour jackpot: <strong style="color:var(--gold-light)">+${fmt(amt)} VC</strong>`); }, 400);
+      }
       if (bonus > 0 && Date.now() - evtToastAt > 1500) { evtToastAt = Date.now(); setTimeout(() => notify(`${d && payout > wager ? "🎉" : "💰"} Event bonus +${fmt(bonus)} VC`, "emerald"), 300); }
       return bonus;
+    }
+
+    // per-player counters for an event (stored in this browser)
+    function evtCount(kind, e) { try { return Number(localStorage.getItem(`aurum_${kind}_${e.id}_${evtWho()}`)) || 0; } catch (_) { return 0; } }
+    function evtCountAdd(kind, e) { try { localStorage.setItem(`aurum_${kind}_${e.id}_${evtWho()}`, String(evtCount(kind, e) + 1)); } catch (_) {} }
+
+    // ---- treasure hunt: a chest pops up somewhere on screen every so often ----
+    let trNextAt = 0;
+    function chestSvg() {
+      return `<svg viewBox="0 0 64 56" width="100%" height="100%"><defs><linearGradient id="chw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#713f12"/></linearGradient></defs>
+        <path d="M6 24 Q6 6 32 6 Q58 6 58 24 Z" fill="url(#chw)" stroke="#fcd34d" stroke-width="2.5"/>
+        <rect x="6" y="24" width="52" height="28" rx="3" fill="url(#chw)" stroke="#fcd34d" stroke-width="2.5"/>
+        <rect x="6" y="22" width="52" height="5" fill="#fbbf24"/><rect x="28" y="6" width="8" height="46" fill="#fbbf24" opacity=".85"/>
+        <rect x="26" y="27" width="12" height="11" rx="2" fill="#fde68a" stroke="#92400e" stroke-width="1.5"/><circle cx="32" cy="32" r="2" fill="#92400e"/></svg>`;
+    }
+    setInterval(() => {
+      const e = evtActive("treasure")[0];
+      if (!e || document.visibilityState !== "visible" || document.querySelector(".evt-chest")) return;
+      if (evtCount("tr", e) >= (e.params.max || 0)) return;
+      const now = Date.now();
+      if (!trNextAt) trNextAt = now + 3000;
+      if (now < trNextAt) return;
+      trNextAt = now + 9000 + Math.random() * 14000;
+      const c = document.createElement("button");
+      c.className = "evt-chest";
+      c.style.left = Math.round(40 + Math.random() * (window.innerWidth - 140)) + "px";
+      c.style.top = Math.round(110 + Math.random() * (window.innerHeight - 230)) + "px";
+      c.innerHTML = chestSvg();
+      c.onclick = () => {
+        const ev = evtActive("treasure").find((x) => x.id === e.id);
+        c.remove();
+        if (!ev || evtCount("tr", ev) >= (ev.params.max || 0)) return;
+        evtCountAdd("tr", ev);
+        const amt = Math.floor(ev.params.amount || 0);
+        state.user.balance += amt; state.user.totalWon += amt; saveState();
+        playSound("bigwin");
+        const r = c.getBoundingClientRect();
+        const pop = document.createElement("div"); pop.className = "rain-pop"; pop.textContent = "+" + fmt(amt);
+        pop.style.left = c.style.left; pop.style.top = c.style.top; document.getElementById("rain-layer").appendChild(pop);
+        setTimeout(() => pop.remove(), 900);
+        evtRenderBar();
+      };
+      document.body.appendChild(c);
+      setTimeout(() => { c.classList.add("gone"); setTimeout(() => c.remove(), 500); }, 6500);
+    }, 1000);
+
+    // ---- mystery box: one per player, random prize leaning small ----
+    function evtOpenMystery(id) {
+      const e = evtActive("mystery").find((x) => x.id === id);
+      const key = id + ":" + evtWho();
+      if (!e || evt.claimed.has(key)) return;
+      evt.claimed.add(key); evtSaveClaimed();
+      const lo = Math.max(0, Math.floor(e.params.min || 0)), hi = Math.max(lo, Math.floor(e.params.max || 0));
+      const r = Math.random(), prize = Math.round((lo + (hi - lo) * Math.pow(r, 3.2)) / 10) * 10;
+      state.user.balance += prize; state.user.totalWon += prize; saveState();
+      evtRenderBar();
+      sysPopup("", "Mystery Box", `<div class="mbox"><div class="mbox-box">${mysteryBoxSvg()}</div><div class="mbox-prize" id="mbox-prize">+${fmt(prize)} VC</div></div>`, `<button class="btn-gold" id="mbox-ok" style="visibility:hidden" onclick="sysNext()">Nice!</button>`);
+      playSound("spin");
+      setTimeout(() => {
+        const box = document.querySelector(".mbox"); if (box) box.classList.add("open");
+        const ok = document.getElementById("mbox-ok"); if (ok) ok.style.visibility = "visible";
+        playSound(prize >= hi * 0.25 ? "bigwin" : "win");
+        if (prize >= hi * 0.25) confettiBurst(2000);
+        updateHeaderUI();
+      }, 1500);
+    }
+    function mysteryBoxSvg() {
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
+        <g class="mbox-lid"><rect x="12" y="26" width="76" height="18" rx="4" fill="url(#mbg)" stroke="#e9d5ff" stroke-width="2"/><rect x="45" y="26" width="10" height="18" fill="#fbbf24"/>
+        <path d="M50 26 C40 10 26 14 34 24 Z M50 26 C60 10 74 14 66 24 Z" fill="#fbbf24"/></g>
+        <rect x="16" y="44" width="68" height="46" rx="4" fill="url(#mbg)" stroke="#e9d5ff" stroke-width="2"/><rect x="45" y="44" width="10" height="46" fill="#fbbf24"/>
+        <text x="50" y="76" text-anchor="middle" font-size="22" font-weight="900" fill="#f5f3ff" font-family="sans-serif">?</text></svg>`;
     }
 
     // lucky cases: roll a few extra times and keep the best
