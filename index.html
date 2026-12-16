@@ -9171,7 +9171,7 @@
       medium: { label: "Medium", tiles: 2, breaks: 1, step: 1.98 },
       high:   { label: "High",   tiles: 3, breaks: 2, step: 2.97 },
     };
-    const gl = { wager: 100, risk: "low", round: null, last: null, drawing: false, view: null, hover: null };
+    const gl = { wager: 100, risk: "low", round: null, last: null, drawing: false, view: null, hover: null, camCur: 0, camFrom: 0, camTo: 0, camT0: 0, camMs: 1, bob: 0 };
     const glMult = (risk, k) => (k <= 0 ? 1 : Math.floor(Math.pow(GL_RISK[risk].step, k) * 100) / 100);
 
     function glBusy() { return !!(gl.round && !gl.round.over) || !!(gl.round && gl.round.anim); }
@@ -9184,6 +9184,7 @@
       const rows = [];
       for (let r = 0; r < GL_ROWS; r++) { const idx = [...Array(R.tiles).keys()].sort(() => Math.random() - 0.5); rows.push(new Set(idx.slice(0, R.breaks))); }
       gl.round = { wager: w, risk: gl.risk, broken: rows, step: 0, picks: [], over: false, fell: null, anim: null };
+      if (gl.camTo !== 0) glCamGo(0, 500);
       gl.last = null;
       updateHeaderUI();
       return true;
@@ -9218,6 +9219,7 @@
           gl.last = { win: false, wager: G.wager, steps: G.step };
         } else {
           G.step++;
+          glCamGo(Math.min(G.step, GL_ROWS - 1) * GL_ROW_D);
           if (G.step >= GL_ROWS) { glCashout(true); if (typeof confettiBurst === "function" && currentView === "glass") confettiBurst(2500); }
         }
         glUpdateUI();
@@ -9238,7 +9240,16 @@
 
     // ---- perspective bridge (design space 1000×620) ----
     const GL_VP = { x: 500, y: 118 };
-    function glProj(X, z) { return { x: GL_VP.x + (X * 400) / z, y: GL_VP.y - 8 + 480 / z }; }
+    // camera: gl.camCur is how far along the bridge we are; it glides from row to row
+    const GL_ROW_D = 0.62;
+    function glProj(X, z) { const zr = Math.max(0.28, z - gl.camCur); return { x: GL_VP.x + (X * 400) / zr, y: GL_VP.y - 8 + 480 / zr + gl.bob }; }
+    function glCamGo(to, ms) { gl.camFrom = gl.camCur; gl.camTo = to; gl.camT0 = performance.now(); gl.camMs = ms || 650; }
+    function glCamTick(now) {
+      const k = Math.min(1, (now - gl.camT0) / gl.camMs), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      gl.camCur = gl.camFrom + (gl.camTo - gl.camFrom) * e;
+      gl.bob = k < 1 && gl.camTo > gl.camFrom ? Math.sin(k * Math.PI * 2) * -7 : 0; // a little step bob going forward
+      return k < 1;
+    }
     function glTileQuad(nTiles, col, row) {
       const z0 = 1 + row * 0.62, z1 = z0 + 0.42;
       const gap = nTiles === 3 ? 1.06 : 1.2, half = nTiles === 3 ? 0.46 : 0.52;
@@ -9320,12 +9331,13 @@
       const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#030716"); bg.addColorStop(1, "#071232"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
       const now = performance.now();
+      glCamTick(now);
       // light strands
       for (let i = 0; i < 10; i++) {
         const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x0 = 500 + side * (330 + k * 120), x1 = 500 + side * (60 + k * 40);
         ctx.strokeStyle = "rgba(253,230,138,0.12)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, 640); ctx.lineTo(x1, -20); ctx.stroke();
         ctx.fillStyle = "rgba(253,230,138,0.8)";
-        for (let j = 0; j < 30; j++) { const t = ((j / 30 + now / 9000 * (k + 1) * 0.3) % 1); if (Math.sin(j * 3 + now / 300 + i) < -0.2) continue; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * t, 640 - 660 * t, 1.6 + (1 - t) * 1.2, 0, 7); ctx.fill(); }
+        for (let j = 0; j < 30; j++) { const t = ((j / 30 + now / 9000 * (k + 1) * 0.3 + gl.camCur * 0.55) % 1); if (Math.sin(j * 3 + now / 300 + i) < -0.2) continue; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * t, 640 - 660 * t, 1.6 + (1 - t) * 1.2, 0, 7); ctx.fill(); }
       }
       // curtain glow behind the orb
       const cg = ctx.createRadialGradient(500, 95, 10, 500, 95, 210); cg.addColorStop(0, "rgba(59,130,246,0.35)"); cg.addColorStop(1, "rgba(59,130,246,0)");
@@ -9338,10 +9350,11 @@
       // goal platform + orb
       const pz = 1 + GL_ROWS * 0.62 + 0.15, pl = glProj(-1.9, pz), pr = glProj(1.9, pz), pb = glProj(1.9, pz + 0.6);
       ctx.fillStyle = "rgba(30,64,175,0.6)"; ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.lineTo(pb.x, pb.y); ctx.lineTo(1000 - pb.x, pb.y); ctx.closePath(); ctx.fill();
-      glOrb(ctx, 500, 66, 38, now, G && G.cashed && G.step >= GL_ROWS ? 1 : 0);
+      { const zr = Math.max(0.6, pz - gl.camCur), grow = Math.pow(Math.min(2.2, pz / zr), 0.55); const op = glProj(0, pz); glOrb(ctx, 500, Math.min(op.y - 40 * grow, 150), 38 * grow, now, G && G.cashed && G.step >= GL_ROWS ? 1 : 0); }
       // tiles, far to near
       const peek = G && predOn() && pred.glassPeek;
       for (let row = GL_ROWS - 1; row >= 0; row--) {
+        if (1 + row * GL_ROW_D - gl.camCur < 0.5) continue; // behind the camera
         for (let c = 0; c < n; c++) {
           const q = glTileQuad(n, c, row);
           let style = "idle";
@@ -9360,7 +9373,7 @@
           if (G && G.fell && G.fell.row === row && G.fell.tile === c) glShards(ctx, q, (now - G.fell.t0) / 1000);
         }
         // multiplier label beside the row
-        const q = glTileQuad(n, n - 1, row), lx = q[1].x + 14, ly = (q[1].y + q[2].y) / 2 + 4;
+        const q = glTileQuad(n, n - 1, row), lx = Math.min(q[1].x + 14, 1000 - 92), ly = Math.min((q[1].y + q[2].y) / 2 + 4, 600);
         const reached = G && row < G.step;
         ctx.font = `800 ${Math.max(10, Math.min(18, (q[0].y - q[3].y) * 0.45))}px 'JetBrains Mono', monospace`; ctx.textAlign = "left";
         ctx.fillStyle = reached ? "#6ee7b7" : (G ? row === G.step : row === 0) ? "#ffffff" : "rgba(191,219,254,0.5)";
@@ -9380,6 +9393,7 @@
       if (!p) return null;
       const G = gl.round, row = G && !G.over ? G.step : 0;
       if (G && !G.over && G.anim) return null;
+      if (performance.now() - gl.camT0 < gl.camMs) return null; // wait for the camera to arrive
       const n = GL_RISK[G && !G.over ? G.risk : gl.risk].tiles;
       for (let c = 0; c < n; c++) if (glInQuad(p, glTileQuad(n, c, row))) return c;
       return null;
