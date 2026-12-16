@@ -1282,6 +1282,26 @@
       .cr-big { font-size: 52px; }
       .cr-big.wait { font-size: 22px; }
     }
+    /* ===================== Sky Ace ===================== */
+    .sky-stage { position: relative; height: 460px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #1e3a8a; }
+    .sky-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .sky-hud {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; display: grid; grid-template-columns: repeat(3, auto); gap: 22px;
+      padding: 8px 22px; border-radius: 999px; background: rgba(8,15,48,0.78); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(6px); white-space: nowrap;
+    }
+    .sky-hud div { display: flex; flex-direction: column; align-items: center; }
+    .sky-hud span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #93c5fd; font-weight: 800; }
+    .sky-hud b { font-family: var(--font-mono); font-size: 17px; color: #fff; }
+    .sky-speeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sky-speed { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--border-strong); background: #141823; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .sky-speed .e { font-size: 22px; line-height: 1.1; }
+    .sky-speed.on { border-color: rgba(59,130,246,0.8); background: rgba(59,130,246,0.18); color: #dbeafe; box-shadow: 0 0 16px rgba(59,130,246,0.25); }
+    .sky-speed:disabled { opacity: 0.55; }
+    @media (max-width: 640px) {
+      .sky-stage { height: 330px; }
+      .sky-hud { gap: 12px; padding: 6px 14px; }
+      .sky-hud b { font-size: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -1661,7 +1681,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -1696,6 +1716,12 @@
         for (let n = 1; n <= goal; n++) if (Math.random() < D.p) { hit = n; break; }
         if (hit) summary = `Hit by a car at lane ${hit} (${D.label})`;
         else { payout = Math.floor(w * ckMult(dk, goal)); summary = `Crossed ${goal} lane${goal > 1 ? "s" : ""} (${D.label})`; }
+      } else if (game === "sky") {
+        const mk = ["slow", "normal", "normal", "fast", "turbo"][secureRandomInt(5)];
+        const M = SKY_MODES[mk];
+        let m = 1; for (let k = 0; k < M.n; k++) m = skyApply(m, skyPickEvent(mk));
+        if (Math.random() < M.pLand) { payout = Math.floor(w * m); summary = `Landed with ×${m.toFixed(2)} (${M.label})`; }
+        else summary = `Missed the carrier at ×${m.toFixed(2)} (${M.label})`;
       } else if (game === "rps") {
         const keys = Object.keys(RPS);
         const a = keys[secureRandomInt(3)], b = keys[secureRandomInt(3)];
@@ -1868,6 +1894,7 @@
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
+      sky: '<path d="M2.5 13.5l7-1.5 5-7.5h2.5l-2.5 7.5 5.5-1 1.6-2.2h1.7l-.9 3.6.9 3.6h-1.7L20 14l-5.5-1 2.5 7.5h-2.5l-5-7.5-7-1.5z" fill="currentColor" stroke="none"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     };
     function icon(name, extra) {
@@ -1884,13 +1911,14 @@
       { id: "chicken", label: "Chicken", icon: "🐔" },
       { id: "rps", label: "RPS", icon: "✊" },
       { id: "crash", label: "Crash", icon: "📈" },
+      { id: "sky", label: "Sky Ace", icon: "✈" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
 
     function navigate(view) {
-      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim))) {
+      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy)))) {
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
@@ -1904,8 +1932,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
@@ -2157,7 +2185,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all seven games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all eight games</p>
         </div>
 
         <section class="games-grid">
@@ -3228,6 +3256,18 @@
             <circle cx="172" cy="18" r="7" fill="#fff"/>
             <text x="84" y="62" font-size="30" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">8.42×</text>
           </svg>`
+        },
+        {
+          id: "sky", title: "Sky Ace", badge: "✈ New • Land to win",
+          desc: "Take off from the carrier, fly through + and × bonuses, dodge rockets, and stick the landing to cash in.",
+          artBg: "linear-gradient(180deg, #1e3a8a 0%, #3b82f6 62%, #1d4ed8 62%, #0b1f5c 100%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <ellipse cx="40" cy="30" rx="22" ry="10" fill="rgba(191,219,254,.55)"/><ellipse cx="150" cy="22" rx="26" ry="11" fill="rgba(191,219,254,.45)"/>
+            <path d="M10 98 L120 98 L112 110 L16 110 Z" fill="#475569"/><rect x="8" y="94" width="114" height="5" fill="#64748b"/>
+            <circle cx="120" cy="52" r="12" fill="#facc15"/><text x="120" y="57" font-size="11" font-weight="900" fill="#713f12" text-anchor="middle" font-family="sans-serif">×2</text>
+            <circle cx="160" cy="64" r="12" fill="#38bdf8"/><text x="160" y="69" font-size="11" font-weight="900" fill="#082f49" text-anchor="middle" font-family="sans-serif">+5</text>
+            <g transform="translate(70 62) rotate(-12)"><ellipse cx="0" cy="0" rx="24" ry="7" fill="#dc2626"/><rect x="-6" y="-14" width="16" height="4" fill="#fbbf24"/><rect x="-6" y="7" width="16" height="4" fill="#fbbf24"/><path d="M-22 -3 L-30 -12 L-25 -12 L-17 -4Z" fill="#b91c1c"/><rect x="25" y="-9" width="2.5" height="18" fill="#e2e8f0"/></g>
+          </svg>`
         }, SLOT_STOP_MS(col));
       }
     }
@@ -3511,6 +3551,7 @@
       else if (currentView === "chicken") root.innerHTML = renderChicken();
       else if (currentView === "rps") root.innerHTML = renderRps();
       else if (currentView === "crash") root.innerHTML = renderCrash();
+      else if (currentView === "sky") root.innerHTML = renderSky();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -3872,7 +3913,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0 };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off" };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -5700,7 +5741,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "games", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"]];
 
     function renderPredictor() {
       const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
@@ -5758,6 +5799,8 @@
           <div class="m2-card"><div style="font-size:12.5px;font-weight:700">This round</div><div class="pred-note" style="margin-top:4px">${a ? (pred.ckSafe || a.deathLane === Infinity ? "🟢 No car will hit you — cross every lane." : `🚗 A car hits at <strong style="color:#fca5a5">lane ${a.deathLane}</strong>. Safe to cash out at lane ${a.deathLane - 1} (${ckMult(a.diff, a.deathLane - 1).toFixed(2)}×).`) : "Start a round to see where the car is."}</div></div>`;
       } else if (g === "crash") {
         h += m2Crash();
+      } else if (g === "sky") {
+        h += m2Sky();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -6543,6 +6586,315 @@
       renderPredictor();
     }
     setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !(document.activeElement && document.activeElement.id === "m2-crash-at")) renderPredictor(); }, 500);
+
+    // =========================================================================
+    // 14. SKY ACE — the plane takes off, grabs multipliers, dodges rockets,
+    //     and has to land on the carrier at the end to pay out.
+    // =========================================================================
+    const SKY_RTP = 0.97;
+    const SKY_EVENTS = [
+      ["add", 0.2], ["add", 0.5], ["add", 1], ["add", 2], ["mul", 1.5], ["mul", 2], ["mul", 3], ["mul", 5], ["rocket", 0],
+    ];
+    const SKY_MODES = {
+      slow:   { icon: "🐢", label: "Slow",   n: 6,  gap: 1.5,  w: [30, 24, 10, 3, 4, 1, 0, 0, 28] },
+      normal: { icon: "🚶", label: "Normal", n: 8,  gap: 1.3,  w: [26, 22, 12, 5, 6, 3, 1, 0.3, 28] },
+      fast:   { icon: "🐇", label: "Fast",   n: 10, gap: 1.1,  w: [22, 20, 14, 7, 7, 4, 2, 0.6, 30] },
+      turbo:  { icon: "⚡", label: "Turbo",  n: 12, gap: 0.95, w: [16, 16, 14, 10, 8, 5, 3, 1.2, 33] },
+    };
+    function skyPickEvent(mode) {
+      const w = SKY_MODES[mode].w;
+      let r = Math.random() * w.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < w.length; i++) { if (r < w[i]) return SKY_EVENTS[i]; r -= w[i]; }
+      return SKY_EVENTS[0];
+    }
+    function skyApply(m, ev) {
+      if (ev[0] === "add") m += ev[1];
+      else if (ev[0] === "mul") m *= ev[1];
+      else m = Math.max(1, m / 2);
+      return Math.min(10000, Math.round(m * 100) / 100);
+    }
+    // landing chance per speed so every speed pays back ~97% on average
+    (function skyCalibrate() {
+      for (const [id, M] of Object.entries(SKY_MODES)) {
+        let sum = 0; const N = 60000;
+        for (let i = 0; i < N; i++) { let m = 1; for (let k = 0; k < M.n; k++) m = skyApply(m, skyPickEvent(id)); sum += m; }
+        M.avg = sum / N;
+        M.pLand = Math.min(0.9, SKY_RTP / M.avg);
+      }
+    })();
+
+    const sky = { wager: 100, mode: "normal", flight: null, last: null, busy: false, drawing: false, clouds: [] };
+    for (let i = 0; i < 18; i++) sky.clouds.push({ x: Math.random() * 3000, y: 0.12 + Math.random() * 0.45, s: 0.6 + Math.random() * 0.9 });
+
+    function skyStart() {
+      if (sky.busy) return;
+      const w = Math.floor(sky.wager);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
+      state.user.balance -= w;
+      state.user.totalWagered += w;
+      saveState();
+      const M = SKY_MODES[sky.mode];
+      const events = []; let m = 1;
+      for (let k = 0; k < M.n; k++) { const ev = skyPickEvent(sky.mode); m = skyApply(m, ev); events.push({ t: 1.8 + k * M.gap, ev, after: m }); }
+      let land = Math.random() < M.pLand;
+      if (predOn() && pred.sky === "land") land = true;
+      if (predOn() && pred.sky === "miss") land = false;
+      const tLand = 1.8 + M.n * M.gap + 0.4;
+      sky.flight = { wager: w, mode: sky.mode, events, final: m, land, tLand, tEnd: tLand + 2.6, start: performance.now(), done: false, popped: new Set() };
+      sky.busy = true;
+      sky.last = null;
+      playSound("spin");
+      renderCurrentView();
+    }
+
+    function skyFinish() {
+      const f = sky.flight;
+      if (!f || f.done) return;
+      f.done = true;
+      const payout = f.land ? Math.floor(f.wager * f.final) : 0;
+      if (payout) { state.user.balance += payout; state.user.totalWon += payout; }
+      logRound("sky", f.wager, payout, f.land ? f.final : 0, f.land ? `Landed with ×${f.final.toFixed(2)} (${SKY_MODES[f.mode].label})` : `Missed the carrier at ×${f.final.toFixed(2)} (${SKY_MODES[f.mode].label})`);
+      sky.last = { land: f.land, mult: f.final, payout, wager: f.wager };
+      sky.busy = false;
+      playSound(f.land ? (f.final >= 10 ? "bigwin" : "win") : "mine");
+      if (currentView === "sky") { const r = document.getElementById("sky-controls"); if (r) r.innerHTML = skyControlsHtml(); updateHeaderUI(); }
+    }
+
+    // ---- flight path (world units: px at 1x) ----
+    const SKY_V = 230; // px per second
+    function skyAlt(f, t, H) {
+      const deck = H * 0.70, cruise = H * 0.36;
+      if (t < 1.4) { const k = t / 1.4; return deck - (deck - cruise) * (k * k * (3 - 2 * k)); }
+      if (t < f.tLand) return cruise + Math.sin(t * 1.7) * H * 0.05 + Math.sin(t * 0.6) * H * 0.04;
+      const k = Math.min(1, (t - f.tLand) / 2);
+      const from = cruise + Math.sin(f.tLand * 1.7) * H * 0.05 + Math.sin(f.tLand * 0.6) * H * 0.04;
+      const to = f.land ? deck : H * 0.95;
+      return from + (to - from) * (k * k);
+    }
+    function skyX(f, t) {
+      if (!f) return 0;
+      if (f.land && t > f.tLand + 2) return SKY_V * (f.tLand + 2) + Math.min(70, (t - f.tLand - 2) * 120); // rolls to a stop on deck
+      return SKY_V * t;
+    }
+
+    function drawShip(ctx, x, y, s) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = "#475569";
+      ctx.beginPath(); ctx.moveTo(-260, 0); ctx.lineTo(250, 0); ctx.lineTo(220, 46); ctx.lineTo(-230, 46); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#991b1b"; ctx.fillRect(-232, 38, 454, 8);
+      ctx.fillStyle = "#64748b"; ctx.fillRect(-270, -8, 530, 10);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2; ctx.setLineDash([16, 12]);
+      ctx.beginPath(); ctx.moveTo(-250, -3); ctx.lineTo(240, -3); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#94a3b8"; ctx.fillRect(40, -52, 60, 44); ctx.fillRect(56, -78, 26, 28);
+      ctx.fillStyle = "#1e293b"; for (let i = 0; i < 4; i++) ctx.fillRect(46 + i * 13, -44, 8, 8);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(69, -78); ctx.lineTo(69, -100); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 16px sans-serif"; ctx.fillText("A7", 150, 28);
+      ctx.restore();
+    }
+    function drawPlane(ctx, x, y, ang, t, s) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+      ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.moveTo(-44, -6); ctx.lineTo(-58, -22); ctx.lineTo(-48, -22); ctx.lineTo(-34, -8); ctx.closePath(); ctx.fill(); // tail fin
+      ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.ellipse(0, 0, 46, 13, 0, 0, Math.PI * 2); ctx.fill(); // body
+      ctx.fillStyle = "#fbbf24"; ctx.fillRect(-12, -26, 30, 6); ctx.fillRect(-12, 13, 30, 6); // wings
+      ctx.fillStyle = "#f59e0b"; ctx.fillRect(-12, -22, 30, 3);
+      ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-2, -20); ctx.lineTo(-2, 13); ctx.moveTo(12, -20); ctx.lineTo(12, 13); ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(-6, -11, 7, Math.PI, 0); ctx.fill(); // pilot
+      ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(-6, -13, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(46, 0, 6, 0, Math.PI * 2); ctx.fill(); // nose
+      const blade = Math.abs(Math.sin(t * 40)) * 22 + 4;
+      ctx.fillStyle = "rgba(226,232,240,0.85)"; ctx.fillRect(50, -blade, 4, blade * 2); // propeller
+      ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(-6, 24, 5, 0, Math.PI * 2); ctx.arc(14, 24, 5, 0, Math.PI * 2); ctx.fill(); // wheels
+      ctx.restore();
+    }
+    function drawCloud(ctx, x, y, s) {
+      ctx.fillStyle = "rgba(191,219,254,0.55)";
+      ctx.beginPath();
+      ctx.arc(x, y, 26 * s, 0, Math.PI * 2); ctx.arc(x + 30 * s, y - 14 * s, 32 * s, 0, Math.PI * 2);
+      ctx.arc(x + 66 * s, y, 26 * s, 0, Math.PI * 2); ctx.arc(x + 34 * s, y + 10 * s, 26 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function skyDraw() {
+      if (currentView !== "sky") { sky.drawing = false; return; }
+      requestAnimationFrame(skyDraw);
+      const cv = document.getElementById("sky-canvas");
+      if (!cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const f = sky.flight;
+      const s = Math.max(0.6, Math.min(1, H / 460));
+      const t = f ? Math.min(f.tEnd, (performance.now() - f.start) / 1000) : 0;
+      if (f && !f.done && t >= f.tEnd) skyFinish();
+      const px = f ? skyX(f, t) : 0;
+      const cam = px - W * 0.32;
+      const seaY = H * 0.74;
+      // sky
+      const g = ctx.createLinearGradient(0, 0, 0, seaY);
+      g.addColorStop(0, "#1e3a8a"); g.addColorStop(1, "#3b82f6");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, seaY);
+      const sun = ctx.createRadialGradient(W * 0.8, H * 0.18, 4, W * 0.8, H * 0.18, H * 0.3);
+      sun.addColorStop(0, "rgba(254,240,138,0.55)"); sun.addColorStop(1, "rgba(254,240,138,0)");
+      ctx.fillStyle = sun; ctx.fillRect(0, 0, W, seaY);
+      for (const c of sky.clouds) { const cx = ((c.x - cam * 0.35) % 3000 + 3000) % 3000 - 200; if (cx < W + 120) drawCloud(ctx, cx, c.y * seaY, c.s * s); }
+      // sea
+      const sg = ctx.createLinearGradient(0, seaY, 0, H);
+      sg.addColorStop(0, "#1d4ed8"); sg.addColorStop(1, "#0b1f5c");
+      ctx.fillStyle = sg; ctx.fillRect(0, seaY, W, H - seaY);
+      ctx.strokeStyle = "rgba(191,219,254,0.25)"; ctx.lineWidth = 2;
+      for (let row = 0; row < 4; row++) {
+        const yy = seaY + 10 + row * ((H - seaY) / 4);
+        ctx.beginPath();
+        for (let xx = -40; xx < W + 40; xx += 40) { const off = ((xx + cam * (0.6 + row * 0.15) + performance.now() * 0.02) % 40 + 40) % 40; ctx.moveTo(xx - off, yy); ctx.quadraticCurveTo(xx - off + 10, yy - 5, xx - off + 20, yy); }
+        ctx.stroke();
+      }
+      // ships
+      const deckY = H * 0.70;
+      drawShip(ctx, 30 - cam, deckY + 8 * s, s);
+      if (f) {
+        const shipX = f.land ? SKY_V * (f.tLand + 2) + 40 : SKY_V * (f.tLand + 2) + 520 * s;
+        if (t > f.tLand - 2.5) drawShip(ctx, shipX - cam, deckY + 8 * s, s);
+      }
+      // pickups + rockets
+      if (f) {
+        let curM = 1;
+        for (const e of f.events) {
+          const ex = SKY_V * e.t;
+          const ey = skyAlt(f, e.t, H);
+          if (t >= e.t) {
+            curM = e.after;
+            if (!f.popped.has(e)) { f.popped.add(e); playSound(e.ev[0] === "rocket" ? "mine" : "gem"); }
+            const age = t - e.t;
+            if (age < 1.1) {
+              ctx.globalAlpha = 1 - age / 1.1;
+              ctx.font = `900 ${Math.round(26 * s)}px sans-serif`; ctx.textAlign = "center";
+              ctx.fillStyle = e.ev[0] === "rocket" ? "#fca5a5" : e.ev[0] === "mul" ? "#fde047" : "#bfdbfe";
+              ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 4;
+              const label = e.ev[0] === "rocket" ? "÷2" : e.ev[0] === "mul" ? "×" + e.ev[1] : "+" + e.ev[1];
+              ctx.strokeText(label, ex - cam, ey - 40 * s - age * 40); ctx.fillText(label, ex - cam, ey - 40 * s - age * 40);
+              if (e.ev[0] === "rocket") { ctx.font = `${Math.round(40 * s)}px sans-serif`; ctx.fillText("💥", ex - cam + 10, ey + 14); }
+              ctx.globalAlpha = 1;
+            }
+            continue;
+          }
+          if (e.ev[0] === "rocket") {
+            if (t < e.t - 1.6) continue;
+            const rx = ex + (e.t - t) * 420 * s; // rocket flies toward the plane
+            ctx.save(); ctx.translate(rx - cam, ey);
+            ctx.fillStyle = "#e5e7eb"; ctx.fillRect(-18 * s, -6 * s, 40 * s, 12 * s);
+            ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.moveTo(-18 * s, -6 * s); ctx.lineTo(-30 * s, 0); ctx.lineTo(-18 * s, 6 * s); ctx.fill();
+            ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(22 * s, -5 * s); ctx.lineTo(22 * s + 14 * s + Math.random() * 8 * s, 0); ctx.lineTo(22 * s, 5 * s); ctx.fill();
+            ctx.restore();
+          } else {
+            const isMul = e.ev[0] === "mul";
+            const bx = ex - cam, by = ey;
+            if (bx < -60 || bx > W + 60) continue;
+            const bob = Math.sin(performance.now() / 260 + e.t) * 4;
+            ctx.beginPath(); ctx.arc(bx, by + bob, 24 * s, 0, Math.PI * 2);
+            ctx.fillStyle = isMul ? "#facc15" : "#38bdf8"; ctx.shadowColor = isMul ? "#facc15" : "#38bdf8"; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0;
+            ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.stroke();
+            ctx.fillStyle = isMul ? "#713f12" : "#082f49"; ctx.font = `900 ${Math.round(16 * s)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText((isMul ? "×" : "+") + e.ev[1], bx, by + bob + 1); ctx.textBaseline = "alphabetic";
+          }
+        }
+        // plane
+        const y = skyAlt(f, t, H);
+        const y2 = skyAlt(f, Math.min(f.tEnd, t + 0.05), H);
+        const fell = !f.land && t > f.tLand + 2;
+        const ang = fell ? 0.5 : Math.atan2(y2 - y, (skyX(f, t + 0.05) - px) || 1) * 0.8;
+        if (fell) {
+          const age = t - f.tLand - 2;
+          ctx.globalAlpha = Math.max(0, 1 - age * 1.2);
+          drawPlane(ctx, W * 0.32, H * 0.95 + age * 30, ang, t, s);
+          ctx.globalAlpha = 1;
+          ctx.font = `${Math.round(48 * s)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("🌊", W * 0.32, seaY + 30 * s);
+        } else drawPlane(ctx, px - cam, y - 14 * s, ang, t, s);
+        // HUD
+        const hud = document.getElementById("sky-hud");
+        if (hud) {
+          const alt = Math.max(0, (deckY - y) / 3).toFixed(1), dist = (px / 10).toFixed(1);
+          const html = `<div><span>Altitude</span><b>${alt}m</b></div><div><span>Distance</span><b>${dist}m</b></div><div><span>Multiplier</span><b style="color:#fde047">×${curM.toFixed(2)}</b></div>`;
+          if (hud.innerHTML !== html) hud.innerHTML = html;
+        }
+        // result banner
+        if (t >= f.tLand + 2) {
+          ctx.textAlign = "center";
+          ctx.font = `900 ${Math.round(40 * s)}px ${getComputedStyle(document.body).fontFamily}`;
+          ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,0.45)";
+          const txt = f.land ? `LANDED! ×${f.final.toFixed(2)}` : "SPLASH!";
+          ctx.fillStyle = f.land ? "#86efac" : "#fca5a5";
+          ctx.strokeText(txt, W / 2, H * 0.24); ctx.fillText(txt, W / 2, H * 0.24);
+          if (f.land) { ctx.font = `800 ${Math.round(20 * s)}px sans-serif`; ctx.fillStyle = "#fff"; const p = "+" + fmt(Math.floor(f.wager * f.final)) + " VC"; ctx.strokeText(p, W / 2, H * 0.24 + 34 * s); ctx.fillText(p, W / 2, H * 0.24 + 34 * s); }
+        }
+      } else {
+        drawPlane(ctx, W * 0.32, deckY - 14 * s, 0, performance.now() / 1000, s);
+        const hud = document.getElementById("sky-hud");
+        if (hud && !hud.innerHTML) hud.innerHTML = `<div><span>Altitude</span><b>0.0m</b></div><div><span>Distance</span><b>0.0m</b></div><div><span>Multiplier</span><b style="color:#fde047">×1.00</b></div>`;
+      }
+    }
+
+    function skyControlsHtml() {
+      const b = sky.busy;
+      const L = sky.last;
+      return `
+        ${L ? `<div style="padding:10px 12px;border-radius:12px;font-weight:800;font-size:13.5px;text-align:center;${L.land ? "background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)" : "background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)"}">${L.land ? `Landed ×${L.mult.toFixed(2)} • +${fmt(L.payout)} VC` : `Missed the carrier — lost ${fmt(L.wager)} VC`}</div>` : ""}
+        <button class="btn-gold" style="width:100%;padding:16px;font-size:15px" ${b ? "disabled" : ""} onclick="skyStart()">${b ? "In flight…" : `✈ Fly for ${fmt(sky.wager)} VC`}</button>`;
+    }
+
+    function renderSky() {
+      if (!sky.drawing) { sky.drawing = true; requestAnimationFrame(skyDraw); }
+      const b = sky.busy;
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Collect multipliers • land to win</span></div>
+            <h1 class="page-title">Sky Ace</h1>
+            <p class="page-sub">Your plane takes off and flies through bonuses: <b style="color:#7dd3fc">+</b> adds, <b style="color:#fde047">×</b> multiplies, rockets cut it in half. Land on the carrier to collect. Space = fly.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" class="input-dark font-mono" value="${sky.wager}" min="10" ${b ? "disabled" : ""} onchange="sky.wager=Math.max(10,Math.floor(Number(this.value)||10));renderCurrentView()" />
+                <button class="btn-subtle font-mono" ${b ? "disabled" : ""} onclick="sky.wager=Math.max(10,Math.floor(sky.wager/2));renderCurrentView()">½</button>
+                <button class="btn-subtle font-mono" ${b ? "disabled" : ""} onclick="sky.wager=Math.min(Math.max(10,state.user.balance),sky.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono" ${b ? "disabled" : ""} onclick="sky.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">SPEED</div>
+              <div class="sky-speeds">${Object.entries(SKY_MODES).map(([id, M]) => `<button class="sky-speed ${sky.mode === id ? "on" : ""}" ${b ? "disabled" : ""} onclick="playSound('click');sky.mode='${id}';renderCurrentView()" title="${M.label}"><span class="e">${M.icon}</span><span>${M.label}</span></button>`).join("")}</div>
+              <div style="font-size:11px;color:var(--dim);margin-top:6px;line-height:1.5">${SKY_MODES[sky.mode].n} bonuses in the air • lands about ${Math.round(SKY_MODES[sky.mode].pLand * 100)}% of the time • faster = bigger multipliers, harder landing</div>
+            </div>
+            <div id="sky-controls" style="display:flex;flex-direction:column;gap:10px">${skyControlsHtml()}</div>
+          </div>
+          <div>
+            <div class="sky-stage"><canvas id="sky-canvas"></canvas><div class="sky-hud" id="sky-hud"></div></div>
+          </div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "sky" || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
+      if (e.key === " ") { e.preventDefault(); skyStart(); }
+    });
+
+    function m2Sky() {
+      const f = sky.flight && !sky.flight.done ? sky.flight : null;
+      const mode = pred.sky || "off";
+      const opts = [["off", "Random", "🎲"], ["land", "Always land", "🛬"], ["miss", "Always miss", "🌊"]];
+      return `<div class="m2-h">Sky Ace landing</div>
+        <div class="m2-card"><div class="pred-opts" style="grid-template-columns:repeat(3,1fr)">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.sky='${id}';predSave();renderPredictor()"><span style="font-size:16px">${e}</span>${l}</button>`).join("")}</div>
+          <div class="pred-note">${mode === "off" ? "Flights land at random (depends on speed)." : mode === "land" ? "Every flight lands on the carrier and pays out." : "Every flight misses the carrier and splashes."} Stays on until you pick Random.</div></div>
+        <div class="m2-card"><div style="font-size:12.5px;font-weight:700">Current flight</div>
+          <div class="pred-note" style="margin-top:4px">${f ? `Ends at <strong style="color:#fde047">×${f.final.toFixed(2)}</strong> and ${f.land ? `<strong style="color:#86efac">lands</strong> (+${fmt(Math.floor(f.wager * f.final))} VC)` : `<strong style="color:#fca5a5">misses the carrier</strong>`}.` : "No flight right now. Settings apply to the next takeoff."}</div>
+          ${f ? `<div class="m2-row" style="margin-top:8px"><button class="m2-chip good" style="flex:1" onclick="sky.flight.land=true;renderPredictor()">Make this one land</button><button class="m2-chip bad" style="flex:1" onclick="sky.flight.land=false;renderPredictor()">Make it miss</button></div>` : ""}
+        </div>`;
+    }
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
