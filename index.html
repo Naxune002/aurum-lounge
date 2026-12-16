@@ -1386,7 +1386,7 @@
     .cups-count button.on { border-color: #facc15; background: rgba(250,204,21,0.12); }
     .cups-count button:disabled { opacity: 0.5; }
     /* ===================== Glass Steps ===================== */
-    .gl-stage { position: relative; aspect-ratio: 1000 / 620; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #030716; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
+    .gl-stage { position: relative; aspect-ratio: 1000 / 620; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(147,197,253,0.14); background: #02040d; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
     .gl-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   </style>
 </head>
@@ -9261,32 +9261,6 @@
       for (let i = 0, j = 3; i < 4; j = i++) { const a = q[i], b = q[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside; }
       return inside;
     }
-    function glDrawTile(ctx, q, style, now) {
-      const [a, b, c, d] = q;
-      const path = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); };
-      if (style === "hole") {
-        path(); ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fill();
-        ctx.strokeStyle = "rgba(147,197,253,0.25)"; ctx.lineWidth = 1.5; ctx.stroke();
-        return;
-      }
-      const cols = { idle: ["rgba(37,99,235,0.55)", "rgba(29,78,216,0.85)", "#60a5fa"], next: ["rgba(59,130,246,0.7)", "rgba(37,99,235,0.95)", "#bfdbfe"], hover: ["rgba(96,165,250,0.85)", "rgba(59,130,246,1)", "#ffffff"], safe: ["rgba(16,185,129,0.65)", "rgba(5,150,105,0.95)", "#6ee7b7"], bad: ["rgba(239,68,68,0.45)", "rgba(185,28,28,0.8)", "#fca5a5"], dim: ["rgba(30,64,175,0.25)", "rgba(30,58,138,0.45)", "rgba(96,165,250,0.4)"] }[style];
-      const g = ctx.createLinearGradient(d.x, d.y, b.x, b.y);
-      g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
-      path(); ctx.fillStyle = g; ctx.fill();
-      // reflections across the glass
-      ctx.save(); path(); ctx.clip();
-      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = Math.max(1.5, (a.y - d.y) * 0.08);
-      for (const k of [0.25, 0.42, 0.7]) { ctx.beginPath(); ctx.moveTo(a.x + (b.x - a.x) * k, a.y); ctx.lineTo(d.x + (c.x - d.x) * (k + 0.18), d.y); ctx.stroke(); }
-      if (style === "bad") { ctx.strokeStyle = "rgba(254,202,202,0.7)"; ctx.lineWidth = 1.4; const mx = (a.x + c.x) / 2, my = (a.y + c.y) / 2; for (let i = 0; i < 7; i++) { const an = i * 0.9 + 0.3; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(an) * (b.x - a.x) * 0.45, my + Math.sin(an) * (a.y - d.y) * 0.45); ctx.stroke(); } }
-      ctx.restore();
-      path(); ctx.strokeStyle = cols[2]; ctx.lineWidth = style === "next" || style === "hover" ? 2.4 : 1.6;
-      if (style === "next" || style === "hover" || style === "safe") { ctx.shadowColor = cols[2]; ctx.shadowBlur = style === "hover" ? 18 : 10; }
-      ctx.stroke(); ctx.shadowBlur = 0;
-      // front edge thickness
-      ctx.fillStyle = style === "safe" ? "rgba(6,95,70,0.9)" : style === "bad" ? "rgba(127,29,29,0.8)" : "rgba(23,37,84,0.9)";
-      const th = Math.max(2, (a.y - d.y) * 0.08);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x, b.y + th); ctx.lineTo(a.x, a.y + th); ctx.closePath(); ctx.fill();
-    }
     function glShards(ctx, q, age) {
       const cx = (q[0].x + q[2].x) / 2, cy = (q[0].y + q[2].y) / 2, sz = (q[1].x - q[0].x);
       const r = skyRng(Math.round(cx * 7 + cy));
@@ -9294,27 +9268,149 @@
         const ox = (r() - 0.5) * sz * 0.9, oy = (r() - 0.5) * (q[0].y - q[3].y) * 0.8, vy = 40 + r() * 120, rot = (r() - 0.5) * 6;
         const x = cx + ox + (r() - 0.5) * 60 * age, y = cy + oy + vy * age + 380 * age * age;
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot * age); ctx.globalAlpha = Math.max(0, 1 - age * 1.3);
-        ctx.fillStyle = "rgba(147,197,253,0.85)"; ctx.beginPath(); const s = sz * (0.05 + r() * 0.07); ctx.moveTo(-s, -s * 0.6); ctx.lineTo(s, -s * 0.2); ctx.lineTo(s * 0.2, s); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(191,219,254,0.75)"; ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 0.8; ctx.beginPath(); const s = sz * (0.05 + r() * 0.07); ctx.moveTo(-s, -s * 0.6); ctx.lineTo(s, -s * 0.2); ctx.lineTo(s * 0.2, s); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
       ctx.globalAlpha = 1;
     }
-    function glOrb(ctx, x, y, r, now, glowUp) {
-      // stage + light ring
-      ctx.fillStyle = "rgba(37,99,235,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + r * 1.05, r * 2.6, r * 0.32, 0, 0, 7); ctx.fill();
-      for (let i = 0; i < 26; i++) { const a = Math.PI + (i / 25) * Math.PI, on = Math.sin(now / 160 + i) > 0; ctx.fillStyle = on ? ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#c084fc"][i % 5] : "rgba(255,255,255,0.15)"; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.38, y + Math.sin(a) * r * 1.38 + r * 0.1, r * 0.07, 0, 7); ctx.fill(); }
-      const halo = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * (2.4 + glowUp));
-      halo.addColorStop(0, `rgba(250,204,21,${0.35 + glowUp * 0.3})`); halo.addColorStop(1, "rgba(250,204,21,0)");
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * (2.4 + glowUp), 0, 7); ctx.fill();
-      // coins inside
-      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
-      const og = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); og.addColorStop(0, "#fde68a"); og.addColorStop(1, "#92400e");
-      ctx.fillStyle = og; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      for (let i = 0; i < 14; i++) { const cx = x + Math.sin(i * 2.3 + now / 900) * r * 0.65, cy = y + r * 0.25 + Math.cos(i * 1.7) * r * 0.45; ctx.fillStyle = i % 2 ? "#fbbf24" : "#facc15"; ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.2, r * 0.08, 0.3, 0, 7); ctx.fill(); ctx.strokeStyle = "#a16207"; ctx.lineWidth = 1; ctx.stroke(); }
+    // ---- sleek glass panel ----
+    function glDrawTile(ctx, q, style, now) {
+      const [a, b, c, d] = q;
+      const path = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); };
+      if (style === "hole") {
+        path(); const hg = ctx.createLinearGradient(0, d.y, 0, a.y); hg.addColorStop(0, "rgba(0,0,0,0.75)"); hg.addColorStop(1, "rgba(2,6,23,0.4)"); ctx.fillStyle = hg; ctx.fill();
+        ctx.strokeStyle = "rgba(148,163,184,0.25)"; ctx.lineWidth = 1; ctx.stroke();
+        return;
+      }
+      const P = {
+        idle:  { f0: "rgba(56,104,220,0.10)", f1: "rgba(56,104,220,0.30)", edge: "rgba(147,197,253,0.45)", glow: 0 },
+        dim:   { f0: "rgba(56,104,220,0.05)", f1: "rgba(56,104,220,0.14)", edge: "rgba(147,197,253,0.18)", glow: 0 },
+        next:  { f0: "rgba(34,211,238,0.16)", f1: "rgba(59,130,246,0.42)", edge: "rgba(165,243,252,0.95)", glow: 12 },
+        hover: { f0: "rgba(103,232,249,0.32)", f1: "rgba(96,165,250,0.62)", edge: "#ffffff", glow: 20 },
+        safe:  { f0: "rgba(16,185,129,0.22)", f1: "rgba(16,185,129,0.55)", edge: "rgba(110,231,183,0.95)", glow: 12 },
+        bad:   { f0: "rgba(239,68,68,0.16)", f1: "rgba(239,68,68,0.42)", edge: "rgba(252,165,165,0.85)", glow: 6 },
+      }[style];
+      // body: transparent glass, brighter toward the near edge
+      const g = ctx.createLinearGradient(0, d.y, 0, a.y);
+      g.addColorStop(0, P.f0); g.addColorStop(1, P.f1);
+      path(); ctx.fillStyle = g; ctx.fill();
+      // one soft sheen band
+      ctx.save(); path(); ctx.clip();
+      const sx0 = a.x + (b.x - a.x) * 0.18, sx1 = d.x + (c.x - d.x) * 0.48;
+      const sg = ctx.createLinearGradient(sx0, a.y, sx1, d.y);
+      sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.5, "rgba(255,255,255,0.13)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(a.x + (b.x - a.x) * 0.1, a.y); ctx.lineTo(a.x + (b.x - a.x) * 0.38, a.y); ctx.lineTo(d.x + (c.x - d.x) * 0.62, d.y); ctx.lineTo(d.x + (c.x - d.x) * 0.36, d.y); ctx.closePath(); ctx.fill();
+      if (style === "bad") { ctx.strokeStyle = "rgba(254,226,226,0.55)"; ctx.lineWidth = 1; const mx = (a.x + c.x) / 2, my = (a.y + c.y) / 2; for (let i = 0; i < 8; i++) { const an = i * 0.8 + 0.2; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(an) * (b.x - a.x) * 0.48, my + Math.sin(an) * (a.y - d.y) * 0.48); ctx.stroke(); } }
       ctx.restore();
-      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(x - r * 0.4, y - r * 0.45, r * 0.25, r * 0.12, -0.6, 0, 7); ctx.fill();
-      ctx.fillStyle = "#eab308"; ctx.beginPath(); ctx.roundRect(x - r * 0.4, y + r * 0.9, r * 0.8, r * 0.28, 3); ctx.fill();
+      // crisp edge
+      path(); ctx.strokeStyle = P.edge; ctx.lineWidth = style === "hover" ? 2 : 1.3;
+      if (P.glow) { ctx.shadowColor = P.edge; ctx.shadowBlur = P.glow; }
+      ctx.stroke(); ctx.shadowBlur = 0;
+      // thin front lip
+      const th = Math.max(1.5, (a.y - d.y) * 0.05);
+      ctx.fillStyle = style === "safe" ? "rgba(16,185,129,0.6)" : style === "bad" ? "rgba(239,68,68,0.5)" : "rgba(147,197,253,0.28)";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x, b.y + th); ctx.lineTo(a.x, a.y + th); ctx.closePath(); ctx.fill();
+    }
+
+    // ---- banknote bundle (strapped stack) ----
+    function glCash(ctx, x, y, w, h, rot, seed) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      const th = h * 0.42;
+      // stacked edges
+      const eg = ctx.createLinearGradient(0, 0, 0, th); eg.addColorStop(0, "#d9f0d0"); eg.addColorStop(1, "#9cc792");
+      ctx.fillStyle = eg; ctx.fillRect(-w / 2, 0, w, th);
+      ctx.strokeStyle = "rgba(40,90,40,0.35)"; ctx.lineWidth = 0.6;
+      for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-w / 2, (th * i) / 6); ctx.lineTo(w / 2, (th * i) / 6); ctx.stroke(); }
+      // top bill
+      const bg = ctx.createLinearGradient(-w / 2, -h, w / 2, 0); bg.addColorStop(0, "#5fb85a"); bg.addColorStop(0.5, "#3f9a45"); bg.addColorStop(1, "#2f7d38");
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(w / 2 - h * 0.35, -h * 0.55); ctx.lineTo(-w / 2 - h * 0.35, -h * 0.55); ctx.closePath(); ctx.fill();
+      // bill border + portrait oval + "$"
+      ctx.strokeStyle = "rgba(220,252,231,0.6)"; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-w / 2 + 3, -2); ctx.lineTo(w / 2 - 3, -2); ctx.lineTo(w / 2 - h * 0.35 - 2, -h * 0.55 + 2); ctx.lineTo(-w / 2 - h * 0.35 + 4, -h * 0.55 + 2); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = "rgba(220,252,231,0.45)"; ctx.beginPath(); ctx.ellipse(-h * 0.17, -h * 0.27, w * 0.11, h * 0.16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(20,83,45,0.7)"; ctx.font = `900 ${Math.round(h * 0.28)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("$", w * 0.25 - h * 0.17, -h * 0.17);
+      // paper strap
+      ctx.fillStyle = "#f5e6b8"; ctx.beginPath(); ctx.moveTo(-w * 0.08, 0); ctx.lineTo(w * 0.08, 0); ctx.lineTo(w * 0.08 - h * 0.35, -h * 0.55); ctx.lineTo(-w * 0.08 - h * 0.35, -h * 0.55); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-w * 0.08, 0, w * 0.16, th);
+      ctx.strokeStyle = "rgba(146,110,40,0.5)"; ctx.lineWidth = 0.7; ctx.strokeRect(-w * 0.08, 0, w * 0.16, th);
+      ctx.restore();
+    }
+    function glLooseBill(ctx, x, y, w, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      const h = w * 0.45, g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); g.addColorStop(0, "#6cc566"); g.addColorStop(1, "#2f7d38");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 1.5); ctx.fill();
+      ctx.strokeStyle = "rgba(220,252,231,0.55)"; ctx.lineWidth = 0.8; ctx.strokeRect(-w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5);
+      ctx.fillStyle = "rgba(220,252,231,0.45)"; ctx.beginPath(); ctx.ellipse(0, 0, w * 0.12, h * 0.3, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+
+    // ---- the prize: a big glass sphere full of cash on a gold pedestal ----
+    function glOrb(ctx, x, y, r, now, glowUp) {
+      // pedestal
+      const pg = ctx.createLinearGradient(x - r * 0.7, 0, x + r * 0.7, 0); pg.addColorStop(0, "#92400e"); pg.addColorStop(0.45, "#fde68a"); pg.addColorStop(1, "#78350f");
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + r * 1.2, r * 1.15, r * 0.16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.moveTo(x - r * 0.42, y + r * 0.86); ctx.lineTo(x + r * 0.42, y + r * 0.86); ctx.lineTo(x + r * 0.62, y + r * 1.18); ctx.lineTo(x - r * 0.62, y + r * 1.18); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y + r * 1.18, r * 0.62, r * 0.07, 0, 0, 7); ctx.fill();
+      // halo
+      const halo = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * (2 + glowUp));
+      halo.addColorStop(0, `rgba(74,222,128,${0.22 + glowUp * 0.3})`); halo.addColorStop(0.5, `rgba(250,204,21,${0.08 + glowUp * 0.15})`); halo.addColorStop(1, "rgba(250,204,21,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * (2 + glowUp), 0, 7); ctx.fill();
+      // inside the glass: dark tint + cash pile
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+      const ig = ctx.createRadialGradient(x, y - r * 0.2, r * 0.1, x, y, r); ig.addColorStop(0, "rgba(30,58,138,0.25)"); ig.addColorStop(1, "rgba(8,20,60,0.7)");
+      ctx.fillStyle = ig; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      const bw = r * 0.62, bh = r * 0.38, floor = y + r * 0.72;
+      // loose bills underneath, then three layers of bundles
+      for (let i = 0; i < 7; i++) glLooseBill(ctx, x + (i - 3) * r * 0.26, floor - r * 0.02 + Math.sin(i * 2.1) * r * 0.05, r * 0.5, Math.sin(i * 1.7) * 0.6);
+      const layers = [[-0.62, 0, 0.62], [-0.32, 0.32], [0]];
+      layers.forEach((row, L) => row.forEach((px, i) => glCash(ctx, x + px * r + Math.sin(L * 3 + i) * r * 0.04, floor - L * bh * 0.62 - bh * 0.3, bw, bh, Math.sin(L * 2 + i * 1.3) * 0.09, L * 7 + i)));
+      // a couple of bills drifting near the top, gently floating
+      glLooseBill(ctx, x - r * 0.35 + Math.sin(now / 1100) * r * 0.05, y - r * 0.25 + Math.sin(now / 900) * r * 0.04, r * 0.42, -0.5 + Math.sin(now / 1500) * 0.1);
+      glLooseBill(ctx, x + r * 0.38 + Math.cos(now / 1300) * r * 0.05, y - r * 0.05 + Math.cos(now / 1000) * r * 0.04, r * 0.38, 0.6 + Math.cos(now / 1700) * 0.1);
+      ctx.restore();
+      // glass: rim, reflections
+      const rim = ctx.createRadialGradient(x, y, r * 0.82, x, y, r);
+      rim.addColorStop(0, "rgba(255,255,255,0)"); rim.addColorStop(1, "rgba(191,219,254,0.45)");
+      ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(224,242,254,0.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = r * 0.07; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(x, y, r * 0.84, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = r * 0.04;
+      ctx.beginPath(); ctx.arc(x, y, r * 0.84, Math.PI * 0.08, Math.PI * 0.3); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.beginPath(); ctx.ellipse(x - r * 0.42, y - r * 0.55, r * 0.09, r * 0.05, -0.7, 0, 7); ctx.fill();
+      // band where the sphere meets the pedestal
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(x, y + r * 0.88, r * 0.44, r * 0.08, 0, 0, 7); ctx.fill();
+    }
+
+    // ---- sleek backdrop ----
+    function glBackdrop(ctx, now) {
+      const bg = ctx.createRadialGradient(500, 120, 20, 500, 260, 700);
+      bg.addColorStop(0, "#10224f"); bg.addColorStop(0.45, "#060d26"); bg.addColorStop(1, "#02040d");
+      ctx.fillStyle = bg; ctx.fillRect(-300, -50, 1600, 720);
+      // thin light beams converging on the prize
+      for (let i = 0; i < 8; i++) {
+        const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x0 = 500 + side * (300 + k * 150), x1 = 500 + side * (45 + k * 28);
+        const lg = ctx.createLinearGradient(x0, 640, x1, 0); lg.addColorStop(0, "rgba(125,211,252,0)"); lg.addColorStop(0.55, "rgba(125,211,252,0.16)"); lg.addColorStop(1, "rgba(125,211,252,0.02)");
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x0, 640); ctx.lineTo(x1, -10); ctx.stroke();
+        // small light pulses travelling along each beam
+        const t = ((now / 2600 + k * 0.23 + (side > 0 ? 0.5 : 0) + gl.camCur * 0.5) % 1);
+        const px = x0 + (x1 - x0) * t, py = 640 - 650 * t;
+        const pg = ctx.createRadialGradient(px, py, 0, px, py, 10); pg.addColorStop(0, "rgba(186,230,253,0.8)"); pg.addColorStop(1, "rgba(186,230,253,0)");
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, 10, 0, 7); ctx.fill();
+      }
+      // floor haze
+      const fh = ctx.createLinearGradient(0, 470, 0, 640); fh.addColorStop(0, "rgba(30,64,175,0)"); fh.addColorStop(1, "rgba(30,64,175,0.22)");
+      ctx.fillStyle = fh; ctx.fillRect(-300, 470, 1600, 180);
+    }
+    // multiplier chips beside each row
+    function glChip(ctx, x, y, text, kind) {
+      ctx.font = "700 13px 'JetBrains Mono', monospace";
+      const w = ctx.measureText(text).width + 16, h = 22;
+      ctx.fillStyle = kind === "done" ? "rgba(6,78,59,0.75)" : kind === "next" ? "rgba(8,47,73,0.85)" : "rgba(2,6,23,0.55)";
+      ctx.beginPath(); ctx.roundRect(x, y - 15, w, h, 11); ctx.fill();
+      ctx.strokeStyle = kind === "done" ? "rgba(110,231,183,0.7)" : kind === "next" ? "rgba(165,243,252,0.9)" : "rgba(147,197,253,0.25)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = kind === "done" ? "#a7f3d0" : kind === "next" ? "#ffffff" : "rgba(191,219,254,0.6)"; ctx.textAlign = "left";
+      ctx.fillText(text, x + 8, y);
     }
 
     function glDraw() {
@@ -9332,25 +9428,16 @@
       ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
       const now = performance.now();
       glCamTick(now);
-      // light strands
-      for (let i = 0; i < 10; i++) {
-        const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x0 = 500 + side * (330 + k * 120), x1 = 500 + side * (60 + k * 40);
-        ctx.strokeStyle = "rgba(253,230,138,0.12)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, 640); ctx.lineTo(x1, -20); ctx.stroke();
-        ctx.fillStyle = "rgba(253,230,138,0.8)";
-        for (let j = 0; j < 30; j++) { const t = ((j / 30 + now / 9000 * (k + 1) * 0.3 + gl.camCur * 0.55) % 1); if (Math.sin(j * 3 + now / 300 + i) < -0.2) continue; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * t, 640 - 660 * t, 1.6 + (1 - t) * 1.2, 0, 7); ctx.fill(); }
-      }
-      // curtain glow behind the orb
-      const cg = ctx.createRadialGradient(500, 95, 10, 500, 95, 210); cg.addColorStop(0, "rgba(59,130,246,0.35)"); cg.addColorStop(1, "rgba(59,130,246,0)");
-      ctx.fillStyle = cg; ctx.fillRect(250, 0, 500, 260);
+      glBackdrop(ctx, now);
       const G = gl.round, risk = G ? G.risk : gl.risk, R = GL_RISK[risk], n = R.tiles;
       // support beams
-      ctx.strokeStyle = "rgba(37,99,235,0.45)"; ctx.lineWidth = 6;
+      ctx.strokeStyle = "rgba(148,163,184,0.28)"; ctx.lineWidth = 2;
       const gap = n === 3 ? 1.06 : 1.2;
       for (let c = 0; c < n; c++) { const cx = (c - (n - 1) / 2) * gap; for (const s of [-0.5, 0.5]) { const p0 = glProj(cx + s * 0.95, 0.85), p1 = glProj(cx + s * 0.95, 1 + GL_ROWS * 0.62); ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); } }
       // goal platform + orb
       const pz = 1 + GL_ROWS * 0.62 + 0.15, pl = glProj(-1.9, pz), pr = glProj(1.9, pz), pb = glProj(1.9, pz + 0.6);
-      ctx.fillStyle = "rgba(30,64,175,0.6)"; ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.lineTo(pb.x, pb.y); ctx.lineTo(1000 - pb.x, pb.y); ctx.closePath(); ctx.fill();
-      { const zr = Math.max(0.6, pz - gl.camCur), grow = Math.pow(Math.min(2.2, pz / zr), 0.55); const op = glProj(0, pz); glOrb(ctx, 500, Math.min(op.y - 40 * grow, 150), 38 * grow, now, G && G.cashed && G.step >= GL_ROWS ? 1 : 0); }
+      ctx.fillStyle = "rgba(59,130,246,0.18)"; ctx.strokeStyle = "rgba(147,197,253,0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.lineTo(pb.x, pb.y); ctx.lineTo(1000 - pb.x, pb.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      { const zr = Math.max(0.6, pz - gl.camCur), grow = Math.pow(Math.min(2.2, pz / zr), 0.55); const op = glProj(0, pz); glOrb(ctx, 500, Math.min(op.y - 84 * grow, 200), 74 * grow, now, G && G.cashed && G.step >= GL_ROWS ? 1 : 0); }
       // tiles, far to near
       const peek = G && predOn() && pred.glassPeek;
       for (let row = GL_ROWS - 1; row >= 0; row--) {
@@ -9375,17 +9462,19 @@
         // multiplier label beside the row
         const q = glTileQuad(n, n - 1, row), lx = Math.min(q[1].x + 14, 1000 - 92), ly = Math.min((q[1].y + q[2].y) / 2 + 4, 600);
         const reached = G && row < G.step;
-        ctx.font = `800 ${Math.max(10, Math.min(18, (q[0].y - q[3].y) * 0.45))}px 'JetBrains Mono', monospace`; ctx.textAlign = "left";
-        ctx.fillStyle = reached ? "#6ee7b7" : (G ? row === G.step : row === 0) ? "#ffffff" : "rgba(191,219,254,0.5)";
-        ctx.fillText("×" + glMult(risk, row + 1), lx, ly);
+        const isNext = G ? row === G.step && !G.over : row === 0;
+        if (reached || isNext || row - (G ? G.step : 0) < 4) glChip(ctx, Math.min(q[1].x + 12, 1000 - 96), ly, "×" + glMult(risk, row + 1), reached ? "done" : isNext ? "next" : "far");
       }
       // result text
       if (G && G.over && gl.last) {
-        ctx.textAlign = "center"; ctx.font = "900 46px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 8; ctx.strokeStyle = "rgba(3,7,22,0.85)";
-        const txt = gl.last.win ? (gl.last.steps >= GL_ROWS ? `CROSSED! ×${gl.last.mult}` : `CASHED OUT ×${gl.last.mult}`) : "GLASS BROKE!";
-        ctx.strokeText(txt, 500, 176); ctx.fillStyle = gl.last.win ? "#86efac" : "#fca5a5"; ctx.fillText(txt, 500, 176);
+        const L = gl.last, txt = L.win ? (L.steps >= GL_ROWS ? "Crossed the bridge" : "Cashed out") : "The glass broke";
+        const sub = L.win ? `×${L.mult}  •  +${fmt(L.payout)} VC` : `Lost ${fmt(L.wager)} VC on step ${L.steps + 1}`;
+        ctx.fillStyle = "rgba(2,6,23,0.72)"; ctx.strokeStyle = L.win ? "rgba(110,231,183,0.6)" : "rgba(252,165,165,0.55)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(330, 300, 340, 92, 18); ctx.fill(); ctx.stroke();
+        ctx.textAlign = "center"; ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = L.win ? "#a7f3d0" : "#fecaca"; ctx.fillText(txt, 500, 340);
+        ctx.font = "700 16px 'JetBrains Mono', monospace"; ctx.fillStyle = "rgba(226,232,240,0.85)"; ctx.fillText(sub, 500, 370);
       } else if (!G) {
-        ctx.textAlign = "center"; ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.fillText("Pick a panel in the first row to start", 500, 612);
+        ctx.textAlign = "center"; ctx.font = "600 15px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(226,232,240,0.7)"; ctx.fillText("Pick a panel in the first row to start", 500, 610);
       }
     }
     function glPt(e) { const cv = document.getElementById("gl-canvas"); if (!cv || !gl.view) return null; const r = cv.getBoundingClientRect(), v = gl.view; return { x: (e.clientX - r.left - v.ox) / v.sc, y: (e.clientY - r.top - v.oy) / v.sc }; }
