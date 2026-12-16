@@ -1332,6 +1332,10 @@
     .cr-sync { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px; font-family: var(--font-mono); }
     .cr-sync.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
     .cr-sync.bad { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .m2-idline { font-size: 10.5px; color: #c4b5fd; padding: 0 12px 8px 44px; letter-spacing: .04em; }
+    .m2-idbox { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.3); font-size: 12px; }
+    .m2-idbox span { color: var(--muted); font-weight: 700; }
+    .m2-idbox strong { flex: 1; color: #e9d5ff; letter-spacing: .05em; }
   </style>
 </head>
 <body>
@@ -3961,9 +3965,33 @@
           ok = hex === PRED_OWNER_HASH;
         }
       } catch (_) {}
-      predOwner = ok && !!cloud.user;
+      predIsOwner = ok && !!cloud.user;
+      predAdminListen();
+      predApplyAccess();
+    }
+    // Players the owner gave Menu V2 to have a doc at admins/{uid}; it can be taken away any time.
+    let predIsOwner = false, predGranted = false, predAdmUnsub = null, predAdmUid = null;
+    function predApplyAccess() {
+      predOwner = !!cloud.user && (predIsOwner || predGranted);
       document.getElementById("pred-fab").classList.toggle("show", predOwner);
       if (!predOwner) closePredictor();
+      else if (predIsOpen()) renderPredictor();
+    }
+    function predAdminListen() {
+      const uid = cloud.user ? cloud.user.uid : null;
+      if (predAdmUid === uid) return;
+      if (predAdmUnsub) { try { predAdmUnsub(); } catch (_) {} predAdmUnsub = null; }
+      predAdmUid = uid; predGranted = false;
+      if (!uid || !cloud.db) return;
+      let first = true;
+      predAdmUnsub = cloud.db.collection("admins").doc(uid).onSnapshot((d) => {
+        const on = !!(d && d.exists && d.data().on !== false);
+        if (!first && on !== predGranted && !predIsOwner) {
+          if (on) sysPopup("🔮", "You got Menu V2!", "The owner gave you access to Menu V2. Open it with the 🔮 button in the bottom corner.");
+          else notify("Your Menu V2 access was removed.", "red");
+        }
+        first = false; predGranted = on; predApplyAccess();
+      }, () => {});
     }
 
     // The Predictor is a floating window: drag it by its top bar, keep playing while it's open.
@@ -4073,7 +4101,7 @@
     }
 
     // ---- Menu V2: change real players' chip balances ----
-    const adm = { list: [], loading: false, q: "", loaded: 0, open: null, edit: null, draft: null, saving: false };
+    const adm = { list: [], loading: false, q: "", loaded: 0, open: null, edit: null, draft: null, saving: false, ids: {}, idsLoading: false, admins: new Set(), ownerUid: null, markedOwner: false };
     async function admLoad() {
       if (!predOn() || adm.loading) return;
       adm.loading = true;
@@ -4082,6 +4110,17 @@
         adm.list = snap.docs.map((d) => ({ uid: d.id, ...d.data(), balance: d.data().balance || 0 }));
         adm.loaded = Date.now();
       } catch (err) { console.warn(err); notify("Couldn't load players.", "red"); }
+      try {
+        if (predIsOwner) {
+          const a = await cloud.db.collection("admins").get();
+          adm.admins = new Set(a.docs.filter((d) => d.data().on !== false).map((d) => d.id));
+          adm.ownerUid = cloud.user.uid;
+          if (!adm.markedOwner) { adm.markedOwner = true; cloud.db.collection("config").doc("owner").set({ uid: cloud.user.uid }).catch(() => {}); }
+        } else {
+          const o = await cloud.db.collection("config").doc("owner").get();
+          adm.ownerUid = o.exists ? o.data().uid : null;
+        }
+      } catch (err) { console.warn(err); }
       adm.loading = false;
       predRefresh();
     }
@@ -6161,6 +6200,39 @@
       </div>`;
     }
 
+    // ---- owner only: private User IDs + giving/removing Menu V2 ----
+    async function admLoadId(uid) {
+      if (!predIsOwner || adm.ids[uid]) return;
+      if (cloud.user && uid === cloud.user.uid) { adm.ids[uid] = cloud.profile.publicId; return; }
+      try { const d = await cloud.db.collection("users").doc(uid).get(); adm.ids[uid] = d.exists && d.data().publicId ? d.data().publicId : "—"; }
+      catch (err) { console.warn(err); adm.ids[uid] = "⚠ publish rules"; }
+    }
+    async function admLoadAllIds() {
+      if (!predIsOwner || adm.idsLoading) return;
+      adm.idsLoading = true; renderPredictor();
+      const todo = adm.list.map((x) => x.uid).filter((u) => !adm.ids[u]);
+      for (let i = 0; i < todo.length; i += 10) await Promise.all(todo.slice(i, i + 10).map(admLoadId));
+      adm.idsLoading = false; adm.showIds = true;
+      renderPredictor();
+    }
+    function admCopy(text) {
+      const done = () => notify("Copied " + text, "emerald");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => prompt("Copy this ID:", text));
+      else prompt("Copy this ID:", text);
+    }
+    async function admSetMenu(uid, name, on) {
+      if (!predIsOwner || (cloud.user && uid === cloud.user.uid)) return;
+      if (!confirm(on ? `Give ${name} Menu V2?\n\nThey can use everything in it (predictions, players, events, crash control) except giving Menu V2 to others, seeing User IDs, or changing your account.` : `Take Menu V2 away from ${name}?`)) return;
+      try {
+        const ref = cloud.db.collection("admins").doc(uid);
+        if (on) await ref.set({ on: true, name, by: cloud.user.uid, at: Date.now() });
+        else await ref.delete();
+        if (on) adm.admins.add(uid); else adm.admins.delete(uid);
+        notify(on ? `${name} now has Menu V2.` : `Removed Menu V2 from ${name}.`, on ? "emerald" : "gold");
+        renderPredictor();
+      } catch (err) { console.warn(err); notify("Couldn't change that. Publish the new database rules first.", "red"); }
+    }
+
     function m2Players() {
       if (!adm.loaded && !adm.loading) setTimeout(admLoad, 0);
       const myUid = cloud.user && cloud.user.uid;
@@ -6168,7 +6240,8 @@
       if (myUid && !list.some((x) => x.uid === myUid)) list.unshift({ uid: myUid, username: state.user.username, avatarColor: state.user.avatarColor, balance: state.user.balance });
       list.sort((a, b) => (b.uid === myUid) - (a.uid === myUid) || b.balance - a.balance);
       const q = adm.q.trim().toLowerCase();
-      if (q) list = list.filter((x) => (x.username || "").toLowerCase().includes(q));
+      if (q) list = list.filter((x) => (x.username || "").toLowerCase().includes(q) || (adm.ids[x.uid] || "").toLowerCase().includes(q));
+      if (adm.open && predIsOwner && !adm.ids[adm.open]) admLoadId(adm.open).then(() => predIsOpen() && predMain === "players" && renderPredictor());
       const online = list.filter((x) => x.uid === myUid || m2Online(x)).length;
       return `
         <div class="m2-h">Real players <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${adm.list.length} total • ${online} online</span></div>
@@ -6177,6 +6250,7 @@
             oninput="adm.q=this.value;clearTimeout(window._admT);window._admT=setTimeout(()=>{renderPredictor();const i=document.querySelector('#pred-body .m2-row input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
           <button class="m2-chip" onclick="adm.loaded=0;admLoad()">${adm.loading ? "…" : "↻"}</button>
         </div>
+        ${predIsOwner ? `<div class="m2-row" style="margin-top:6px"><button class="m2-chip ${adm.showIds ? "pur" : ""}" style="flex:1" onclick="${adm.showIds ? "adm.showIds=false;renderPredictor()" : "admLoadAllIds()"}">${adm.idsLoading ? "Loading IDs…" : adm.showIds ? "🆔 Hide User IDs" : "🆔 Show everyone's User ID"}</button></div>` : ""}
         <div style="margin-top:8px">${list.map((x) => {
           const me = x.uid === myUid, open = adm.open === x.uid, nm = esc(x.username || "Player"), jsName = JSON.stringify(x.username || "Player").replace(/"/g, "&quot;");
           return `<div class="m2-player ${me ? "me" : ""}">
@@ -6188,10 +6262,15 @@
                 ${me ? `<span class="m2-badge" style="background:rgba(168,85,247,.25);color:#e9d5ff">You</span>` : ""}
                 ${x.banned ? `<span class="m2-badge" style="background:rgba(239,68,68,.25);color:#fca5a5">Banned</span>` : ""}
                 ${x.hidden ? `<span class="m2-badge" style="background:rgba(148,163,184,.2);color:#cbd5e1">Hidden</span>` : ""}
+                ${adm.admins.has(x.uid) ? `<span class="m2-badge" style="background:rgba(168,85,247,.25);color:#e9d5ff">🔮 Menu V2</span>` : ""}
+                ${!me && x.uid === adm.ownerUid ? `<span class="m2-badge" style="background:rgba(245,158,11,.25);color:#fde68a">👑 Owner</span>` : ""}
               </span>
               <span class="font-mono" style="font-size:12.5px;font-weight:800;color:var(--gold-light)">${fmt(x.balance)} <span style="color:var(--dim)">${open ? "▴" : "▾"}</span></span>
             </button>
-            ${open ? `<div class="m2-player-body">
+            ${predIsOwner && adm.showIds && adm.ids[x.uid] ? `<div class="m2-idline font-mono">${esc(adm.ids[x.uid])}</div>` : ""}
+            ${open && !me && !predIsOwner && x.uid === adm.ownerUid ? `<div class="m2-player-body"><div class="pred-note" style="margin:0">🔒 This is the owner's account — it can't be changed from here.</div></div>` : open ? `<div class="m2-player-body">
+              ${predIsOwner ? `<div class="m2-idbox"><span>User ID</span><strong class="font-mono">${esc(adm.ids[x.uid] || "loading…")}</strong>${adm.ids[x.uid] && adm.ids[x.uid].startsWith("AUR-") ? `<button class="m2-chip" onclick="admCopy('${esc(adm.ids[x.uid])}')">Copy</button>` : ""}</div>` : ""}
+              ${predIsOwner && !me ? `<div class="m2-row">${adm.admins.has(x.uid) ? `<button class="m2-chip bad" style="flex:1" onclick="admSetMenu('${x.uid}',${jsName},false)">🔮 Remove Menu V2</button>` : `<button class="m2-chip pur" style="flex:1" onclick="admSetMenu('${x.uid}',${jsName},true)">🔮 Give Menu V2</button>`}</div>` : ""}
               <div class="m2-row">
                 <input id="adm-amt-${x.uid}" class="input-dark font-mono" placeholder="5000, 2.5m, 1b" />
                 <button class="m2-chip" onclick="admApply('${x.uid}','set')">Set</button>
@@ -7113,7 +7192,7 @@
       sky.last = { land: f.land, mult: f.final, payout, wager: f.wager };
       sky.busy = false;
       playSound(f.land ? (f.final >= 10 ? "bigwin" : "win") : "mine");
-      if (currentView === "sky") { const r = document.getElementById("sky-controls"); if (r) r.innerHTML = skyControlsHtml(); updateHeaderUI(); }
+      if (currentView === "sky") { renderCurrentView(); updateHeaderUI(); }
     }
 
     // ---- flight path (world units: px at 1x) ----
