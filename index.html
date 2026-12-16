@@ -1307,6 +1307,27 @@
       .sky-hud div { padding: 4px 8px; }
       .sky-hud b { font-size: 12px; }
     }
+    /* Menu V2 stat editor */
+    .m2-stats { margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(168,85,247,0.07); border: 1px solid rgba(168,85,247,0.3); }
+    .m2-stats-head { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 10px; }
+    .m2-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .m2-stat-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .m2-stat-grid label.wide { grid-column: 1 / -1; }
+    .m2-stat-grid label > span, .m2-sub-h { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .m2-stat-grid .input-dark { padding: 8px 10px; font-size: 12.5px; }
+    .m2-sub-h { margin: 12px 0 6px; }
+    .m2-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+    .m2-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+    .m2-swatch.on { border-color: #fff; transform: scale(1.1); }
+    .m2-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .m2-check input { width: 16px; height: 16px; accent-color: #a855f7; }
+    .m2-preview { font-size: 12px; color: var(--muted); padding: 9px 10px; border-radius: 10px; background: rgba(0,0,0,0.25); border: 1px solid var(--border); }
+    .m2-rank-row { display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .m2-rank-row b { font-family: var(--font-mono); }
+    .m2-ranks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .m2-ranks div { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 8px; background: rgba(255,255,255,0.04); }
+    .m2-ranks span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; }
+    .m2-ranks b { font-family: var(--font-mono); color: #fff; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -2038,7 +2059,7 @@
     let lbState = { sort: "balance", period: "all" };
 
     function computeLeaderboard(sort, period) {
-      const players = [...botPlayers(), ...cloud.players.filter((p) => (!cloud.user || p.id !== cloud.user.uid) && !p.banned), state.user];
+      const players = [...botPlayers(), ...cloud.players.filter((p) => (!cloud.user || p.id !== cloud.user.uid) && !p.banned && !p.hidden), state.user];
       let rows = [];
       if (period === "all") {
         rows = players.map((p) => ({
@@ -3582,12 +3603,12 @@
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
     // =========================================================================
-    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason"];
-    const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "banned"];
+    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden"];
+    const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "banned", "hidden"];
     let authMode = "login";
     let idRevealed = false;
 
-    function pick(obj, keys) { const o = {}; keys.forEach((k) => { o[k] = obj[k] ?? (k === "inventory" ? [] : k === "banned" ? false : k === "banReason" ? "" : 0); }); return o; }
+    function pick(obj, keys) { const o = {}; keys.forEach((k) => { o[k] = obj[k] ?? (k === "inventory" ? [] : k === "banned" || k === "hidden" ? false : k === "banReason" ? "" : 0); }); return o; }
 
     function makePublicId() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid mix-ups
@@ -4046,7 +4067,7 @@
     }
 
     // ---- Menu V2: change real players' chip balances ----
-    const adm = { list: [], loading: false, q: "", loaded: 0, open: null };
+    const adm = { list: [], loading: false, q: "", loaded: 0, open: null, edit: null, draft: null, saving: false };
     async function admLoad() {
       if (!predOn() || adm.loading) return;
       adm.loading = true;
@@ -5923,10 +5944,221 @@
 
     function m2GiveFromPlayer(name) { m2c.toName = name; predMain = "cases"; renderPredictor(); }
 
+    // ---- Menu V2: edit real players' leaderboard stats ----
+    const ADM_STATS = [["balance", "Balance"], ["totalWagered", "Total wagered"], ["totalWon", "Total won"], ["biggestWin", "Biggest win"], ["gamesPlayed", "Rounds played"]];
+    const ADM_COLORS = ["#F59E0B", "#10B981", "#8B5CF6", "#06B6D4", "#EC4899", "#EF4444", "#3B82F6", "#F97316", "#84CC16", "#71717A"];
+    const ADM_MAX = 1e15;
+    function admParse(v) {
+      const raw = String(v ?? "").replace(/[, _]/g, "").toLowerCase();
+      const m = raw.match(/^(\d+(?:\.\d+)?)([kmbtq]?)$/);
+      if (!m) return NaN;
+      return Math.floor(Number(m[1]) * { "": 1, k: 1e3, m: 1e6, b: 1e9, t: 1e12, q: 1e15 }[m[2]]);
+    }
+    function admRow(uid) {
+      if (cloud.user && uid === cloud.user.uid) return { uid, ...pick(state.user, PUBLIC_FIELDS) };
+      return adm.list.find((x) => x.uid === uid);
+    }
+    function admStatsOpen(uid) {
+      adm.edit = adm.edit === uid ? null : uid;
+      adm.draft = null;
+      renderPredictor();
+      setTimeout(admPreview, 0);
+    }
+    function admReadForm() {
+      const d = adm.draft || {};
+      const o = {};
+      for (const [k] of ADM_STATS) o[k] = admParse(d[k]);
+      o.username = String(d.username || "").trim();
+      o.hidden = !!d.hidden;
+      o.avatarColor = d.avatarColor || "";
+      return o;
+    }
+    function admDraftFromRow(x) {
+      const d = { username: x.username || "", hidden: !!x.hidden, avatarColor: x.avatarColor || "" };
+      for (const [k] of ADM_STATS) d[k] = fmt(x[k] || 0);
+      return d;
+    }
+    // called on every keystroke: keep what was typed so a refresh of the window doesn't wipe it
+    function admDraft() {
+      if (!adm.draft) return;
+      for (const [k] of ADM_STATS) { const el = document.getElementById("adm-st-" + k); if (el) adm.draft[k] = el.value; }
+      const n = document.getElementById("adm-st-name"); if (n) adm.draft.username = n.value;
+      const h = document.getElementById("adm-st-hidden"); if (h) adm.draft.hidden = h.checked;
+      admPreview();
+    }
+    function admPickColor(c) {
+      if (!adm.draft) return;
+      adm.draft.avatarColor = c;
+      document.querySelectorAll("#pred-body .m2-swatch").forEach((b) => b.classList.toggle("on", b.dataset.c === c));
+      const av = document.getElementById("adm-st-av"); if (av) av.style.background = c;
+    }
+    function admField(p, sort) {
+      return sort === "profit" ? (p.totalWon || 0) - (p.totalWagered || 0) : sort === "biggestWin" ? p.biggestWin || 0 : sort === "wagered" ? p.totalWagered || 0 : sort === "games" ? p.gamesPlayed || 0 : p.balance || 0;
+    }
+    // everyone else who shows on the leaderboard (bots + real players + you)
+    function admRivals(uid) {
+      const myUid = cloud.user && cloud.user.uid;
+      const out = botPlayers();
+      const seen = new Set();
+      adm.list.forEach((x) => { seen.add(x.uid); if (x.uid !== uid && x.uid !== myUid && !x.banned && !x.hidden) out.push(x); });
+      cloud.players.forEach((x) => { if (!seen.has(x.id) && x.id !== uid && x.id !== myUid && !x.banned && !x.hidden) out.push(x); });
+      if (uid !== myUid) out.push(state.user);
+      return out;
+    }
+    function admRanks(uid, v) {
+      const rivals = admRivals(uid);
+      const r = {};
+      for (const k of ["balance", "profit", "biggestWin", "wagered"]) { const mine = admField(v, k); r[k] = 1 + rivals.filter((p) => admField(p, k) > mine).length; }
+      return r;
+    }
+    function admPreview() {
+      const box = document.getElementById("adm-st-preview");
+      if (!box || !adm.edit || !adm.draft) return;
+      const v = admReadForm();
+      const bad = ADM_STATS.filter(([k]) => !Number.isFinite(v[k]));
+      if (bad.length) { box.innerHTML = `<span style="color:#fca5a5">Not a number: ${bad.map(([, l]) => l).join(", ")}. Use things like 5000, 2.5m, 1b.</span>`; return; }
+      const r = admRanks(adm.edit, v);
+      const profit = v.totalWon - v.totalWagered;
+      const medal = (n) => (n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : "#" + n);
+      box.innerHTML = `
+        <div class="m2-rank-row"><span>Net profit</span><b style="color:${profit >= 0 ? "#6ee7b7" : "#fca5a5"}">${profit >= 0 ? "+" : "−"}${fmt(Math.abs(profit))}</b></div>
+        <div class="m2-ranks">
+          <div><span>Balance</span><b>${medal(r.balance)}</b></div>
+          <div><span>Profit</span><b>${medal(r.profit)}</b></div>
+          <div><span>Best win</span><b>${medal(r.biggestWin)}</b></div>
+          <div><span>Wagered</span><b>${medal(r.wagered)}</b></div>
+        </div>
+        ${v.hidden ? `<div style="color:#fca5a5;margin-top:4px">Hidden — won't show on anyone else's leaderboard.</div>` : ""}
+        ${v.biggestWin > v.totalWon ? `<div style="color:#fde68a;margin-top:4px">Heads up: biggest win is more than total won.</div>` : ""}`;
+    }
+    function admFill(vals) {
+      if (!adm.draft) return;
+      for (const k in vals) { adm.draft[k] = fmt(vals[k]); const el = document.getElementById("adm-st-" + k); if (el) el.value = adm.draft[k]; }
+      admPreview();
+    }
+    function admTop(which) {
+      const uid = adm.edit; if (!uid) return;
+      const v = admReadForm();
+      const rivals = admRivals(uid);
+      const top = (k) => Math.max(0, ...rivals.map((p) => admField(p, k)));
+      const bump = (n) => Math.min(ADM_MAX, Math.max(n + 1, Math.ceil(n * 1.05 / 1000) * 1000));
+      const keepProfit = Number.isFinite(v.totalWon) && Number.isFinite(v.totalWagered) ? v.totalWon - v.totalWagered : 0;
+      const out = {};
+      let wag = Number.isFinite(v.totalWagered) ? v.totalWagered : 0;
+      if (which === "wagered" || which === "all") { wag = bump(top("wagered")); out.totalWagered = wag; }
+      if (which === "balance" || which === "all") out.balance = bump(top("balance"));
+      if (which === "profit" || which === "all") out.totalWon = wag + bump(top("profit"));
+      else if (out.totalWagered != null) out.totalWon = Math.max(0, wag + keepProfit);
+      if (which === "biggestWin" || which === "all") out.biggestWin = bump(top("biggestWin"));
+      if (which === "all") out.gamesPlayed = Math.max(Number.isFinite(v.gamesPlayed) ? v.gamesPlayed : 0, bump(top("games")));
+      admFill(out);
+    }
+    function admLast() {
+      const v = admReadForm();
+      admFill({ balance: 0, totalWagered: Math.max(Number.isFinite(v.totalWagered) ? v.totalWagered : 0, 1000), totalWon: 0, biggestWin: 0 });
+    }
+    function admResetStats() { admFill({ balance: STARTING_BALANCE, totalWagered: 0, totalWon: 0, biggestWin: 0, gamesPlayed: 0 }); }
+    function admUndo() { const row = admRow(adm.edit); if (!row) return; adm.draft = admDraftFromRow(row); renderPredictor(); setTimeout(admPreview, 0); }
+
+    async function admRename(uid, oldName, newName) {
+      const db = cloud.db;
+      const newRef = db.collection("usernames").doc(newName.toLowerCase());
+      const oldRef = db.collection("usernames").doc(String(oldName || "").toLowerCase());
+      await db.runTransaction(async (tx) => {
+        const taken = await tx.get(newRef);
+        const oldDoc = oldName ? await tx.get(oldRef) : null;
+        if (taken.exists && taken.data().uid !== uid) throw new Error("username-taken");
+        if (oldDoc && oldDoc.exists && oldDoc.data().uid === uid && newRef.path !== oldRef.path) tx.delete(oldRef);
+        tx.set(newRef, { uid });
+      });
+    }
+
+    async function admSaveStats() {
+      const uid = adm.edit;
+      const row = admRow(uid);
+      if (!uid || !row || adm.saving) return;
+      const v = admReadForm();
+      for (const [k, l] of ADM_STATS) {
+        if (!Number.isFinite(v[k]) || v[k] < 0) { notify(`${l} must be a number like 5000, 2.5m or 1b.`, "red"); return; }
+        if (v[k] > ADM_MAX) { notify(`${l} can be at most 1 quadrillion.`, "red"); return; }
+      }
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(v.username)) { notify("Name: 3–20 letters, numbers, or underscores.", "red"); return; }
+      const stats = { balance: v.balance, totalWagered: v.totalWagered, totalWon: v.totalWon, biggestWin: v.biggestWin, gamesPlayed: v.gamesPlayed, hidden: v.hidden };
+      if (v.avatarColor) stats.avatarColor = v.avatarColor;
+      const renamed = v.username !== row.username;
+      const me = cloud.user && uid === cloud.user.uid;
+      adm.saving = true; renderPredictor();
+      try {
+        if (me) {
+          if (renamed) await cloudRenameUser(v.username);
+          state.user.username = v.username;
+          Object.assign(state.user, stats);
+          (state.rounds || []).forEach((r) => { if (r.userId === "me") { r.username = state.user.username; r.avatarColor = state.user.avatarColor; } });
+          saveState();
+          await cloudSaveNow();
+        } else {
+          if (renamed) await admRename(uid, row.username, v.username);
+          const all = { ...stats, ...(renamed ? { username: v.username } : {}) };
+          const batch = cloud.db.batch();
+          batch.update(cloud.db.collection("users").doc(uid), all);
+          batch.update(cloud.db.collection("leaderboard").doc(uid), { ...all, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          await batch.commit();
+          await m2PushOps(uid, [{ t: "stats", v: all }]); // their open tab picks this up
+        }
+        const upd = { ...stats, username: v.username };
+        const r = adm.list.find((x) => x.uid === uid); if (r) Object.assign(r, upd);
+        cloud.players.forEach((p) => { if (p.id === uid) Object.assign(p, upd); });
+        adm.draft = admDraftFromRow({ ...row, ...upd });
+        notify(`Saved ${v.username}'s leaderboard stats.`, "emerald");
+        if (currentView === "lobby" || currentView === "leaderboard") renderCurrentView();
+        updateHeaderUI && updateHeaderUI();
+      } catch (err) {
+        console.warn(err);
+        notify(err && err.message === "username-taken" ? "That name is already taken." : "Couldn't save. Publish the new database rules first.", "red");
+      }
+      adm.saving = false;
+      renderPredictor();
+      setTimeout(admPreview, 0);
+    }
+
+    function m2StatsEditor(x) {
+      if (!adm.draft) adm.draft = admDraftFromRow(x);
+      const d = adm.draft;
+      setTimeout(admPreview, 0); // fill the rank box once the editor is on screen
+      const col = d.avatarColor || x.avatarColor || "#71717a";
+      return `<div class="m2-stats">
+        <div class="m2-stats-head"><span id="adm-st-av" class="avatar" style="width:26px;height:26px;font-size:11px;background:${col}">${esc((d.username || "?")[0].toUpperCase())}</span><strong>Leaderboard stats</strong></div>
+        <div class="m2-stat-grid">
+          <label class="wide"><span>Display name</span><input id="adm-st-name" class="input-dark" maxlength="20" value="${esc(d.username)}" oninput="admDraft()" /></label>
+          ${ADM_STATS.map(([k, l]) => `<label><span>${l}</span><input id="adm-st-${k}" class="input-dark font-mono" inputmode="decimal" value="${esc(d[k])}" oninput="admDraft()" /></label>`).join("")}
+        </div>
+        <div class="m2-sub-h">Avatar color</div>
+        <div class="m2-colors">${ADM_COLORS.map((c) => `<button class="m2-swatch ${col.toLowerCase() === c.toLowerCase() ? "on" : ""}" data-c="${c}" style="background:${c}" onclick="admPickColor('${c}')"></button>`).join("")}</div>
+        <label class="m2-check"><input type="checkbox" id="adm-st-hidden" ${d.hidden ? "checked" : ""} onchange="admDraft()" /><span>Hide from the leaderboard</span></label>
+        <div class="m2-sub-h">Where they'd rank</div>
+        <div class="m2-preview" id="adm-st-preview"></div>
+        <div class="m2-sub-h">Quick fill <span style="text-transform:none;letter-spacing:0;font-weight:500">(fills the boxes — press Save)</span></div>
+        <div class="m2-row" style="flex-wrap:wrap;margin-top:0">
+          <button class="m2-chip" onclick="admTop('balance')">🥇 Balance</button>
+          <button class="m2-chip" onclick="admTop('profit')">🥇 Profit</button>
+          <button class="m2-chip" onclick="admTop('biggestWin')">🥇 Best win</button>
+          <button class="m2-chip" onclick="admTop('wagered')">🥇 Wagered</button>
+          <button class="m2-chip pur" onclick="admTop('all')">👑 #1 in everything</button>
+          <button class="m2-chip" onclick="admLast()">⬇ Last place</button>
+          <button class="m2-chip bad" onclick="admResetStats()">↺ Fresh account</button>
+          <button class="m2-chip" onclick="admUndo()">Undo changes</button>
+        </div>
+        <div class="m2-row">
+          <button class="m2-chip good" style="flex:1;padding:9px" ${adm.saving ? "disabled" : ""} onclick="admSaveStats()">${adm.saving ? "Saving…" : "💾 Save stats"}</button>
+          <button class="m2-chip" style="padding:9px 14px" onclick="admStatsOpen('${x.uid}')">Close</button>
+        </div>
+      </div>`;
+    }
+
     function m2Players() {
       if (!adm.loaded && !adm.loading) setTimeout(admLoad, 0);
       const myUid = cloud.user && cloud.user.uid;
-      let list = adm.list.map((x) => (x.uid === myUid ? { ...x, balance: state.user.balance, username: state.user.username } : x));
+      let list = adm.list.map((x) => (x.uid === myUid ? { ...x, ...pick(state.user, PUBLIC_FIELDS) } : x));
       if (myUid && !list.some((x) => x.uid === myUid)) list.unshift({ uid: myUid, username: state.user.username, avatarColor: state.user.avatarColor, balance: state.user.balance });
       list.sort((a, b) => (b.uid === myUid) - (a.uid === myUid) || b.balance - a.balance);
       const q = adm.q.trim().toLowerCase();
@@ -5949,6 +6181,7 @@
                 <strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</strong>
                 ${me ? `<span class="m2-badge" style="background:rgba(168,85,247,.25);color:#e9d5ff">You</span>` : ""}
                 ${x.banned ? `<span class="m2-badge" style="background:rgba(239,68,68,.25);color:#fca5a5">Banned</span>` : ""}
+                ${x.hidden ? `<span class="m2-badge" style="background:rgba(148,163,184,.2);color:#cbd5e1">Hidden</span>` : ""}
               </span>
               <span class="font-mono" style="font-size:12.5px;font-weight:800;color:var(--gold-light)">${fmt(x.balance)} <span style="color:var(--dim)">${open ? "▴" : "▾"}</span></span>
             </button>
@@ -5968,11 +6201,12 @@
               </div>
               ${me ? "" : `<div class="m2-row"><input id="m2-msg-${x.uid}" class="input-dark" placeholder="Send a message…" maxlength="300" /><button class="m2-chip pur" onclick="m2Message('${x.uid}')">Send</button></div>`}
               <div class="m2-row" style="flex-wrap:wrap">
+                <button class="m2-chip ${adm.edit === x.uid ? "pur" : ""}" onclick="admStatsOpen('${x.uid}')">📊 Leaderboard stats</button>
                 <button class="m2-chip pur" onclick="m2GiveFromPlayer(${jsName})">🎁 Give items</button>
                 <button class="m2-chip bad" onclick="m2Wipe('${x.uid}',${jsName})">🗑 Wipe inventory</button>
                 ${me ? "" : x.banned ? `<button class="m2-chip good" onclick="m2Ban('${x.uid}',${jsName},false)">✅ Unban</button>` : `<button class="m2-chip bad" onclick="m2Ban('${x.uid}',${jsName},true)">⛔ Ban</button>`}
               </div>
-              <div class="pred-note" style="margin:0">Wagered ${fmt(x.totalWagered || 0)} • biggest win ${fmt(x.biggestWin || 0)} • ${fmt(x.gamesPlayed || 0)} rounds</div>
+              ${adm.edit === x.uid ? m2StatsEditor(me ? { ...x, ...pick(state.user, PUBLIC_FIELDS) } : x) : `<div class="pred-note" style="margin:0">Wagered ${fmt(x.totalWagered || 0)} • won ${fmt(x.totalWon || 0)} • biggest win ${fmt(x.biggestWin || 0)} • ${fmt(x.gamesPlayed || 0)} rounds${x.hidden ? " • hidden" : ""}</div>`}
             </div>` : ""}
           </div>`;
         }).join("") || `<div class="pred-note">${adm.loading ? "Loading…" : "No players found."}</div>`}</div>`;
@@ -6231,6 +6465,14 @@
           ids.forEach((i) => invAdd(i));
           if (ids.length) { changed = true; playSound("bigwin"); sysPopup("🎁", "You got items!", `${ids.length}× <strong>${esc(itemFullName(ITEMS[ids[0]]))}</strong>${ids.some((i) => i !== ids[0]) ? " and more" : ""} — check your inventory.`); }
         } else if (op.t === "wipe") { state.user.inventory = []; changed = true; notify("Your inventory was cleared by the owner.", "red"); }
+        else if (op.t === "stats" && op.v && typeof op.v === "object") {
+          for (const k of ["balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"]) if (typeof op.v[k] === "number" && op.v[k] >= 0) state.user[k] = op.v[k];
+          if (typeof op.v.hidden === "boolean") state.user.hidden = op.v.hidden;
+          if (typeof op.v.avatarColor === "string" && /^#[0-9a-fA-F]{6}$/.test(op.v.avatarColor)) state.user.avatarColor = op.v.avatarColor;
+          if (typeof op.v.username === "string" && /^[a-zA-Z0-9_]{3,20}$/.test(op.v.username)) { state.user.username = op.v.username; if (cloud.profile) cloud.profile.username = op.v.username; }
+          (state.rounds || []).forEach((r) => { if (r.userId === "me") { r.username = state.user.username; r.avatarColor = state.user.avatarColor; } });
+          changed = true;
+        }
         else if (op.t === "msg" && op.text) { sysPopup("📨", `Message from ${esc(op.from || "the owner")}`, esc(op.text)); }
         else if (op.t === "ban") { state.user.banned = !!op.on; state.user.banReason = op.reason || ""; changed = true; if (!op.on) notify("Your account was unbanned.", "emerald"); }
       }
@@ -6590,6 +6832,12 @@
       predSave();
       renderPredictor();
     }
+    let skyM2Was = false;
+    setInterval(() => { // keep Menu V2's "Current flight" box in sync with the plane
+      const on = typeof sky !== "undefined" && sky.busy;
+      if ((on || skyM2Was) && typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "sky") renderPredictor();
+      skyM2Was = on;
+    }, 400);
     setInterval(() => { if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "crash" && !(document.activeElement && document.activeElement.id === "m2-crash-at")) renderPredictor(); }, 500);
 
     // =========================================================================
@@ -6628,7 +6876,7 @@
       }
     })();
 
-    const sky = { wager: 100, mode: "normal", flight: null, last: null, busy: false, drawing: false, clouds: [], trail: [] };
+    const sky = { v: 230, timer: 0, wager: 100, mode: "normal", flight: null, last: null, busy: false, drawing: false, clouds: [], trail: [] };
     for (let i = 0; i < 18; i++) sky.clouds.push({ x: Math.random() * 3000, y: 0.12 + Math.random() * 0.45, s: 0.6 + Math.random() * 0.9 });
 
     function skyStart() {
@@ -6649,6 +6897,8 @@
       sky.flight = { wager: w, mode: sky.mode, events, final: m, land, tLand, tEnd: tLand + 2.6, start: performance.now(), done: false, popped: new Set() };
       sky.busy = true;
       sky.trail = [];
+      clearTimeout(sky.timer);
+      sky.timer = setTimeout(skyFinish, (tLand + 2.6) * 1000 + 250); // rAF pauses in background tabs
       sky.last = null;
       playSound("spin");
       renderCurrentView();
@@ -6668,7 +6918,6 @@
     }
 
     // ---- flight path (world units: px at 1x) ----
-    const SKY_V = 230; // px per second
     function skyAlt(f, t, H) {
       const deck = H * 0.70, cruise = H * 0.36;
       if (t < 1.4) { const k = t / 1.4; return deck - (deck - cruise) * (k * k * (3 - 2 * k)); }
@@ -6680,8 +6929,8 @@
     }
     function skyX(f, t) {
       if (!f) return 0;
-      if (t > f.tLand + 2) return SKY_V * (f.tLand + 2) + (f.land ? 70 * (1 - Math.exp(-(t - f.tLand - 2) * 2.2)) : 0);
-      return SKY_V * t;
+      if (t > f.tLand + 2) return sky.v * (f.tLand + 2) + (f.land ? 70 * (1 - Math.exp(-(t - f.tLand - 2) * 2.2)) : 0);
+      return sky.v * t;
     }
 
     // ---- Sky Ace art ----
@@ -6896,6 +7145,9 @@
       for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, d = (18 + age * 110) * s; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.2 * s, 0, 7); ctx.fill(); }
     }
 
+    if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
+    }
     function skyDraw() {
       if (currentView !== "sky") { sky.drawing = false; return; }
       requestAnimationFrame(skyDraw);
@@ -6910,6 +7162,7 @@
       const now = performance.now() / 1000;
       const f = sky.flight;
       const s = Math.max(0.55, Math.min(1, H / 460));
+      sky.v = 230 * s;
       const t = f ? Math.min(f.tEnd, (performance.now() - f.start) / 1000) : 0;
       if (f && !f.done && t >= f.tEnd) skyFinish();
       const px = f ? skyX(f, t) : 0;
@@ -6987,8 +7240,8 @@
       // carriers
       drawCarrier(ctx, 40 - cam, deckY + 8 * s, s, now);
       if (f) {
-        const shipX = f.land ? SKY_V * (f.tLand + 2) + 40 * s : SKY_V * (f.tLand + 2) + 560 * s;
-        if (t > f.tLand - 3) drawCarrier(ctx, shipX - cam, deckY + 8 * s, s, now);
+        const shipX = f.land ? sky.v * (f.tLand + 2) + 40 * s : sky.v * (f.tLand + 2) + 560 * s;
+        if (t > f.tLand - 8) drawCarrier(ctx, shipX - cam, deckY + 8 * s, s, now);
       }
       drawClouds(2);
       // birds
@@ -7000,14 +7253,18 @@
       let curM = 1, lastChange = -9;
       if (f) {
         // trail
-        if (!f.done && t < f.tLand + 2) { sky.trail.push({ x: px, y: skyAlt(f, t, H) - 18 * s }); if (sky.trail.length > 70) sky.trail.shift(); }
+        if (!f.done && t < f.tLand + 2) {
+          const ya = skyAlt(f, t, H), yb = skyAlt(f, Math.min(f.tEnd, t + 0.05), H), a = Math.atan2(yb - ya, (skyX(f, t + 0.05) - px) || 1) * 0.9;
+          sky.trail.push({ x: px - Math.cos(a) * 58 * s, y: ya - 18 * s - Math.sin(a) * 58 * s });
+          if (sky.trail.length > 70) sky.trail.shift();
+        }
         for (let i = 1; i < sky.trail.length; i++) {
           const a = sky.trail[i - 1], b = sky.trail[i], k = i / sky.trail.length;
           ctx.strokeStyle = `rgba(255,255,255,${0.35 * k})`; ctx.lineWidth = (6 - 4 * k) * s; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(a.x - 58 * s - cam, a.y); ctx.lineTo(b.x - 58 * s - cam, b.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(a.x - cam, a.y); ctx.lineTo(b.x - cam, b.y); ctx.stroke();
         }
         f.events.forEach((e, idx) => {
-          const ex = SKY_V * e.t, ey = skyAlt(f, e.t, H) - 18 * s;
+          const ex = sky.v * e.t, ey = skyAlt(f, e.t, H) - 18 * s;
           const sx = ex - cam;
           if (t >= e.t) {
             curM = e.after; lastChange = e.t;
@@ -7019,8 +7276,9 @@
               ctx.globalAlpha = Math.min(1, (1.2 - age) * 2);
               const label = e.ev[0] === "rocket" ? "÷2" : (e.ev[0] === "mul" ? "×" : "+") + e.ev[1];
               ctx.font = `900 ${Math.round(24 * s)}px 'JetBrains Mono', monospace`; ctx.textAlign = "center";
-              ctx.lineWidth = 5; ctx.strokeStyle = "rgba(15,23,42,0.7)"; ctx.strokeText(label, sx, ey - 38 * s - age * 34);
-              ctx.fillStyle = e.ev[0] === "rocket" ? "#fca5a5" : e.ev[0] === "mul" ? "#fde68a" : "#a5f3fc"; ctx.fillText(label, sx, ey - 38 * s - age * 34);
+              const lx = Math.max(36 * s, Math.min(W - 36 * s, sx)), ly = Math.max(96 * s, ey - 38 * s - age * 34);
+              ctx.lineWidth = 5; ctx.strokeStyle = "rgba(15,23,42,0.7)"; ctx.strokeText(label, lx, ly);
+              ctx.fillStyle = e.ev[0] === "rocket" ? "#fca5a5" : e.ev[0] === "mul" ? "#fde68a" : "#a5f3fc"; ctx.fillText(label, lx, ly);
               ctx.globalAlpha = 1;
             }
             return;
@@ -7077,7 +7335,7 @@
       const hud = document.getElementById("sky-hud");
       if (hud) {
         const y = f ? skyAlt(f, t, H) : deckY;
-        const alt = Math.max(0, (deckY - y) / 3).toFixed(1), dist = (px / 10).toFixed(1);
+        const alt = Math.max(0, (deckY - y) / 3 / s).toFixed(1), dist = (px / sky.v * 23).toFixed(1);
         const html = `<div><span>Altitude</span><b>${alt}m</b></div><div><span>Distance</span><b>${dist}m</b></div><div><span>Speed</span><b>${SKY_MODES[f ? f.mode : sky.mode].label}</b></div>`;
         if (hud.innerHTML !== html) hud.innerHTML = html;
       }
@@ -7131,7 +7389,7 @@
             </div>
             <div>
               <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">SPEED</div>
-              <div class="sky-speeds">${Object.entries(SKY_MODES).map(([id, M], i) => `<button class="sky-speed sp-${id} ${sky.mode === id ? "on" : ""}" ${b ? "disabled" : ""} onclick="playSound('click');sky.mode='${id}';renderCurrentView()"><span class="lbl">${M.label}</span><span class="bars">${[0, 1, 2, 3].map(k => `<i class="${k <= i ? "f" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
+              <div class="sky-speeds">${Object.entries(SKY_MODES).map(([id, M], i) => `<button class="sky-speed sp-${id} ${sky.mode === id ? "on" : ""}" ${b ? "disabled" : ""} onclick="playSound('click');sky.mode='${id}';if(sky.flight&&sky.flight.done)sky.flight=null;renderCurrentView()"><span class="lbl">${M.label}</span><span class="bars">${[0, 1, 2, 3].map(k => `<i class="${k <= i ? "f" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
               <div style="font-size:11px;color:var(--dim);margin-top:6px;line-height:1.5">${SKY_MODES[sky.mode].n} bonuses in the air • lands about ${Math.round(SKY_MODES[sky.mode].pLand * 100)}% of the time • faster = bigger multipliers, harder landing</div>
             </div>
             <div id="sky-controls" style="display:flex;flex-direction:column;gap:10px">${skyControlsHtml()}</div>
@@ -7141,11 +7399,19 @@
           </div>
         </div>`;
     }
+    window.addEventListener("pagehide", () => { if (sky.busy) { skyFinish(); try { cloudSaveNow(); } catch (_) {} } });
     window.addEventListener("keydown", (e) => {
+      if (e.repeat || (e.target && e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))) return;
       if (currentView !== "sky" || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
       if (e.key === " ") { e.preventDefault(); skyStart(); }
     });
 
+    function skyForce(land) {
+      const f = sky.flight;
+      if (!f || f.done) return;
+      if ((performance.now() - f.start) / 1000 >= f.tLand - 0.2) { notify("Too late — the plane is already landing.", "red"); renderPredictor(); return; }
+      f.land = land; renderPredictor();
+    }
     function m2Sky() {
       const f = sky.flight && !sky.flight.done ? sky.flight : null;
       const mode = pred.sky || "off";
@@ -7155,7 +7421,7 @@
           <div class="pred-note">${mode === "off" ? "Flights land at random (depends on speed)." : mode === "land" ? "Every flight lands on the carrier and pays out." : "Every flight misses the carrier and splashes."} Stays on until you pick Random.</div></div>
         <div class="m2-card"><div style="font-size:12.5px;font-weight:700">Current flight</div>
           <div class="pred-note" style="margin-top:4px">${f ? `Ends at <strong style="color:#fde047">×${f.final.toFixed(2)}</strong> and ${f.land ? `<strong style="color:#86efac">lands</strong> (+${fmt(Math.floor(f.wager * f.final))} VC)` : `<strong style="color:#fca5a5">misses the carrier</strong>`}.` : "No flight right now. Settings apply to the next takeoff."}</div>
-          ${f ? `<div class="m2-row" style="margin-top:8px"><button class="m2-chip good" style="flex:1" onclick="sky.flight.land=true;renderPredictor()">Make this one land</button><button class="m2-chip bad" style="flex:1" onclick="sky.flight.land=false;renderPredictor()">Make it miss</button></div>` : ""}
+          ${f ? ((performance.now() - f.start) / 1000 < f.tLand - 0.2 ? `<div class="m2-row" style="margin-top:8px"><button class="m2-chip good" style="flex:1" onclick="skyForce(true)">Make this one land</button><button class="m2-chip bad" style="flex:1" onclick="skyForce(false)">Make it miss</button></div>` : `<div class="pred-note" style="margin-top:6px;color:#fde68a">Already on final approach — too late to change this one.</div>`) : ""}
         </div>`;
     }
 
