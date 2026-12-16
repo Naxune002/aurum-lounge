@@ -1401,6 +1401,33 @@
     .mbox-prize { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 26px; font-weight: 900; color: #fde68a; white-space: nowrap; text-shadow: 0 0 18px rgba(251,191,36,0.8), 0 2px 0 #000; opacity: 0; transform: scale(0.4); transition: all .45s cubic-bezier(.2,1.6,.4,1); }
     .mbox.open .mbox-prize { opacity: 1; transform: scale(1); }
     @keyframes mboxShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-7deg) translateY(-2px); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg) translateY(-3px); } 80% { transform: rotate(3deg); } }
+    /* live bets board */
+    .lf-card { padding: 16px 14px; align-self: start; }
+    .lf-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .lf-head h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .lf-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; animation: auPulseRed 1.6s infinite; }
+    @keyframes auPulseRed { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); } 70% { box-shadow: 0 0 0 9px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+    .lf-rate { font-size: 11px; color: var(--muted); }
+    .lf-tabs { display: flex; gap: 4px; margin-bottom: 10px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,0.04); }
+    .lf-tabs button { flex: 1; padding: 6px 4px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .lf-tabs button.on { background: rgba(245,158,11,0.16); color: var(--gold-light); }
+    .lf-cols, .lf-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 0.9fr) minmax(0, 0.75fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+    .lf-cols { padding: 0 8px 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+    .lf-cols span:nth-child(n+2), .lf-row > span:nth-child(n+2) { text-align: right; }
+    #live-feed { display: flex; flex-direction: column; gap: 3px; max-height: 880px; overflow: hidden; }
+    .lf-row { padding: 7px 8px; border-radius: 9px; background: rgba(255,255,255,0.025); font-size: 12px; }
+    .lf-row.lf-me { background: rgba(245,158,11,0.08); box-shadow: inset 2px 0 0 var(--gold); }
+    .lf-row.lf-new { animation: lfIn .45s cubic-bezier(.2,.9,.3,1.2); }
+    @keyframes lfIn { from { opacity: 0; transform: translateY(-10px); background: rgba(255,255,255,0.12); } to { opacity: 1; transform: none; } }
+    .lf-player { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .lf-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lf-name em { font-style: normal; color: var(--gold-light); font-weight: 600; font-size: 10.5px; }
+    .lf-game { font-size: 10.5px; color: var(--dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lf-bet { color: #d4d4d8; }
+    .lf-mult { color: var(--muted); }
+    .lf-mult.w, .lf-pay.w { color: var(--emerald-light); }
+    .lf-pay.l { color: #f87171; }
+    .lf-pay { font-weight: 700; }
   </style>
 </head>
 <body>
@@ -1946,6 +1973,7 @@
       if (payout > st.biggestWin) st.biggestWin = payout;
       const mult = Math.round((payout / wagerUsed) * 100) / 100;
       bots.rounds.unshift({ id: ts + Math.random(), userId: bot.id, username: bot.username, avatarColor: bot.avatarColor, game, wager: wagerUsed, payout, netProfit: payout - w, multiplier: mult, summary, ts, bot: true });
+      if (!quiet && typeof feedPush === "function") feedPush(bots.rounds[0]);
       if (bots.rounds.length > 120) bots.rounds.length = 120;
 
       if (!quiet && mult >= 15 && payout >= 5000 && Date.now() - bots.lastToast > 45000 && (currentView === "lobby" || currentView === "leaderboard")) {
@@ -2036,6 +2064,7 @@
       });
       if (state.rounds.length > 60) state.rounds = state.rounds.slice(0, 60);
       saveState();
+      if (typeof feedPush === "function") feedPush({ ...state.rounds[0], me: true });
     }
 
     function canClaimFaucet() {
@@ -3681,11 +3710,73 @@
       return fmt(e.balance) + " VC";
     }
 
+    // ---- live board of all betting activity (you + the house players) ----
+    const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
+    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", cases: "Cases", battle: "Battle" };
+    function feedSeed() {
+      if (liveFeed.seeded) return;
+      liveFeed.seeded = true;
+      allRounds().slice(0, 40).reverse().forEach((r) => liveFeed.list.unshift({ ...r, me: r.userId === state.user.id, fid: ++liveFeed.seq }));
+    }
+    function feedPass(r) {
+      if (liveFeed.filter === "mine") return r.me;
+      if (liveFeed.filter === "high") return r.wager >= 10000;
+      return true;
+    }
+    function feedRow(r, fresh) {
+      const win = r.payout > r.wager, push = r.payout === r.wager && r.payout > 0;
+      const mult = r.wager ? r.payout / r.wager : 0;
+      return `<div class="lf-row ${fresh ? "lf-new" : ""} ${r.me ? "lf-me" : ""}" data-fid="${r.fid}">
+        <span class="lf-player"><span class="avatar" style="width:24px;height:24px;font-size:10px;flex-shrink:0;background:${esc(r.avatarColor || "#71717a")}">${esc(String(r.username || "?")[0].toUpperCase())}</span><span style="min-width:0;display:flex;flex-direction:column"><span class="lf-name">${esc(r.username)}${r.me ? " <em>(you)</em>" : ""}</span><span class="lf-game">${esc(FEED_GAMES[r.game] || r.game)}</span></span></span>
+        <span class="lf-bet font-mono">${fmt(r.wager)}</span>
+        <span class="lf-mult font-mono ${win ? "w" : push ? "" : "l"}">${mult ? mult.toFixed(2) + "×" : "0.00×"}</span>
+        <span class="lf-pay font-mono ${win ? "w" : push ? "" : "l"}">${win ? "+" + fmt(r.payout - r.wager) : push ? "±0" : "−" + fmt(r.wager - r.payout)}</span>
+      </div>`;
+    }
+    function liveFeedHtml() {
+      feedSeed();
+      const rows = liveFeed.list.filter(feedPass).slice(0, 25);
+      const perMin = liveFeed.list.filter((r) => Date.now() - r.ts < 60000).length;
+      const tab = (id, l) => `<button class="${liveFeed.filter === id ? "on" : ""}" onclick="liveFeed.filter='${id}';feedRepaint()">${l}</button>`;
+      return `<div class="lf-head"><h3 class="font-display"><span class="lf-dot"></span>Live Bets</h3><span class="lf-rate font-mono" id="lf-rate">${perMin} bets/min</span></div>
+        <div class="lf-tabs">${tab("all", "All bets")}${tab("high", "High rollers")}${tab("mine", "My bets")}</div>
+        <div class="lf-cols"><span>Player / game</span><span>Bet</span><span>Multi</span><span>Profit</span></div>
+        <div id="live-feed">${rows.map((r) => feedRow(r, false)).join("") || `<div class="pred-note" style="padding:14px;text-align:center">${liveFeed.filter === "mine" ? "Your bets will show up here." : "Waiting for bets…"}</div>`}</div>`;
+    }
+    function feedRepaint() { const box = document.getElementById("live-feed-card"); if (box) box.innerHTML = liveFeedHtml(); }
+    function feedPush(r) {
+      feedSeed();
+      const e = { ...r, fid: ++liveFeed.seq };
+      liveFeed.list.unshift(e);
+      if (liveFeed.list.length > 120) liveFeed.list.length = 120;
+      if (currentView !== "leaderboard" || !feedPass(e)) return;
+      const box = document.getElementById("live-feed"); if (!box) return;
+      if (!box.querySelector(".lf-row")) { feedRepaint(); return; }
+      box.insertAdjacentHTML("afterbegin", feedRow(e, true));
+      while (box.children.length > 25) box.lastElementChild.remove();
+      const rate = document.getElementById("lf-rate"); if (rate) rate.textContent = liveFeed.list.filter((x) => Date.now() - x.ts < 60000).length + " bets/min";
+    }
+    // extra house-player bets so the board is always moving (feed only — doesn't touch their stats)
+    (function feedAmbient() {
+      setTimeout(() => {
+        if (document.visibilityState === "visible" && typeof SEED_RIVALS !== "undefined") {
+          const b = SEED_RIVALS[(Math.random() * SEED_RIVALS.length) | 0];
+          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "rps"];
+          const game = games[(Math.random() * games.length) | 0];
+          const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+          const wager = steps[Math.min(steps.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * steps.length))];
+          let mult = 0;
+          if (Math.random() > 0.5) { const u = Math.random(); mult = Math.min(1000, Math.max(1.1, Math.floor((0.97 / Math.pow(1 - u * 0.995, 0.85)) * 100) / 100)); }
+          feedPush({ userId: b.id, username: b.username, avatarColor: b.avatarColor, game, wager, payout: Math.floor(wager * mult), multiplier: mult, ts: Date.now(), bot: true });
+        }
+        feedAmbient();
+      }, 450 + Math.random() * 1100);
+    })();
+
     function renderLeaderboard() {
       const entries = computeLeaderboard(lbState.sort, lbState.period);
       const me = entries.find((e) => e.isMe);
       const podium = [entries[1], entries[0], entries[2]].filter(Boolean);
-      const bigWins = allRounds().filter((r) => r.payout > 0).slice(0, 10);
       const sortLabel = { balance: "Chip Balance", profit: "Net Profit", biggestWin: "Biggest Win", wagered: "Total Wagered" }[lbState.sort];
 
       return `
@@ -3789,27 +3880,7 @@
             </div>
           </div>
 
-          <div class="card" style="padding:18px">
-            <h3 class="font-display" style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px">🔥 Recent Winning Rounds</h3>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              ${bigWins.map(w => `
-                <div class="list-row">
-                  <div style="min-width:0">
-                    <div style="display:flex;align-items:center;gap:6px">
-                      <span style="width:7px;height:7px;border-radius:50%;background:${w.avatarColor}"></span>
-                      <span style="font-size:12px;font-weight:700">${esc(w.username)}</span>
-                      <span style="font-size:9.5px;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,0.07);color:var(--muted)">${esc(w.game)}</span>
-                    </div>
-                    <div style="font-size:11px;color:var(--dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.summary)}</div>
-                  </div>
-                  <div class="font-mono" style="text-align:right;flex-shrink:0">
-                    <div style="font-size:12px;font-weight:700;color:var(--emerald-light)">+${fmt(w.payout)}</div>
-                    <div style="font-size:10px;color:var(--gold)">${Number(w.multiplier).toFixed(2)}×</div>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
+          <div class="card lf-card" id="live-feed-card">${liveFeedHtml()}</div>
         </div>
       `;
     }
@@ -7558,6 +7629,7 @@
         if (!shown && Math.random() < 0.5) {
           shown = true;
           bots.rounds.unshift({ id: Date.now() + Math.random(), userId: b.id, username: b.name, avatarColor: b.color, game: "crash", wager: b.amount, payout, netProfit: payout - b.amount, multiplier: b.cashedAt || 0, summary: b.cashedAt ? `Cashed out at ${b.cashedAt.toFixed(2)}×` : `Crashed at ${cr.point.toFixed(2)}×`, ts: Date.now(), bot: true });
+          if (typeof feedPush === "function") feedPush(bots.rounds[0]);
           if (bots.rounds.length > 120) bots.rounds.length = 120;
         }
       });
