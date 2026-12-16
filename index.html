@@ -1344,6 +1344,22 @@
     .pen-stats span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .pen-stats b { font-family: var(--font-mono); font-size: 20px; color: #fff; }
     .pen-stats em { font-style: normal; font-size: 11.5px; color: var(--dim); font-family: var(--font-mono); }
+    /* home page: active users */
+    .active-users { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 22px; padding: 14px 18px; border-radius: 18px; background: linear-gradient(90deg, rgba(16,185,129,0.1), rgba(255,255,255,0.02)); border: 1px solid rgba(16,185,129,0.28); }
+    .au-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .au-dot { width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 0 rgba(16,185,129,0.6); animation: auPulse 1.8s infinite; }
+    @keyframes auPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 70% { box-shadow: 0 0 0 12px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .au-num { font-size: 26px; font-weight: 800; color: #fff; line-height: 1; }
+    .au-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .au-faces { display: flex; align-items: center; margin-left: 6px; }
+    .au-faces .avatar { width: 30px; height: 30px; font-size: 12px; margin-left: -8px; border: 2px solid #0d1017; }
+    .au-faces .avatar:first-child { margin-left: 0; }
+    .au-more { margin-left: 8px; font-size: 12px; font-weight: 800; color: #6ee7b7; }
+    .au-games { display: flex; gap: 6px; flex-wrap: wrap; }
+    .au-game { display: flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .au-game:hover { border-color: rgba(16,185,129,0.4); color: #fff; }
+    .au-game b { color: #6ee7b7; font-size: 12.5px; }
+    @media (max-width: 640px) { .active-users { padding: 12px 14px; } .au-num { font-size: 22px; } .au-games { width: 100%; } .au-game { flex: 1 1 30%; justify-content: space-between; } }
   </style>
 </head>
 <body>
@@ -1674,6 +1690,78 @@
       { id: "bot46", username: "VelvetVega", avatarColor: "#EC4899", balance: 753600, totalWagered: 1484635, totalWon: 1419980, biggestWin: 221613, gamesPlayed: 249, isBot: true },
       { id: "bot47", username: "TitanTrey", avatarColor: "#F97316", balance: 138100, totalWagered: 488327, totalWon: 556568, biggestWin: 36511, gamesPlayed: 278, isBot: true },
       { id: "bot48", username: "MarbleMoose", avatarColor: "#3B82F6", balance: 506600, totalWagered: 1893667, totalWon: 1828503, biggestWin: 56241, gamesPlayed: 471, isBot: true },
+      { id: "bot49", username: "NeonNova", avatarColor: "#F59E0B", balance: 17700, totalWagered: 50145, totalWon: 55490, biggestWin: 1430, gamesPlayed: 139, isBot: true },
+      { id: "bot50", username: "LuckyLlama77", avatarColor: "#10B981", balance: 524000, totalWagered: 1350726, totalWon: 1403544, biggestWin: 158625, gamesPlayed: 422, isBot: true },
+      { id: "bot51", username: "jaxx_plays", avatarColor: "#8B5CF6", balance: 558500, totalWagered: 1699101, totalWon: 1625354, biggestWin: 130834, gamesPlayed: 81, isBot: true },
+      { id: "bot52", username: "SilverStreak", avatarColor: "#06B6D4", balance: 47300, totalWagered: 67741, totalWon: 83050, biggestWin: 9322, gamesPlayed: 185, isBot: true },
+      { id: "bot53", username: "Bennyboi_23", avatarColor: "#EC4899", balance: 35700, totalWagered: 147932, totalWon: 160445, biggestWin: 10408, gamesPlayed: 406, isBot: true },
+      { id: "bot54", username: "MidnightMango", avatarColor: "#EF4444", balance: 75600, totalWagered: 177894, totalWon: 184714, biggestWin: 10405, gamesPlayed: 259, isBot: true },
+      { id: "bot55", username: "KaiTheGreat", avatarColor: "#3B82F6", balance: 11300, totalWagered: 38487, totalWon: 37542, biggestWin: 3439, gamesPlayed: 213, isBot: true },
+      { id: "bot56", username: "zoe.spins", avatarColor: "#F97316", balance: 47300, totalWagered: 119033, totalWon: 124236, biggestWin: 9438, gamesPlayed: 84, isBot: true },
+      { id: "bot57", username: "ChipChaser", avatarColor: "#84CC16", balance: 36300, totalWagered: 138916, totalWon: 150270, biggestWin: 6150, gamesPlayed: 293, isBot: true },
+      { id: "bot58", username: "QuietStorm", avatarColor: "#14B8A6", balance: 33800, totalWagered: 134978, totalWon: 136175, biggestWin: 6942, gamesPlayed: 37, isBot: true },
+      { id: "bot59", username: "LilBigBet", avatarColor: "#A855F7", balance: 134800, totalWagered: 497515, totalWon: 547917, biggestWin: 27898, gamesPlayed: 368, isBot: true },
+      { id: "bot60", username: "Frostbyte88", avatarColor: "#E11D48", balance: 10500, totalWagered: 28519, totalWon: 28912, biggestWin: 1246, gamesPlayed: 478, isBot: true },
+      { id: "bot61", username: "Mr_Pickles", avatarColor: "#F59E0B", balance: 7200, totalWagered: 23673, totalWon: 25114, biggestWin: 2432, gamesPlayed: 304, isBot: true },
+      { id: "bot62", username: "RubyRush", avatarColor: "#10B981", balance: 33800, totalWagered: 141791, totalWon: 144620, biggestWin: 8249, gamesPlayed: 382, isBot: true },
+      { id: "bot63", username: "DiceDiva", avatarColor: "#8B5CF6", balance: 52300, totalWagered: 136638, totalWon: 131726, biggestWin: 6836, gamesPlayed: 41, isBot: true },
+      { id: "bot64", username: "TurboTaco", avatarColor: "#06B6D4", balance: 258000, totalWagered: 505562, totalWon: 553254, biggestWin: 49019, gamesPlayed: 417, isBot: true },
+      { id: "bot65", username: "ollie_wins", avatarColor: "#EC4899", balance: 237700, totalWagered: 886128, totalWon: 867507, biggestWin: 77262, gamesPlayed: 75, isBot: true },
+      { id: "bot66", username: "SnaccAttack", avatarColor: "#EF4444", balance: 49000, totalWagered: 200616, totalWon: 194794, biggestWin: 16002, gamesPlayed: 118, isBot: true },
+      { id: "bot67", username: "GoldenGoose_", avatarColor: "#3B82F6", balance: 70600, totalWagered: 151515, totalWon: 154966, biggestWin: 5577, gamesPlayed: 407, isBot: true },
+      { id: "bot68", username: "PixelPanda", avatarColor: "#F97316", balance: 161300, totalWagered: 639739, totalWon: 601756, biggestWin: 29900, gamesPlayed: 304, isBot: true },
+      { id: "bot69", username: "RoyalRiley", avatarColor: "#84CC16", balance: 153300, totalWagered: 481210, totalWon: 515901, biggestWin: 51648, gamesPlayed: 367, isBot: true },
+      { id: "bot70", username: "Bluejay404", avatarColor: "#14B8A6", balance: 156300, totalWagered: 221065, totalWon: 246886, biggestWin: 34743, gamesPlayed: 499, isBot: true },
+      { id: "bot71", username: "CashCowboy", avatarColor: "#A855F7", balance: 389500, totalWagered: 1331047, totalWon: 1250968, biggestWin: 45524, gamesPlayed: 326, isBot: true },
+      { id: "bot72", username: "nightowl_mia", avatarColor: "#E11D48", balance: 13400, totalWagered: 44744, totalWon: 43451, biggestWin: 2349, gamesPlayed: 106, isBot: true },
+      { id: "bot73", username: "Tank_Tyler", avatarColor: "#F59E0B", balance: 226500, totalWagered: 578415, totalWon: 638572, biggestWin: 46661, gamesPlayed: 125, isBot: true },
+      { id: "bot74", username: "SpinCity", avatarColor: "#10B981", balance: 58800, totalWagered: 219596, totalWon: 228556, biggestWin: 19425, gamesPlayed: 508, isBot: true },
+      { id: "bot75", username: "LemonLuke", avatarColor: "#8B5CF6", balance: 12200, totalWagered: 28276, totalWon: 27210, biggestWin: 1803, gamesPlayed: 87, isBot: true },
+      { id: "bot76", username: "HighRollerHank", avatarColor: "#06B6D4", balance: 73000, totalWagered: 228643, totalWon: 215468, biggestWin: 16598, gamesPlayed: 130, isBot: true },
+      { id: "bot77", username: "Cosmo_K", avatarColor: "#EC4899", balance: 61000, totalWagered: 187575, totalWon: 198246, biggestWin: 4322, gamesPlayed: 229, isBot: true },
+      { id: "bot78", username: "VanillaVibes", avatarColor: "#EF4444", balance: 13100, totalWagered: 52487, totalWon: 48999, biggestWin: 4066, gamesPlayed: 353, isBot: true },
+      { id: "bot79", username: "SharkBait12", avatarColor: "#3B82F6", balance: 10000, totalWagered: 38578, totalWon: 36482, biggestWin: 2089, gamesPlayed: 427, isBot: true },
+      { id: "bot80", username: "StaticSam", avatarColor: "#F97316", balance: 10200, totalWagered: 19592, totalWon: 18480, biggestWin: 2141, gamesPlayed: 469, isBot: true },
+      { id: "bot81", username: "MaddieMoves", avatarColor: "#84CC16", balance: 23700, totalWagered: 56012, totalWon: 53273, biggestWin: 4722, gamesPlayed: 424, isBot: true },
+      { id: "bot82", username: "PaperPlanez", avatarColor: "#14B8A6", balance: 168900, totalWagered: 320149, totalWon: 330879, biggestWin: 30972, gamesPlayed: 294, isBot: true },
+      { id: "bot83", username: "ElijahEZ", avatarColor: "#A855F7", balance: 1148200, totalWagered: 4231377, totalWon: 4568383, biggestWin: 137095, gamesPlayed: 513, isBot: true },
+      { id: "bot84", username: "TheRealDrew", avatarColor: "#E11D48", balance: 18400, totalWagered: 42784, totalWon: 44284, biggestWin: 5521, gamesPlayed: 458, isBot: true },
+      { id: "bot85", username: "Wildcard_Wes", avatarColor: "#F59E0B", balance: 53000, totalWagered: 157601, totalWon: 162934, biggestWin: 11210, gamesPlayed: 81, isBot: true },
+      { id: "bot86", username: "Cinnamon_Toast", avatarColor: "#10B981", balance: 100800, totalWagered: 353151, totalWon: 374488, biggestWin: 22271, gamesPlayed: 313, isBot: true },
+      { id: "bot87", username: "BigMoneyMo", avatarColor: "#8B5CF6", balance: 27800, totalWagered: 46817, totalWon: 43609, biggestWin: 9353, gamesPlayed: 112, isBot: true },
+      { id: "bot88", username: "SkylerSkies", avatarColor: "#06B6D4", balance: 19000, totalWagered: 60964, totalWon: 56679, biggestWin: 2737, gamesPlayed: 326, isBot: true },
+      { id: "bot89", username: "GhostGamer21", avatarColor: "#EC4899", balance: 180000, totalWagered: 410559, totalWon: 389428, biggestWin: 12395, gamesPlayed: 235, isBot: true },
+      { id: "bot90", username: "Peachy_Pri", avatarColor: "#EF4444", balance: 25000, totalWagered: 56694, totalWon: 50837, biggestWin: 5458, gamesPlayed: 504, isBot: true },
+      { id: "bot91", username: "RocketRonan", avatarColor: "#3B82F6", balance: 196200, totalWagered: 525212, totalWon: 552289, biggestWin: 51848, gamesPlayed: 44, isBot: true },
+      { id: "bot92", username: "CloverCruz", avatarColor: "#F97316", balance: 236500, totalWagered: 473894, totalWon: 479538, biggestWin: 81293, gamesPlayed: 474, isBot: true },
+      { id: "bot93", username: "JustJules", avatarColor: "#84CC16", balance: 23700, totalWagered: 66443, totalWon: 75496, biggestWin: 2973, gamesPlayed: 174, isBot: true },
+      { id: "bot94", username: "SneakyShrimp", avatarColor: "#14B8A6", balance: 271700, totalWagered: 939832, totalWon: 941385, biggestWin: 15513, gamesPlayed: 380, isBot: true },
+      { id: "bot95", username: "MintyMax", avatarColor: "#A855F7", balance: 23100, totalWagered: 82088, totalWon: 89967, biggestWin: 3212, gamesPlayed: 238, isBot: true },
+      { id: "bot96", username: "ButterBean7", avatarColor: "#E11D48", balance: 83000, totalWagered: 246544, totalWon: 263573, biggestWin: 6953, gamesPlayed: 341, isBot: true },
+      { id: "bot97", username: "Ace_of_Aria", avatarColor: "#F59E0B", balance: 81700, totalWagered: 337034, totalWon: 329810, biggestWin: 14496, gamesPlayed: 89, isBot: true },
+      { id: "bot98", username: "Fizzy_Fin", avatarColor: "#10B981", balance: 47500, totalWagered: 98327, totalWon: 98075, biggestWin: 5503, gamesPlayed: 89, isBot: true },
+      { id: "bot99", username: "NachoNate", avatarColor: "#8B5CF6", balance: 179200, totalWagered: 529305, totalWon: 587079, biggestWin: 51247, gamesPlayed: 141, isBot: true },
+      { id: "bot100", username: "SaltyCaleb", avatarColor: "#06B6D4", balance: 21500, totalWagered: 58926, totalWon: 56447, biggestWin: 3105, gamesPlayed: 508, isBot: true },
+      { id: "bot101", username: "Lucky_Lexi", avatarColor: "#EC4899", balance: 95600, totalWagered: 181835, totalWon: 155699, biggestWin: 29620, gamesPlayed: 446, isBot: true },
+      { id: "bot102", username: "ThunderTom", avatarColor: "#EF4444", balance: 76300, totalWagered: 242055, totalWon: 259464, biggestWin: 11082, gamesPlayed: 361, isBot: true },
+      { id: "bot103", username: "PeppermintP", avatarColor: "#3B82F6", balance: 411900, totalWagered: 856693, totalWon: 749932, biggestWin: 48007, gamesPlayed: 285, isBot: true },
+      { id: "bot104", username: "Jett_Jett", avatarColor: "#F97316", balance: 262200, totalWagered: 1083745, totalWon: 1179631, biggestWin: 31399, gamesPlayed: 449, isBot: true },
+      { id: "bot105", username: "DoubleDownDev", avatarColor: "#84CC16", balance: 3900, totalWagered: 9552, totalWon: 9635, biggestWin: 730, gamesPlayed: 440, isBot: true },
+      { id: "bot106", username: "Avery.exe", avatarColor: "#14B8A6", balance: 58500, totalWagered: 176998, totalWon: 167143, biggestWin: 13946, gamesPlayed: 103, isBot: true },
+      { id: "bot107", username: "ShadowSlayerX", avatarColor: "#A855F7", balance: 71500, totalWagered: 171057, totalWon: 197429, biggestWin: 14798, gamesPlayed: 234, isBot: true },
+      { id: "bot108", username: "Gummy_Grace", avatarColor: "#E11D48", balance: 343100, totalWagered: 561236, totalWon: 547840, biggestWin: 92397, gamesPlayed: 95, isBot: true },
+      { id: "bot109", username: "OwenOverdrive", avatarColor: "#F59E0B", balance: 115200, totalWagered: 452715, totalWon: 461169, biggestWin: 35129, gamesPlayed: 381, isBot: true },
+      { id: "bot110", username: "Stacks_Sofia", avatarColor: "#10B981", balance: 105700, totalWagered: 430782, totalWon: 427232, biggestWin: 35826, gamesPlayed: 289, isBot: true },
+      { id: "bot111", username: "BrickByBrick", avatarColor: "#8B5CF6", balance: 417500, totalWagered: 1712772, totalWon: 1618186, biggestWin: 38647, gamesPlayed: 224, isBot: true },
+      { id: "bot112", username: "Crypt0Carl", avatarColor: "#06B6D4", balance: 48300, totalWagered: 73244, totalWon: 78793, biggestWin: 13822, gamesPlayed: 108, isBot: true },
+      { id: "bot113", username: "MangoMadness", avatarColor: "#EC4899", balance: 213300, totalWagered: 469179, totalWon: 425198, biggestWin: 35532, gamesPlayed: 407, isBot: true },
+      { id: "bot114", username: "HoopsHenry", avatarColor: "#EF4444", balance: 364300, totalWagered: 1170783, totalWon: 1301002, biggestWin: 57084, gamesPlayed: 420, isBot: true },
+      { id: "bot115", username: "KingKobe24", avatarColor: "#3B82F6", balance: 76400, totalWagered: 222283, totalWon: 208131, biggestWin: 24154, gamesPlayed: 288, isBot: true },
+      { id: "bot116", username: "Mochi_Mila", avatarColor: "#F97316", balance: 213800, totalWagered: 758365, totalWon: 820225, biggestWin: 14769, gamesPlayed: 179, isBot: true },
+      { id: "bot117", username: "FrostedFlake", avatarColor: "#84CC16", balance: 39300, totalWagered: 122146, totalWon: 113837, biggestWin: 13578, gamesPlayed: 273, isBot: true },
+      { id: "bot118", username: "NovaKnight", avatarColor: "#14B8A6", balance: 25000, totalWagered: 56104, totalWon: 50662, biggestWin: 4807, gamesPlayed: 280, isBot: true },
+      { id: "bot119", username: "Lilac_Luna", avatarColor: "#A855F7", balance: 17000, totalWagered: 63243, totalWon: 66277, biggestWin: 3175, gamesPlayed: 324, isBot: true },
+      { id: "bot120", username: "TurboTessa", avatarColor: "#E11D48", balance: 53900, totalWagered: 222675, totalWon: 237006, biggestWin: 15274, gamesPlayed: 160, isBot: true },
     ];
 
     function initialSeedRounds() {
@@ -2122,6 +2210,42 @@
     // =========================================================================
     // 1. LOBBY VIEW
     // =========================================================================
+    // ---- "Active now" on the home page: real players seen in the last 3 minutes + the bots on shift ----
+    // Bot counts come from the clock (not Math.random) so every visitor sees roughly the same numbers.
+    function activeNow() {
+      const now = Date.now(), min = Math.floor(now / 60000);
+      const h = (k) => { let x = (min * 2654435761 + k * 40503) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
+      const wave = Math.sin((now / 3600000) * Math.PI * 2 / 3); // slow 3-hour swell
+      const botN = Math.max(24, Math.min(SEED_RIVALS.length, Math.round(58 + wave * 22 + (h(1) - 0.5) * 10)));
+      const order = SEED_RIVALS.map((b, i) => [Math.sin(i * 12.9898 + Math.floor(min / 7) * 78.233) * 43758.5453 % 1, b]).sort((a, b) => a[0] - b[0]);
+      const botsOn = order.slice(0, botN).map((x) => x[1]);
+      const myUid = cloud.user && cloud.user.uid;
+      const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
+      const total = botsOn.length + real.length + 1; // + you
+      const weights = { crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
+      const sumW = games.reduce((a, [, w]) => a + w, 0);
+      let left = total;
+      const split = games.map(([g, w], i) => { const n = i === games.length - 1 ? left : Math.round((total * w) / sumW); left -= n; return [g, Math.max(0, n)]; }).sort((a, b) => b[1] - a[1]);
+      return { total, real: real.length, faces: [...real.map((p) => ({ name: p.username, color: p.avatarColor })), ...botsOn.map((b) => ({ name: b.username, color: b.avatarColor }))].slice(0, 7), split };
+    }
+    function activeUsersHtml() {
+      const a = activeNow();
+      const label = { crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      return `<section class="active-users">
+        <div class="au-left">
+          <div class="au-dot"></div>
+          <div>
+            <div class="au-num font-mono">${fmt(a.total)}</div>
+            <div class="au-sub">players online now</div>
+          </div>
+          <div class="au-faces">${a.faces.map((f) => `<span class="avatar" title="${esc(f.name)}" style="background:${esc(f.color)}">${esc(f.name[0].toUpperCase())}</span>`).join("")}<span class="au-more">+${fmt(Math.max(0, a.total - a.faces.length))}</span></div>
+        </div>
+        <div class="au-games">${a.split.slice(0, 6).map(([g, n]) => `<button class="au-game" onclick="navigate('${g}')"><span>${label[g]}</span><b class="font-mono">${n}</b></button>`).join("")}</div>
+      </section>`;
+    }
+    setInterval(() => { if (currentView === "lobby") { const el = document.getElementById("active-users"); if (el) el.innerHTML = activeUsersHtml(); } }, 15000);
+
     function renderLobby() {
       const top5 = computeLeaderboard("balance", "all").slice(0, 5);
       const recent = allRounds().slice(0, 6);
@@ -2231,6 +2355,8 @@
             </button>
           </div>
         </section>
+
+        <div id="active-users">${activeUsersHtml()}</div>
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
@@ -6739,7 +6865,7 @@
     // the bots in a round are picked from the round number, so everyone sees the same ones
     function crNewBots() {
       const R = (i) => crHash(crCtl.seed, cr.k, 100 + i);
-      const n = 5 + Math.floor(R(0) * 6);
+      const n = 16 + Math.floor(R(0) * 15); // 16–30 bots bet each round
       const pool = SEED_RIVALS.map((b, i) => [R(10 + i), b]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
       const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
       cr.bots = pool.map((b, i) => ({
