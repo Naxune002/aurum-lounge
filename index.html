@@ -1385,6 +1385,9 @@
     .cups-count button span { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: #fde68a; }
     .cups-count button.on { border-color: #facc15; background: rgba(250,204,21,0.12); }
     .cups-count button:disabled { opacity: 0.5; }
+    /* ===================== Glass Steps ===================== */
+    .gl-stage { position: relative; aspect-ratio: 1000 / 620; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #030716; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
+    .gl-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   </style>
 </head>
 <body>
@@ -1836,7 +1839,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -1871,6 +1874,11 @@
         for (let n = 1; n <= goal; n++) if (Math.random() < D.p) { hit = n; break; }
         if (hit) summary = `Hit by a car at lane ${hit} (${D.label})`;
         else { payout = Math.floor(w * ckMult(dk, goal)); summary = `Crossed ${goal} lane${goal > 1 ? "s" : ""} (${D.label})`; }
+      } else if (game === "glass") {
+        const rk = ["low", "low", "medium", "high"][secureRandomInt(4)], R = GL_RISK[rk], goal = 1 + secureRandomInt(rk === "high" ? 3 : 5);
+        let k = 0; while (k < goal && Math.random() < 1 - R.breaks / R.tiles) k++;
+        if (k === goal) { const m = glMult(rk, goal); payout = Math.floor(w * m); summary = `Cashed out at ×${m} after ${goal} step${goal > 1 ? "s" : ""} (${R.label})`; }
+        else summary = k ? `Fell through on step ${k + 1} (had ×${glMult(rk, k)})` : "Fell through on the first step";
       } else if (game === "cups") {
         const n = 3 + secureRandomInt(4);
         if (secureRandomInt(n) === 0) { payout = Math.floor(w * CUP_MULT[n]); summary = `Found the ball (${n} cups)`; }
@@ -2063,6 +2071,7 @@
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
+      glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
       cups: '<path d="M5 20l2.5-13h9L19 20z"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
       plinko: '<circle cx="12" cy="4" r="1.4" fill="currentColor"/><circle cx="8.5" cy="9" r="1.4" fill="currentColor"/><circle cx="15.5" cy="9" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/><circle cx="19" cy="14" r="1.4" fill="currentColor"/><path d="M3 19h18"/>',
       penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
@@ -2087,6 +2096,7 @@
       { id: "penalty", label: "Penalty", icon: "⚽" },
       { id: "plinko", label: "Plinko", icon: "🔻" },
       { id: "cups", label: "Cup Shuffle", icon: "🥤" },
+      { id: "glass", label: "Glass Steps", icon: "🪟" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
@@ -2107,8 +2117,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
@@ -2260,7 +2270,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -2269,7 +2279,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -2398,7 +2408,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all eleven games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all twelve games</p>
         </div>
 
         <section class="games-grid">
@@ -3513,6 +3523,15 @@
             ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
             <circle cx="95" cy="84" r="8" fill="#facc15"/>
           </svg>`
+        },
+        {
+          id: "glass", title: "Glass Steps", badge: "🪟 New • Huge multipliers",
+          desc: "Cross a bridge of glass panels one row at a time. Pick wrong and it shatters — cash out before you fall.",
+          artBg: "radial-gradient(circle at 50% 10%, rgba(59,130,246,0.35), #030716 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <circle cx="95" cy="14" r="10" fill="#fbbf24"/>
+            ${[0,1,2,3,4].map(r=>{const y=30+r*17,sc=0.45+r*0.16;return [-1,0,1].map(c=>`<rect x="${95+c*34*sc-14*sc}" y="${y}" width="${28*sc}" height="${11+r*2}" rx="2" fill="${r===2&&c===1?'rgba(239,68,68,.6)':r>2&&c===0?'rgba(16,185,129,.75)':'rgba(59,130,246,.7)'}" stroke="#93c5fd" stroke-width="1"/>`).join("")}).join("")}
+          </svg>`
         }, SLOT_STOP_MS(col));
       }
     }
@@ -3800,6 +3819,7 @@
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
       else if (currentView === "cups") root.innerHTML = renderCups();
+      else if (currentView === "glass") root.innerHTML = renderGlass();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -4163,7 +4183,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -6026,7 +6046,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "games", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"]];
 
     function renderPredictor() {
       const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
@@ -6092,6 +6112,8 @@
         h += m2Plinko();
       } else if (g === "cups") {
         h += m2Cups();
+      } else if (g === "glass") {
+        h += m2Glass();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -9137,6 +9159,306 @@
           <div class="pred-note">${mode === "off" ? "The ball is wherever the shuffle put it." : mode === "win" ? "Whatever cup gets picked has the ball." : "The picked cup is always empty."} Stays on until you pick Random.</div></div>
         <div class="m2-card">${m2Switch("Show me the ball", "A purple ▼ follows the ball's cup — only on your screen.", !!pred.cupsPeek, "pred.cupsPeek=this.checked;predSave();renderPredictor()")}
           <div class="pred-note" style="margin-top:8px">${where}</div></div>`;
+    }
+
+    // =========================================================================
+    // 18. GLASS STEPS — cross a bridge of glass panels, one row at a time.
+    //     Some panels break. Every safe step multiplies your bet. Cash out any time.
+    // =========================================================================
+    const GL_ROWS = 10;
+    const GL_RISK = {
+      low:    { label: "Low",    tiles: 3, breaks: 1, step: 1.49 },
+      medium: { label: "Medium", tiles: 2, breaks: 1, step: 1.98 },
+      high:   { label: "High",   tiles: 3, breaks: 2, step: 2.97 },
+    };
+    const gl = { wager: 100, risk: "low", round: null, last: null, drawing: false, view: null, hover: null };
+    const glMult = (risk, k) => (k <= 0 ? 1 : Math.floor(Math.pow(GL_RISK[risk].step, k) * 100) / 100);
+
+    function glBusy() { return !!(gl.round && !gl.round.over) || !!(gl.round && gl.round.anim); }
+    function glStart() {
+      const w = Math.floor(gl.wager);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return false; }
+      if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return false; }
+      state.user.balance -= w; state.user.totalWagered += w; saveState();
+      const R = GL_RISK[gl.risk];
+      const rows = [];
+      for (let r = 0; r < GL_ROWS; r++) { const idx = [...Array(R.tiles).keys()].sort(() => Math.random() - 0.5); rows.push(new Set(idx.slice(0, R.breaks))); }
+      gl.round = { wager: w, risk: gl.risk, broken: rows, step: 0, picks: [], over: false, fell: null, anim: null };
+      gl.last = null;
+      updateHeaderUI();
+      return true;
+    }
+    function glPick(tile) {
+      if (!gl.round || gl.round.over) { if (!glStart()) return; }
+      const G = gl.round;
+      if (G.anim) return;
+      const row = G.step, R = GL_RISK[G.risk];
+      if (tile == null) tile = (Math.random() * R.tiles) | 0;
+      // Menu V2 overrides: move the broken panels so the pick does / doesn't break
+      if (predOn()) {
+        const wantSafe = pred.glass === "safe" || (pred.glass === "stop" && row + 1 < (pred.glassStop || 3));
+        const wantBreak = pred.glass === "break" || (pred.glass === "stop" && row + 1 >= (pred.glassStop || 3));
+        if (wantSafe || wantBreak) {
+          const others = [...Array(R.tiles).keys()].filter((i) => i !== tile).sort(() => Math.random() - 0.5);
+          const set = new Set();
+          if (wantBreak) { set.add(tile); others.slice(0, R.breaks - 1).forEach((i) => set.add(i)); }
+          else others.slice(0, R.breaks).forEach((i) => set.add(i));
+          G.broken[row] = set;
+        }
+      }
+      const breaks = G.broken[row].has(tile);
+      G.picks.push(tile);
+      G.anim = { row, tile, breaks, t0: performance.now() };
+      playSound(breaks ? "mine" : "gem");
+      setTimeout(() => {
+        G.anim = null;
+        if (breaks) {
+          G.over = true; G.fell = { row, tile, t0: performance.now() };
+          logRound("glass", G.wager, 0, 0, G.step ? `Fell through on step ${row + 1} (had ×${glMult(G.risk, G.step)})` : "Fell through on the first step");
+          gl.last = { win: false, wager: G.wager, steps: G.step };
+        } else {
+          G.step++;
+          if (G.step >= GL_ROWS) { glCashout(true); if (typeof confettiBurst === "function" && currentView === "glass") confettiBurst(2500); }
+        }
+        glUpdateUI();
+      }, breaks ? 380 : 260);
+      glUpdateUI();
+    }
+    function glCashout(auto) {
+      const G = gl.round;
+      if (!G || G.over || G.step < 1 || (G.anim && !auto)) return;
+      const m = glMult(G.risk, G.step), payout = Math.floor(G.wager * m);
+      state.user.balance += payout; state.user.totalWon += payout;
+      logRound("glass", G.wager, payout, m, `Cashed out at ×${m} after ${G.step} step${G.step > 1 ? "s" : ""} (${GL_RISK[G.risk].label})`);
+      gl.last = { win: true, wager: G.wager, payout, mult: m, steps: G.step };
+      G.over = true; G.cashed = performance.now();
+      playSound(m >= 10 ? "bigwin" : "win");
+      glUpdateUI();
+    }
+
+    // ---- perspective bridge (design space 1000×620) ----
+    const GL_VP = { x: 500, y: 118 };
+    function glProj(X, z) { return { x: GL_VP.x + (X * 400) / z, y: GL_VP.y - 8 + 480 / z }; }
+    function glTileQuad(nTiles, col, row) {
+      const z0 = 1 + row * 0.62, z1 = z0 + 0.42;
+      const gap = nTiles === 3 ? 1.06 : 1.2, half = nTiles === 3 ? 0.46 : 0.52;
+      const cx = (col - (nTiles - 1) / 2) * gap;
+      return [glProj(cx - half, z0), glProj(cx + half, z0), glProj(cx + half, z1), glProj(cx - half, z1)];
+    }
+    function glInQuad(p, q) {
+      let inside = false;
+      for (let i = 0, j = 3; i < 4; j = i++) { const a = q[i], b = q[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside; }
+      return inside;
+    }
+    function glDrawTile(ctx, q, style, now) {
+      const [a, b, c, d] = q;
+      const path = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); };
+      if (style === "hole") {
+        path(); ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fill();
+        ctx.strokeStyle = "rgba(147,197,253,0.25)"; ctx.lineWidth = 1.5; ctx.stroke();
+        return;
+      }
+      const cols = { idle: ["rgba(37,99,235,0.55)", "rgba(29,78,216,0.85)", "#60a5fa"], next: ["rgba(59,130,246,0.7)", "rgba(37,99,235,0.95)", "#bfdbfe"], hover: ["rgba(96,165,250,0.85)", "rgba(59,130,246,1)", "#ffffff"], safe: ["rgba(16,185,129,0.65)", "rgba(5,150,105,0.95)", "#6ee7b7"], bad: ["rgba(239,68,68,0.45)", "rgba(185,28,28,0.8)", "#fca5a5"], dim: ["rgba(30,64,175,0.25)", "rgba(30,58,138,0.45)", "rgba(96,165,250,0.4)"] }[style];
+      const g = ctx.createLinearGradient(d.x, d.y, b.x, b.y);
+      g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
+      path(); ctx.fillStyle = g; ctx.fill();
+      // reflections across the glass
+      ctx.save(); path(); ctx.clip();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = Math.max(1.5, (a.y - d.y) * 0.08);
+      for (const k of [0.25, 0.42, 0.7]) { ctx.beginPath(); ctx.moveTo(a.x + (b.x - a.x) * k, a.y); ctx.lineTo(d.x + (c.x - d.x) * (k + 0.18), d.y); ctx.stroke(); }
+      if (style === "bad") { ctx.strokeStyle = "rgba(254,202,202,0.7)"; ctx.lineWidth = 1.4; const mx = (a.x + c.x) / 2, my = (a.y + c.y) / 2; for (let i = 0; i < 7; i++) { const an = i * 0.9 + 0.3; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(an) * (b.x - a.x) * 0.45, my + Math.sin(an) * (a.y - d.y) * 0.45); ctx.stroke(); } }
+      ctx.restore();
+      path(); ctx.strokeStyle = cols[2]; ctx.lineWidth = style === "next" || style === "hover" ? 2.4 : 1.6;
+      if (style === "next" || style === "hover" || style === "safe") { ctx.shadowColor = cols[2]; ctx.shadowBlur = style === "hover" ? 18 : 10; }
+      ctx.stroke(); ctx.shadowBlur = 0;
+      // front edge thickness
+      ctx.fillStyle = style === "safe" ? "rgba(6,95,70,0.9)" : style === "bad" ? "rgba(127,29,29,0.8)" : "rgba(23,37,84,0.9)";
+      const th = Math.max(2, (a.y - d.y) * 0.08);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x, b.y + th); ctx.lineTo(a.x, a.y + th); ctx.closePath(); ctx.fill();
+    }
+    function glShards(ctx, q, age) {
+      const cx = (q[0].x + q[2].x) / 2, cy = (q[0].y + q[2].y) / 2, sz = (q[1].x - q[0].x);
+      const r = skyRng(Math.round(cx * 7 + cy));
+      for (let i = 0; i < 16; i++) {
+        const ox = (r() - 0.5) * sz * 0.9, oy = (r() - 0.5) * (q[0].y - q[3].y) * 0.8, vy = 40 + r() * 120, rot = (r() - 0.5) * 6;
+        const x = cx + ox + (r() - 0.5) * 60 * age, y = cy + oy + vy * age + 380 * age * age;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot * age); ctx.globalAlpha = Math.max(0, 1 - age * 1.3);
+        ctx.fillStyle = "rgba(147,197,253,0.85)"; ctx.beginPath(); const s = sz * (0.05 + r() * 0.07); ctx.moveTo(-s, -s * 0.6); ctx.lineTo(s, -s * 0.2); ctx.lineTo(s * 0.2, s); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function glOrb(ctx, x, y, r, now, glowUp) {
+      // stage + light ring
+      ctx.fillStyle = "rgba(37,99,235,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + r * 1.05, r * 2.6, r * 0.32, 0, 0, 7); ctx.fill();
+      for (let i = 0; i < 26; i++) { const a = Math.PI + (i / 25) * Math.PI, on = Math.sin(now / 160 + i) > 0; ctx.fillStyle = on ? ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#c084fc"][i % 5] : "rgba(255,255,255,0.15)"; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.38, y + Math.sin(a) * r * 1.38 + r * 0.1, r * 0.07, 0, 7); ctx.fill(); }
+      const halo = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * (2.4 + glowUp));
+      halo.addColorStop(0, `rgba(250,204,21,${0.35 + glowUp * 0.3})`); halo.addColorStop(1, "rgba(250,204,21,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * (2.4 + glowUp), 0, 7); ctx.fill();
+      // coins inside
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+      const og = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); og.addColorStop(0, "#fde68a"); og.addColorStop(1, "#92400e");
+      ctx.fillStyle = og; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      for (let i = 0; i < 14; i++) { const cx = x + Math.sin(i * 2.3 + now / 900) * r * 0.65, cy = y + r * 0.25 + Math.cos(i * 1.7) * r * 0.45; ctx.fillStyle = i % 2 ? "#fbbf24" : "#facc15"; ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.2, r * 0.08, 0.3, 0, 7); ctx.fill(); ctx.strokeStyle = "#a16207"; ctx.lineWidth = 1; ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(x - r * 0.4, y - r * 0.45, r * 0.25, r * 0.12, -0.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "#eab308"; ctx.beginPath(); ctx.roundRect(x - r * 0.4, y + r * 0.9, r * 0.8, r * 0.28, 3); ctx.fill();
+    }
+
+    function glDraw() {
+      if (currentView !== "glass") { gl.drawing = false; return; }
+      requestAnimationFrame(glDraw);
+      const cv = document.getElementById("gl-canvas"); if (!cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      const sc = Math.min(W / 1000, H / 620), ox = (W - 1000 * sc) / 2, oy = (H - 620 * sc) / 2;
+      gl.view = { sc, ox, oy };
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#030716"); bg.addColorStop(1, "#071232"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
+      const now = performance.now();
+      // light strands
+      for (let i = 0; i < 10; i++) {
+        const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x0 = 500 + side * (330 + k * 120), x1 = 500 + side * (60 + k * 40);
+        ctx.strokeStyle = "rgba(253,230,138,0.12)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, 640); ctx.lineTo(x1, -20); ctx.stroke();
+        ctx.fillStyle = "rgba(253,230,138,0.8)";
+        for (let j = 0; j < 30; j++) { const t = ((j / 30 + now / 9000 * (k + 1) * 0.3) % 1); if (Math.sin(j * 3 + now / 300 + i) < -0.2) continue; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * t, 640 - 660 * t, 1.6 + (1 - t) * 1.2, 0, 7); ctx.fill(); }
+      }
+      // curtain glow behind the orb
+      const cg = ctx.createRadialGradient(500, 95, 10, 500, 95, 210); cg.addColorStop(0, "rgba(59,130,246,0.35)"); cg.addColorStop(1, "rgba(59,130,246,0)");
+      ctx.fillStyle = cg; ctx.fillRect(250, 0, 500, 260);
+      const G = gl.round, risk = G ? G.risk : gl.risk, R = GL_RISK[risk], n = R.tiles;
+      // support beams
+      ctx.strokeStyle = "rgba(37,99,235,0.45)"; ctx.lineWidth = 6;
+      const gap = n === 3 ? 1.06 : 1.2;
+      for (let c = 0; c < n; c++) { const cx = (c - (n - 1) / 2) * gap; for (const s of [-0.5, 0.5]) { const p0 = glProj(cx + s * 0.95, 0.85), p1 = glProj(cx + s * 0.95, 1 + GL_ROWS * 0.62); ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); } }
+      // goal platform + orb
+      const pz = 1 + GL_ROWS * 0.62 + 0.15, pl = glProj(-1.9, pz), pr = glProj(1.9, pz), pb = glProj(1.9, pz + 0.6);
+      ctx.fillStyle = "rgba(30,64,175,0.6)"; ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.lineTo(pb.x, pb.y); ctx.lineTo(1000 - pb.x, pb.y); ctx.closePath(); ctx.fill();
+      glOrb(ctx, 500, 66, 38, now, G && G.cashed && G.step >= GL_ROWS ? 1 : 0);
+      // tiles, far to near
+      const peek = G && predOn() && pred.glassPeek;
+      for (let row = GL_ROWS - 1; row >= 0; row--) {
+        for (let c = 0; c < n; c++) {
+          const q = glTileQuad(n, c, row);
+          let style = "idle";
+          if (G) {
+            const picked = G.picks[row] === c, passed = row < G.step;
+            const reveal = G.over;
+            if (G.fell && G.fell.row === row && G.fell.tile === c) style = "hole";
+            else if (picked && passed) style = "safe";
+            else if (G.anim && G.anim.row === row && G.anim.tile === c) style = G.anim.breaks ? "bad" : "safe";
+            else if (reveal && G.broken[row].has(c)) style = "bad";
+            else if (reveal || passed) style = "dim";
+            else if (row === G.step) style = gl.hover === c ? "hover" : "next";
+          } else if (row === 0) style = gl.hover === c ? "hover" : "next";
+          glDrawTile(ctx, q, style, now);
+          if (peek && !G.over && G.broken[row].has(c)) { const m = { x: (q[0].x + q[2].x) / 2, y: (q[0].y + q[2].y) / 2 }; ctx.strokeStyle = "rgba(192,132,252,0.95)"; ctx.lineWidth = 3; const s = (q[1].x - q[0].x) * 0.15; ctx.beginPath(); ctx.moveTo(m.x - s, m.y - s * 0.6); ctx.lineTo(m.x + s, m.y + s * 0.6); ctx.moveTo(m.x + s, m.y - s * 0.6); ctx.lineTo(m.x - s, m.y + s * 0.6); ctx.stroke(); }
+          if (G && G.fell && G.fell.row === row && G.fell.tile === c) glShards(ctx, q, (now - G.fell.t0) / 1000);
+        }
+        // multiplier label beside the row
+        const q = glTileQuad(n, n - 1, row), lx = q[1].x + 14, ly = (q[1].y + q[2].y) / 2 + 4;
+        const reached = G && row < G.step;
+        ctx.font = `800 ${Math.max(10, Math.min(18, (q[0].y - q[3].y) * 0.45))}px 'JetBrains Mono', monospace`; ctx.textAlign = "left";
+        ctx.fillStyle = reached ? "#6ee7b7" : (G ? row === G.step : row === 0) ? "#ffffff" : "rgba(191,219,254,0.5)";
+        ctx.fillText("×" + glMult(risk, row + 1), lx, ly);
+      }
+      // result text
+      if (G && G.over && gl.last) {
+        ctx.textAlign = "center"; ctx.font = "900 46px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 8; ctx.strokeStyle = "rgba(3,7,22,0.85)";
+        const txt = gl.last.win ? (gl.last.steps >= GL_ROWS ? `CROSSED! ×${gl.last.mult}` : `CASHED OUT ×${gl.last.mult}`) : "GLASS BROKE!";
+        ctx.strokeText(txt, 500, 176); ctx.fillStyle = gl.last.win ? "#86efac" : "#fca5a5"; ctx.fillText(txt, 500, 176);
+      } else if (!G) {
+        ctx.textAlign = "center"; ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.fillText("Pick a panel in the first row to start", 500, 612);
+      }
+    }
+    function glPt(e) { const cv = document.getElementById("gl-canvas"); if (!cv || !gl.view) return null; const r = cv.getBoundingClientRect(), v = gl.view; return { x: (e.clientX - r.left - v.ox) / v.sc, y: (e.clientY - r.top - v.oy) / v.sc }; }
+    function glHit(p) {
+      if (!p) return null;
+      const G = gl.round, row = G && !G.over ? G.step : 0;
+      if (G && !G.over && G.anim) return null;
+      const n = GL_RISK[G && !G.over ? G.risk : gl.risk].tiles;
+      for (let c = 0; c < n; c++) if (glInQuad(p, glTileQuad(n, c, row))) return c;
+      return null;
+    }
+    function glMove(e) { const c = glHit(glPt(e)); gl.hover = c; const cv = document.getElementById("gl-canvas"); if (cv) cv.style.cursor = c != null ? "pointer" : "default"; }
+    function glDown(e) {
+      const c = glHit(glPt(e)); if (c == null) return;
+      if (gl.round && gl.round.over) { gl.round = null; }
+      glPick(c);
+    }
+
+    function glControlsHtml() {
+      const G = gl.round && !gl.round.over ? gl.round : null, L = gl.last;
+      const step = G ? G.step : 0, risk = G ? G.risk : gl.risk;
+      const cur = glMult(risk, step), nxt = glMult(risk, Math.min(GL_ROWS, step + 1));
+      return `<div class="pen-stats">
+          <div><span>Current</span><b>${step ? "×" + cur : "—"}</b><em>${step ? fmt(Math.floor(G.wager * cur)) + " VC" : `step ${step} / ${GL_ROWS}`}</em></div>
+          <div><span>Next step</span><b style="color:#93c5fd">×${nxt}</b><em>${fmt(Math.floor((G ? G.wager : gl.wager) * nxt))} VC</em></div>
+        </div>
+        ${!G && L ? `<div style="padding:10px 12px;border-radius:12px;font-weight:800;font-size:13.5px;text-align:center;${L.win ? "background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)" : "background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)"}">${L.win ? `Cashed out ×${L.mult} • +${fmt(L.payout)} VC` : `The glass broke — lost ${fmt(L.wager)} VC`}</div>` : ""}
+        ${G && step ? `<button class="btn-gold" style="width:100%;padding:15px;font-size:15px" ${G.anim ? "disabled" : ""} onclick="glCashout()">💰 Cash out ${fmt(Math.floor(G.wager * cur))} VC</button>` : ""}
+        <button class="${G && step ? "btn-subtle" : "btn-gold"}" style="width:100%;padding:${G && step ? "12px" : "15px"};font-size:14.5px" ${G && G.anim ? "disabled" : ""} onclick="if(gl.round&&gl.round.over)gl.round=null;glPick(null)">🎲 ${G ? "Random panel" : `Start for ${fmt(gl.wager)} VC (random panel)`}</button>
+        <div style="font-size:11px;color:var(--dim);text-align:center;line-height:1.5">Or click a glowing panel in the next row.</div>`;
+    }
+    function glUpdateUI() {
+      if (currentView === "glass") {
+        const c = document.getElementById("gl-controls"); if (c) c.innerHTML = glControlsHtml();
+        const lock = !!(gl.round && !gl.round.over); document.querySelectorAll(".gl-lock").forEach((el) => { el.disabled = lock; });
+        updateHeaderUI();
+      }
+      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "glass") renderPredictor();
+    }
+    function renderGlass() {
+      if (!gl.drawing) { gl.drawing = true; requestAnimationFrame(glDraw); }
+      const lock = !!(gl.round && !gl.round.over), R = GL_RISK[gl.risk];
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">${GL_ROWS} rows to the prize orb</span></div>
+            <h1 class="page-title">Glass Steps</h1>
+            <p class="page-sub">Cross the bridge one row at a time. Some panels are tempered, some shatter. Every safe step multiplies your bet — cash out whenever you like, or go all the way to the orb.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" class="input-dark font-mono gl-lock" value="${gl.wager}" min="10" ${lock ? "disabled" : ""} onchange="gl.wager=Math.max(10,Math.floor(Number(this.value)||10));glUpdateUI()" />
+                <button class="btn-subtle font-mono gl-lock" ${lock ? "disabled" : ""} onclick="gl.wager=Math.max(10,Math.floor(gl.wager/2));renderCurrentView()">½</button>
+                <button class="btn-subtle font-mono gl-lock" ${lock ? "disabled" : ""} onclick="gl.wager=Math.min(Math.max(10,state.user.balance),gl.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono gl-lock" ${lock ? "disabled" : ""} onclick="gl.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">RISK</div>
+              <div class="plk-seg">${Object.entries(GL_RISK).map(([id, r]) => `<button class="gl-lock ${gl.risk === id ? "on" : ""}" ${lock ? "disabled" : ""} onclick="playSound('click');gl.risk='${id}';if(gl.round&&gl.round.over)gl.round=null;renderCurrentView()">${r.label}</button>`).join("")}</div>
+              <div style="font-size:11px;color:var(--dim);margin-top:6px">${R.tiles} panels per row, ${R.breaks} break${R.breaks > 1 ? "" : "s"} • ×${R.step} per safe step • all ${GL_ROWS}: ×${fmt(glMult(gl.risk, GL_ROWS))}</div>
+            </div>
+            <div id="gl-controls" style="display:flex;flex-direction:column;gap:10px">${glControlsHtml()}</div>
+          </div>
+          <div>
+            <div class="gl-stage"><canvas id="gl-canvas" onpointermove="glMove(event)" onpointerdown="glDown(event)" onpointerleave="gl.hover=null"></canvas></div>
+          </div>
+        </div>`;
+    }
+    window.addEventListener("pagehide", () => { const G = gl.round; if (G && !G.over && G.step > 0 && !G.anim) { glCashout(true); try { cloudSaveNow(); } catch (_) {} } });
+
+    function m2Glass() {
+      const mode = pred.glass || "off", G = gl.round && !gl.round.over ? gl.round : null;
+      const opts = [["off", "Random", "🎲"], ["safe", "Never break", "🛡️"], ["break", "Always break", "💥"], ["stop", "Break on step…", "🛑"]];
+      let info = "No round right now.";
+      if (G) { const row = G.step, n = GL_RISK[G.risk].tiles; info = `Step ${row + 1}: ${[...Array(n).keys()].map((c) => (G.broken[row].has(c) ? `<strong style="color:#fca5a5">panel ${c + 1} breaks</strong>` : `<strong style="color:#86efac">panel ${c + 1} safe</strong>`)).join(" • ")} (counting from the left).`; }
+      return `<div class="m2-h">Glass Steps</div>
+        <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.glass='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+          ${mode === "stop" ? `<div class="m2-row" style="flex-wrap:wrap;margin-top:8px">${[...Array(GL_ROWS).keys()].map((i) => `<button class="m2-chip ${(pred.glassStop || 3) === i + 1 ? "pur" : ""}" onclick="pred.glassStop=${i + 1};predSave();renderPredictor()">${i + 1}</button>`).join("")}</div>` : ""}
+          <div class="pred-note">${mode === "off" ? "Panels break at random." : mode === "safe" ? "Every panel picked holds." : mode === "break" ? "Every panel picked shatters." : `Panels hold until step <strong style="color:#fff">${pred.glassStop || 3}</strong> — that one shatters.`} Stays on until you pick Random.</div></div>
+        <div class="m2-card">${m2Switch("Show breaking panels", "A purple ✕ marks panels that will break — only on your screen.", !!pred.glassPeek, "pred.glassPeek=this.checked;predSave();renderPredictor()")}
+          <div class="pred-note" style="margin-top:8px">${info}</div></div>`;
     }
 
     // Boot
