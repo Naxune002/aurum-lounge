@@ -1451,10 +1451,26 @@
     .adm-body > .m2-card { margin-bottom: 8px; }
     .adm-panel .pred-opts { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     @media (max-width: 640px) { .adm-only { display: none; } .adm-body { padding: 4px 12px 12px; } .adm-body > .m2-card { flex-basis: 100%; } }
+
+    /* admin panel beside the game on wide screens */
+    @media (min-width: 1100px) {
+      main.adm-side { max-width: 1720px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: start; }
+      main.adm-side > .adm-main { min-width: 0; }
+      #app-root.adm-side > .adm-panel { width: 340px; margin: 0; position: sticky; top: 84px; max-height: calc(100vh - 100px); display: flex; flex-direction: column; }
+      main.adm-side > .adm-panel .adm-head { flex-shrink: 0; padding: 11px 13px; }
+      main.adm-side > .adm-panel .adm-body { display: block; overflow-y: auto; overscroll-behavior: contain; padding: 2px 13px 14px; }
+      main.adm-side > .adm-panel .adm-body > .m2-card { margin-bottom: 8px; }
+      main.adm-side > .adm-panel .adm-only { display: none; }
+      main.adm-side > .adm-panel .pred-opts { grid-template-columns: repeat(2, 1fr); }
+      #app-root.adm-side > .adm-panel.collapsed { width: auto; }
+      main.adm-side > .adm-panel.collapsed .adm-head { flex-direction: column; gap: 8px; padding: 12px 8px; }
+      main.adm-side > .adm-panel.collapsed .adm-title-t, main.adm-side > .adm-panel.collapsed .adm-game { display: none; }
+    }
+    @media (min-width: 1400px) { #app-root.adm-side > .adm-panel { width: 380px; } }
     /* ---- Menu V2 new tabs ---- */
     .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
     .m2-main button { font-size: 11px; }
-    .m2-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .m2-live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .m2-stat { padding: 10px; border-radius: 12px; background: #12151e; border: 1px solid var(--border); }
     .m2-stat-l { font-size: 10.5px; color: var(--muted); font-weight: 700; }
     .m2-stat-v { font-size: 17px; font-weight: 800; margin-top: 3px; }
@@ -6951,7 +6967,7 @@
       const name = currentView === "cases" ? "Cases" : (M2_GAMES.find((g) => g[0] === currentView) || [0, ""])[1];
       return `<section id="adm-panel" class="adm-panel ${admCollapsed ? "collapsed" : ""}">
         <button class="adm-head" onclick="admToggle()">
-          <span class="adm-title"><span class="adm-shield">🛡️</span>Admin Controls <span class="adm-game">${esc(name)}</span></span>
+          <span class="adm-title"><span class="adm-shield">🛡️</span><span class="adm-title-t">Admin Controls</span> <span class="adm-game">${esc(name)}</span></span>
           <span class="adm-right"><span class="adm-only">👁 Only you can see this</span><span class="adm-chev">${admCollapsed ? "▸ Show" : "▾ Hide"}</span></span>
         </button>
         <div class="adm-body">${admCollapsed ? "" : admBodyHtml()}</div>
@@ -6979,8 +6995,20 @@
     function admEnsure(keep) {
       const root = document.getElementById("app-root"), el = document.getElementById("adm-panel");
       const want = admOn() && admViewHasPanel(currentView);
-      if (!want) { if (el) el.remove(); return; }
+      if (!want) {
+        if (el) el.remove();
+        const wrap = root.querySelector(":scope > .adm-main");
+        if (wrap) { while (wrap.firstChild) root.insertBefore(wrap.firstChild, wrap); wrap.remove(); }
+        root.classList.remove("adm-side");
+        return;
+      }
       if (el) { admRefresh(); return; }
+      if (!root.querySelector(":scope > .adm-main")) {
+        const wrap = document.createElement("div"); wrap.className = "adm-main";
+        while (root.firstChild) wrap.appendChild(root.firstChild);
+        root.appendChild(wrap);
+      }
+      root.classList.add("adm-side");
       root.insertAdjacentHTML("beforeend", admPanelHtml());
       admFocusRestore(keep);
     }
@@ -7023,7 +7051,7 @@
       const row = (x, v) => `<div class="m2-rank"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${esc(x.avatarColor || "#71717a")}">${esc((x.username || "?")[0].toUpperCase())}</span><span class="m2-rank-n">${esc(x.username || "Player")}</span><span class="font-mono">${v}</span></div>`;
       return `
         <div class="m2-h">Right now ${adm.loading ? `<span style="text-transform:none;letter-spacing:0;color:var(--muted)">updating…</span>` : `<button class="m2-chip" onclick="adm.loaded=0;admLoad()">↻</button>`}</div>
-        <div class="m2-stats">
+        <div class="m2-live-stats">
           ${tile("🟢", "Online", online.length, "#6ee7b7")}
           ${tile("👥", "Real players", list.length, "#e4e4e7")}
           ${tile("⚡", "Bets / min", perMin, "#fde68a")}
