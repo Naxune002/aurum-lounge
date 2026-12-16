@@ -1336,6 +1336,14 @@
     .m2-idbox { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.3); font-size: 12px; }
     .m2-idbox span { color: var(--muted); font-weight: 700; }
     .m2-idbox strong { flex: 1; color: #e9d5ff; letter-spacing: .05em; }
+    /* ===================== Penalty ===================== */
+    .pen-stage { position: relative; aspect-ratio: 1000 / 620; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #0f1b3d; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
+    .pen-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .pen-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pen-stats div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #141823; border: 1px solid var(--border-strong); }
+    .pen-stats span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .pen-stats b { font-family: var(--font-mono); font-size: 20px; color: #fff; }
+    .pen-stats em { font-style: normal; font-size: 11.5px; color: var(--dim); font-family: var(--font-mono); }
   </style>
 </head>
 <body>
@@ -1715,7 +1723,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -1750,6 +1758,11 @@
         for (let n = 1; n <= goal; n++) if (Math.random() < D.p) { hit = n; break; }
         if (hit) summary = `Hit by a car at lane ${hit} (${D.label})`;
         else { payout = Math.floor(w * ckMult(dk, goal)); summary = `Crossed ${goal} lane${goal > 1 ? "s" : ""} (${D.label})`; }
+      } else if (game === "penalty") {
+        const goal = 1 + secureRandomInt(4);
+        let n = 0; while (n < goal && Math.random() < PEN_P) n++;
+        if (n === goal) { payout = Math.floor(w * PEN_LADDER[goal - 1]); summary = `Cashed out at ×${PEN_LADDER[goal - 1]} after ${goal} goal${goal > 1 ? "s" : ""}`; }
+        else summary = n ? `Saved going for ×${PEN_LADDER[n]} (had ×${PEN_LADDER[n - 1]})` : "First shot saved";
       } else if (game === "sky") {
         const mk = ["slow", "normal", "normal", "fast", "turbo"][secureRandomInt(5)];
         const M = SKY_MODES[mk];
@@ -1928,6 +1941,7 @@
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
+      penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
       sky: '<path d="M2.5 13.5l7-1.5 5-7.5h2.5l-2.5 7.5 5.5-1 1.6-2.2h1.7l-.9 3.6.9 3.6h-1.7L20 14l-5.5-1 2.5 7.5h-2.5l-5-7.5-7-1.5z" fill="currentColor" stroke="none"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     };
@@ -1946,13 +1960,14 @@
       { id: "rps", label: "RPS", icon: "✊" },
       { id: "crash", label: "Crash", icon: "📈" },
       { id: "sky", label: "Sky Ace", icon: "✈" },
+      { id: "penalty", label: "Penalty", icon: "⚽" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
 
     function navigate(view) {
-      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy)))) {
+      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim)))) {
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
@@ -1966,8 +1981,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
@@ -2219,7 +2234,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all eight games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all nine games</p>
         </div>
 
         <section class="games-grid">
@@ -3302,6 +3317,18 @@
             <circle cx="160" cy="64" r="12" fill="#38bdf8"/><text x="160" y="69" font-size="11" font-weight="900" fill="#082f49" text-anchor="middle" font-family="sans-serif">+5</text>
             <g transform="translate(70 62) rotate(-12)"><ellipse cx="0" cy="0" rx="24" ry="7" fill="#dc2626"/><rect x="-6" y="-14" width="16" height="4" fill="#fbbf24"/><rect x="-6" y="7" width="16" height="4" fill="#fbbf24"/><path d="M-22 -3 L-30 -12 L-25 -12 L-17 -4Z" fill="#b91c1c"/><rect x="25" y="-9" width="2.5" height="18" fill="#e2e8f0"/></g>
           </svg>`
+        },
+        {
+          id: "penalty", title: "Penalty", badge: "⚽ New • Up to ×64",
+          desc: "Pick your spot and beat the keeper. Every goal doubles your bet — cash out before he saves one.",
+          artBg: "linear-gradient(180deg, #1b2547 0%, #28407a 48%, #1f8a3b 48%, #2fb24c 100%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="30" y="18" width="130" height="62" fill="none" stroke="#fff" stroke-width="5"/>
+            <g stroke="rgba(255,255,255,.35)" stroke-width="1">${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<line x1="${36+i*10}" y1="22" x2="${36+i*10}" y2="78"/>`).join("")}${[0,1,2,3,4,5].map(i=>`<line x1="33" y1="${28+i*10}" x2="157" y2="${28+i*10}"/>`).join("")}</g>
+            <g transform="translate(118 46) rotate(40)"><rect x="-8" y="-18" width="16" height="30" rx="4" fill="#d9e021"/><circle cx="0" cy="-24" r="6" fill="#f1c08d"/><circle cx="-10" cy="-30" r="4.5" fill="#dbeafe"/><circle cx="10" cy="-30" r="4.5" fill="#dbeafe"/></g>
+            <text x="58" y="44" font-size="15" font-weight="900" fill="#fde047" font-family="sans-serif" style="paint-order:stroke" stroke="#7c2d12" stroke-width="3">GOAL!</text>
+            <circle cx="95" cy="100" r="13" fill="#fff"/><path d="M95 93l5 3.5-2 5.5h-6l-2-5.5z" fill="#1f2433"/>
+          </svg>`
         }, SLOT_STOP_MS(col));
       }
     }
@@ -3586,6 +3613,7 @@
       else if (currentView === "rps") root.innerHTML = renderRps();
       else if (currentView === "crash") root.innerHTML = renderCrash();
       else if (currentView === "sky") root.innerHTML = renderSky();
+      else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -3949,7 +3977,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off" };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4 };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -5812,7 +5840,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "games", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"]];
 
     function renderPredictor() {
       const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
@@ -5872,6 +5900,8 @@
         h += m2Crash();
       } else if (g === "sky") {
         h += m2Sky();
+      } else if (g === "penalty") {
+        h += m2Pen();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -7835,6 +7865,429 @@
         <div class="m2-card"><div style="font-size:12.5px;font-weight:700">Current flight</div>
           <div class="pred-note" style="margin-top:4px">${f ? `Ends at <strong style="color:#fde047">×${f.final.toFixed(2)}</strong> and ${f.land ? `<strong style="color:#86efac">lands</strong> (+${fmt(Math.floor(f.wager * f.final))} VC)` : `<strong style="color:#fca5a5">misses the carrier</strong>`}.` : "No flight right now. Settings apply to the next takeoff."}</div>
           ${f ? ((performance.now() - f.start) / 1000 < f.tLand - 0.2 ? `<div class="m2-row" style="margin-top:8px"><button class="m2-chip good" style="flex:1" onclick="skyForce(true)">Make this one land</button><button class="m2-chip bad" style="flex:1" onclick="skyForce(false)">Make it miss</button></div>` : `<div class="pred-note" style="margin-top:6px;color:#fde68a">Already on final approach — too late to change this one.</div>`) : ""}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 15. PENALTY — shoot into the goal, each goal doubles your bet (×2 → ×64).
+    //     Cash out after any goal; a save loses the bet.
+    // =========================================================================
+    const PEN_LADDER = [2, 4, 8, 16, 32, 64];
+    const PEN_P = 0.49; // chance per shot → 98% paid back per goal
+    const PEN_GOAL = { x0: 250, x1: 750, y0: 135, y1: 390 }; // where you can aim (design space 1000×620)
+    const PEN_BALL = { x: 500, y: 545, r: 48 };
+    const pen = { wager: 100, round: null, anim: null, aim: null, last: null, drawing: false, next: null, crowd: null };
+
+    function penBusy() { return !!pen.anim; }
+    // the next shot's result is rolled ahead so Menu V2 can show (and flip) it
+    function penPeek() { if (pen.next === null) pen.next = Math.random() < PEN_P; return pen.next; }
+    function penDecide(level) {
+      if (predOn()) {
+        if (pred.pen === "goal") return true;
+        if (pred.pen === "save") return false;
+        if (pred.pen === "stop") return PEN_LADDER[level] < (pred.penStop || 4);
+      }
+      return penPeek();
+    }
+
+    // ---- keeper dive maths: where the hip goes so the gloves reach (gx, gy) ----
+    const PEN_REACH = 150;
+    function penDivePose(gx, gy, dirHint) {
+      const dir = gx < 495 ? -1 : gx > 505 ? 1 : dirHint;
+      let a = dir * Math.min(1.45, Math.max(0.12, (Math.abs(gx - 500) / 190) * 1.3 + Math.max(0, (gy - 250) / 140) * 0.6));
+      let hy = gy + PEN_REACH * Math.cos(a);
+      if (hy > 385) { a = dir * Math.acos(Math.max(-1, Math.min(1, (385 - gy) / PEN_REACH))); hy = gy + PEN_REACH * Math.cos(a); }
+      return { hx: gx - PEN_REACH * Math.sin(a), hy, a };
+    }
+
+    function penShoot(tx, ty) {
+      if (pen.anim) return;
+      if (!pen.round) {
+        const w = Math.floor(pen.wager);
+        if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+        if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
+        state.user.balance -= w;
+        state.user.totalWagered += w;
+        saveState();
+        pen.round = { wager: w, level: 0 };
+        pen.last = null;
+        updateHeaderUI();
+      }
+      tx = Math.max(PEN_GOAL.x0 + 18, Math.min(PEN_GOAL.x1 - 18, tx));
+      ty = Math.max(PEN_GOAL.y0 + 18, Math.min(PEN_GOAL.y1 - 14, ty));
+      const goal = penDecide(pen.round.level);
+      pen.next = null;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      let dive;
+      if (goal) { // keeper guesses the wrong way
+        const away = Math.abs(tx - 500) < 70 ? side : tx < 500 ? 1 : -1;
+        dive = penDivePose(500 + away * (130 + Math.random() * 90), 180 + Math.random() * 190, away);
+      } else dive = penDivePose(tx, ty, side);
+      pen.anim = { t0: performance.now(), tx, ty, goal, dive, level: pen.round.level, resolved: false };
+      playSound("spin");
+      setTimeout(penResolve, 600);
+      setTimeout(penAnimEnd, 1550);
+      penUpdateUI();
+    }
+    function penRandomShot() { penShoot(PEN_GOAL.x0 + 30 + Math.random() * 440, PEN_GOAL.y0 + 25 + Math.random() * 210); }
+
+    function penResolve() {
+      const a = pen.anim, r = pen.round;
+      if (!a || a.resolved || !r) return;
+      a.resolved = true;
+      if (a.goal) {
+        r.level++;
+        playSound(r.level >= 4 ? "bigwin" : "gem");
+        if (r.level >= PEN_LADDER.length) { penCashout(true); if (typeof confettiBurst === "function" && currentView === "penalty") confettiBurst(2000); }
+      } else {
+        logRound("penalty", r.wager, 0, 0, r.level ? `Saved going for ×${PEN_LADDER[r.level]} (had ×${PEN_LADDER[r.level - 1]})` : "First shot saved");
+        pen.last = { win: false, wager: r.wager, level: r.level };
+        pen.round = null;
+        playSound("mine");
+      }
+      penUpdateUI();
+    }
+    function penAnimEnd() { if (pen.anim && !pen.anim.resolved) penResolve(); pen.anim = null; penUpdateUI(); }
+
+    function penCashout(auto) {
+      const r = pen.round;
+      if (!r || r.level < 1 || (pen.anim && !auto)) return;
+      const m = PEN_LADDER[r.level - 1];
+      const payout = Math.floor(r.wager * m);
+      state.user.balance += payout;
+      state.user.totalWon += payout;
+      logRound("penalty", r.wager, payout, m, `Cashed out at ×${m} after ${r.level} goal${r.level > 1 ? "s" : ""}`);
+      pen.last = { win: true, wager: r.wager, level: r.level, mult: m, payout };
+      pen.round = null;
+      if (!auto) playSound(m >= 16 ? "bigwin" : "win");
+      penUpdateUI();
+    }
+
+    // ---- drawing (everything in a 1000×620 design space, letterboxed to the stage) ----
+    function penBall(ctx, x, y, r, rot) {
+      ctx.save(); ctx.translate(x, y);
+      const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.7, "#e8ecf5"); g.addColorStop(1, "#9aa3b8");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); ctx.rotate(rot);
+      const pent = (cx, cy, pr, ang) => { ctx.beginPath(); for (let i = 0; i < 5; i++) { const t = ang + i * 1.2566 - 1.5708; ctx.lineTo(cx + Math.cos(t) * pr, cy + Math.sin(t) * pr); } ctx.closePath(); ctx.fill(); };
+      ctx.fillStyle = "#1f2433";
+      pent(0, 0, r * 0.34, 0);
+      for (let i = 0; i < 5; i++) { const t = i * 1.2566 - 1.5708 + 0.6283; pent(Math.cos(t) * r * 0.92, Math.sin(t) * r * 0.92, r * 0.3, t + 0.6283); }
+      ctx.strokeStyle = "rgba(31,36,51,0.55)"; ctx.lineWidth = r * 0.05;
+      for (let i = 0; i < 5; i++) { const t = i * 1.2566 - 1.5708; ctx.beginPath(); ctx.moveTo(Math.cos(t) * r * 0.34, Math.sin(t) * r * 0.34); ctx.lineTo(Math.cos(t) * r * 0.66, Math.sin(t) * r * 0.66); ctx.stroke(); }
+      ctx.restore();
+      const sh = ctx.createRadialGradient(-r * 0.4, -r * 0.45, 0, -r * 0.4, -r * 0.45, r * 0.5);
+      sh.addColorStop(0, "rgba(255,255,255,0.8)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(15,20,35,0.35)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+
+    // keeper: hip at (hx, hy), body rotated by a (0 = upright), armUp 0..1, now = seconds (idle bounce)
+    function penKeeper(ctx, hx, hy, a, armUp, now) {
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(a);
+      const jer = "#d9e021", jerD = "#aab514", trim = "#5b21b6";
+      // legs
+      for (const sx of [-1, 1]) {
+        const kx = sx * (16 + armUp * 6);
+        ctx.strokeStyle = jerD; ctx.lineWidth = 17; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(sx * 11, 6); ctx.lineTo(kx, 34); ctx.stroke();
+        ctx.strokeStyle = jer; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(kx, 34); ctx.lineTo(sx * (13 + armUp * 10), 58); ctx.stroke();
+        ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.ellipse(sx * (15 + armUp * 10), 63, 12, 6, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = "#e5e7eb"; ctx.fillRect(sx * (13 + armUp * 10) - 7, 52, 14, 4);
+      }
+      // shorts
+      ctx.fillStyle = jerD; ctx.beginPath(); ctx.roundRect(-25, -6, 50, 26, 6); ctx.fill();
+      ctx.fillStyle = trim; ctx.fillRect(-25, 16, 50, 3);
+      // arms (behind torso)
+      const shoulders = [[-24, -66], [24, -66]];
+      const gloves = shoulders.map(([sx], i) => {
+        const side = i ? 1 : -1;
+        const idle = [side * 64, -34 + Math.sin(now * 3 + i) * 2], up = [side * 24, -150];
+        return [idle[0] + (up[0] - idle[0]) * armUp, idle[1] + (up[1] - idle[1]) * armUp];
+      });
+      shoulders.forEach(([sx, sy], i) => {
+        const [gx, gy] = gloves[i];
+        const ex = (sx + gx) / 2 + (i ? 10 : -10) * (1 - armUp), ey = (sy + gy) / 2 + 6 * (1 - armUp);
+        ctx.strokeStyle = jer; ctx.lineWidth = 13; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, gx, gy); ctx.stroke();
+      });
+      // torso
+      const tg = ctx.createLinearGradient(-28, -80, 28, 0);
+      tg.addColorStop(0, "#eef54a"); tg.addColorStop(1, jerD);
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.moveTo(-28, -74); ctx.quadraticCurveTo(0, -82, 28, -74); ctx.lineTo(23, 0); ctx.lineTo(-23, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = trim; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -78); ctx.lineTo(0, -60); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-28, -74); ctx.lineTo(-23, 0); ctx.moveTo(28, -74); ctx.lineTo(23, 0); ctx.stroke();
+      ctx.fillStyle = trim; ctx.font = "900 22px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillText("1", -10, -26);
+      ctx.beginPath(); ctx.moveTo(8, -48); ctx.lineTo(18, -48); ctx.lineTo(18, -38); ctx.lineTo(13, -33); ctx.lineTo(8, -38); ctx.closePath(); ctx.fill();
+      // gloves (in front)
+      gloves.forEach(([gx, gy]) => {
+        ctx.fillStyle = "#dbeafe"; ctx.beginPath(); ctx.arc(gx, gy, 12, 0, 7); ctx.fill();
+        ctx.fillStyle = "#93c5fd"; ctx.beginPath(); ctx.arc(gx, gy + 3, 7, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2;
+        for (let f = -1; f <= 1; f++) { ctx.beginPath(); ctx.moveTo(gx + f * 5, gy - 4); ctx.lineTo(gx + f * 6, gy - 14); ctx.stroke(); }
+      });
+      // neck + head
+      ctx.fillStyle = "#e0a370"; ctx.fillRect(-6, -88, 12, 10);
+      ctx.fillStyle = "#f1c08d"; ctx.beginPath(); ctx.ellipse(0, -100, 16, 19, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#2b1d14"; ctx.beginPath(); ctx.ellipse(0, -112, 17, 10, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(-17, -113, 6, 10); ctx.fillRect(11, -113, 6, 10);
+      ctx.fillStyle = "#1f2937"; ctx.beginPath(); ctx.arc(-6, -101, 2, 0, 7); ctx.arc(6, -101, 2, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#2b1d14"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, -106); ctx.lineTo(-3, -105); ctx.moveTo(10, -106); ctx.lineTo(3, -105); ctx.stroke();
+      ctx.strokeStyle = "#9a5b3a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, -92, 5, 0.3, Math.PI - 0.3); ctx.stroke();
+      ctx.restore();
+    }
+
+    function penScene(ctx, now) {
+      // sky + stands
+      const sky = ctx.createLinearGradient(0, 0, 0, 300);
+      sky.addColorStop(0, "#0f1b3d"); sky.addColorStop(1, "#28407a");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, 1000, 300);
+      for (const [lx, ly] of [[90, 40], [910, 40]]) {
+        const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 260); lg.addColorStop(0, "rgba(255,255,230,0.5)"); lg.addColorStop(1, "rgba(255,255,230,0)");
+        ctx.fillStyle = lg; ctx.fillRect(0, 0, 1000, 320);
+        ctx.fillStyle = "#e5e7eb"; ctx.fillRect(lx - 26, ly - 8, 52, 16); ctx.fillStyle = "#fffbe6"; for (let i = 0; i < 4; i++) ctx.fillRect(lx - 22 + i * 12, ly - 5, 8, 10);
+      }
+      ctx.fillStyle = "#1b2547"; ctx.beginPath(); ctx.moveTo(0, 150); ctx.quadraticCurveTo(500, 95, 1000, 150); ctx.lineTo(1000, 300); ctx.lineTo(0, 300); ctx.fill();
+      if (!pen.crowd) { const r = skyRng(42); pen.crowd = []; for (let i = 0; i < 900; i++) { const x = r() * 1000; const top = 150 - 55 * Math.sin((x / 1000) * Math.PI) ; pen.crowd.push([x, top + 8 + r() * (290 - top), ["#f87171", "#60a5fa", "#fbbf24", "#e5e7eb", "#34d399", "#a78bfa", "#f472b6"][(r() * 7) | 0], r() * 6.28]); } }
+      for (const [x, y, c, ph] of pen.crowd) { ctx.fillStyle = c; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(x, y + Math.sin(now * 4 + ph) * (pen.cheer > now ? 2.5 : 0.6), 3.2, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#0e1530"; ctx.fillRect(0, 288, 1000, 24);
+      ctx.fillStyle = "#f59e0b"; ctx.font = "800 13px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+      for (let i = 0; i < 5; i++) ctx.fillText("AURUM LOUNGE", 100 + i * 200, 305);
+      // bunting
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 10); ctx.quadraticCurveTo(500, 40, 1000, 10); ctx.stroke();
+      const bc = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+      for (let i = 0; i < 24; i++) { const x = 20 + i * 41; if (x > 150 && x < 850) continue; const y = 10 + 30 * (1 - Math.pow((x - 500) / 500, 2)) * 0.97 + Math.sin(now * 2 + i) * 0.8; ctx.fillStyle = bc[i % 6]; ctx.beginPath(); ctx.moveTo(x - 12, y); ctx.lineTo(x + 12, y); ctx.lineTo(x, y + 22); ctx.fill(); }
+      // pitch with perspective stripes
+      const pg = ctx.createLinearGradient(0, 300, 0, 620); pg.addColorStop(0, "#1f8a3b"); pg.addColorStop(1, "#2fb24c");
+      ctx.fillStyle = pg; ctx.fillRect(0, 312, 1000, 308);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      for (let i = -8; i <= 8; i += 2) { ctx.beginPath(); ctx.moveTo(500 + i * 40, 312); ctx.lineTo(500 + (i + 1) * 40, 312); ctx.lineTo(500 + (i + 1) * 150, 620); ctx.lineTo(500 + i * 150, 620); ctx.fill(); }
+      ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 398); ctx.lineTo(1000, 398); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(300, 398); ctx.lineTo(282, 440); ctx.lineTo(718, 440); ctx.lineTo(700, 398); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(130, 398); ctx.lineTo(70, 520); ctx.lineTo(930, 520); ctx.lineTo(870, 398); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(500, 520, 120, 34, 0, 0.15, Math.PI - 0.15); ctx.stroke();
+    }
+
+    function penGoalFrame(ctx, back) {
+      const L = 235, R = 765, T = 120, G = 398;
+      if (back) {
+        // net: back panel + sides
+        ctx.fillStyle = "rgba(10,20,40,0.25)"; ctx.fillRect(272, 150, 456, 236);
+        ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1.2;
+        for (let x = 272; x <= 728; x += 19) { ctx.beginPath(); ctx.moveTo(x, 150); ctx.lineTo(x, 386); ctx.stroke(); }
+        for (let y = 150; y <= 386; y += 19) { ctx.beginPath(); ctx.moveTo(272, y); ctx.lineTo(728, y); ctx.stroke(); }
+        for (const [ox, ix] of [[L, 272], [R, 728]]) for (let k = 0; k <= 10; k++) { const y0 = T + k * (G - T) / 10, y1 = 150 + k * (386 - 150) / 10; ctx.beginPath(); ctx.moveTo(ox, y0); ctx.lineTo(ix, y1); ctx.stroke(); }
+        for (let k = 0; k <= 26; k++) { const x0 = L + k * (R - L) / 26, x1 = 272 + k * 456 / 26; ctx.beginPath(); ctx.moveTo(x0, T); ctx.lineTo(x1, 150); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(272, 386); ctx.lineTo(272, 150); ctx.lineTo(728, 150); ctx.lineTo(728, 386); ctx.stroke();
+        return;
+      }
+      const pg = ctx.createLinearGradient(L - 8, 0, L + 8, 0); pg.addColorStop(0, "#cbd5e1"); pg.addColorStop(0.5, "#ffffff"); pg.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(L - 6, G - 3, R - L + 12, 8);
+      ctx.fillStyle = pg; ctx.fillRect(L - 8, T - 8, 16, G - T + 8);
+      const pr = ctx.createLinearGradient(R - 8, 0, R + 8, 0); pr.addColorStop(0, "#ffffff"); pr.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = pr; ctx.fillRect(R - 8, T - 8, 16, G - T + 8);
+      const cb = ctx.createLinearGradient(0, T - 8, 0, T + 8); cb.addColorStop(0, "#ffffff"); cb.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = cb; ctx.fillRect(L - 8, T - 8, R - L + 16, 16);
+    }
+
+    function penLadder(ctx, now) {
+      const lvl = pen.round ? pen.round.level : 0;
+      const x0 = 200, dx = 120, y = 72;
+      ctx.fillStyle = "rgba(10,16,38,0.92)"; ctx.beginPath(); ctx.roundRect(x0 - 30, y - 50, 660, 72, 20); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.roundRect(x0, y - 4, 600, 8, 4); ctx.fill();
+      if (lvl > 0) { const fg = ctx.createLinearGradient(x0, 0, x0 + 600, 0); fg.addColorStop(0, "#fbbf24"); fg.addColorStop(1, "#f97316"); ctx.fillStyle = fg; ctx.beginPath(); ctx.roundRect(x0, y - 4, (lvl - 1) * dx + 1, 8, 4); ctx.fill(); }
+      PEN_LADDER.forEach((m, i) => {
+        const x = x0 + i * dx, reached = i < lvl, nextUp = i === lvl && (pen.round || !pen.last);
+        const pulse = nextUp ? 1 + 0.08 * Math.sin(now * 6) : 1;
+        ctx.save(); ctx.translate(x, y - 26); ctx.scale(pulse, pulse);
+        ctx.font = "900 26px 'JetBrains Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 5; ctx.strokeStyle = reached ? "#7c2d12" : "rgba(15,23,42,0.8)"; ctx.strokeText("×" + m, 0, 0);
+        ctx.fillStyle = reached ? "#fde047" : nextUp ? "#ffffff" : "rgba(255,255,255,0.45)"; ctx.fillText("×" + m, 0, 0);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(x, y, reached ? 9 : 7, 0, 7);
+        ctx.fillStyle = reached ? "#fbbf24" : nextUp ? "#ffffff" : "#64748b"; if (reached) { ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 14; }
+        ctx.fill(); ctx.shadowBlur = 0;
+      });
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function penDraw() {
+      if (currentView !== "penalty") { pen.drawing = false; return; }
+      requestAnimationFrame(penDraw);
+      const cv = document.getElementById("pen-canvas");
+      if (!cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      const sc = Math.min(W / 1000, H / 620), ox = (W - 1000 * sc) / 2, oy = (H - 620 * sc) / 2;
+      pen.view = { sc, ox, oy };
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#0f1b3d"; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
+      const now = performance.now() / 1000;
+      const A = pen.anim, t = A ? (performance.now() - A.t0) / 1000 : 0;
+      penScene(ctx, now);
+      penGoalFrame(ctx, true);
+      // ball position along its flight
+      let bx = PEN_BALL.x, by = PEN_BALL.y, br = PEN_BALL.r, brot = now * 0.2, bAlpha = 1, inNet = false;
+      if (A) {
+        const k = Math.min(1, t / 0.55), e = 1 - Math.pow(1 - k, 2);
+        bx = PEN_BALL.x + (A.tx - PEN_BALL.x) * e; by = PEN_BALL.y + (A.ty - PEN_BALL.y) * e - 70 * Math.sin(Math.PI * k) * (1 - A.ty / 700);
+        br = PEN_BALL.r + (17 - PEN_BALL.r) * e; brot = t * 18;
+        if (t > 0.55) {
+          const u = t - 0.55;
+          if (A.goal) { inNet = true; bx = A.tx + (500 - A.tx) * 0.06 * Math.min(1, u * 3); by = A.ty + Math.min(1, u * 3) * 6 + Math.max(0, u - 0.25) * 60; by = Math.min(by, 380); br = 17 - 2 * Math.min(1, u * 3); brot = 10 + u * 3; }
+          else { const dir = A.tx < 500 ? -1 : 1; bx = A.tx + dir * u * 380; by = A.ty - u * 160 + u * u * 520; br = 17 + u * 8; brot = 10 + u * 12; bAlpha = Math.max(0, 1 - u * 1.4); }
+        }
+        if (t > 1.2) bAlpha = Math.max(0, bAlpha - (t - 1.2) * 4);
+      }
+      // net ripple behind the ball
+      if (A && A.goal && t > 0.55 && t < 1.3) { const u = t - 0.55; ctx.strokeStyle = `rgba(255,255,255,${0.7 - u})`; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(A.tx, A.ty, 14 + u * 90 + i * 14, 8 + u * 50 + i * 8, 0, 0, 7); ctx.stroke(); } }
+      if (inNet) { ctx.globalAlpha = bAlpha; penBall(ctx, bx, by, br, brot); ctx.globalAlpha = 1; }
+      // keeper
+      let hx = 500, hy = 330 + Math.sin(now * 2.4) * 2, ka = 0, arm = 0;
+      if (A) {
+        const d = A.dive;
+        if (t < 0.08) { /* reading the shot */ }
+        else if (t < 1.2) { const k = Math.min(1, (t - 0.08) / 0.45), e = 1 - Math.pow(1 - k, 3); hx = 500 + (d.hx - 500) * e; hy = 330 + (d.hy - 330) * e - 34 * Math.sin(Math.PI * Math.min(1, k)) * (1 - k * 0.4); ka = d.a * e; arm = e; }
+        else { const k = Math.min(1, (t - 1.2) / 0.32), e = k * k * (3 - 2 * k); hx = d.hx + (500 - d.hx) * e; hy = d.hy + (330 - d.hy) * e; ka = d.a * (1 - e); arm = 1 - e; }
+      }
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(hx, 398, 46 - Math.min(24, Math.abs(330 - hy) * 0.3), 7, 0, 0, 7); ctx.fill();
+      penKeeper(ctx, hx, hy, ka, arm, now);
+      penGoalFrame(ctx, false);
+      // ball (in front unless it's in the net)
+      if (!inNet) {
+        if (!A || t < 0.4) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(bx, Math.max(by + br * 0.9, 398) , br * 1.1, br * 0.28, 0, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = bAlpha; penBall(ctx, bx, by, br, brot); ctx.globalAlpha = 1;
+      }
+      penLadder(ctx, now);
+      // aim marker
+      if (!A && pen.aim) {
+        const { x, y } = pen.aim, p = 1 + 0.06 * Math.sin(now * 8);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 6;
+        ctx.beginPath(); ctx.arc(x, y, 18 * p, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.beginPath(); ctx.moveTo(x + dx * 24 * p, y + dy * 24 * p); ctx.lineTo(x + dx * 32 * p, y + dy * 32 * p); ctx.stroke(); }
+        ctx.shadowBlur = 0;
+      }
+      // GOAL! / SAVED!
+      if (A && t > 0.6) {
+        const u = t - 0.6, pop = Math.min(1, u * 5), sc2 = 0.6 + 0.4 * pop + 0.08 * Math.sin(Math.min(1, u * 3) * Math.PI);
+        ctx.save(); ctx.globalAlpha = Math.min(1, (1.5 - u) * 3); ctx.translate(500, 250); ctx.scale(sc2, sc2);
+        ctx.font = "900 88px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const txt = A.goal ? "GOAL!" : "SAVED!";
+        const g = ctx.createLinearGradient(0, -40, 0, 40);
+        if (A.goal) { g.addColorStop(0, "#fef9c3"); g.addColorStop(1, "#f59e0b"); } else { g.addColorStop(0, "#fecaca"); g.addColorStop(1, "#ef4444"); }
+        ctx.lineWidth = 12; ctx.strokeStyle = "rgba(15,23,42,0.85)"; ctx.lineJoin = "round"; ctx.strokeText(txt, 0, 0);
+        ctx.fillStyle = g; ctx.fillText(txt, 0, 0);
+        if (A.goal) { ctx.font = "900 34px 'JetBrains Mono', monospace"; ctx.lineWidth = 7; ctx.strokeText("×" + PEN_LADDER[A.level], 0, 62); ctx.fillStyle = "#fff"; ctx.fillText("×" + PEN_LADDER[A.level], 0, 62); }
+        ctx.restore(); ctx.textBaseline = "alphabetic";
+        if (A.goal && !A.cheered) { A.cheered = true; pen.cheer = now + 1.4; }
+      }
+      // hint when idle
+      if (!A && !pen.round) {
+        ctx.font = "800 17px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 4;
+        const msg = pen.last ? (pen.last.win ? `Cashed out ×${pen.last.mult} • +${fmt(pen.last.payout)} VC — shoot again!` : "Saved! Aim in the goal to try again") : "Aim inside the goal and click to shoot — or click the ball for a random shot";
+        ctx.strokeText(msg, 500, 600); ctx.fillText(msg, 500, 600);
+      }
+    }
+
+    function penPt(e) {
+      const cv = document.getElementById("pen-canvas"); if (!cv || !pen.view) return null;
+      const r = cv.getBoundingClientRect(), v = pen.view;
+      return { x: (e.clientX - r.left - v.ox) / v.sc, y: (e.clientY - r.top - v.oy) / v.sc };
+    }
+    const penInGoal = (p) => p && p.x >= PEN_GOAL.x0 && p.x <= PEN_GOAL.x1 && p.y >= PEN_GOAL.y0 && p.y <= PEN_GOAL.y1;
+    function penMove(e) { const p = penPt(e); pen.aim = penInGoal(p) ? p : null; const cv = document.getElementById("pen-canvas"); if (cv) cv.style.cursor = pen.aim ? "none" : (p && Math.hypot(p.x - PEN_BALL.x, p.y - PEN_BALL.y) < 60 ? "pointer" : "default"); }
+    function penDown(e) {
+      const p = penPt(e); if (!p || pen.anim) return;
+      if (penInGoal(p)) { pen.aim = null; penShoot(p.x, p.y); }
+      else if (Math.hypot(p.x - PEN_BALL.x, p.y - PEN_BALL.y) < 62) penRandomShot();
+    }
+
+    function penControlsHtml() {
+      const r = pen.round, b = !!pen.anim;
+      const lvl = r ? r.level : 0;
+      const cur = r && lvl ? PEN_LADDER[lvl - 1] : 0, nxt = PEN_LADDER[Math.min(lvl, 5)];
+      const L = pen.last;
+      return `
+        <div class="pen-stats">
+          <div><span>Current</span><b>${cur ? "×" + cur : "—"}</b><em>${cur ? fmt(Math.floor(r.wager * cur)) + " VC" : "no goals yet"}</em></div>
+          <div><span>Next goal</span><b style="color:#fde047">×${nxt}</b><em>${fmt(Math.floor((r ? r.wager : pen.wager) * nxt))} VC</em></div>
+        </div>
+        ${!r && L ? `<div style="padding:10px 12px;border-radius:12px;font-weight:800;font-size:13.5px;text-align:center;${L.win ? "background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)" : "background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)"}">${L.win ? `Cashed out ×${L.mult} • +${fmt(L.payout)} VC` : `Saved — lost ${fmt(L.wager)} VC`}</div>` : ""}
+        ${r && lvl ? `<button class="btn-gold" style="width:100%;padding:15px;font-size:15px" ${b ? "disabled" : ""} onclick="penCashout()">💰 Cash out ${fmt(Math.floor(r.wager * cur))} VC</button>` : ""}
+        <button class="${r && lvl ? "btn-subtle" : "btn-gold"}" style="width:100%;padding:${r && lvl ? "12px" : "15px"};font-size:14.5px" ${b ? "disabled" : ""} onclick="penRandomShot()">⚽ ${r ? "Random shot" : `Random shot for ${fmt(pen.wager)} VC`}</button>
+        <div style="font-size:11px;color:var(--dim);text-align:center;line-height:1.5">Or click anywhere in the goal to pick your spot. Space = random shot.</div>`;
+    }
+    function penUpdateUI() {
+      if (currentView !== "penalty") return;
+      const c = document.getElementById("pen-controls"); if (c) c.innerHTML = penControlsHtml();
+      const lock = !!pen.round || !!pen.anim;
+      document.querySelectorAll(".pen-lock").forEach((el) => { el.disabled = lock; });
+      updateHeaderUI();
+      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "penalty") renderPredictor();
+    }
+
+    function renderPenalty() {
+      if (!pen.drawing) { pen.drawing = true; requestAnimationFrame(penDraw); }
+      const lock = !!pen.round || !!pen.anim;
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Every goal doubles your bet</span></div>
+            <h1 class="page-title">Penalty</h1>
+            <p class="page-sub">Pick a spot and shoot. Score to climb ×2 → ×4 → ×8 → ×16 → ×32 → ×64. Cash out any time after a goal — if the keeper saves it, you lose the bet.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" class="input-dark font-mono pen-lock" value="${pen.wager}" min="10" ${lock ? "disabled" : ""} onchange="pen.wager=Math.max(10,Math.floor(Number(this.value)||10));penUpdateUI()" />
+                <button class="btn-subtle font-mono pen-lock" ${lock ? "disabled" : ""} onclick="pen.wager=Math.max(10,Math.floor(pen.wager/2));renderCurrentView()">½</button>
+                <button class="btn-subtle font-mono pen-lock" ${lock ? "disabled" : ""} onclick="pen.wager=Math.min(Math.max(10,state.user.balance),pen.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono pen-lock" ${lock ? "disabled" : ""} onclick="pen.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
+              </div>
+            </div>
+            <div id="pen-controls" style="display:flex;flex-direction:column;gap:10px">${penControlsHtml()}</div>
+          </div>
+          <div>
+            <div class="pen-stage"><canvas id="pen-canvas" onpointermove="penMove(event)" onpointerdown="penDown(event)" onpointerleave="pen.aim=null"></canvas></div>
+          </div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "penalty" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))))) return;
+      if (e.key === " ") { e.preventDefault(); penRandomShot(); }
+    });
+    // closing the tab with goals banked cashes them out instead of losing them
+    window.addEventListener("pagehide", () => { if (pen.round && pen.round.level > 0 && !pen.anim) { penCashout(true); try { cloudSaveNow(); } catch (_) {} } });
+
+    // ---- Menu V2 ----
+    function m2Pen() {
+      const mode = pred.pen || "off";
+      const r = pen.round;
+      const opts = [["off", "Random", "🎲"], ["goal", "Always score", "⚽"], ["save", "Always saved", "🧤"], ["stop", "Saved at…", "🛑"]];
+      const nextLevel = r ? r.level : 0;
+      const forced = mode === "goal" ? true : mode === "save" ? false : mode === "stop" ? PEN_LADDER[Math.min(nextLevel, 5)] < (pred.penStop || 4) : null;
+      const nextGoal = forced !== null ? forced : penPeek();
+      return `<div class="m2-h">Penalty</div>
+        <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.pen='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+          ${mode === "stop" ? `<div class="m2-row" style="flex-wrap:wrap;margin-top:8px">${PEN_LADDER.map((m) => `<button class="m2-chip ${(pred.penStop || 4) === m ? "pur" : ""}" onclick="pred.penStop=${m};predSave();renderPredictor()">×${m}</button>`).join("")}</div>` : ""}
+          <div class="pred-note">${mode === "off" ? "Shots go in or get saved at random (49% goal)." : mode === "goal" ? "Every shot goes in." : mode === "save" ? "The keeper saves every shot." : `Shots go in until the next goal would reach <strong style="color:#fff">×${pred.penStop || 4}</strong> — that one gets saved.`} Stays on until you pick Random.</div></div>
+        <div class="m2-card"><div style="font-size:12.5px;font-weight:700">Next shot</div>
+          <div class="pred-note" style="margin-top:4px">${pen.anim ? "Ball in the air…" : `Will be ${nextGoal ? `<strong style="color:#86efac">⚽ a goal</strong> (→ ×${PEN_LADDER[Math.min(nextLevel, 5)]})` : `<strong style="color:#fca5a5">🧤 saved</strong>`}${r ? ` • they're on ×${r.level ? PEN_LADDER[r.level - 1] : 1}` : ""}.`}</div>
+          ${mode === "off" && !pen.anim ? `<div class="m2-row" style="margin-top:8px"><button class="m2-chip good" style="flex:1" onclick="pen.next=true;renderPredictor()">Make it a goal</button><button class="m2-chip bad" style="flex:1" onclick="pen.next=false;renderPredictor()">Make it saved</button></div>` : ""}
         </div>`;
     }
 
