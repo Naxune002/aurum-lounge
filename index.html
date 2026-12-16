@@ -1376,6 +1376,15 @@
     .m2-slots button { padding: 6px 0; border-radius: 6px; background: var(--c); color: #3a0d00; font-family: var(--font-mono); font-size: 11px; font-weight: 800; opacity: 0.6; border: 2px solid transparent; }
     .m2-slots button.on { opacity: 1; border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.4); }
     @media (max-width: 640px) { .plk-stage { height: 340px; } }
+    /* ===================== Cup Shuffle ===================== */
+    .cups-stage { position: relative; aspect-ratio: 1000 / 560; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #0d0a18; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
+    .cups-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .cups-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .cups-count button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border-radius: 11px; border: 1px solid var(--border-strong); background: #141823; color: var(--muted); }
+    .cups-count button b { font-size: 18px; color: #fff; }
+    .cups-count button span { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: #fde68a; }
+    .cups-count button.on { border-color: #facc15; background: rgba(250,204,21,0.12); }
+    .cups-count button:disabled { opacity: 0.5; }
   </style>
 </head>
 <body>
@@ -1827,7 +1836,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -1862,6 +1871,10 @@
         for (let n = 1; n <= goal; n++) if (Math.random() < D.p) { hit = n; break; }
         if (hit) summary = `Hit by a car at lane ${hit} (${D.label})`;
         else { payout = Math.floor(w * ckMult(dk, goal)); summary = `Crossed ${goal} lane${goal > 1 ? "s" : ""} (${D.label})`; }
+      } else if (game === "cups") {
+        const n = 3 + secureRandomInt(4);
+        if (secureRandomInt(n) === 0) { payout = Math.floor(w * CUP_MULT[n]); summary = `Found the ball (${n} cups)`; }
+        else summary = `Wrong cup (${n} cups)`;
       } else if (game === "plinko") {
         const rows = 8 + secureRandomInt(9), risk = ["low", "medium", "medium", "high"][secureRandomInt(4)];
         let k = 0; for (let r = 0; r < rows; r++) if (Math.random() < 0.5) k++;
@@ -2050,6 +2063,7 @@
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
+      cups: '<path d="M5 20l2.5-13h9L19 20z"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
       plinko: '<circle cx="12" cy="4" r="1.4" fill="currentColor"/><circle cx="8.5" cy="9" r="1.4" fill="currentColor"/><circle cx="15.5" cy="9" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/><circle cx="19" cy="14" r="1.4" fill="currentColor"/><path d="M3 19h18"/>',
       penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
       sky: '<path d="M2.5 13.5l7-1.5 5-7.5h2.5l-2.5 7.5 5.5-1 1.6-2.2h1.7l-.9 3.6.9 3.6h-1.7L20 14l-5.5-1 2.5 7.5h-2.5l-5-7.5-7-1.5z" fill="currentColor" stroke="none"/>',
@@ -2072,13 +2086,14 @@
       { id: "sky", label: "Sky Ace", icon: "✈" },
       { id: "penalty", label: "Penalty", icon: "⚽" },
       { id: "plinko", label: "Plinko", icon: "🔻" },
+      { id: "cups", label: "Cup Shuffle", icon: "🥤" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
 
     function navigate(view) {
-      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim)))) {
+      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim) || (typeof cups !== "undefined" && cupsBusy())))) {
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
@@ -2092,8 +2107,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
@@ -2245,7 +2260,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -2254,7 +2269,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -2383,7 +2398,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all ten games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all eleven games</p>
         </div>
 
         <section class="games-grid">
@@ -3488,6 +3503,16 @@
             ${[0,1,2,3,4,5,6].map(i=>`<rect x="${95+(i-3)*20-9}" y="102" width="18" height="12" rx="3" fill="${["#ff1f1e","#ff6a1e","#ffb21e","#ffe11e","#ffb21e","#ff6a1e","#ff1f1e"][i]}"/>`).join("")}
             <circle cx="105" cy="52" r="6" fill="#fb7185" style="filter:drop-shadow(0 0 4px #f43f5e)"/>
           </svg>`
+        },
+        {
+          id: "cups", title: "Cup Shuffle", badge: "🥤 New • Up to ×5.82",
+          desc: "Watch the ball go under the middle cup, then try to follow it through a lightning-fast shuffle.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(250,204,21,0.18), #120e1f 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="0" y="92" width="190" height="28" fill="#14532d"/>
+            ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
+            <circle cx="95" cy="84" r="8" fill="#facc15"/>
+          </svg>`
         }, SLOT_STOP_MS(col));
       }
     }
@@ -3774,6 +3799,7 @@
       else if (currentView === "sky") root.innerHTML = renderSky();
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
+      else if (currentView === "cups") root.innerHTML = renderCups();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -4137,7 +4163,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0 };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -6000,7 +6026,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "games", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"]];
 
     function renderPredictor() {
       const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
@@ -6064,6 +6090,8 @@
         h += m2Pen();
       } else if (g === "plinko") {
         h += m2Plinko();
+      } else if (g === "cups") {
+        h += m2Cups();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -8708,6 +8736,286 @@
           ${mode === "pick" ? `<div class="m2-slots">${mults.map((m, i) => `<button class="${sel === i ? "on" : ""}" style="--c:${plkColor(m, Math.max(...mults))}" onclick="pred.plinkoSlot=${i};predSave();renderPredictor()">${m}×</button>`).join("")}</div>` : ""}
           <div class="pred-note">${mode === "off" ? "Balls bounce at random (fair 50/50 at every peg)." : mode === "max" ? `Every ball lands in an edge slot (<strong style="color:#fff">${mults[0]}×</strong>).` : mode === "min" ? `Every ball lands in the lowest slot (<strong style="color:#fff">${Math.min(...mults)}×</strong>).` : `Every ball lands in slot ${sel + 1} (<strong style="color:#fff">${mults[sel]}×</strong>).`} The balls still bounce naturally on the way down. Stays on until you pick Random.</div>
         </div>`;
+    }
+
+    // =========================================================================
+    // 17. CUP SHUFFLE — watch the ball, the cups swap fast, pick the right one.
+    //     More cups = bigger payout (fair odds × 0.97).
+    // =========================================================================
+    const CUP_MULT = { 3: 2.91, 4: 3.88, 5: 4.85, 6: 5.82 };
+    const cups = { wager: 100, n: 3, round: null, last: null, drawing: false, view: null };
+    const CUP_SHOW = 0.9, CUP_LOWER = 0.5;
+
+    function cupsBusy() { return !!(cups.round && cups.round.phase !== "done"); }
+    function cupSlotX(n, slot) { const sp = Math.min(230, 820 / (n - 0.2)); return 500 + (slot - (n - 1) / 2) * sp; }
+    function cupSize(n) { const sp = Math.min(230, 820 / (n - 0.2)); return { w: Math.min(150, sp * 0.74), h: Math.min(170, sp * 0.85) }; }
+
+    function cupsStart() {
+      if (cupsBusy()) return;
+      const w = Math.floor(cups.wager), n = cups.n;
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
+      state.user.balance -= w; state.user.totalWagered += w; saveState();
+      // cups[id] starts at slot id; the ball starts under the middle cup
+      const ballCup = Math.floor((n - 1) / 2);
+      const moves = [];
+      let t = CUP_SHOW + CUP_LOWER + 0.25;
+      const total = 12 + n * 4;
+      const slots = Array.from({ length: n }, (_, i) => i); // slots[cupId] = slot
+      for (let k = 0; k < total; k++) {
+        const prog = k / total, dur = 0.34 - 0.2 * prog; // gets faster and faster
+        const order = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+        const pairs = [];
+        const two = n >= 4 && Math.random() < 0.45; // sometimes two swaps at once
+        for (let p = 0; p < (two ? 2 : 1); p++) {
+          const a = order[p * 2], b = order[p * 2 + 1];
+          const sa = slots[a], sb = slots[b];
+          pairs.push([a, sa, sb, 1], [b, sb, sa, -1]);
+          slots[a] = sb; slots[b] = sa;
+        }
+        moves.push({ t0: t, dur, pairs });
+        t += dur + 0.02;
+      }
+      cups.round = { wager: w, n, ballCup, moves, endT: t, finalSlots: slots.slice(), t0: performance.now(), phase: "shuffle", pick: null, reveal: null };
+      cups.last = null;
+      playSound("chip");
+      setTimeout(() => { if (cups.round && cups.round.phase === "shuffle") { cups.round.phase = "pick"; cupsUpdateUI(); } }, t * 1000 + 50);
+      updateHeaderUI();
+      cupsUpdateUI();
+    }
+
+    // where every cup is right now (x in design space, plus lane for the dodge-around arc)
+    function cupsLayout(R, t) {
+      const n = R.n, pos = [];
+      const slot = Array.from({ length: n }, (_, i) => i);
+      let active = null;
+      for (const m of R.moves) {
+        if (t >= m.t0 + m.dur) { for (const [c, , to] of m.pairs) slot[c] = to; continue; }
+        if (t >= m.t0) active = m;
+        break;
+      }
+      for (let c = 0; c < n; c++) pos[c] = { x: cupSlotX(n, slot[c]), dy: 0, lane: 0, vx: 0 };
+      if (active) {
+        const f = (t - active.t0) / active.dur, e = f * f * (3 - 2 * f);
+        for (const [c, from, to, lane] of active.pairs) {
+          const x0 = cupSlotX(n, from), x1 = cupSlotX(n, to);
+          pos[c] = { x: x0 + (x1 - x0) * e, dy: lane * Math.sin(Math.PI * f) * 26, lane, vx: (x1 - x0) * 6 * f * (1 - f) / active.dur / 1000 };
+        }
+      }
+      return pos;
+    }
+
+    function cupsPick(c) {
+      const R = cups.round;
+      if (!R || R.phase !== "pick") return;
+      // owner overrides decide where the ball "really" is when the cup is lifted
+      if (predOn()) {
+        if (pred.cups === "win") R.ballCup = c;
+        else if (pred.cups === "lose" && R.ballCup === c) { const others = [...Array(R.n).keys()].filter((i) => i !== c); R.ballCup = others[(Math.random() * others.length) | 0]; }
+      }
+      R.pick = c; R.phase = "reveal"; R.reveal = performance.now();
+      const win = c === R.ballCup;
+      playSound("click");
+      setTimeout(() => {
+        const m = CUP_MULT[R.n], payout = win ? Math.floor(R.wager * m) : 0;
+        if (payout) { state.user.balance += payout; state.user.totalWon += payout; }
+        logRound("cups", R.wager, payout, win ? m : 0, win ? `Found the ball (${R.n} cups)` : `Wrong cup (${R.n} cups)`);
+        cups.last = { win, payout, wager: R.wager, mult: m };
+        playSound(win ? (R.n >= 5 ? "bigwin" : "win") : "mine");
+        R.phase = "done";
+        cupsUpdateUI();
+      }, 500);
+      cupsUpdateUI();
+    }
+
+    function drawCupShape(ctx, x, yBottom, w, h) {
+      const top = yBottom - h, tw = w * 0.64;
+      const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      g.addColorStop(0, "#7f1d1d"); g.addColorStop(0.22, "#dc2626"); g.addColorStop(0.42, "#f87171"); g.addColorStop(0.6, "#dc2626"); g.addColorStop(1, "#5f1313");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x - tw / 2, top); ctx.lineTo(x + tw / 2, top); ctx.lineTo(x + w / 2, yBottom); ctx.lineTo(x - w / 2, yBottom); ctx.closePath(); ctx.fill();
+      // rings
+      ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2;
+      for (const k of [0.3, 0.55]) { const yy = top + h * k, ww = tw + (w - tw) * k; ctx.beginPath(); ctx.moveTo(x - ww / 2, yy); ctx.lineTo(x + ww / 2, yy); ctx.stroke(); }
+      // mouth rim
+      const rim = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      rim.addColorStop(0, "#991b1b"); rim.addColorStop(0.4, "#fca5a5"); rim.addColorStop(1, "#7f1d1d");
+      ctx.fillStyle = rim; ctx.beginPath(); ctx.roundRect(x - w / 2 - 3, yBottom - 11, w + 6, 11, 4); ctx.fill();
+      // closed base on top
+      ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.ellipse(x, top, tw / 2, 6, 0, 0, 7); ctx.fill();
+      // shine
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.moveTo(x - tw * 0.18, top + 8); ctx.lineTo(x - tw * 0.06, top + 8); ctx.lineTo(x - w * 0.1, yBottom - 16); ctx.lineTo(x - w * 0.26, yBottom - 16); ctx.closePath(); ctx.fill();
+    }
+    function drawArmHand(ctx, x, handY, w, tilt) {
+      // sleeve from the top of the screen down to the wrist
+      const wristY = handY - 26, sx = x - tilt * 60;
+      const sg = ctx.createLinearGradient(sx - 20, 0, sx + 20, 0);
+      sg.addColorStop(0, "#172554"); sg.addColorStop(0.45, "#2f4aa8"); sg.addColorStop(1, "#13204a");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(sx - 24, -20); ctx.lineTo(sx + 24, -20); ctx.lineTo(x + 19, wristY - 12); ctx.lineTo(x - 19, wristY - 12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e5e7eb"; ctx.beginPath(); ctx.roundRect(x - 21, wristY - 18, 42, 10, 4); ctx.fill(); // shirt cuff
+      ctx.fillStyle = "#e9b384"; ctx.fillRect(x - 13, wristY - 9, 26, 14); // wrist
+      // hand gripping the cup's base
+      const hw = Math.max(w * 0.7, 60);
+      const hg = ctx.createLinearGradient(0, handY - 30, 0, handY + 16);
+      hg.addColorStop(0, "#f6cda3"); hg.addColorStop(1, "#d99a68");
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.roundRect(x - hw / 2, handY - 26, hw, 34, 14); ctx.fill();
+      // fingers wrapping down over the cup
+      for (let i = 0; i < 4; i++) { const fx = x - hw / 2 + 10 + i * ((hw - 20) / 3); ctx.beginPath(); ctx.roundRect(fx - 7, handY - 4, 14, 24 - Math.abs(i - 1.5) * 3, 7); ctx.fill(); }
+      ctx.strokeStyle = "rgba(120,60,30,0.35)"; ctx.lineWidth = 1.4;
+      for (let i = 1; i < 4; i++) { const fx = x - hw / 2 + 10 + (i - 0.5) * ((hw - 20) / 3); ctx.beginPath(); ctx.moveTo(fx, handY - 2); ctx.lineTo(fx, handY + 14); ctx.stroke(); }
+      // thumb
+      ctx.fillStyle = "#e9b384"; ctx.beginPath(); ctx.ellipse(x - hw / 2 - 2, handY - 6, 8, 14, 0.4, 0, 7); ctx.fill();
+    }
+    function drawCupBall(ctx, x, y, r) {
+      const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+      g.addColorStop(0, "#fffbe6"); g.addColorStop(0.4, "#facc15"); g.addColorStop(1, "#a16207");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+
+    function cupsDraw() {
+      if (currentView !== "cups") { cups.drawing = false; return; }
+      requestAnimationFrame(cupsDraw);
+      const cv = document.getElementById("cups-canvas"); if (!cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      const sc = Math.min(W / 1000, H / 560), ox = (W - 1000 * sc) / 2, oy = (H - 560 * sc) / 2;
+      cups.view = { sc, ox, oy };
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a1430"); bg.addColorStop(1, "#0d0a18");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
+      const now = performance.now();
+      // spotlight + table
+      const sl = ctx.createRadialGradient(500, 330, 40, 500, 330, 520); sl.addColorStop(0, "rgba(255,230,180,0.18)"); sl.addColorStop(1, "rgba(255,230,180,0)");
+      ctx.fillStyle = sl; ctx.fillRect(-200, 0, 1400, 560);
+      const tg = ctx.createLinearGradient(0, 400, 0, 560); tg.addColorStop(0, "#14532d"); tg.addColorStop(1, "#0a2e18");
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(40, 400); ctx.lineTo(960, 400); ctx.lineTo(1040, 560); ctx.lineTo(-40, 560); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(250,204,21,0.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40, 400); ctx.lineTo(960, 400); ctx.stroke();
+      const R = cups.round, n = R ? R.n : cups.n, { w, h } = cupSize(n), tableY = 452, ballR = Math.min(22, w * 0.17);
+      let pos, lift = [], ballCup = R ? R.ballCup : Math.floor((n - 1) / 2), showBall = true;
+      if (R) {
+        const t = (now - R.t0) / 1000;
+        pos = cupsLayout(R, Math.min(t, R.endT));
+        const L = t < CUP_SHOW ? 1 : t < CUP_SHOW + CUP_LOWER ? 1 - (t - CUP_SHOW) / CUP_LOWER : 0;
+        for (let c = 0; c < n; c++) lift[c] = L * L * (3 - 2 * L);
+        if (R.phase === "reveal" || R.phase === "done") {
+          const u = Math.min(1, (now - R.reveal) / 350); lift[R.pick] = u * (2 - u);
+          if (R.pick !== R.ballCup) { const u2 = Math.max(0, Math.min(1, (now - R.reveal - 650) / 350)); lift[R.ballCup] = u2 * (2 - u2); }
+        }
+      } else {
+        pos = Array.from({ length: n }, (_, c) => ({ x: cupSlotX(n, c), dy: 0, lane: 0, vx: 0 }));
+        for (let c = 0; c < n; c++) lift[c] = 0.85 + Math.sin(now / 500 + c) * 0.03;
+      }
+      // shadows
+      for (let c = 0; c < n; c++) { ctx.fillStyle = `rgba(0,0,0,${0.35 - lift[c] * 0.2})`; ctx.beginPath(); ctx.ellipse(pos[c].x, tableY + 6 + pos[c].dy, w * 0.58, 12, 0, 0, 7); ctx.fill(); }
+      // ball (under its cup)
+      const bp = pos[ballCup];
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(bp.x, tableY + bp.dy + 2, ballR, ballR * 0.3, 0, 0, 7); ctx.fill();
+      if (showBall) drawCupBall(ctx, bp.x, tableY + bp.dy - ballR, ballR);
+      // owner peek
+      if (R && predOn() && pred.cupsPeek && (R.phase === "shuffle" || R.phase === "pick")) {
+        ctx.fillStyle = "rgba(168,85,247,0.9)"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("▼", bp.x, tableY + bp.dy + 46);
+      }
+      // cups + hands, back lane first
+      const order = [...Array(n).keys()].sort((a, b) => pos[a].dy - pos[b].dy);
+      for (const c of order) {
+        const p = pos[c], yB = tableY + p.dy - lift[c] * 150;
+        drawCupShape(ctx, p.x, yB, w, h);
+        drawArmHand(ctx, p.x, yB - h + 6, w, Math.max(-0.6, Math.min(0.6, p.vx)));
+      }
+      // pick prompt / labels
+      ctx.textAlign = "center";
+      if (R && R.phase === "pick") {
+        ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fde68a"; ctx.fillText("Where's the ball? Click a cup!", 500, 530);
+        if (cups.hover != null) { const p = pos[cups.hover]; ctx.strokeStyle = "rgba(253,230,138,0.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, tableY + 6, w * 0.62, 14, 0, 0, 7); ctx.stroke(); }
+      } else if (R && R.phase === "done" && cups.last) {
+        ctx.font = "900 44px 'Plus Jakarta Sans', sans-serif"; ctx.lineWidth = 8; ctx.strokeStyle = "rgba(10,8,20,0.85)";
+        const txt = cups.last.win ? `FOUND IT! ×${cups.last.mult}` : "WRONG CUP";
+        ctx.strokeText(txt, 500, 90); ctx.fillStyle = cups.last.win ? "#86efac" : "#fca5a5"; ctx.fillText(txt, 500, 90);
+      } else if (!R) {
+        ctx.font = "700 19px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillText("Keep your eye on the ball — press Play", 500, 530);
+      }
+    }
+
+    function cupsPt(e) {
+      const cv = document.getElementById("cups-canvas"); if (!cv || !cups.view) return null;
+      const r = cv.getBoundingClientRect(), v = cups.view;
+      return { x: (e.clientX - r.left - v.ox) / v.sc, y: (e.clientY - r.top - v.oy) / v.sc };
+    }
+    function cupsHit(p) {
+      const R = cups.round; if (!R || R.phase !== "pick" || !p) return null;
+      const { w } = cupSize(R.n); const pos = cupsLayout(R, R.endT);
+      for (let c = 0; c < R.n; c++) if (Math.abs(p.x - pos[c].x) < w * 0.6 && p.y > 200 && p.y < 480) return c;
+      return null;
+    }
+    function cupsMove(e) { const c = cupsHit(cupsPt(e)); cups.hover = c; const cv = document.getElementById("cups-canvas"); if (cv) cv.style.cursor = c != null ? "pointer" : "default"; }
+    function cupsDown(e) { const c = cupsHit(cupsPt(e)); if (c != null) cupsPick(c); }
+
+    function cupsControlsHtml() {
+      const R = cups.round, L = cups.last;
+      const busy = cupsBusy();
+      return `${L && !busy ? `<div style="padding:10px 12px;border-radius:12px;font-weight:800;font-size:13.5px;text-align:center;${L.win ? "background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)" : "background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)"}">${L.win ? `Found it! +${fmt(L.payout)} VC` : `Wrong cup — lost ${fmt(L.wager)} VC`}</div>` : ""}
+        <button class="btn-gold" style="width:100%;padding:16px;font-size:15px" ${busy ? "disabled" : ""} onclick="cupsStart()">${R && R.phase === "shuffle" ? "Shuffling…" : R && R.phase === "pick" ? "Pick a cup!" : R && R.phase === "reveal" ? "Lifting…" : `🥤 Play for ${fmt(cups.wager)} VC`}</button>`;
+    }
+    function cupsUpdateUI() {
+      if (currentView === "cups") {
+        const c = document.getElementById("cups-controls"); if (c) c.innerHTML = cupsControlsHtml();
+        const lock = cupsBusy(); document.querySelectorAll(".cups-lock").forEach((el) => { el.disabled = lock; });
+        updateHeaderUI();
+      }
+      if (typeof predIsOpen === "function" && predIsOpen() && predMain === "games" && predGame === "cups") renderPredictor();
+    }
+    function renderCups() {
+      if (!cups.drawing) { cups.drawing = true; requestAnimationFrame(cupsDraw); }
+      const lock = cupsBusy();
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Follow the ball</span></div>
+            <h1 class="page-title">Cup Shuffle</h1>
+            <p class="page-sub">The ball starts under the middle cup. The cups drop and get shuffled — fast. Pick the cup with the ball to win. More cups = bigger payout.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" class="input-dark font-mono cups-lock" value="${cups.wager}" min="10" ${lock ? "disabled" : ""} onchange="cups.wager=Math.max(10,Math.floor(Number(this.value)||10));cupsUpdateUI()" />
+                <button class="btn-subtle font-mono cups-lock" ${lock ? "disabled" : ""} onclick="cups.wager=Math.max(10,Math.floor(cups.wager/2));renderCurrentView()">½</button>
+                <button class="btn-subtle font-mono cups-lock" ${lock ? "disabled" : ""} onclick="cups.wager=Math.min(Math.max(10,state.user.balance),cups.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono cups-lock" ${lock ? "disabled" : ""} onclick="cups.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">NUMBER OF CUPS</div>
+              <div class="cups-count">${[3, 4, 5, 6].map((k) => `<button class="cups-lock ${cups.n === k ? "on" : ""}" ${lock ? "disabled" : ""} onclick="playSound('click');cups.n=${k};cups.round=null;cups.last=null;renderCurrentView()"><b>${k}</b><span>×${CUP_MULT[k]}</span></button>`).join("")}</div>
+              <div style="font-size:11px;color:var(--dim);margin-top:6px">Win pays ×${CUP_MULT[cups.n]} (${fmt(Math.floor(cups.wager * CUP_MULT[cups.n]))} VC). More cups shuffle longer, sometimes two swaps at once.</div>
+            </div>
+            <div id="cups-controls" style="display:flex;flex-direction:column;gap:10px">${cupsControlsHtml()}</div>
+          </div>
+          <div>
+            <div class="cups-stage"><canvas id="cups-canvas" onpointermove="cupsMove(event)" onpointerdown="cupsDown(event)"></canvas></div>
+          </div>
+        </div>`;
+    }
+    // leaving the page mid-round: a cup still has to be picked, so pick one at random
+    window.addEventListener("pagehide", () => { const R = cups.round; if (R && (R.phase === "shuffle" || R.phase === "pick")) { R.phase = "pick"; cupsPick((Math.random() * R.n) | 0); } });
+
+    function m2Cups() {
+      const mode = pred.cups || "off", R = cups.round;
+      const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["lose", "Always lose", "✖️"]];
+      let where = "No round right now.";
+      if (R && (R.phase === "shuffle" || R.phase === "pick")) { const slot = R.finalSlots[R.ballCup]; where = `The ball ends up under cup <strong style="color:#fff">#${slot + 1}</strong> from the left${R.phase === "shuffle" ? " (when shuffling stops)" : ""}.`; }
+      return `<div class="m2-h">Cup Shuffle</div>
+        <div class="m2-card"><div class="pred-opts" style="grid-template-columns:repeat(3,1fr)">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.cups='${id}';predSave();renderPredictor()"><span style="font-size:16px">${e}</span>${l}</button>`).join("")}</div>
+          <div class="pred-note">${mode === "off" ? "The ball is wherever the shuffle put it." : mode === "win" ? "Whatever cup gets picked has the ball." : "The picked cup is always empty."} Stays on until you pick Random.</div></div>
+        <div class="m2-card">${m2Switch("Show me the ball", "A purple ▼ follows the ball's cup — only on your screen.", !!pred.cupsPeek, "pred.cupsPeek=this.checked;predSave();renderPredictor()")}
+          <div class="pred-note" style="margin-top:8px">${where}</div></div>`;
     }
 
     // Boot
