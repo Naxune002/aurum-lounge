@@ -7328,7 +7328,7 @@
       const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 2.1);
       glow.addColorStop(0, `rgba(${c[3]},0.45)`); glow.addColorStop(1, `rgba(${c[3]},0)`);
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, 7); ctx.fill();
-      ctx.save(); ctx.translate(x, y); ctx.scale(0.86 + 0.14 * Math.cos(time * 2.4), 1);
+      ctx.save(); ctx.translate(x, y);
       const og = ctx.createLinearGradient(0, -r, 0, r);
       og.addColorStop(0, c[0]); og.addColorStop(0.5, c[1]); og.addColorStop(1, c[2]);
       ctx.fillStyle = og; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
