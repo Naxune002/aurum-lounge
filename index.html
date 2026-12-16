@@ -4914,30 +4914,100 @@
       ]},
     ];
 
+    // ---- extra items for every rarity in every case (generated the same way every time, appended
+    //      after the hand-made items so existing item ids never change) ----
+    const EXTRA_PER_RARITY = { common: 3, uncommon: 3, rare: 2, epic: 2, legendary: 2, gold: 1, mythic: 1 };
+    const EXTRA_SKINS = {
+      common: ["Sandstorm", "Gravel", "Fog Bank", "Patina", "Scrap", "Overcast", "Canvas", "Dusty", "Slate", "Ironside", "Drab", "Concrete"],
+      uncommon: ["Cobalt", "Static", "Riverbed", "Teal Line", "Night Shift", "Blue Note", "Copperhead", "Breaker", "Moss", "Circuit", "Tempest", "Hazard"],
+      rare: ["Amethyst", "Royal Dusk", "Lilac Haze", "Nebula", "Violet Storm", "Ultraviolet", "Grape Soda", "Mystic"],
+      epic: ["Rose Gold", "Magenta Rush", "Fuchsia", "Heartbreaker", "Pink Panther", "Candy Crush", "Bubblegum", "Neon Lotus"],
+      legendary: ["Crimson Web", "Dragon Fire", "Bloodmoon", "Firestorm", "Red Baron", "Inferno King", "Ruby Fang", "Volcanic"],
+      gold: ["24K", "Golden Hour", "Bullion", "Gilded Age"],
+      mythic: ["Prismatic", "Aurora", "Starborn", "Ethereal"],
+    };
+    const EXTRA_COLORS = {
+      common: [["#a8a29e", "#44403c"], ["#9ca3af", "#374151"], ["#d6d3d1", "#57534e"]],
+      uncommon: [["#60a5fa", "#1e3a8a"], ["#38bdf8", "#0c4a6e"], ["#2dd4bf", "#134e4a"]],
+      rare: [["#a78bfa", "#4c1d95"], ["#c4b5fd", "#5b21b6"], ["#818cf8", "#312e81"]],
+      epic: [["#f472b6", "#831843"], ["#e879f9", "#701a75"], ["#fb7185", "#881337"]],
+      legendary: [["#f87171", "#7f1d1d"], ["#fb923c", "#7c2d12"], ["#ef4444", "#450a0a"]],
+      gold: [["#fef08a", "#a16207"], ["#fde047", "#854d0e"]],
+      mythic: [["#67e8f9", "#7c3aed"], ["#a5f3fc", "#db2777"]],
+    };
+    const EXTRA_EMOJI = {
+      common: [["🧢", "Snapback"], ["🎫", "Golden Ticket Stub"], ["🔑", "Spare Key"], ["🎲", "Lucky Dice"], ["🧦", "Lucky Socks"], ["🍀", "Clover"]],
+      uncommon: [["🎧", "Headphones"], ["👟", "Sneakers"], ["🎸", "Guitar"], ["📸", "Camera"], ["🛹", "Skateboard"], ["🧳", "Suitcase"]],
+      rare: [["💍", "Ring"], ["🏍️", "Motorcycle"], ["🎻", "Violin"], ["🛥️", "Speedboat"], ["👜", "Designer Bag"]],
+      epic: [["🏎️", "Supercar"], ["🚁", "Helicopter"], ["🏆", "Trophy"], ["💼", "Briefcase of Cash"], ["🎹", "Grand Piano"]],
+      legendary: [["🛩️", "Private Jet"], ["🏰", "Castle"], ["🦄", "Unicorn"], ["🛳️", "Superyacht"], ["🏝️", "Private Island"]],
+      gold: [["🥇", "Gold Medal"], ["🏅", "Champion Medal"], ["🎖️", "Medal of Honor"]],
+      mythic: [["🦅", "Golden Eagle"], ["🌋", "Volcano Heart"], ["🌌", "Galaxy Shard"]],
+    };
+    const EXTRA_WEAPONS = [["P-9", "pistol"], ["SMG", "smg"], ["AR-7", "rifle"], ["Sniper", "sniper"], ["Pistol", "pistol"], ["Rifle", "rifle"]];
+    const EXTRA_KNIVES = ["Dagger", "Karambit", "Bayonet", "Butterfly Knife", "Talon"];
+    function genExtraItems(def) {
+      let seed = 0; for (const ch of def.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+      const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const pickFrom = (arr) => arr[Math.floor(rnd() * arr.length)];
+      const used = new Set(def.items.map((r) => r[0] + "|" + r[1]));
+      const out = [];
+      const emojiShare = def.theme === "Weapons" ? 0 : def.theme === "Luxury" ? 0.7 : 0.4;
+      for (const [rar, n] of Object.entries(EXTRA_PER_RARITY)) {
+        for (let k = 0; k < n; k++) {
+          let row = null;
+          for (let tries = 0; tries < 12 && !row; tries++) {
+            if (rnd() < emojiShare) {
+              const [g, nm] = pickFrom(EXTRA_EMOJI[rar]);
+              const r = [nm, "", "emoji", rar, g];
+              if (!used.has(r[0] + "|" + r[1])) row = r;
+            } else {
+              const knife = rar === "legendary" || (rar === "epic" && rnd() < 0.3) || (rar === "mythic" && rnd() < 0.5);
+              const [wn, wt] = knife ? [pickFrom(EXTRA_KNIVES), "knife"] : pickFrom(EXTRA_WEAPONS);
+              // mix the rarity colour with the case's own colour so it still feels like this case
+              const [c1] = pickFrom(EXTRA_COLORS[rar]);
+              const r = [wn, pickFrom(EXTRA_SKINS[rar]), wt, rar, [c1, def.colors[1]]];
+              if (!used.has(r[0] + "|" + r[1])) row = r;
+            }
+          }
+          if (row) { used.add(row[0] + "|" + row[1]); out.push(row); }
+        }
+      }
+      return out;
+    }
+
     const ITEMS = {};   // itemId -> item
     const CASES = {};   // caseId -> case
+    // value + drop weight for a list of item rows (same maths as before)
+    function valueCaseItems(def, rows) {
+      const items = rows.map((row, i) => {
+        const [name, skin, type, rarity, look, hue] = row;
+        const it = { id: def.id + "_" + i, caseId: def.id, name, skin, type, rarity, hue: hue || 0 };
+        if (type === "emoji") it.glyph = look; else it.colors = look;
+        return it;
+      });
+      for (const r of RAR_ORDER) {
+        const group = items.filter((x) => x.rarity === r);
+        group.forEach((x, k) => { const [lo, hi] = RAR_MULT[r]; const t = group.length === 1 ? 0.5 : k / (group.length - 1); x.raw = def.price * (lo + (hi - lo) * t); });
+      }
+      const totalW = items.reduce((s, x) => s + RARITIES[x.rarity].w / items.filter((y) => y.rarity === x.rarity).length, 0);
+      items.forEach((x) => { x.weight = RARITIES[x.rarity].w / items.filter((y) => y.rarity === x.rarity).length / totalW; });
+      const ev = items.reduce((s, x) => s + x.raw * x.weight, 0);
+      const k = (def.price * CASE_RTP) / ev;
+      items.forEach((x) => { x.value = Math.max(1, Math.round(x.raw * k)); delete x.raw; });
+      return items;
+    }
     (function buildCatalog() {
       for (const def of CASE_DEFS) {
-        const items = def.items.map((row, i) => {
-          const [name, skin, type, rarity, look, hue] = row;
-          const it = { id: def.id + "_" + i, caseId: def.id, name, skin, type, rarity, hue: hue || 0 };
-          if (type === "emoji") it.glyph = look; else it.colors = look;
-          return it;
-        });
-        // spread values inside each rarity
-        for (const r of RAR_ORDER) {
-          const group = items.filter((x) => x.rarity === r);
-          group.forEach((x, k) => {
-            const [lo, hi] = RAR_MULT[r];
-            const t = group.length === 1 ? 0.5 : k / (group.length - 1);
-            x.raw = def.price * (lo + (hi - lo) * t);
-          });
-        }
-        const totalW = items.reduce((s, x) => s + RARITIES[x.rarity].w / items.filter((y) => y.rarity === x.rarity).length, 0);
-        items.forEach((x) => { x.weight = RARITIES[x.rarity].w / items.filter((y) => y.rarity === x.rarity).length / totalW; });
-        const ev = items.reduce((s, x) => s + x.raw * x.weight, 0);
-        const k = (def.price * CASE_RTP) / ev;
-        items.forEach((x) => { x.value = Math.max(1, Math.round(x.raw * k)); delete x.raw; ITEMS[x.id] = x; });
+        const original = valueCaseItems(def, def.items);            // the hand-made items, valued exactly as before
+        const extra = genExtraItems(def);
+        const items = valueCaseItems(def, def.items.concat(extra));  // drop weights for the full list
+        // keep every original item's value; scale only the new items so the case still pays back ~92%
+        const nOld = original.length;
+        let oldEV = 0, newEV = 0;
+        items.forEach((x, i) => { if (i < nOld) { x.value = original[i].value; oldEV += x.value * x.weight; } else newEV += x.value * x.weight; });
+        const k2 = newEV > 0 ? Math.max(0.4, Math.min(2.5, (def.price * CASE_RTP - oldEV) / newEV)) : 1;
+        items.forEach((x, i) => { if (i >= nOld) x.value = Math.max(1, Math.round(x.value * k2)); ITEMS[x.id] = x; });
         CASES[def.id] = { ...def, items };
       }
     })();
