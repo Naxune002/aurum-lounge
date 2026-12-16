@@ -7093,6 +7093,7 @@
       if (predOn() && pred.sky === "miss") land = false;
       const tLand = 1.8 + M.n * M.gap + 0.4;
       sky.flight = { wager: w, mode: sky.mode, events, final: m, land, tLand, tEnd: tLand + 2.6, start: performance.now(), done: false, popped: new Set() };
+      skyBuildPath(sky.flight);
       sky.busy = true;
       sky.trail = [];
       clearTimeout(sky.timer);
@@ -7116,15 +7117,56 @@
     }
 
     // ---- flight path (world units: px at 1x) ----
-    function skyAlt(f, t, H) {
-      const deck = H * 0.70, cruise = H * 0.36;
-      if (t < 1.4) { const k = t / 1.4; return deck - (deck - cruise) * (k * k * (3 - 2 * k)); }
-      if (t < f.tLand) return cruise + Math.sin(t * 1.7) * H * 0.05 + Math.sin(t * 0.6) * H * 0.04;
-      const k = Math.min(1, (t - f.tLand) / 2);
-      const from = cruise + Math.sin(f.tLand * 1.7) * H * 0.05 + Math.sin(f.tLand * 0.6) * H * 0.04;
-      const to = f.land ? deck : H * 0.74 + 8;
-      return from + (to - from) * (k * k);
+    // ---- flight path: the plane cruises forward on its own; every bonus it hits bounces it up,
+    //      then it sinks toward the next one. Rockets knock it down. Altitude: 0 = sea, 1 = top of the sky.
+    const SKY_SPEED = { slow: 270, normal: 330, fast: 390, turbo: 460 }; // forward speed, px/s at full size
+    const SKY_DECK_ALT = 0.04 / 0.66;
+    const skyY = (alt, H) => H * (0.74 - alt * 0.66);
+    function skyBuildPath(f) {
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const ev = f.events, segs = [];
+      let alt = 0.48 + Math.random() * 0.14;
+      segs.push({ t0: 0, t1: ev[0].t, a: SKY_DECK_ALT, b: alt, h: 0, take: true });
+      for (let i = 0; i < ev.length; i++) {
+        const e = ev[i], tNext = i + 1 < ev.length ? ev[i + 1].t : f.tLand;
+        let b, h;
+        if (e.ev[0] === "rocket") { b = clamp(alt - 0.12 - Math.random() * 0.1, 0.22, 0.7); h = -0.05; }
+        else {
+          b = clamp(alt + (Math.random() - 0.5) * 0.24, 0.26, 0.76);
+          h = 0.09 + (e.ev[0] === "mul" ? 0.03 + e.ev[1] * 0.01 : 0) + Math.random() * 0.05; // bounce height
+        }
+        segs.push({ t0: e.t, t1: tNext, a: alt, b, h });
+        alt = b;
+      }
+      // final approach: glide onto the carrier deck, or dive into the sea short of it
+      segs.push({ t0: f.tLand, t1: f.tLand + 2, a: alt, b: f.land ? SKY_DECK_ALT : 0, h: f.land ? 0.07 : 0.03, last: true });
+      f.segs = segs;
+      // bonuses floating above/below the path that the plane flies past without touching
+      f.decoys = [];
+      const kinds = SKY_EVENTS.filter((x) => x[0] !== "rocket");
+      for (let i = 0; i < ev.length; i++) {
+        if (Math.random() < 0.45) continue;
+        const tNext = i + 1 < ev.length ? ev[i + 1].t : f.tLand;
+        const t = ev[i].t + (tNext - ev[i].t) * (0.35 + Math.random() * 0.3);
+        const pa = skyPathAlt(f, t);
+        const up = pa < 0.45 ? true : pa > 0.7 ? false : Math.random() < 0.5;
+        const alt2 = up ? pa + 0.2 + Math.random() * 0.12 : pa - 0.2 - Math.random() * 0.08;
+        if (alt2 < 0.16 || alt2 > 0.92) continue;
+        f.decoys.push({ t, alt: alt2, ev: kinds[Math.floor(Math.random() * kinds.length)] });
+      }
     }
+    function skyPathAlt(f, t) {
+      const segs = f.segs;
+      if (!segs) return SKY_DECK_ALT;
+      let g = segs[segs.length - 1];
+      if (t <= segs[0].t0) g = segs[0];
+      else for (const x of segs) if (t < x.t1) { g = x; break; }
+      const k = Math.max(0, Math.min(1, (t - g.t0) / (g.t1 - g.t0)));
+      if (g.take) { const r = Math.max(0, (k - 0.12) / 0.88); return g.a + (g.b - g.a) * (r * r * (3 - 2 * r)); } // short roll on the deck, then climb
+      if (g.last) return g.a + (g.b - g.a) * (k * k) + 4 * g.h * k * (1 - k);
+      return g.a + (g.b - g.a) * k + 4 * g.h * k * (1 - k);
+    }
+    function skyAlt(f, t, H) { return skyY(skyPathAlt(f, t), H); }
     function skyX(f, t) {
       if (!f) return 0;
       if (t > f.tLand + 2) return sky.v * (f.tLand + 2) + (f.land ? 70 * (1 - Math.exp(-(t - f.tLand - 2) * 2.2)) : 0);
@@ -7360,7 +7402,7 @@
       const now = performance.now() / 1000;
       const f = sky.flight;
       const s = Math.max(0.55, Math.min(1, H / 460));
-      sky.v = 230 * s;
+      sky.v = (SKY_SPEED[f ? f.mode : sky.mode] || 330) * s;
       const t = f ? Math.min(f.tEnd, (performance.now() - f.start) / 1000) : 0;
       if (f && !f.done && t >= f.tEnd) skyFinish();
       const px = f ? skyX(f, t) : 0;
@@ -7494,6 +7536,12 @@
             drawToken(ctx, sx, ey + Math.sin(now * 3 + e.t) * 4 * s, 24 * s, e.ev[0] === "mul", (e.ev[0] === "mul" ? "×" : "+") + e.ev[1], now + idx);
           }
         });
+        // bonuses the plane flies past
+        (f.decoys || []).forEach((d, i) => {
+          const dx = sky.v * d.t - cam, dy = skyY(d.alt, H) - 18 * s;
+          if (dx < -60 || dx > W + 60) return;
+          drawToken(ctx, dx, dy + Math.sin(now * 3 + i) * 4 * s, 22 * s, d.ev[0] === "mul", (d.ev[0] === "mul" ? "×" : "+") + d.ev[1], now + i * 1.7);
+        });
         // plane
         const y = skyAlt(f, t, H);
         const tTouch = f.tLand + 2;
@@ -7511,6 +7559,14 @@
           for (let k = 0; k < 18; k++) { const vx = (r() - 0.5) * 160, vy = 120 + r() * 160, a = Math.min(age, 1.6); const dx = sxp + vx * a * s, dy = seaY + 14 * s - (vy * a - 200 * a * a) * s; if (dy > seaY + 18 * s) continue; ctx.fillStyle = "rgba(224,242,254,0.85)"; ctx.beginPath(); ctx.arc(dx, dy, (2 + r() * 3) * s, 0, 7); ctx.fill(); }
         } else {
           drawPlane(ctx, px - cam, y - 18 * s, ang, now, s, gear);
+          if (t < f.tLand + 2) {
+            const tag = "×" + curM.toFixed(2), tx = px - cam, ty = y - 18 * s - 46 * s;
+            ctx.font = `800 ${Math.round(13 * s)}px 'JetBrains Mono', monospace`; ctx.textAlign = "center";
+            const tw = ctx.measureText(tag).width + 16 * s;
+            ctx.fillStyle = "rgba(10,14,32,0.72)"; ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - 13 * s, tw, 20 * s, 10 * s); ctx.fill();
+            ctx.strokeStyle = "rgba(253,230,138,0.55)"; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = "#fde68a"; ctx.fillText(tag, tx, ty + 2 * s);
+          }
           if (f.land && t >= tTouch && t - tTouch < 1) {
             const age = t - tTouch;
             for (let k = 0; k < 6; k++) { ctx.fillStyle = `rgba(229,231,235,${0.5 * (1 - age)})`; ctx.beginPath(); ctx.arc(px - cam - k * 9 * s - age * 30 * s, deckY + 2 * s - k * 2 * s - age * 14 * s, (5 + k * 1.5 + age * 10) * s, 0, 7); ctx.fill(); }
