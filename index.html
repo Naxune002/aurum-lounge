@@ -1438,9 +1438,10 @@
     @media (max-width: 640px) { #app-root > .adm-panel { width: calc(100% - 24px); } }
     .adm-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: rgba(168,85,247,0.12); border-bottom: 1px solid rgba(168,85,247,0.25); color: #fff; text-align: left; }
     .adm-panel.collapsed .adm-head { border-bottom: 0; }
-    .adm-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; }
+    .adm-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; min-width: 0; }
+    .adm-title-t { white-space: nowrap; }
     .adm-shield { font-size: 18px; filter: drop-shadow(0 0 8px rgba(168,85,247,0.8)); }
-    .adm-game { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(168,85,247,0.3); color: #e9d5ff; text-transform: uppercase; letter-spacing: 0.08em; }
+    .adm-game { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(168,85,247,0.3); color: #e9d5ff; text-transform: uppercase; letter-spacing: 0.08em; }
     .adm-right { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #c4b5fd; font-weight: 700; white-space: nowrap; }
     .adm-chev { padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); }
     .adm-body { padding: 4px 16px 16px; display: flex; flex-wrap: wrap; gap: 0 14px; align-items: flex-start; }
@@ -1467,6 +1468,160 @@
       main.adm-side > .adm-panel.collapsed .adm-title-t, main.adm-side > .adm-panel.collapsed .adm-game { display: none; }
     }
     @media (min-width: 1400px) { #app-root.adm-side > .adm-panel { width: 380px; } }
+    /* ================= Color Clash (cards) ================= */
+    .uno-layout { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .uno-ctl { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 20px !important; align-items: start; }
+    .uno-ctl > .uno-rules { grid-column: 1 / -1; }
+    .uno-table { position: relative; height: clamp(540px, 48vw, 640px); min-width: 0; border-radius: 24px; overflow: hidden; user-select: none; -webkit-user-select: none;
+      background: radial-gradient(ellipse 70% 60% at 50% 46%, #1d5f6b 0%, #113f4a 45%, #0a2530 75%, #06141b 100%);
+      box-shadow: inset 0 0 0 2px rgba(251,191,36,0.25), inset 0 0 0 10px #0b1a20, inset 0 0 0 12px rgba(251,191,36,0.18), inset 0 0 90px rgba(0,0,0,0.65), 0 24px 70px rgba(0,0,0,0.5); }
+    .uno-table::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18; background-image: radial-gradient(rgba(255,255,255,.18) 1px, transparent 1.4px); background-size: 6px 6px; }
+    .uc { --cw: 76px; --cc: #444; width: var(--cw); height: calc(var(--cw) * 1.45); border-radius: calc(var(--cw) * 0.15); position: relative; flex-shrink: 0; color: #fff; overflow: hidden;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.35) inset, 0 0 0 1.5px rgba(0,0,0,0.35); transition: transform .16s cubic-bezier(.3,.8,.3,1.3), filter .16s, box-shadow .16s; }
+    .uc::before { content: ""; position: absolute; inset: calc(var(--cw) * 0.06); border-radius: calc(var(--cw) * 0.1); border: 1.5px solid rgba(255,255,255,0.5); pointer-events: none; }
+    .uc::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(140deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.06) 32%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 100%); }
+    .uc-r { --cc: #d62f2f; background: radial-gradient(circle at 28% 18%, #ff7676, #dc3030 52%, #8f1616); }
+    .uc-y { --cc: #d18f00; background: radial-gradient(circle at 28% 18%, #ffe27a, #f4b400 52%, #a86f00); }
+    .uc-g { --cc: #168a45; background: radial-gradient(circle at 28% 18%, #63dd8e, #1fa356 52%, #0d5e2f); }
+    .uc-b { --cc: #2456c8; background: radial-gradient(circle at 28% 18%, #7aa8ff, #2f6fe0 52%, #163c94); }
+    .uc-w { --cc: #111; background: radial-gradient(circle at 28% 18%, #4b4b5c, #1a1a24 55%, #07070b); }
+    .uc-mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .uc-mid::before { content: ""; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f1f1f1 60%, #d9d9d9); box-shadow: 0 3px 8px rgba(0,0,0,0.28), inset 0 -3px 6px rgba(0,0,0,0.12); transform: rotate(45deg); border-radius: 22%; }
+    .uc-w .uc-mid::before { display: none; }
+    .uc-big { position: relative; font: 900 calc(var(--cw) * 0.44) / 1 'Plus Jakarta Sans', Arial Black, sans-serif; color: var(--cc); text-shadow: 1px 2px 0 rgba(0,0,0,0.15); letter-spacing: -0.04em; }
+    .uc-big.sm { font-size: calc(var(--cw) * 0.36); }
+    .uc-big.ul { text-decoration: underline; text-decoration-thickness: calc(var(--cw) * 0.035); text-underline-offset: calc(var(--cw) * 0.04); }
+    .uc-corner { position: absolute; font: 900 calc(var(--cw) * 0.17) / 1 'Plus Jakarta Sans', Arial Black, sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.55); z-index: 1; }
+    .uc-corner.tl { top: calc(var(--cw) * 0.1); left: calc(var(--cw) * 0.11); }
+    .uc-corner.br { bottom: calc(var(--cw) * 0.1); right: calc(var(--cw) * 0.11); transform: rotate(180deg); }
+    .uc-wheel { width: 64%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 45deg, #e23b3b 0 25%, #f2b705 0 50%, #1fa356 0 75%, #2f6fe0 0); box-shadow: 0 0 0 calc(var(--cw) * 0.035) #fff, 0 4px 10px rgba(0,0,0,0.5); position: relative; }
+    .uc-wheel::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.55), rgba(255,255,255,0) 45%); }
+    .uc-plus { position: absolute; font: 900 calc(var(--cw) * 0.34) / 1 'Plus Jakarta Sans', Arial Black, sans-serif; color: #fff; -webkit-text-stroke: calc(var(--cw) * 0.02) #111; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+    .ucb { background: radial-gradient(circle at 50% 38%, #4a2287, #1c0b3a 62%, #0c0520); }
+    .ucb::before { border-color: rgba(251,191,36,0.55); }
+    .ucb-logo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-24deg); font: 900 calc(var(--cw) * 0.12) / 1 'Plus Jakarta Sans', sans-serif; color: #fde68a; letter-spacing: 0.08em; }
+    .ucb-logo b { font-size: calc(var(--cw) * 0.2); background: linear-gradient(180deg, #fff7d6, #fbbf24 55%, #b45309); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5)); letter-spacing: 0.02em; margin-top: 2px; }
+    .ucb-logo::before { content: ""; position: absolute; width: 74%; aspect-ratio: 1; border: 2px solid rgba(251,191,36,0.45); transform: rotate(45deg); border-radius: 14%; }
+    .uc.mini { --cw: 34px; box-shadow: 0 3px 6px rgba(0,0,0,0.5); }
+    .uc.mini .uc-corner { display: none; }
+    /* seats */
+    .uno-seat { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 2; transition: filter .2s; }
+    .uno-top { top: 18px; left: 50%; transform: translateX(-50%); }
+    .uno-tl { top: 18px; left: 22%; transform: translateX(-50%); }
+    .uno-tr { top: 18px; left: 78%; transform: translateX(-50%); }
+    .uno-left { top: 30%; left: 22px; }
+    .uno-right { top: 30%; right: 22px; }
+    .uno-fan { display: flex; justify-content: center; height: 56px; }
+    .uno-fan .uc { margin-left: -20px; transform: rotate(calc(var(--i) * 5deg)) translateY(calc(var(--i) * var(--i) * 0.6px)); transform-origin: 50% 140%; }
+    .uno-fan .uc:first-child { margin-left: 0; }
+    .uno-fan.peek .uc { margin-left: -14px; }
+    .uno-tag { display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 5px; border-radius: 99px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); font-size: 12.5px; font-weight: 700; white-space: nowrap; backdrop-filter: blur(4px); }
+    .uno-nm { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    .uno-cnt { padding: 1px 7px; border-radius: 99px; background: rgba(255,255,255,0.12); font-size: 11.5px; }
+    .uno-seat.turn .uno-tag { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.35), 0 0 22px rgba(251,191,36,0.45); }
+    .uno-seat.won .uno-tag { border-color: #34d399; box-shadow: 0 0 24px rgba(52,211,153,0.6); }
+    .uno-think { display: inline-flex; gap: 3px; }
+    .uno-think i { width: 5px; height: 5px; border-radius: 50%; background: #fbbf24; animation: unoDot 1s infinite; }
+    .uno-think i:nth-child(2) { animation-delay: .15s; } .uno-think i:nth-child(3) { animation-delay: .3s; }
+    @keyframes unoDot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    .uno-one-badge { padding: 2px 8px; border-radius: 99px; background: linear-gradient(180deg, #fde047, #f59e0b); color: #3b1d00; font-weight: 900; font-size: 11px; letter-spacing: .04em; animation: unoPop .4s cubic-bezier(.2,1.6,.4,1); }
+    .uno-one-badge.me { font-size: 13px; padding: 6px 12px; }
+    @keyframes unoPop { from { transform: scale(0.3); } to { transform: scale(1); } }
+    /* center */
+    .uno-center { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 46px; z-index: 1; }
+    .uno-dir { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; transform: translate(-50%, -50%); color: var(--cc); opacity: .55; pointer-events: none; filter: drop-shadow(0 0 8px var(--cc)); transition: color .4s; }
+    .uno-dir svg { width: 100%; height: 100%; animation: unoSpin 9s linear infinite; }
+    .uno-dir.ccw svg { animation-direction: reverse; transform: scaleX(-1); }
+    @keyframes unoSpin { to { transform: rotate(360deg); } }
+    .uno-dir.ccw svg { animation-name: unoSpinR; }
+    @keyframes unoSpinR { from { transform: scaleX(-1) rotate(0deg); } to { transform: scaleX(-1) rotate(360deg); } }
+    .uno-deck { position: relative; width: 76px; height: 110px; padding: 0; border: 0; background: none; cursor: default; }
+    .uno-deck .uc { position: absolute; left: 0; top: 0; }
+    .uno-deck .d3 { transform: translate(-4px, 4px); filter: brightness(.6); } .uno-deck .d2 { transform: translate(-2px, 2px); filter: brightness(.8); }
+    .uno-deck.can { cursor: pointer; }
+    .uno-deck.can .d1 { box-shadow: 0 0 0 2px #fbbf24, 0 0 22px rgba(251,191,36,0.7); animation: unoBreath 1.4s ease-in-out infinite; }
+    .uno-deck.can:hover .d1 { transform: translateY(-6px); }
+    @keyframes unoBreath { 50% { box-shadow: 0 0 0 2px #fbbf24, 0 0 34px rgba(251,191,36,0.95); } }
+    .uno-deck-n { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,0.55); }
+    .uno-discard { position: relative; width: 76px; height: 110px; }
+    .uno-discard .uc { position: absolute; left: 0; top: 0; }
+    .uno-discard .under { filter: brightness(.75); }
+    .uno-discard .topc { box-shadow: 0 0 0 3px var(--cc), 0 0 34px var(--cc), 0 8px 18px rgba(0,0,0,0.5); animation: unoLand .3s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes unoLand { from { scale: 1.18; } to { scale: 1; } }
+    .uno-colortag { position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%); padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); box-shadow: 0 2px 8px rgba(0,0,0,0.4); white-space: nowrap; }
+    .uno-msg { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); max-width: 92%; padding: 7px 16px; border-radius: 99px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12); font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+    .uno-msg:empty { display: none; }
+    .uno-msg.fresh { animation: unoPop .3s ease; }
+    .uno-msg.mine { border-color: rgba(251,191,36,0.6); color: #fde68a; }
+    /* my hand */
+    .uno-me { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-direction: column; align-items: center; z-index: 3; }
+    .uno-hand { display: flex; justify-content: center; align-items: flex-end; padding: 18px 20px 0; min-height: 128px; max-width: 100%; }
+    .uno-hand .uc { margin-left: var(--ov); transform: rotate(calc(var(--k) * 2.2deg)) translateY(calc(var(--k) * var(--k) * 0.7px)); transform-origin: 50% 120%; cursor: default; }
+    .uno-hand .uc:first-child { margin-left: 0; }
+    .uno-hand .uc.play { cursor: pointer; transform: rotate(calc(var(--k) * 2.2deg)) translateY(calc(var(--k) * var(--k) * 0.7px - 12px)); box-shadow: 0 0 0 2px rgba(253,230,138,0.9), 0 10px 24px rgba(0,0,0,0.5), 0 0 18px rgba(251,191,36,0.45); }
+    .uno-hand .uc.play:hover { transform: rotate(0deg) translateY(-30px) scale(1.08); z-index: 5; }
+    .uno-hand .uc.dim { filter: brightness(0.5) saturate(0.6); }
+    .uno-hand .uc.drawn { animation: unoBreath 1.2s ease-in-out infinite; }
+    .uno-hand .uc.uno-no { animation: unoNo .35s ease; }
+    @keyframes unoNo { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+    @keyframes unoDeal { from { opacity: 0; translate: 0 -160px; rotate: 25deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+    .uno-me.turn .uno-hand { filter: drop-shadow(0 0 18px rgba(251,191,36,0.12)); }
+    .uno-actions { position: absolute; right: 18px; bottom: 6px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .uno-one { padding: 12px 20px; border-radius: 16px; border: 0; font: 900 20px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: .04em; color: #3b1d00; background: linear-gradient(180deg, #fff1a8, #fbbf24 45%, #d97706); box-shadow: 0 6px 0 #92400e, 0 10px 24px rgba(0,0,0,0.5), 0 0 30px rgba(251,191,36,0.6); animation: unoOne .7s ease-in-out infinite; }
+    .uno-one:active { transform: translateY(4px); box-shadow: 0 2px 0 #92400e; }
+    @keyframes unoOne { 50% { transform: scale(1.08) rotate(-3deg); } }
+    .uno-catch { padding: 10px 14px; border-radius: 12px; border: 0; font-weight: 900; font-size: 13px; color: #fff; background: linear-gradient(180deg, #f87171, #b91c1c); box-shadow: 0 5px 0 #7f1d1d, 0 0 24px rgba(239,68,68,0.6); animation: unoOne .6s ease-in-out infinite; }
+    .uno-pass { padding: 9px 16px; font-weight: 800; }
+    /* overlays */
+    .uno-picker, .uno-result { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(2,6,10,0.55); backdrop-filter: blur(3px); animation: fadeIn .2s ease; }
+    .uno-picker-card, .uno-result-card { padding: 20px 24px; border-radius: 20px; background: linear-gradient(180deg, #171b27, #0c0f17); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 70px rgba(0,0,0,0.6); text-align: center; animation: popIn .25s cubic-bezier(.2,1,.4,1); }
+    .uno-picker-t { font-weight: 900; font-size: 18px; margin-bottom: 14px; }
+    .uno-picker-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .uno-picker-g button { width: 120px; height: 70px; border-radius: 16px; border: 0; font-weight: 900; font-size: 15px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.45), transparent 50%), var(--cc); box-shadow: 0 5px 0 rgba(0,0,0,0.35), 0 0 20px color-mix(in srgb, var(--cc) 50%, transparent); transition: transform .12s; }
+    .uno-picker-g button:hover { transform: translateY(-3px) scale(1.04); }
+    .uno-picker-x { margin-top: 12px; font-size: 12px; color: var(--muted); background: none; border: 0; }
+    .uno-result-e { font-size: 46px; }
+    .uno-result-t { font-weight: 900; font-size: 22px; margin-top: 4px; }
+    .uno-result-v { font-size: 20px; font-weight: 800; margin-top: 6px; }
+    .uno-result.win .uno-result-v { color: #6ee7b7; } .uno-result.lose .uno-result-v { color: #fca5a5; }
+    .uno-result.win .uno-result-card { border-color: rgba(52,211,153,0.5); box-shadow: 0 0 60px rgba(52,211,153,0.25), 0 30px 70px rgba(0,0,0,0.6); }
+    .uno-fly { position: fixed; z-index: 9990; pointer-events: none; transform-origin: 50% 50%; }
+    .uno-fly .uc { --cw: 76px; }
+    .uno-idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    .uno-idle-fan { display: flex; margin-bottom: 18px; }
+    .uno-idle-fan .uc { margin-left: -22px; transform-origin: 50% 130%; animation: unoFloat 3s ease-in-out infinite; }
+    .uno-idle-fan .uc:first-child { margin-left: 0; }
+    @keyframes unoFloat { 50% { translate: 0 -8px; } }
+    .uno-idle-t { font: 900 38px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,0.4); }
+    .uno-idle-t b { background: linear-gradient(90deg, #e23b3b, #f2b705, #1fa356, #2f6fe0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .uno-idle-s { color: rgba(255,255,255,0.6); font-size: 13.5px; }
+    .uno-live { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr; gap: 6px; }
+    .uno-live div { padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .uno-live span { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .uno-live strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .uno-rules { font-size: 12.5px; color: var(--muted); }
+    .uno-rules summary { cursor: pointer; font-weight: 700; color: #e4e4e7; }
+    .uno-rules ul { margin: 8px 0 0 16px; display: flex; flex-direction: column; gap: 6px; list-style: disc; }
+    .uno-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 4px; margin: 1px; border-radius: 4px; font-size: 10px; font-weight: 900; color: #fff; }
+    @media (max-width: 640px) {
+      .uno-table { height: 560px; }
+      .uno-table .uc { --cw: 52px; }
+      .uno-table .uc.mini { --cw: 26px; }
+      .uno-deck, .uno-discard { width: 52px; height: 75px; }
+      .uno-center { gap: 30px; top: 44%; }
+      .uno-dir { width: 210px; height: 210px; }
+      .uno-fan { height: 42px; } .uno-fan .uc { margin-left: -16px; }
+      .uno-tl { left: 25%; } .uno-tr { left: 75%; }
+      .uno-left { left: 8px; top: 24%; } .uno-right { right: 8px; top: 24%; }
+      .uno-left .uno-nm, .uno-right .uno-nm { max-width: 60px; }
+      .uno-hand { min-height: 96px; padding: 14px 8px 0; }
+      .uno-hand .uc { margin-left: calc(var(--ov) * 0.75); }
+      .uno-actions { right: 8px; bottom: 100px; }
+      .uno-one { font-size: 16px; padding: 10px 14px; }
+      .uno-msg { top: 62%; font-size: 11.5px; }
+      .uno-picker-g button { width: 100px; height: 60px; }
+      .uno-idle-t { font-size: 28px; }
+    }
     /* ---- Menu V2 new tabs ---- */
     .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
     .m2-main button { font-size: 11px; }
@@ -1967,7 +2122,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -2007,6 +2162,10 @@
         let k = 0; while (k < goal && Math.random() < 1 - R.breaks / R.tiles) k++;
         if (k === goal) { const m = glMult(rk, goal); payout = Math.floor(w * m); summary = `Cashed out at ×${m} after ${goal} step${goal > 1 ? "s" : ""} (${R.label})`; }
         else summary = k ? `Fell through on step ${k + 1} (had ×${glMult(rk, k)})` : "Fell through on the first step";
+      } else if (game === "uno") {
+        const n = 1 + secureRandomInt(3);
+        if (secureRandomInt(n + 1) === 0) { payout = Math.floor(w * UNO_MULT[n]); summary = `Went out first vs ${n} bot${n > 1 ? "s" : ""}`; }
+        else summary = `Lost the card race (${n + 1} players)`;
       } else if (game === "cups") {
         const n = 3 + secureRandomInt(4);
         if (secureRandomInt(n) === 0) { payout = Math.floor(w * CUP_MULT[n]); summary = `Found the ball (${n} cups)`; }
@@ -2202,6 +2361,7 @@
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
+      uno: '<rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/><path d="M15 8.5v5M12.5 11h5"/>',
       cups: '<path d="M5 20l2.5-13h9L19 20z"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
       plinko: '<circle cx="12" cy="4" r="1.4" fill="currentColor"/><circle cx="8.5" cy="9" r="1.4" fill="currentColor"/><circle cx="15.5" cy="9" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/><circle cx="19" cy="14" r="1.4" fill="currentColor"/><path d="M3 19h18"/>',
       penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
@@ -2227,13 +2387,14 @@
       { id: "plinko", label: "Plinko", icon: "🔻" },
       { id: "cups", label: "Cup Shuffle", icon: "🥤" },
       { id: "glass", label: "Glass Steps", icon: "🪟" },
+      { id: "uno", label: "Color Clash", icon: "🃏" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
 
     function navigate(view) {
-      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim) || (typeof cups !== "undefined" && cupsBusy())))) {
+      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim) || (typeof cups !== "undefined" && cupsBusy()) || (typeof uno !== "undefined" && uno.anim)))) {
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
@@ -2247,13 +2408,13 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
       const desktop = btn(NAV_ITEMS[0]) +
-        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu()">${icon("slots")}${inGame ? GAME_NAMES[currentView].split(" ")[0] : "Games"}<span class="nav-caret">▼</span></button></div>` +
+        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu()">${icon("slots")}${inGame ? (currentView === "uno" ? "Color Clash" : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         NAV_ITEMS.filter((n) => n.id === "cases" || n.id === "leaderboard").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.map(btn).join("");
@@ -2400,7 +2561,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -2409,7 +2570,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -2574,6 +2735,15 @@
           </svg>`
         },
         {
+          id: "uno", title: "Color Clash", badge: "🃏 New • Card game",
+          desc: "The classic shed-your-hand card game. Out-play 1–3 bots with Skips, Reverses and +4s — go out first to win up to ×3.7.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(29,95,107,0.9), #06141b 75%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            ${[["#dc3030", "7", -24, 50], ["#f4b400", "⊘", -8, 72], ["#1fa356", "+2", 8, 96], ["#2f6fe0", "⇄", 24, 120]].map(([c, t, r, x]) => `<g transform="rotate(${r} ${x} 110)"><rect x="${x - 21}" y="22" width="42" height="62" rx="7" fill="${c}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><rect x="${x - 13}" y="40" width="26" height="26" rx="6" transform="rotate(45 ${x} 53)" fill="#fff"/><text x="${x}" y="60" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="${t.length > 1 ? 15 : 19}" fill="${c}">${t}</text></g>`).join("")}
+            <g transform="rotate(36 150 110)"><rect x="129" y="22" width="42" height="62" rx="7" fill="#1a1a24" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><circle cx="150" cy="53" r="13" fill="#e23b3b"/><path d="M150 53 L150 40 A13 13 0 0 1 163 53 Z" fill="#f2b705"/><path d="M150 53 L163 53 A13 13 0 0 1 150 66 Z" fill="#1fa356"/><path d="M150 53 L150 66 A13 13 0 0 1 137 53 Z" fill="#2f6fe0"/></g>
+          </svg>`
+        },
+        {
           id: "glass", title: "Glass Steps", badge: "🪟 New • Huge multipliers",
           desc: "Cross a bridge of glass panels one row at a time. Pick wrong and it shatters — cash out before you fall.",
           artBg: "radial-gradient(circle at 50% 10%, rgba(59,130,246,0.35), #030716 70%)",
@@ -2630,7 +2800,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all twelve games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all thirteen games</p>
         </div>
 
         <section class="games-grid">
@@ -4160,7 +4330,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", cases: "Cases", battle: "Battle" };
+    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", cases: "Cases", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -4209,7 +4379,7 @@
       setTimeout(() => {
         if (document.visibilityState === "visible" && typeof SEED_RIVALS !== "undefined") {
           const b = SEED_RIVALS[(Math.random() * SEED_RIVALS.length) | 0];
-          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "rps"];
+          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "rps"];
           const game = games[(Math.random() * games.length) | 0];
           const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
           const wager = steps[Math.min(steps.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * steps.length))];
@@ -4353,6 +4523,7 @@
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
       else if (currentView === "cups") root.innerHTML = renderCups();
       else if (currentView === "glass") root.innerHTML = renderGlass();
+      else if (currentView === "uno") root.innerHTML = renderUno();
       else root.innerHTML = renderLobby();
       if (typeof admEnsure === "function") admEnsure(focusKeep);
       updateHeaderUI();
@@ -4718,7 +4889,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -6869,7 +7040,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "live", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"]];
 
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
@@ -6940,6 +7111,8 @@
         h += m2Cups();
       } else if (g === "glass") {
         h += m2Glass();
+      } else if (g === "uno") {
+        h += m2Uno();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -8141,7 +8314,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121601; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121602; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -10817,6 +10990,491 @@
           </div>
         </div>`;
     }
+    // =========================================================================
+    // 20. COLOR CLASH — the shed-your-hand card game (UNO rules) against 1–3 bots.
+    //     Match the color, number or symbol. First to empty their hand wins.
+    // =========================================================================
+    const UNO_COL = { r: { n: "Red", hex: "#e23b3b" }, y: { n: "Yellow", hex: "#f2b705" }, g: { n: "Green", hex: "#1fa356" }, b: { n: "Blue", hex: "#2f6fe0" } };
+    const UNO_MULT = { 1: 1.9, 2: 2.8, 3: 3.7 };
+    const UNO_SYM = { skip: "⊘", rev: "⇄", d2: "+2", w4: "+4", wild: "★" };
+    const UNO_NAME = { skip: "Skip", rev: "Reverse", d2: "Draw Two", w4: "Wild Draw Four", wild: "Wild" };
+    const uno = { wager: 250, bots: 2, g: null, anim: false, seq: 0 };
+
+    function unoBuildDeck() {
+      const d = []; let id = 0;
+      for (const c of ["r", "y", "g", "b"]) {
+        d.push({ id: id++, c, v: "0" });
+        for (let k = 0; k < 2; k++) {
+          for (let n = 1; n <= 9; n++) d.push({ id: id++, c, v: String(n) });
+          for (const v of ["skip", "rev", "d2"]) d.push({ id: id++, c, v });
+        }
+      }
+      for (let k = 0; k < 4; k++) { d.push({ id: id++, c: "w", v: "wild" }); d.push({ id: id++, c: "w", v: "w4" }); }
+      for (let i = d.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+      return d;
+    }
+    const unoTop = (g) => g.discard[g.discard.length - 1];
+    function unoCanPlay(g, c) { const t = unoTop(g); return c.c === "w" || c.c === g.color || (t.c !== "w" && c.v === t.v); }
+    function unoCardLabel(c) { return c.c === "w" ? UNO_NAME[c.v] : `${UNO_COL[c.c].n} ${UNO_NAME[c.v] || c.v}`; }
+    function unoRig() { return admOn() ? pred.uno || "off" : "off"; }
+
+    // take a card off the deck (reshuffling the discards when it runs out); rigging can pick a better/worse card
+    function unoTake(g, want) {
+      if (!g.deck.length) {
+        const top = g.discard.pop();
+        g.deck = g.discard.map((c) => ({ id: c.id, c: c.c, v: c.v }));   // wilds go back blank (their picked color is dropped)
+        for (let i = g.deck.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [g.deck[i], g.deck[j]] = [g.deck[j], g.deck[i]]; }
+        g.discard = [top];
+        if (g.deck.length) unoSay(g, "🔀 Shuffled the discard pile back into the deck");
+      }
+      if (!g.deck.length) return null;
+      if (want) {
+        const i = g.deck.findIndex(want);
+        if (i >= 0) return g.deck.splice(i, 1)[0];
+      }
+      return g.deck.pop();
+    }
+    function unoDrawTo(g, p, n) {
+      const rig = unoRig(), got = [];
+      for (let k = 0; k < n; k++) {
+        let want = null;
+        if (rig === "me") want = p === 0 ? (c) => unoCanPlay(g, c) : (c) => c.c !== "w" && c.c !== g.color;
+        else if (rig === "them") want = p === 0 ? (c) => !unoCanPlay(g, c) && c.c !== "w" : (c) => unoCanPlay(g, c);
+        const c = unoTake(g, want); if (!c) break;
+        g.hands[p].push(c); got.push(c);
+      }
+      if (p === 0) unoSortHand(g);
+      return got;
+    }
+    function unoSortHand(g) {
+      const ord = { r: 0, y: 1, g: 2, b: 3, w: 4 }, vo = (v) => (/^\d$/.test(v) ? Number(v) : { skip: 10, rev: 11, d2: 12, wild: 13, w4: 14 }[v]);
+      g.hands[0].sort((a, b) => ord[a.c] - ord[b.c] || vo(a.v) - vo(b.v));
+    }
+    function unoSay(g, text) { g.msg = text; g.msgAt = Date.now(); }
+
+    function unoStart() {
+      if (uno.g && !uno.g.over) return;
+      const w = Math.floor(Number(uno.wager) || 0);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w > state.user.balance) { notify("Insufficient virtual chips.", "red"); return; }
+      state.user.balance -= w; state.user.totalWagered += w; saveState(); updateHeaderUI();
+      const nb = Math.min(3, Math.max(1, uno.bots | 0));
+      const pool = [...SEED_RIVALS].sort(() => Math.random() - 0.5).slice(0, nb);
+      const g = {
+        token: ++uno.seq, wager: w, nb, deck: unoBuildDeck(), discard: [], hands: [], dir: 1, turn: 0, color: "r",
+        players: [{ name: state.user.username || "You", color: state.user.avatarColor || "#f59e0b", me: true }].concat(pool.map((b) => ({ name: b.username, color: b.avatarColor || "#71717a" }))),
+        over: false, winner: -1, oneCalled: false, oneCheck: false, catchable: -1, botOne: {}, drawn: null, picking: null, msg: "", msgAt: 0, log: [],
+      };
+      for (let p = 0; p <= nb; p++) g.hands.push([]);
+      // deal 7 each (rigging can stack the deal)
+      const rig = unoRig();
+      for (let k = 0; k < 7; k++) for (let p = 0; p <= nb; p++) {
+        let want = null;
+        if (rig === "me") want = p === 0 ? (k < 2 ? (c) => c.v === "w4" : k < 3 ? (c) => c.v === "wild" : k < 5 ? (c) => ["skip", "d2"].includes(c.v) : null) : (c) => c.c !== "w" && !["d2", "skip", "rev"].includes(c.v);
+        else if (rig === "them") want = p === 0 ? (c) => c.c !== "w" && /^\d$/.test(c.v) : k < 2 ? (c) => c.c === "w" : null;
+        g.hands[p].push(unoTake(g, want));
+      }
+      // flip a number card to start
+      let first = unoTake(g, (c) => /^\d$/.test(c.v));
+      first.rot = secureRandomInt(30) - 15;
+      g.discard.push(first); g.color = first.c;
+      unoSortHand(g);
+      uno.g = g;
+      unoSay(g, "Your turn — match the color or number");
+      playSound("chip");
+      renderCurrentView();
+      unoDealAnim();
+    }
+    function unoDealAnim() {
+      const hand = document.getElementById("uno-hand"); if (!hand) return;
+      [...hand.children].forEach((el, i) => { el.style.animation = `unoDeal 0.38s ${i * 0.05}s both cubic-bezier(.2,.9,.3,1.2)`; });
+    }
+
+    // ---------- animation: a card flies from one element to another ----------
+    function unoFly(fromEl, toEl, html, ms) {
+      return new Promise((res) => {
+        if (!fromEl || !toEl || currentView !== "uno" || document.hidden) { res(); return; }
+        const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "uno-fly"; el.innerHTML = html;
+        const w = 76, h = 110;
+        el.style.cssText = `left:${a.left + a.width / 2 - w / 2}px;top:${a.top + a.height / 2 - h / 2}px;transform:scale(${Math.max(0.45, a.width / w)}) rotate(0deg)`;
+        document.body.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.style.transition = `transform ${ms}ms cubic-bezier(.3,.8,.3,1)`;
+          el.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.max(0.45, Math.min(1.1, b.width / w))}) rotate(${secureRandomInt(40) - 20}deg)`;
+        }));
+        setTimeout(() => { el.remove(); res(); }, ms + 30);
+      });
+    }
+    const unoSeatEl = (p) => (p === 0 ? document.getElementById("uno-hand") : document.getElementById("uno-seat-" + p));
+
+    // ---------- playing a card ----------
+    async function unoPlayIdx(i) {
+      const g = uno.g;
+      if (!g || g.over || g.turn !== 0 || uno.anim || g.picking) return;
+      const c = g.hands[0][i]; if (!c) return;
+      if (g.drawn != null && c.id !== g.drawn) { notify("You can only play the card you just drew — or pass.", "gold"); return; }
+      if (!unoCanPlay(g, c)) { playSound("mine"); const el = document.querySelector(`#uno-hand [data-i="${i}"]`); if (el) { el.classList.remove("uno-no"); void el.offsetWidth; el.classList.add("uno-no"); } return; }
+      if (c.c === "w") { g.picking = c.id; unoRender(); return; }
+      await unoCommit(0, c.id, null);
+    }
+    function unoPickColor(col) {
+      const g = uno.g; if (!g || g.picking == null) return;
+      const id = g.picking; g.picking = null;
+      unoCommit(0, id, col);
+    }
+    async function unoCommit(p, id, wildColor) {
+      const g = uno.g, tok = g.token;
+      const idx = g.hands[p].findIndex((c) => c.id === id); if (idx < 0) return;
+      const c = g.hands[p][idx];
+      uno.anim = true;
+      const fromEl = p === 0 ? document.querySelector(`#uno-hand [data-id="${id}"]`) : unoSeatEl(p);
+      await unoFly(fromEl, document.getElementById("uno-discard"), unoCardHtml(c), 340);
+      uno.anim = false;
+      if (!uno.g || uno.g.token !== tok || g.over) return;
+      g.hands[p].splice(idx, 1);
+      c.rot = secureRandomInt(36) - 18;
+      if (c.c === "w") c.wc = wildColor || "r";
+      g.discard.push(c);
+      g.color = c.c === "w" ? c.wc : c.c;
+      g.drawn = null;
+      playSound(c.v === "w4" || c.v === "d2" ? "mine" : c.c === "w" ? "gem" : "chip");
+      const who = p === 0 ? "You" : g.players[p].name;
+      let say = `${who} played ${unoCardLabel(c)}${c.c === "w" ? ` → ${UNO_COL[g.color].n}` : ""}`;
+      // ONE! calls
+      if (p === 0) {
+        if (g.hands[0].length === 1) { g.oneCheck = true; if (!g.oneCalled) say += " — say ONE!"; }
+        else g.oneCalled = false;
+      } else if (g.hands[p].length === 1) {
+        if (Math.random() < 0.82) { g.botOne[p] = true; say += ` — ${g.players[p].name}: "ONE!"`; }
+        else { g.catchable = p; say += ` — they forgot to say ONE!`; }
+      } else g.botOne[p] = false;
+      if (!g.hands[p].length) { unoSay(g, say); unoFinish(p); return; }
+      // card effects
+      const n = g.players.length, nextOf = (k) => (((p + g.dir * k) % n) + n) % n;
+      if (c.v === "skip") { say += ` • ${nextOf(1) === 0 ? "you are" : g.players[nextOf(1)].name + " is"} skipped`; g.turn = nextOf(2); }
+      else if (c.v === "rev") { if (n === 2) g.turn = nextOf(2); else { g.dir *= -1; g.turn = (((p + g.dir) % n) + n) % n; } say += " • direction flips"; }
+      else if (c.v === "d2" || c.v === "w4") {
+        const t = nextOf(1), k = c.v === "d2" ? 2 : 4;
+        uno.anim = true; await unoDrawAnim(t, k); uno.anim = false;
+        if (!uno.g || uno.g.token !== tok) return;
+        unoDrawTo(g, t, k);
+        say += ` • ${t === 0 ? "you draw" : g.players[t].name + " draws"} ${k}`;
+        if (t === g.catchable) g.catchable = -1;
+        g.turn = nextOf(2);
+      } else g.turn = nextOf(1);
+      unoSay(g, say);
+      unoAdvance();
+    }
+    async function unoDrawAnim(p, k) {
+      const deck = document.getElementById("uno-deck"), to = unoSeatEl(p);
+      for (let i = 0; i < Math.min(k, 4); i++) { playSound("click"); await unoFly(deck, to, unoBackHtml(), 230); }
+    }
+
+    // ---------- drawing ----------
+    async function unoDrawMine() {
+      const g = uno.g;
+      if (!g || g.over || g.turn !== 0 || uno.anim || g.picking || g.drawn != null) return;
+      const tok = g.token;
+      uno.anim = true; await unoDrawAnim(0, 1); uno.anim = false;
+      if (!uno.g || uno.g.token !== tok) return;
+      const got = unoDrawTo(g, 0, 1);
+      g.oneCalled = false;
+      if (!got.length) { unoSay(g, "The deck is empty — turn passes"); unoPassTurn(); return; }
+      const c = got[0];
+      if (unoCanPlay(g, c)) { g.drawn = c.id; unoSay(g, `You drew ${unoCardLabel(c)} — play it or pass`); unoRender(); }
+      else { unoSay(g, `You drew ${unoCardLabel(c)} — no match, turn passes`); unoRender(); setTimeout(() => { if (uno.g && uno.g.token === tok && g.turn === 0 && !g.over) unoPassTurn(); }, 650); }
+    }
+    function unoPassTurn() {
+      const g = uno.g; if (!g || g.over || g.turn !== 0 || uno.anim) return;
+      g.drawn = null;
+      const n = g.players.length; g.turn = (((g.dir) % n) + n) % n;
+      unoAdvance();
+    }
+
+    // ---------- ONE! / catch ----------
+    function unoCallOne() {
+      const g = uno.g; if (!g || g.over) return;
+      g.oneCalled = true; playSound("gem");
+      unoSay(g, `You: "ONE!" 🙌`); unoRender();
+    }
+    async function unoCatch() {
+      const g = uno.g; if (!g || g.over || g.catchable < 0) return;
+      const p = g.catchable, tok = g.token;
+      if (g.hands[p].length !== 1) { g.catchable = -1; unoRender(); return; }
+      g.catchable = -1;
+      uno.anim = true; await unoDrawAnim(p, 2); uno.anim = false;
+      if (!uno.g || uno.g.token !== tok) return;
+      unoDrawTo(g, p, 2);
+      unoSay(g, `🚨 Caught ${g.players[p].name}! They draw 2`); playSound("win"); unoRender();
+    }
+
+    // ---------- turn flow ----------
+    function unoAdvance() {
+      const g = uno.g; if (!g || g.over) return;
+      unoRender();
+      if (g.turn === 0) return;   // waiting for you
+      const tok = g.token;
+      setTimeout(() => unoBotMove(tok), 750 + secureRandomInt(500));
+    }
+    async function unoBotMove(tok) {
+      const g = uno.g;
+      if (!g || g.token !== tok || g.over || g.turn === 0) return;
+      if (uno.anim || g.picking) { setTimeout(() => unoBotMove(tok), 200); return; }
+      const p = g.turn;
+      // a bot catches you if you didn't say ONE!
+      if (g.oneCheck) {
+        g.oneCheck = false;
+        if (!g.oneCalled && g.hands[0].length === 1 && Math.random() < 0.85) {
+          uno.anim = true; await unoDrawAnim(0, 2); uno.anim = false;
+          if (!uno.g || uno.g.token !== tok) return;
+          unoDrawTo(g, 0, 2); playSound("mine");
+          unoSay(g, `🚨 ${g.players[p].name} caught you not saying ONE! — draw 2`); unoRender();
+          await new Promise((r) => setTimeout(r, 700));
+          if (!uno.g || uno.g.token !== tok) return;
+        }
+      }
+      if (g.catchable === p) g.catchable = -1;
+      const hand = g.hands[p];
+      let play = unoBotChoose(g, p);
+      if (!play) {
+        uno.anim = true; await unoDrawAnim(p, 1); uno.anim = false;
+        if (!uno.g || uno.g.token !== tok) return;
+        const got = unoDrawTo(g, p, 1);
+        if (got.length && unoCanPlay(g, got[0])) { play = got[0]; unoSay(g, `${g.players[p].name} drew a card…`); unoRender(); await new Promise((r) => setTimeout(r, 450)); if (!uno.g || uno.g.token !== tok) return; }
+        else { unoSay(g, `${g.players[p].name} drew a card and passed`); const n = g.players.length; g.turn = (((p + g.dir) % n) + n) % n; unoAdvance(); return; }
+      }
+      let wc = null;
+      if (play.c === "w") {
+        const cnt = { r: 0, y: 0, g: 0, b: 0 };
+        hand.forEach((c) => { if (c.c !== "w") cnt[c.c]++; });
+        wc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+        if (!cnt[wc]) wc = ["r", "y", "g", "b"][secureRandomInt(4)];
+      }
+      await unoCommit(p, play.id, wc);
+    }
+    function unoBotChoose(g, p) {
+      const hand = g.hands[p], ok = hand.filter((c) => unoCanPlay(g, c));
+      if (!ok.length) return null;
+      const n = g.players.length, next = (((p + g.dir) % n) + n) % n, danger = g.hands[next].length <= 2;
+      const score = (c) => {
+        let s = 0;
+        if (c.c === "w") s = hand.length <= 2 ? 40 : -30 + (c.v === "w4" && danger ? 80 : 0);
+        else if (c.v === "d2" || c.v === "skip") s = danger ? 60 : 12;
+        else if (c.v === "rev") s = danger ? 45 : 10;
+        else s = 20 + Number(c.v);
+        if (c.c === g.color) s += 6;
+        if (next === 0 && unoRig() === "them" && (c.v === "d2" || c.v === "w4")) s += 100;
+        if (next === 0 && unoRig() === "me" && (c.v === "d2" || c.v === "w4" || c.v === "skip")) s -= 100;
+        return s + Math.random() * 4;
+      };
+      return ok.sort((a, b) => score(b) - score(a))[0];
+    }
+    function unoFinish(p) {
+      const g = uno.g; g.over = true; g.winner = p;
+      const mult = UNO_MULT[g.nb];
+      if (p === 0) {
+        const pay = Math.floor(g.wager * mult);
+        state.user.balance += pay; state.user.totalWon += pay;
+        logRound("uno", g.wager, pay, mult, `Went out first vs ${g.nb} bot${g.nb > 1 ? "s" : ""}`);
+        g.payout = pay; playSound("bigwin"); confettiBurst(2200);
+      } else {
+        logRound("uno", g.wager, 0, 0, `${g.players[p].name} went out first (${g.nb + 1} players)`);
+        g.payout = 0; playSound("mine");
+      }
+      saveState(); updateHeaderUI();
+      renderCurrentView();
+    }
+    function unoNewGame() { if (uno.g && !uno.g.over) return; uno.g = null; renderCurrentView(); }
+    function unoBusy() { return !!(uno.g && !uno.g.over); }
+
+    // ---------- drawing the table ----------
+    function unoCardHtml(c, cls, attrs) {
+      const col = c.c === "w" ? "w" : c.c;
+      const corner = UNO_SYM[c.v] || c.v;
+      let mid;
+      if (c.v === "wild") mid = `<span class="uc-wheel"></span>`;
+      else if (c.v === "w4") mid = `<span class="uc-wheel"></span><span class="uc-plus">+4</span>`;
+      else mid = `<span class="uc-big ${c.v === "6" || c.v === "9" ? "ul" : ""} ${c.v === "d2" ? "sm" : ""}">${UNO_SYM[c.v] || c.v}</span>`;
+      return `<div class="uc uc-${col} ${cls || ""}" ${attrs || ""}><span class="uc-corner tl">${corner}</span><span class="uc-mid">${mid}</span><span class="uc-corner br">${corner}</span></div>`;
+    }
+    function unoBackHtml(cls) { return `<div class="uc ucb ${cls || ""}"><span class="ucb-logo"><span>COLOR</span><b>CLASH</b></span></div>`; }
+
+    function unoSeats(nb) { return nb === 1 ? ["top"] : nb === 2 ? ["tl", "tr"] : ["left", "top", "right"]; }
+    function unoTableHtml() {
+      const g = uno.g;
+      if (!g) {
+        return `<div class="uno-idle">
+          <div class="uno-idle-fan">${[{ c: "r", v: "7" }, { c: "y", v: "skip" }, { c: "w", v: "w4" }, { c: "g", v: "rev" }, { c: "b", v: "d2" }].map((c, i) => unoCardHtml(c, "", `style="transform:rotate(${(i - 2) * 12}deg) translateY(${Math.abs(i - 2) * 8}px)"`)).join("")}</div>
+          <div class="uno-idle-t">COLOR <b>CLASH</b></div>
+          <div class="uno-idle-s">Pick your bet and how many opponents, then deal.</div>
+        </div>`;
+      }
+      const peek = admOn() && pred.unoPeek;
+      const seats = unoSeats(g.nb), myTurn = g.turn === 0 && !g.over;
+      const top = unoTop(g), col = UNO_COL[g.color];
+      // opponents
+      let h = g.players.slice(1).map((pl, k) => {
+        const p = k + 1, cards = g.hands[p], fan = Math.min(cards.length, 12);
+        const turn = g.turn === p && !g.over;
+        return `<div class="uno-seat uno-${seats[k]} ${turn ? "turn" : ""} ${g.winner === p ? "won" : ""}" id="uno-seat-${p}">
+          <div class="uno-fan ${peek ? "peek" : ""}">${(peek ? cards.slice(0, 12).map((c) => unoCardHtml(c, "mini")) : Array.from({ length: fan }, () => unoBackHtml("mini"))).map((x, i) => x.replace('class="uc', `style="--i:${i - (fan - 1) / 2}" class="uc`)).join("")}</div>
+          <div class="uno-tag"><span class="avatar" style="width:26px;height:26px;font-size:11px;background:${esc(pl.color)}">${esc(pl.name[0].toUpperCase())}</span>
+            <span class="uno-nm">${esc(pl.name)}</span><span class="uno-cnt font-mono">${cards.length}</span>
+            ${cards.length === 1 && g.botOne[p] ? `<span class="uno-one-badge">ONE!</span>` : ""}
+            ${turn ? `<span class="uno-think"><i></i><i></i><i></i></span>` : ""}</div>
+        </div>`;
+      }).join("");
+      // center: deck + discard
+      const pile = g.discard.slice(-4);
+      h += `<div class="uno-center">
+        <div class="uno-dir ${g.dir < 0 ? "ccw" : ""}" style="--cc:${col.hex}"><svg viewBox="0 0 200 200"><defs><marker id="unoArr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="currentColor"/></marker></defs>
+          <path d="M100 12 A88 88 0 0 1 188 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" marker-end="url(#unoArr)"/><path d="M100 188 A88 88 0 0 1 12 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" marker-end="url(#unoArr)"/></svg></div>
+        <button class="uno-deck ${myTurn && g.drawn == null && !g.picking ? "can" : ""}" id="uno-deck" onclick="unoDrawMine()" title="Draw a card">
+          ${unoBackHtml("d3")}${unoBackHtml("d2")}${unoBackHtml("d1")}<span class="uno-deck-n font-mono">${g.deck.length}</span>
+        </button>
+        <div class="uno-discard" id="uno-discard" style="--cc:${col.hex}">
+          ${pile.map((c, i) => unoCardHtml(c, i === pile.length - 1 ? "topc" : "under", `style="transform:rotate(${c.rot || 0}deg)"`)).join("")}
+          <span class="uno-colortag" style="background:${col.hex}">${col.n}</span>
+        </div>
+      </div>`;
+      // message
+      const fresh = Date.now() - g.msgAt < 400;
+      h += `<div class="uno-msg ${fresh ? "fresh" : ""} ${myTurn ? "mine" : ""}">${esc(g.msg || "")}</div>`;
+      // my hand
+      const mine = g.hands[0], n = mine.length, ov = n <= 7 ? -10 : -Math.min(54, 10 + (n - 7) * 6);
+      h += `<div class="uno-me ${myTurn ? "turn" : ""}">
+        <div class="uno-hand" id="uno-hand" style="--ov:${ov}px">${mine.map((c, i) => {
+          const can = myTurn && !g.picking && (g.drawn == null ? unoCanPlay(g, c) : c.id === g.drawn);
+          return unoCardHtml(c, `${can ? "play" : myTurn ? "dim" : ""} ${c.id === g.drawn ? "drawn" : ""}`, `data-i="${i}" data-id="${c.id}" onclick="unoPlayIdx(${i})" style="--k:${i - (n - 1) / 2}"`);
+        }).join("")}</div>
+        <div class="uno-actions">
+          ${myTurn && g.drawn != null ? `<button class="btn-subtle uno-pass" onclick="unoPassTurn()">Pass ➜</button>` : ""}
+          ${(myTurn && n === 2 && mine.some((c) => unoCanPlay(g, c)) && !g.oneCalled) || (g.oneCheck && n === 1 && !g.oneCalled) ? `<button class="uno-one" onclick="unoCallOne()">ONE!</button>` : ""}
+          ${g.oneCalled && n <= 2 ? `<span class="uno-one-badge me">ONE! ✓</span>` : ""}
+          ${g.catchable > 0 && g.hands[g.catchable].length === 1 ? `<button class="uno-catch" onclick="unoCatch()">🚨 Catch ${esc(g.players[g.catchable].name)}!</button>` : ""}
+        </div>
+      </div>`;
+      // wild color picker
+      if (g.picking != null) {
+        h += `<div class="uno-picker"><div class="uno-picker-card"><div class="uno-picker-t">Pick a color</div>
+          <div class="uno-picker-g">${Object.entries(UNO_COL).map(([k, v]) => `<button style="--cc:${v.hex}" onclick="unoPickColor('${k}')">${v.n}</button>`).join("")}</div>
+          <button class="uno-picker-x" onclick="uno.g.picking=null;unoRender()">Cancel</button></div></div>`;
+      }
+      // result
+      if (g.over) {
+        const win = g.winner === 0;
+        h += `<div class="uno-result ${win ? "win" : "lose"}"><div class="uno-result-card">
+          <div class="uno-result-e">${win ? "🏆" : "🃏"}</div>
+          <div class="uno-result-t">${win ? "You went out first!" : `${esc(g.players[g.winner].name)} wins`}</div>
+          <div class="uno-result-v font-mono">${win ? `+${fmt(g.payout)} VC (×${UNO_MULT[g.nb]})` : `−${fmt(g.wager)} VC`}</div>
+          <button class="btn-gold" style="margin-top:12px;padding:10px 22px" onclick="unoNewGame()">Play again</button></div></div>`;
+      }
+      return h;
+    }
+    function unoCtlHtml() {
+      const lock = unoBusy(), g = uno.g;
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+          <div style="display:flex;gap:6px">
+            <input type="number" class="input-dark font-mono" value="${uno.wager}" min="10" ${lock ? "disabled" : ""} onchange="uno.wager=Math.max(10,Math.floor(Number(this.value)||10));unoCtlUpdate()" />
+            <button class="btn-subtle font-mono" ${lock ? "disabled" : ""} onclick="uno.wager=Math.max(10,Math.floor(uno.wager/2));unoCtlUpdate()">½</button>
+            <button class="btn-subtle font-mono" ${lock ? "disabled" : ""} onclick="uno.wager=Math.min(Math.max(10,state.user.balance),uno.wager*2,BET_CAP);unoCtlUpdate()">2×</button>
+            <button class="btn-subtle font-mono" ${lock ? "disabled" : ""} onclick="uno.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));unoCtlUpdate()">Max</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">OPPONENTS</div>
+          <div class="plk-seg">${[1, 2, 3].map((n) => `<button class="${uno.bots === n ? "on" : ""}" ${lock ? "disabled" : ""} onclick="playSound('click');uno.bots=${n};if(uno.g&&uno.g.over)uno.g=null;renderCurrentView()">${n} bot${n > 1 ? "s" : ""} • ×${UNO_MULT[n]}</button>`).join("")}</div>
+          <div style="font-size:11px;color:var(--dim);margin-top:6px">Empty your hand before every bot does to win <strong style="color:var(--gold-light)">×${UNO_MULT[uno.bots]}</strong> your bet.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">${lock ? `<div class="uno-live"><div><span>Pot</span><strong class="font-mono">${fmt(Math.floor(g.wager * UNO_MULT[g.nb]))} VC</strong></div><div><span>Cards left</span><strong class="font-mono">${g.hands[0].length}</strong></div><div><span>Turn</span><strong>${g.turn === 0 ? "You" : esc(g.players[g.turn].name)}</strong></div></div>
+          <div style="font-size:11px;color:var(--dim)">Leaving the page or reloading forfeits this game.</div>`
+          : `<button class="btn-gold" style="padding:14px;font-size:15px" onclick="unoStart()">🃏 Deal • ${fmt(uno.wager)} VC</button><div style="font-size:11px;color:var(--dim)">Space = deal / draw • O = say ONE!</div>`}</div>
+        <details class="uno-rules"><summary>How to play</summary>
+          <ul>
+            <li>Play a card that matches the <b>color</b>, <b>number</b> or <b>symbol</b> on the pile. Wilds go on anything and you pick the next color.</li>
+            <li>Can't play? Tap the deck to draw. If the new card fits you can play it, or pass.</li>
+            <li><b>⊘ Skip</b> skips the next player • <b>⇄ Reverse</b> flips the direction • <b>+2</b> / <b>+4</b> make the next player draw and lose their turn.</li>
+            <li>Down to 2 cards? Hit <b>ONE!</b> before playing — if a bot catches you, you draw 2. Catch a bot that forgets and they draw 2.</li>
+          </ul>
+        </details>`;
+    }
+    function unoCtlUpdate() { const el = document.getElementById("uno-ctl"); if (el) el.innerHTML = unoCtlHtml(); }
+    function unoRender() {
+      if (currentView !== "uno") return;
+      const t = document.getElementById("uno-table"); if (!t) return;
+      t.innerHTML = unoTableHtml();
+      unoCtlUpdate();
+      if (admShowing("uno")) admRefresh();
+    }
+    function renderUno() {
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">108-card deck • 1–3 opponents</span></div>
+            <h1 class="page-title">Color Clash</h1>
+            <p class="page-sub">The classic shed-your-hand card game. Match colors and numbers, fire off Skips, Reverses and +4s, and be the first to get rid of every card.</p>
+          </div>
+        </div>
+        <div class="uno-layout">
+          <div class="uno-table" id="uno-table">${unoTableHtml()}</div>
+          <div class="card uno-ctl" style="padding:18px" id="uno-ctl">${unoCtlHtml()}</div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "uno" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))))) return;
+      const g = uno.g;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!g || g.over) { if (g) unoNewGame(); else unoStart(); } else if (g.drawn != null) unoPassTurn(); else unoDrawMine(); }
+      else if (e.key.toLowerCase() === "o" && g && !g.over) unoCallOne();
+    });
+
+    // ---------- admin controls (owner only, in the game's side panel) ----------
+    function m2Uno() {
+      const mode = pred.uno || "off", g = uno.g && !uno.g.over ? uno.g : null;
+      const opts = [["off", "Random", "🎲"], ["me", "Rig for me", "🍀"], ["them", "Rig against me", "💀"]];
+      let h = `<div class="m2-h">Color Clash</div>
+        <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.uno='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+          <div class="pred-note">${mode === "me" ? "You're dealt Wilds and action cards, every card you draw can be played, and bots draw duds and go easy on you." : mode === "them" ? "You get plain number cards and dud draws; the bots get Wilds and gang up on you with +2s and +4s." : "Fair shuffle."} Applies to new deals and every draw.</div>
+          ${m2Switch("See the bots' cards", "Their hands show face-up on the table for you.", pred.unoPeek, "pred.unoPeek=!!this.checked;predSave();unoRender();renderPredictor()")}
+        </div>`;
+      h += `<div class="m2-h">This game</div><div class="m2-card">`;
+      if (!g) h += `<div class="pred-note" style="margin:0">Deal a game to use these.</div>`;
+      else {
+        h += `<div class="fx-grid">
+          <button class="fx-btn" onclick="unoAdmGive('wild')"><span class="fx-e">🌈</span>Give me a Wild</button>
+          <button class="fx-btn" onclick="unoAdmGive('w4')"><span class="fx-e">➕</span>Give me a +4</button>
+          <button class="fx-btn" onclick="unoAdmBotsDraw()"><span class="fx-e">🤖</span>Every bot draws 2</button>
+          <button class="fx-btn" onclick="unoAdmDump()"><span class="fx-e">🗑️</span>Toss my worst card</button>
+        </div>
+        <div class="pred-note" style="margin-top:10px">Change the color on the pile:</div>
+        <div class="m2-row" style="margin-top:6px">${Object.entries(UNO_COL).map(([k, v]) => `<button class="m2-chip" style="flex:1;border-color:${v.hex};${g.color === k ? `background:${v.hex};color:#fff` : ""}" onclick="unoAdmColor('${k}')">${v.n}</button>`).join("")}</div>
+        <button class="m2-chip good" style="width:100%;margin-top:8px;padding:10px" onclick="unoAdmWin()">🏆 Win this game now</button>
+        <div class="pred-note" style="margin-top:10px">${g.players.slice(1).map((pl, k) => `<div style="margin-top:4px"><strong style="color:#fff">${esc(pl.name)}</strong> (${g.hands[k + 1].length}): ${g.hands[k + 1].map((c) => `<span class="uno-chip" style="background:${c.c === "w" ? "#27272a" : UNO_COL[c.c].hex}">${UNO_SYM[c.v] || c.v}</span>`).join("")}</div>`).join("")}</div>`;
+      }
+      return h + `</div>`;
+    }
+    function unoAdmGive(v) {
+      const g = uno.g; if (!g || g.over) return;
+      let c = unoTake(g, (x) => x.v === v); if (!c) { c = { id: 1000 + secureRandomInt(1e6), c: "w", v }; }
+      g.hands[0].push(c); unoSortHand(g); g.oneCalled = false; playSound("gem"); unoRender();
+    }
+    async function unoAdmBotsDraw() {
+      const g = uno.g; if (!g || g.over || uno.anim) return;
+      for (let p = 1; p < g.players.length; p++) { unoDrawTo(g, p, 2); g.botOne[p] = false; if (g.catchable === p) g.catchable = -1; }
+      unoSay(g, "😈 Every bot drew 2 cards"); playSound("mine"); unoRender();
+    }
+    function unoAdmDump() {
+      const g = uno.g; if (!g || g.over || g.hands[0].length <= 1) return;
+      const h = g.hands[0];
+      let worst = h.findIndex((c) => !unoCanPlay(g, c) && c.c !== "w"); if (worst < 0) worst = h.findIndex((c) => c.c !== "w"); if (worst < 0) return;
+      g.deck.unshift(h.splice(worst, 1)[0]); playSound("click"); unoRender();
+    }
+    function unoAdmColor(k) { const g = uno.g; if (!g || g.over) return; g.color = k; const t = unoTop(g); if (t.c === "w") t.wc = k; unoRender(); }
+    function unoAdmWin() { const g = uno.g; if (!g || g.over || uno.anim) return; g.hands[0] = []; unoSay(g, "You went out!"); unoFinish(0); }
+
     window.addEventListener("pagehide", () => { const G = gl.round; if (G && !G.over && G.step > 0 && !G.anim) { glCashout(true); try { cloudSaveNow(); } catch (_) {} } });
 
     function m2Glass() {
