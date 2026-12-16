@@ -1328,6 +1328,7 @@
     .m2-ranks div { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 8px; background: rgba(255,255,255,0.04); }
     .m2-ranks span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; }
     .m2-ranks b { font-family: var(--font-mono); color: #fff; font-size: 14px; }
+    .cr-real { flex-shrink: 0; font-size: 8.5px; font-weight: 900; letter-spacing: .06em; padding: 2px 5px; border-radius: 5px; background: rgba(16,185,129,0.18); color: #6ee7b7; }
   </style>
 </head>
 <body>
@@ -3667,6 +3668,7 @@
       predCheckOwner();
       if (typeof grantsListen === "function") setTimeout(() => { grantsListen(); checkBanned(); evtApply(); }, 0);
       if (typeof casesCloudSync === "function") setTimeout(casesCloudSync, 0);
+      if (typeof crSyncClock === "function") setTimeout(crSyncClock, 1500);
       saveState();
       renderCurrentView();
       updateProfileModalUI();
@@ -6497,9 +6499,9 @@
 
     // =========================================================================
     // 13. CRASH — the multiplier climbs until it crashes. Cash out before it does.
-    //     Rounds run back to back: 5s to place bets, then the climb, then a short pause.
+    //     Rounds run back to back: 7s to place bets, then the climb, then a short pause.
     // =========================================================================
-    const CR_WAIT = 5000, CR_AFTER = 3000, CR_K = Math.LN2 / 7000; // 2× at 7s, 10× at ~23s, 100× at ~46s
+    const CR_WAIT = 7000, CR_AFTER = 3000, CR_K = Math.LN2 / 7000; // 2× at 7s, 10× at ~23s, 100× at ~46s
     const crMultAt = (ms) => Math.exp(CR_K * ms);
     const crTimeFor = (m) => Math.log(Math.max(1, m)) / CR_K;
     // ---- One shared schedule: every player computes the exact same rounds from the clock ----
@@ -6508,6 +6510,25 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
+    // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
+    let crOff = 0;
+    const crNow = () => Date.now() + crOff;
+    async function crSyncClock() {
+      if (!cloud.user || !cloud.db) return;
+      try {
+        const ref = cloud.db.collection("leaderboard").doc(cloud.user.uid);
+        const t0 = Date.now();
+        await ref.set({ updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        const t1 = Date.now();
+        const d = await ref.get();
+        const ts = d.exists && d.data().updatedAt;
+        const ms = ts && typeof ts.toMillis === "function" ? ts.toMillis() : 0;
+        if (ms) {
+          const off = ms - (t0 + t1) / 2;
+          if (Math.abs(off - crOff) > 150) { crOff = off; crResetClock(); crTick(); }
+        }
+      } catch (err) { console.warn("Clock sync:", err); }
+    }
     function crHash(seed, k, salt) {
       let h = (seed ^ Math.imul((k + 0x632be5ab) | 0, 0x85ebca6b) ^ Math.imul((salt + 0x165667b1) | 0, 0xc2b2ae35)) >>> 0;
       h = Math.imul(h ^ (h >>> 16), 0x7feb352d) >>> 0;
@@ -6525,7 +6546,7 @@
     }
     const crDur = (p) => CR_WAIT + crTimeFor(p) + CR_AFTER;
     const crClock = { k: 0, S: 0, hist: [] }; // round k starts at time S
-    function crResetClock() { crClock.k = crCtl.k0; crClock.S = crCtl.t0; crClock.hist = []; crAdvance(Date.now()); }
+    function crResetClock() { crClock.k = crCtl.k0; crClock.S = crCtl.t0; crClock.hist = []; crAdvance(crNow()); }
     function crAdvance(now) {
       for (let guard = 0; guard < 5e6; guard++) {
         const p = crPointOf(crClock.k);
@@ -6555,7 +6576,12 @@
     }
 
     // ---- real players' bets for this round (crashbets/{uid}) ----
-    const crReal = { list: [], unsub: null, k: null };
+    const crReal = { list: [], unsub: null, k: null, err: null, warned: false };
+    function crSyncError(kind) {
+      crReal.err = kind;
+      crUpdatePlayers();
+      if (!crReal.warned) { crReal.warned = true; notify("Live Crash bets couldn't sync. The site owner needs to publish the latest Firebase rules.", "red"); }
+    }
     function crBetsStop() { if (crReal.unsub) { try { typeof crReal.unsub === "function" ? crReal.unsub() : clearInterval(crReal.unsub); } catch (_) {} } crReal.unsub = null; crReal.k = null; crReal.list = []; }
     function crBetsListen() {
       if (!cloud.enabled || !cloud.db || cr.k == null || crReal.k === cr.k) return;
@@ -6568,12 +6594,14 @@
         crReal.list = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).filter((x) => x.k === k && (!cloud.user || x.uid !== cloud.user.uid) && typeof x.amount === "number");
         crUpdatePlayers();
       };
-      if (typeof q.onSnapshot === "function") crReal.unsub = q.onSnapshot(apply, (err) => console.warn("Crash bets:", err));
+      if (typeof q.onSnapshot === "function") crReal.unsub = q.onSnapshot((snap) => { if (crReal.err === "read") crReal.err = null; apply(snap); }, (err) => { console.warn("Crash bets:", err); crSyncError("read"); crReal.unsub = null; crReal.k = null; });
       else { const poll = () => q.get().then(apply).catch(() => {}); poll(); crReal.unsub = setInterval(poll, 2000); }
     }
     function crPushBet() {
       if (!cloud.user || !cloud.db || !cr.bet) return;
-      cloud.db.collection("crashbets").doc(cloud.user.uid).set({ k: cr.k, name: state.user.username, color: state.user.avatarColor, amount: cr.bet.amount, cashedAt: cr.bet.cashedAt || null, at: Date.now() }).catch((err) => console.warn(err));
+      cloud.db.collection("crashbets").doc(cloud.user.uid).set({ k: cr.k, name: state.user.username, color: state.user.avatarColor, amount: cr.bet.amount, cashedAt: cr.bet.cashedAt || null, at: Date.now() })
+        .then(() => { if (crReal.err === "write") { crReal.err = null; crUpdatePlayers(); } })
+        .catch((err) => { console.warn("Crash bet sync:", err); crSyncError("write"); });
     }
     function crPullBet() { if (cloud.user && cloud.db) cloud.db.collection("crashbets").doc(cloud.user.uid).delete().catch(() => {}); }
 
@@ -6663,7 +6691,7 @@
 
     let crReanchorAsked = false;
     function crTick() {
-      const now = Date.now();
+      const now = crNow();
       crAdvance(now);
       if (crClock.k !== cr.k) {
         if (cr.k != null && cr.phase !== "crashed") {
@@ -6703,6 +6731,9 @@
       if (!crReanchorAsked && crClock.k - crCtl.k0 > 20000 && typeof predOn === "function" && predOn() && cloud.user) { crReanchorAsked = true; crWriteCtl(() => {}); }
     }
     setInterval(crTick, 40);
+    setInterval(() => { if (cloud.user) crSyncClock(); }, 5 * 60 * 1000);
+    // if the bet listener failed (e.g. rules not published yet), try again every 20s
+    setInterval(() => { if (crReal.err === "read" && currentView === "crash") { crReal.k = null; crBetsListen(); } }, 20000);
 
     function crSettleBots() {
       let shown = false;
@@ -6754,11 +6785,13 @@
       if (crReal.k === cr.k) crReal.list.forEach((x) => rows.push({ name: x.name || "Player", color: x.color || "#71717a", amount: x.amount, cashedAt: x.cashedAt || null, real: true }));
       cr.bots.forEach((b) => rows.push(b));
       const total = rows.reduce((s, r) => s + r.amount, 0);
-      return `<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 10px 6px"><span>${rows.length} players • ${fmt(total)} VC bet</span><span>Cash out</span></div>
+      const realN = crReal.k === cr.k ? crReal.list.length : 0;
+      const live = !cloud.enabled ? "" : crReal.err ? `<span style="color:#fca5a5">⚠ Live bets not syncing</span>` : !cloud.user ? `<span>Log in to show your bet to others</span>` : `<span style="color:#6ee7b7">● Live${realN ? ` • ${realN} other real player${realN > 1 ? "s" : ""}` : ""}</span>`;
+      return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 10px 6px"><span>${rows.length} players • ${fmt(total)} VC bet</span>${live}<span>Cash out</span></div>
         ${rows.map((r) => {
           const lost = cr.phase === "crashed" && !r.cashedAt;
           return `<div class="row ${r.cashedAt ? "won" : lost ? "lost" : ""} ${r.me ? "me" : ""}">
-            <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:20px;height:20px;font-size:9px;background:${esc(r.color)}">${esc((r.name || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span></span>
+            <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:20px;height:20px;font-size:9px;background:${esc(r.color)}">${esc((r.name || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span>${r.real ? `<span class="cr-real" title="Real player">LIVE</span>` : ""}</span>
             <span class="font-mono">${fmt(r.amount)}</span>
             <span class="font-mono" style="min-width:74px;text-align:right">${r.cashedAt ? `${r.cashedAt.toFixed(2)}× +${fmtShort(Math.floor(r.amount * r.cashedAt))}` : lost ? "—" : cr.phase === "running" ? "…" : ""}</span>
           </div>`;
@@ -6781,7 +6814,7 @@
       ctx.clearRect(0, 0, W, H);
       const padL = 46, padB = 28, padT = 20, padR = 26;
       const pw = W - padL - padR, ph = H - padT - padB;
-      const now = Date.now();
+      const now = crNow();
       const t = cr.phase === "running" ? now - cr.runStart : cr.phase === "crashed" ? cr.crashedT : 0;
       const m = cr.phase === "running" ? crMultAt(t) : cr.phase === "crashed" ? cr.point : 1;
       const tmax = Math.max(8000, t * 1.12);
