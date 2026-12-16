@@ -1360,6 +1360,22 @@
     .au-game:hover { border-color: rgba(16,185,129,0.4); color: #fff; }
     .au-game b { color: #6ee7b7; font-size: 12.5px; }
     @media (max-width: 640px) { .active-users { padding: 12px 14px; } .au-num { font-size: 22px; } .au-games { width: 100%; } .au-game { flex: 1 1 30%; justify-content: space-between; } }
+    /* ===================== Plinko ===================== */
+    .plk-stage { position: relative; height: 600px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: radial-gradient(ellipse at 50% 0%, #1c2140, #111523 70%); box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+    .plk-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .plk-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .plk-seg button { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border-strong); background: #141823; font-weight: 700; font-size: 13px; color: var(--muted); }
+    .plk-seg button.on { border-color: #f43f5e; color: #fff; background: rgba(244,63,94,0.14); }
+    .plk-seg button:disabled, .plk-step button:disabled { opacity: 0.45; }
+    .plk-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .plk-steps > div > span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .plk-step { display: flex; align-items: center; justify-content: space-between; padding: 4px; border-radius: 11px; border: 1px solid var(--border-strong); background: #141823; }
+    .plk-step button { width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,0.06); font-size: 18px; font-weight: 800; color: #fff; }
+    .plk-step b { font-size: 16px; color: #fff; }
+    .m2-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; margin-top: 8px; }
+    .m2-slots button { padding: 6px 0; border-radius: 6px; background: var(--c); color: #3a0d00; font-family: var(--font-mono); font-size: 11px; font-weight: 800; opacity: 0.6; border: 2px solid transparent; }
+    .m2-slots button.on { opacity: 1; border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.4); }
+    @media (max-width: 640px) { .plk-stage { height: 340px; } }
   </style>
 </head>
 <body>
@@ -1811,7 +1827,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -1846,6 +1862,11 @@
         for (let n = 1; n <= goal; n++) if (Math.random() < D.p) { hit = n; break; }
         if (hit) summary = `Hit by a car at lane ${hit} (${D.label})`;
         else { payout = Math.floor(w * ckMult(dk, goal)); summary = `Crossed ${goal} lane${goal > 1 ? "s" : ""} (${D.label})`; }
+      } else if (game === "plinko") {
+        const rows = 8 + secureRandomInt(9), risk = ["low", "medium", "medium", "high"][secureRandomInt(4)];
+        let k = 0; for (let r = 0; r < rows; r++) if (Math.random() < 0.5) k++;
+        const m = PLK_TABLE[risk][rows][k];
+        payout = Math.floor(w * m); summary = `Slot ${m}× (${rows} rows, ${risk} risk)`;
       } else if (game === "penalty") {
         const goal = 1 + secureRandomInt(4);
         let n = 0; while (n < goal && Math.random() < PEN_P) n++;
@@ -2029,6 +2050,7 @@
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
+      plinko: '<circle cx="12" cy="4" r="1.4" fill="currentColor"/><circle cx="8.5" cy="9" r="1.4" fill="currentColor"/><circle cx="15.5" cy="9" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/><circle cx="19" cy="14" r="1.4" fill="currentColor"/><path d="M3 19h18"/>',
       penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
       sky: '<path d="M2.5 13.5l7-1.5 5-7.5h2.5l-2.5 7.5 5.5-1 1.6-2.2h1.7l-.9 3.6.9 3.6h-1.7L20 14l-5.5-1 2.5 7.5h-2.5l-5-7.5-7-1.5z" fill="currentColor" stroke="none"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
@@ -2049,6 +2071,7 @@
       { id: "crash", label: "Crash", icon: "📈" },
       { id: "sky", label: "Sky Ace", icon: "✈" },
       { id: "penalty", label: "Penalty", icon: "⚽" },
+      { id: "plinko", label: "Plinko", icon: "🔻" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
@@ -2069,8 +2092,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
@@ -2222,7 +2245,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -2231,7 +2254,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -2360,7 +2383,7 @@
 
         <div style="margin-bottom:14px">
           <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all nine games</p>
+          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all ten games</p>
         </div>
 
         <section class="games-grid">
@@ -3455,6 +3478,16 @@
             <text x="58" y="44" font-size="15" font-weight="900" fill="#fde047" font-family="sans-serif" style="paint-order:stroke" stroke="#7c2d12" stroke-width="3">GOAL!</text>
             <circle cx="95" cy="100" r="13" fill="#fff"/><path d="M95 93l5 3.5-2 5.5h-6l-2-5.5z" fill="#1f2433"/>
           </svg>`
+        },
+        {
+          id: "plinko", title: "Plinko", badge: "🔻 New • Up to 1,000×",
+          desc: "Drop balls through the pegs and watch them bounce into the multiplier slots. Pick your rows and risk.",
+          artBg: "radial-gradient(circle at 50% 20%, rgba(244,63,94,0.25), #12131f 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            ${[0,1,2,3,4,5].map(r=>[...Array(r+3)].map((_,j)=>`<circle cx="${95+(j-(r+2)/2)*20}" cy="${14+r*15}" r="2.6" fill="#c7cfe8"/>`).join("")).join("")}
+            ${[0,1,2,3,4,5,6].map(i=>`<rect x="${95+(i-3)*20-9}" y="102" width="18" height="12" rx="3" fill="${["#ff1f1e","#ff6a1e","#ffb21e","#ffe11e","#ffb21e","#ff6a1e","#ff1f1e"][i]}"/>`).join("")}
+            <circle cx="105" cy="52" r="6" fill="#fb7185" style="filter:drop-shadow(0 0 4px #f43f5e)"/>
+          </svg>`
         }, SLOT_STOP_MS(col));
       }
     }
@@ -3740,6 +3773,7 @@
       else if (currentView === "crash") root.innerHTML = renderCrash();
       else if (currentView === "sky") root.innerHTML = renderSky();
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
+      else if (currentView === "plinko") root.innerHTML = renderPlinko();
       else root.innerHTML = renderLobby();
       updateHeaderUI();
       if (typeof predRefresh === "function") predRefresh();
@@ -4103,7 +4137,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4 };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0 };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -5966,7 +6000,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "games", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"]];
 
     function renderPredictor() {
       const mains = [["games", "🎮", "Games"], ["cases", "📦", "Cases"], ["players", "👥", "Players"], ["events", "🎉", "Events"]];
@@ -6028,6 +6062,8 @@
         h += m2Sky();
       } else if (g === "penalty") {
         h += m2Pen();
+      } else if (g === "plinko") {
+        h += m2Plinko();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -8414,6 +8450,263 @@
         <div class="m2-card"><div style="font-size:12.5px;font-weight:700">Next shot</div>
           <div class="pred-note" style="margin-top:4px">${pen.anim ? "Ball in the air…" : `Will be ${nextGoal ? `<strong style="color:#86efac">⚽ a goal</strong> (→ ×${PEN_LADDER[Math.min(nextLevel, 5)]})` : `<strong style="color:#fca5a5">🧤 saved</strong>`}${r ? ` • they're on ×${r.level ? PEN_LADDER[r.level - 1] : 1}` : ""}.`}</div>
           ${mode === "off" && !pen.anim ? `<div class="m2-row" style="margin-top:8px"><button class="m2-chip good" style="flex:1" onclick="pen.next=true;renderPredictor()">Make it a goal</button><button class="m2-chip bad" style="flex:1" onclick="pen.next=false;renderPredictor()">Make it saved</button></div>` : ""}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 16. PLINKO — drop balls through a triangle of pegs into multiplier slots.
+    // =========================================================================
+    const PLK_TABLE = {
+      low: {
+        8: [5.6, 2.1, 1.1, 1, 0.5, 1, 1.1, 2.1, 5.6],
+        9: [5.6, 2, 1.6, 1, 0.7, 0.7, 1, 1.6, 2, 5.6],
+        10: [8.9, 3, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 3, 8.9],
+        11: [8.4, 3, 1.9, 1.3, 1, 0.7, 0.7, 1, 1.3, 1.9, 3, 8.4],
+        12: [10, 3, 1.6, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 1.6, 3, 10],
+        13: [8.1, 4, 3, 1.9, 1.2, 0.9, 0.7, 0.7, 0.9, 1.2, 1.9, 3, 4, 8.1],
+        14: [7.1, 4, 1.9, 1.4, 1.3, 1.1, 1, 0.5, 1, 1.1, 1.3, 1.4, 1.9, 4, 7.1],
+        15: [15, 8, 3, 2, 1.5, 1.1, 1, 0.7, 0.7, 1, 1.1, 1.5, 2, 3, 8, 15],
+        16: [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16],
+      },
+      medium: {
+        8: [13, 3, 1.3, 0.7, 0.4, 0.7, 1.3, 3, 13],
+        9: [18, 4, 1.7, 0.9, 0.5, 0.5, 0.9, 1.7, 4, 18],
+        10: [22, 5, 2, 1.4, 0.6, 0.4, 0.6, 1.4, 2, 5, 22],
+        11: [24, 6, 3, 1.8, 0.7, 0.5, 0.5, 0.7, 1.8, 3, 6, 24],
+        12: [33, 11, 4, 2, 1.1, 0.6, 0.3, 0.6, 1.1, 2, 4, 11, 33],
+        13: [43, 13, 6, 3, 1.3, 0.7, 0.4, 0.4, 0.7, 1.3, 3, 6, 13, 43],
+        14: [58, 15, 7, 4, 1.9, 1, 0.5, 0.2, 0.5, 1, 1.9, 4, 7, 15, 58],
+        15: [88, 18, 11, 5, 3, 1.3, 0.5, 0.3, 0.3, 0.5, 1.3, 3, 5, 11, 18, 88],
+        16: [110, 41, 10, 5, 3, 1.5, 1, 0.5, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110],
+      },
+      high: {
+        8: [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
+        9: [43, 7, 2, 0.6, 0.2, 0.2, 0.6, 2, 7, 43],
+        10: [76, 10, 3, 0.9, 0.3, 0.2, 0.3, 0.9, 3, 10, 76],
+        11: [120, 14, 5.2, 1.4, 0.4, 0.2, 0.2, 0.4, 1.4, 5.2, 14, 120],
+        12: [170, 24, 8.1, 2, 0.7, 0.2, 0.2, 0.2, 0.7, 2, 8.1, 24, 170],
+        13: [260, 37, 11, 4, 1, 0.2, 0.2, 0.2, 0.2, 1, 4, 11, 37, 260],
+        14: [420, 56, 18, 5, 1.9, 0.3, 0.2, 0.2, 0.2, 0.3, 1.9, 5, 18, 56, 420],
+        15: [620, 83, 27, 8, 3, 0.5, 0.2, 0.2, 0.2, 0.2, 0.5, 3, 8, 27, 83, 620],
+        16: [1000, 130, 26, 9, 4, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 4, 9, 26, 130, 1000],
+      },
+    };
+    const PLK_RISKS = [["low", "Low"], ["medium", "Medium"], ["high", "High"]];
+    const plk = { wager: 100, rows: 16, risk: "medium", balls: 1, flying: [], hist: [], hits: {}, landT: {}, drawing: false, seq: 0 };
+    const PLK_ROW_S = 0.13, PLK_FIRST = 0.28; // seconds per peg row, first fall
+
+    function plkMults() { return PLK_TABLE[plk.risk][plk.rows]; }
+    // which slot this ball lands in (owner overrides from Menu V2, otherwise a fair coin at every peg)
+    function plkPickSlot(rows) {
+      if (predOn()) {
+        if (pred.plinko === "max") return Math.random() < 0.5 ? 0 : rows;
+        if (pred.plinko === "min") { const m = PLK_TABLE[plk.risk][rows]; const lo = Math.min(...m); const c = m.map((v, i) => (v === lo ? i : -1)).filter((i) => i >= 0); return c[(Math.random() * c.length) | 0]; }
+        if (pred.plinko === "pick" && typeof pred.plinkoSlot === "number") return Math.max(0, Math.min(rows, pred.plinkoSlot));
+      }
+      let k = 0; for (let r = 0; r < rows; r++) if (Math.random() < 0.5) k++;
+      return k;
+    }
+    function plkPath(rows, k) { // a left/right sequence with exactly k rights
+      const p = Array.from({ length: rows }, (_, i) => (i < k ? 1 : 0));
+      for (let i = p.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [p[i], p[j]] = [p[j], p[i]]; }
+      return p;
+    }
+
+    function plkBet() {
+      const n = Math.max(1, Math.min(10, plk.balls | 0));
+      const w = Math.floor(plk.wager);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w * n > state.user.balance) { notify(n > 1 ? `Not enough chips for ${n} balls.` : "Not enough chips for that bet.", "red"); return; }
+      state.user.balance -= w * n;
+      state.user.totalWagered += w * n;
+      saveState();
+      const now = performance.now();
+      for (let i = 0; i < n; i++) {
+        const k = plkPlinkoSlotSafe();
+        const b = { id: ++plk.seq, rows: plk.rows, risk: plk.risk, wager: w, slot: k, path: plkPath(plk.rows, k), t0: now + i * 220, settled: false, jitter: (Math.random() - 0.5) * 0.5 };
+        b.dur = PLK_FIRST + plk.rows * PLK_ROW_S;
+        plk.flying.push(b);
+        setTimeout(() => plkSettle(b), (b.t0 - now) + b.dur * 1000 + 30); // pays even if the tab is in the background
+      }
+      playSound("chip");
+      updateHeaderUI();
+      plkUpdateUI();
+    }
+    function plkPlinkoSlotSafe() { return plkPickSlot(plk.rows); }
+
+    function plkSettle(b) {
+      if (b.settled) return;
+      b.settled = true;
+      const m = PLK_TABLE[b.risk][b.rows][b.slot];
+      const payout = Math.floor(b.wager * m);
+      if (payout) { state.user.balance += payout; state.user.totalWon += payout; }
+      logRound("plinko", b.wager, payout, m, `Slot ${m}× (${b.rows} rows, ${b.risk} risk)`);
+      plk.hist.unshift({ m, id: b.id }); if (plk.hist.length > 12) plk.hist.length = 12;
+      plk.landT[b.slot] = performance.now();
+      if (currentView === "plinko") playSound(m >= 10 ? "bigwin" : m >= 2 ? "win" : "click");
+      setTimeout(() => { plk.flying = plk.flying.filter((x) => x !== b); plkUpdateUI(); }, 350);
+      plkUpdateUI();
+    }
+
+    function plkColor(m, maxM) {
+      // yellow (low) → orange → red (high) by how big the multiplier is
+      const t = Math.min(1, Math.log(Math.max(m, 0.2) / 0.2) / Math.log(maxM / 0.2));
+      const r = 255, g = Math.round(225 - 205 * t), bl = Math.round(20 + 10 * (1 - t));
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function plkDraw() {
+      if (currentView !== "plinko") { plk.drawing = false; return; }
+      requestAnimationFrame(plkDraw);
+      const cv = document.getElementById("plk-canvas");
+      if (!cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const rows = plk.rows, mults = plkMults(), maxM = Math.max(...mults);
+      const histW = W > 560 ? 64 : 0;
+      const areaW = W - histW - 16;
+      const sp = Math.min(areaW / (rows + 2), (H - 30) / (rows + 1.9));
+      const cx = (W - histW) / 2, top = sp * 0.9;
+      const pegR = Math.max(2.5, sp * 0.13), ballR = Math.max(4.5, sp * 0.26);
+      const now = performance.now();
+      const pegX = (r, j) => cx + (j - (r + 2) / 2) * sp, pegY = (r) => top + r * sp;
+      // pegs (flash when hit)
+      for (let r = 0; r < rows; r++) for (let j = 0; j < r + 3; j++) {
+        const key = r + "," + j, hit = plk.hits[key];
+        const glow = hit ? Math.max(0, 1 - (now - hit) / 300) : 0;
+        if (glow > 0) { ctx.fillStyle = `rgba(255,255,255,${0.25 * glow})`; ctx.beginPath(); ctx.arc(pegX(r, j), pegY(r), pegR * 3.2, 0, 7); ctx.fill(); }
+        ctx.fillStyle = glow > 0 ? "#ffffff" : "#c7cfe8";
+        ctx.beginPath(); ctx.arc(pegX(r, j), pegY(r), pegR, 0, 7); ctx.fill();
+      }
+      // slots
+      const slotY = top + rows * sp - sp * 0.15, slotW = sp * 0.92, slotH = Math.max(18, sp * 0.95);
+      mults.forEach((m, i) => {
+        const x = cx + (i - rows / 2) * sp;
+        const lt = plk.landT[i], bump = lt ? Math.max(0, 1 - (now - lt) / 260) : 0;
+        const y = slotY + bump * 6;
+        const col = plkColor(m, maxM);
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.roundRect(x - slotW / 2, y + 3, slotW, slotH, 5); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - slotW / 2, y, slotW, slotH, 5); ctx.fill();
+        if (bump > 0) { ctx.fillStyle = `rgba(255,255,255,${0.5 * bump})`; ctx.beginPath(); ctx.roundRect(x - slotW / 2, y, slotW, slotH, 5); ctx.fill(); }
+        ctx.fillStyle = "rgba(40,10,0,0.9)"; ctx.font = `800 ${Math.max(8, Math.min(14, sp * 0.3))}px 'JetBrains Mono', monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(m + (sp > 34 ? "x" : ""), x, y + slotH / 2 + 1);
+      });
+      ctx.textBaseline = "alphabetic";
+      // balls
+      for (const b of plk.flying) {
+        if (b.rows !== rows) continue;
+        let t = (now - b.t0) / 1000;
+        if (t < 0) continue;
+        let x, y;
+        const startX = cx + b.jitter * sp * 0.3, startY = top - sp * 0.9;
+        const above = (r, k) => [cx + (k - r / 2) * sp, pegY(r) - pegR - ballR * 0.9];
+        if (t < PLK_FIRST) { const e = (t / PLK_FIRST) ** 2; const [ax, ay] = above(0, 0); x = startX + (ax - startX) * e; y = startY + (ay - startY) * e; }
+        else {
+          const u = Math.min(rows, (t - PLK_FIRST) / PLK_ROW_S), r = Math.floor(u), f = u - r;
+          let k = 0; for (let q = 0; q < r; q++) k += b.path[q];
+          if (r >= rows) { [x, y] = [cx + (k - rows / 2) * sp, slotY - ballR * 0.2]; }
+          else {
+            const [ax, ay] = above(r, k);
+            const k2 = k + b.path[r];
+            const [bx, by] = r + 1 < rows ? above(r + 1, k2) : [cx + (k2 - rows / 2) * sp, slotY - ballR * 0.2];
+            x = ax + (bx - ax) * f;
+            y = ay + (by - ay) * f * f - Math.sin(Math.PI * f) * sp * 0.32 * (1 - f * 0.5);
+            const key = r + "," + (k + 1);
+            if (f < 0.25 && (!plk.hits[key] || now - plk.hits[key] > 200)) plk.hits[key] = now;
+          }
+        }
+        const g = ctx.createRadialGradient(x - ballR * 0.35, y - ballR * 0.4, ballR * 0.1, x, y, ballR);
+        g.addColorStop(0, "#fff1f2"); g.addColorStop(0.35, "#fb7185"); g.addColorStop(1, "#be123c");
+        ctx.shadowColor = "rgba(244,63,94,0.7)"; ctx.shadowBlur = 10;
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, ballR, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      }
+      // recent results
+      if (histW) {
+        const hx = W - histW / 2 - 8, chipH = 30;
+        plk.hist.slice(0, Math.floor((H - 20) / (chipH + 6))).forEach((h, i) => {
+          const y = 14 + i * (chipH + 6);
+          ctx.globalAlpha = Math.max(0.35, 1 - i * 0.07);
+          ctx.fillStyle = plkColor(h.m, 1000 > maxM ? maxM : 1000); ctx.beginPath(); ctx.roundRect(hx - 26, y, 52, chipH, 8); ctx.fill();
+          ctx.fillStyle = "rgba(40,10,0,0.9)"; ctx.font = "800 12px 'JetBrains Mono', monospace"; ctx.textAlign = "center"; ctx.fillText(h.m + "x", hx, y + chipH / 2 + 4);
+        });
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function plkInFlight() { return plk.flying.some((b) => !b.settled); }
+    function plkControlsHtml() {
+      const n = Math.max(1, Math.min(10, plk.balls | 0));
+      return `<button class="btn-gold" style="width:100%;padding:16px;font-size:15px" onclick="plkBet()">Drop ${n > 1 ? n + " balls" : "ball"} • ${fmt(plk.wager * n)} VC</button>
+        <div style="font-size:11px;color:var(--dim);text-align:center">You can keep dropping while balls are falling. Space = drop.</div>`;
+    }
+    function plkUpdateUI() {
+      if (currentView !== "plinko") return;
+      const lock = plkInFlight();
+      document.querySelectorAll(".plk-lock").forEach((el) => { el.disabled = lock; });
+      const c = document.getElementById("plk-controls"); if (c) c.innerHTML = plkControlsHtml();
+      updateHeaderUI();
+    }
+    function plkSet(k, v) { if (plkInFlight()) return; plk[k] = v; if (k === "rows" && pred.plinko === "pick" && pred.plinkoSlot > v) { pred.plinkoSlot = v; predSave(); } renderCurrentView(); if (typeof predIsOpen === "function" && predIsOpen() && predGame === "plinko") renderPredictor(); }
+
+    function renderPlinko() {
+      if (!plk.drawing) { plk.drawing = true; requestAnimationFrame(plkDraw); }
+      const lock = plkInFlight();
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Up to 1,000× on High risk</span></div>
+            <h1 class="page-title">Plinko</h1>
+            <p class="page-sub">Drop balls through the pegs. Every peg bounces it left or right — the slot it lands in multiplies your bet. Edge slots pay the most.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET PER BALL (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" class="input-dark font-mono" value="${plk.wager}" min="10" onchange="plk.wager=Math.max(10,Math.floor(Number(this.value)||10));plkUpdateUI()" />
+                <button class="btn-subtle font-mono" onclick="plk.wager=Math.max(10,Math.floor(plk.wager/2));renderCurrentView()">½</button>
+                <button class="btn-subtle font-mono" onclick="plk.wager=Math.min(Math.max(10,state.user.balance),plk.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono" onclick="plk.wager=Math.max(10,Math.min(Math.floor(state.user.balance/Math.max(1,plk.balls)),BET_CAP));renderCurrentView()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">RISK</div>
+              <div class="plk-seg">${PLK_RISKS.map(([id, l]) => `<button class="plk-lock ${plk.risk === id ? "on" : ""}" ${lock ? "disabled" : ""} onclick="playSound('click');plkSet('risk','${id}')">${l}</button>`).join("")}</div>
+            </div>
+            <div class="plk-steps">
+              <div><span>ROWS</span><div class="plk-step"><button class="plk-lock" ${lock || plk.rows <= 8 ? "disabled" : ""} onclick="plkSet('rows',plk.rows-1)">−</button><b class="font-mono">${plk.rows}</b><button class="plk-lock" ${lock || plk.rows >= 16 ? "disabled" : ""} onclick="plkSet('rows',plk.rows+1)">+</button></div></div>
+              <div><span>BALLS</span><div class="plk-step"><button ${plk.balls <= 1 ? "disabled" : ""} onclick="plk.balls=Math.max(1,plk.balls-1);renderCurrentView()">−</button><b class="font-mono">${plk.balls}</b><button ${plk.balls >= 10 ? "disabled" : ""} onclick="plk.balls=Math.min(10,plk.balls+1);renderCurrentView()">+</button></div></div>
+            </div>
+            <div id="plk-controls" style="display:flex;flex-direction:column;gap:8px">${plkControlsHtml()}</div>
+            <div style="font-size:11px;color:var(--dim);line-height:1.5">Edge slots on ${plk.rows} rows / ${plk.risk}: <strong style="color:#fca5a5">${plkMults()[0]}×</strong> • middle: <strong style="color:#fde68a">${plkMults()[plk.rows >> 1]}×</strong>. Risk and rows lock while balls are falling.</div>
+          </div>
+          <div>
+            <div class="plk-stage"><canvas id="plk-canvas"></canvas></div>
+          </div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "plinko" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))))) return;
+      if (e.key === " ") { e.preventDefault(); plkBet(); }
+    });
+    window.addEventListener("pagehide", () => { if (plkInFlight()) { plk.flying.forEach(plkSettle); try { cloudSaveNow(); } catch (_) {} } });
+
+    // ---- Menu V2 ----
+    function m2Plinko() {
+      const mode = pred.plinko || "off";
+      const mults = plkMults(), rows = plk.rows;
+      const opts = [["off", "Random", "🎲"], ["max", "Edge (max)", "🔥"], ["min", "Lowest slot", "🧊"], ["pick", "Pick a slot", "🎯"]];
+      const sel = typeof pred.plinkoSlot === "number" ? Math.min(rows, pred.plinkoSlot) : 0;
+      return `<div class="m2-h">Plinko <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${rows} rows • ${plk.risk} risk</span></div>
+        <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.plinko='${id}';${id === "pick" && typeof pred.plinkoSlot !== "number" ? "pred.plinkoSlot=0;" : ""}predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+          ${mode === "pick" ? `<div class="m2-slots">${mults.map((m, i) => `<button class="${sel === i ? "on" : ""}" style="--c:${plkColor(m, Math.max(...mults))}" onclick="pred.plinkoSlot=${i};predSave();renderPredictor()">${m}×</button>`).join("")}</div>` : ""}
+          <div class="pred-note">${mode === "off" ? "Balls bounce at random (fair 50/50 at every peg)." : mode === "max" ? `Every ball lands in an edge slot (<strong style="color:#fff">${mults[0]}×</strong>).` : mode === "min" ? `Every ball lands in the lowest slot (<strong style="color:#fff">${Math.min(...mults)}×</strong>).` : `Every ball lands in slot ${sel + 1} (<strong style="color:#fff">${mults[sel]}×</strong>).`} The balls still bounce naturally on the way down. Stays on until you pick Random.</div>
         </div>`;
     }
 
