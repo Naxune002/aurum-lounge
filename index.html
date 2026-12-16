@@ -1428,6 +1428,9 @@
     .lf-mult.w, .lf-pay.w { color: var(--emerald-light); }
     .lf-pay.l { color: #f87171; }
     .lf-pay { font-weight: 700; }
+    /* 3D slot machine */
+    .slots3d-stage { position: relative; aspect-ratio: 1000 / 760; width: 100%; max-width: 1000px; margin: 0 auto; border-radius: 22px; overflow: hidden; border: 1px solid rgba(245,158,11,0.18); background: #07040c; box-shadow: 0 24px 70px rgba(0,0,0,0.55); touch-action: none; }
+    .slots3d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   </style>
 </head>
 <body>
@@ -2400,6 +2403,98 @@
             <text x="40" y="62" fill="#22d3ee" font-size="28" text-anchor="middle">💎</text>
             <text x="90" y="65" fill="#fbbf24" font-size="36" font-weight="900" font-style="italic" text-anchor="middle">7</text>
             <text x="140" y="62" fill="#fbbf24" font-size="26" text-anchor="middle">👑</text>
+          </svg>`
+        },
+        {
+          id: "chicken", title: "Chicken Cross", badge: "🐔 New • Up to 3,000×+",
+          desc: "Hop your chicken across busy lanes. Every lane raises the multiplier — cash out before a car gets you.",
+          artBg: "radial-gradient(circle at 40% 40%, rgba(250,204,21,0.25), #14161d 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="0" y="0" width="34" height="120" fill="#2b303c"/>
+            <rect x="34" y="0" width="52" height="120" fill="#1a2620"/><rect x="86" y="0" width="52" height="120" fill="#1d2029"/><rect x="138" y="0" width="52" height="120" fill="#1d2029"/>
+            <path d="M86 0v120M138 0v120" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-dasharray="8 8"/>
+            <rect x="44" y="76" width="32" height="14" rx="7" fill="rgba(16,185,129,.3)"/><text x="60" y="86" font-size="9" font-weight="800" fill="#6ee7b7" text-anchor="middle" font-family="monospace">1.15×</text>
+            <rect x="96" y="76" width="32" height="14" rx="7" fill="rgba(245,158,11,.25)"/><text x="112" y="86" font-size="9" font-weight="800" fill="#fde68a" text-anchor="middle" font-family="monospace">1.31×</text>
+            <rect x="148" y="76" width="32" height="14" rx="7" fill="#2b303c"/><text x="164" y="86" font-size="9" font-weight="800" fill="#a1a1aa" text-anchor="middle" font-family="monospace">1.49×</text>
+            <rect x="151" y="6" width="26" height="46" rx="8" fill="#3b82f6"/><rect x="155" y="34" width="18" height="10" rx="3" fill="#0f172a" opacity=".8"/>
+            <text x="60" y="62" font-size="30" text-anchor="middle">🐔</text>
+          </svg>`
+        },
+        {
+          id: "rps", title: "Rock Paper Scissors", badge: "✊ New • 1.96× per win",
+          desc: "Beat the house with rock, paper or scissors. Go for a streak to stack 1.96× after 1.96×.",
+          artBg: "radial-gradient(circle at 30% 50%, rgba(59,130,246,0.25), transparent 60%), radial-gradient(circle at 70% 50%, rgba(239,68,68,0.25), #12141c 72%)",
+          svg: `<svg width="190" height="110" viewBox="0 0 190 110">
+            <circle cx="50" cy="55" r="40" fill="rgba(59,130,246,.15)" stroke="rgba(59,130,246,.6)" stroke-width="2"/>
+            <circle cx="140" cy="55" r="40" fill="rgba(239,68,68,.15)" stroke="rgba(239,68,68,.6)" stroke-width="2"/>
+            <text x="50" y="70" font-size="40" text-anchor="middle">✊</text>
+            <text x="140" y="70" font-size="40" text-anchor="middle" transform="translate(280 0) scale(-1 1)">✌️</text>
+            <text x="95" y="62" font-size="16" font-weight="800" fill="#f59e0b" text-anchor="middle" font-family="sans-serif">VS</text>
+          </svg>`
+        },
+        {
+          id: "crash", title: "Crash", badge: "📈 New • Up to 1,000,000×",
+          desc: "Watch the multiplier climb and cash out before it crashes. New round every few seconds with live players.",
+          artBg: "radial-gradient(circle at 70% 25%, rgba(168,85,247,0.35), #13111c 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <defs><linearGradient id="crl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset="1" stop-color="#a855f7" stop-opacity=".45"/></linearGradient></defs>
+            <path d="M14 108 C 80 104, 130 84, 172 18 L172 108 Z" fill="url(#crl)"/>
+            <path d="M14 108 C 80 104, 130 84, 172 18" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="172" cy="18" r="7" fill="#fff"/>
+            <text x="84" y="62" font-size="30" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">8.42×</text>
+          </svg>`
+        },
+        {
+          id: "sky", title: "Sky Ace", badge: "✈ New • Land to win",
+          desc: "Take off from the carrier, fly through + and × bonuses, dodge rockets, and stick the landing to cash in.",
+          artBg: "linear-gradient(180deg, #1e3a8a 0%, #3b82f6 62%, #1d4ed8 62%, #0b1f5c 100%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <ellipse cx="40" cy="30" rx="22" ry="10" fill="rgba(191,219,254,.55)"/><ellipse cx="150" cy="22" rx="26" ry="11" fill="rgba(191,219,254,.45)"/>
+            <path d="M10 98 L120 98 L112 110 L16 110 Z" fill="#475569"/><rect x="8" y="94" width="114" height="5" fill="#64748b"/>
+            <circle cx="120" cy="52" r="12" fill="#facc15"/><text x="120" y="57" font-size="11" font-weight="900" fill="#713f12" text-anchor="middle" font-family="sans-serif">×2</text>
+            <circle cx="160" cy="64" r="12" fill="#38bdf8"/><text x="160" y="69" font-size="11" font-weight="900" fill="#082f49" text-anchor="middle" font-family="sans-serif">+5</text>
+            <g transform="translate(70 62) rotate(-12)"><ellipse cx="0" cy="0" rx="24" ry="7" fill="#dc2626"/><rect x="-6" y="-14" width="16" height="4" fill="#fbbf24"/><rect x="-6" y="7" width="16" height="4" fill="#fbbf24"/><path d="M-22 -3 L-30 -12 L-25 -12 L-17 -4Z" fill="#b91c1c"/><rect x="25" y="-9" width="2.5" height="18" fill="#e2e8f0"/></g>
+          </svg>`
+        },
+        {
+          id: "penalty", title: "Penalty", badge: "⚽ New • Up to ×64",
+          desc: "Pick your spot and beat the keeper. Every goal doubles your bet — cash out before he saves one.",
+          artBg: "linear-gradient(180deg, #1b2547 0%, #28407a 48%, #1f8a3b 48%, #2fb24c 100%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="30" y="18" width="130" height="62" fill="none" stroke="#fff" stroke-width="5"/>
+            <g stroke="rgba(255,255,255,.35)" stroke-width="1">${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<line x1="${36+i*10}" y1="22" x2="${36+i*10}" y2="78"/>`).join("")}${[0,1,2,3,4,5].map(i=>`<line x1="33" y1="${28+i*10}" x2="157" y2="${28+i*10}"/>`).join("")}</g>
+            <g transform="translate(118 46) rotate(40)"><rect x="-8" y="-18" width="16" height="30" rx="4" fill="#d9e021"/><circle cx="0" cy="-24" r="6" fill="#f1c08d"/><circle cx="-10" cy="-30" r="4.5" fill="#dbeafe"/><circle cx="10" cy="-30" r="4.5" fill="#dbeafe"/></g>
+            <text x="58" y="44" font-size="15" font-weight="900" fill="#fde047" font-family="sans-serif" style="paint-order:stroke" stroke="#7c2d12" stroke-width="3">GOAL!</text>
+            <circle cx="95" cy="100" r="13" fill="#fff"/><path d="M95 93l5 3.5-2 5.5h-6l-2-5.5z" fill="#1f2433"/>
+          </svg>`
+        },
+        {
+          id: "plinko", title: "Plinko", badge: "🔻 New • Up to 1,000×",
+          desc: "Drop balls through the pegs and watch them bounce into the multiplier slots. Pick your rows and risk.",
+          artBg: "radial-gradient(circle at 50% 20%, rgba(244,63,94,0.25), #12131f 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            ${[0,1,2,3,4,5].map(r=>[...Array(r+3)].map((_,j)=>`<circle cx="${95+(j-(r+2)/2)*20}" cy="${14+r*15}" r="2.6" fill="#c7cfe8"/>`).join("")).join("")}
+            ${[0,1,2,3,4,5,6].map(i=>`<rect x="${95+(i-3)*20-9}" y="102" width="18" height="12" rx="3" fill="${["#ff1f1e","#ff6a1e","#ffb21e","#ffe11e","#ffb21e","#ff6a1e","#ff1f1e"][i]}"/>`).join("")}
+            <circle cx="105" cy="52" r="6" fill="#fb7185" style="filter:drop-shadow(0 0 4px #f43f5e)"/>
+          </svg>`
+        },
+        {
+          id: "cups", title: "Cup Shuffle", badge: "🥤 New • Up to ×5.82",
+          desc: "Watch the ball go under the middle cup, then try to follow it through a lightning-fast shuffle.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(250,204,21,0.18), #120e1f 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="0" y="92" width="190" height="28" fill="#14532d"/>
+            ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
+            <circle cx="95" cy="84" r="8" fill="#facc15"/>
+          </svg>`
+        },
+        {
+          id: "glass", title: "Glass Steps", badge: "🪟 New • Huge multipliers",
+          desc: "Cross a bridge of glass panels one row at a time. Pick wrong and it shatters — cash out before you fall.",
+          artBg: "radial-gradient(circle at 50% 10%, rgba(59,130,246,0.35), #030716 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <circle cx="95" cy="14" r="10" fill="#fbbf24"/>
+            ${[0,1,2,3,4].map(r=>{const y=30+r*17,sc=0.45+r*0.16;return [-1,0,1].map(c=>`<rect x="${95+c*34*sc-14*sc}" y="${y}" width="${28*sc}" height="${11+r*2}" rx="2" fill="${r===2&&c===1?'rgba(239,68,68,.6)':r>2&&c===0?'rgba(16,185,129,.75)':'rgba(59,130,246,.7)'}" stroke="#93c5fd" stroke-width="1"/>`).join("")}).join("")}
           </svg>`
         }
       ];
@@ -3417,42 +3512,372 @@
       setTimeout(() => fx.remove(), 3200);
     }
 
+    // =========================================================================
+    // AURUM ROYALE — 3D cabinet, cylinder reels, animated symbols and a pull lever
+    // (pay logic is unchanged: evalSlots / predSlotsResult / PAYLINES)
+    // =========================================================================
+    const SL = { sym: {}, built: false, drawing: false, view: null, lever: { a: 0, mode: "rest", t0: 0, from: 0, drag: false }, winShown: 0, sparks: [] };
+    const SL_LINE_COL = { 1: "#f43f5e", 2: "#facc15", 3: "#10b981", 4: "#22d3ee", 5: "#a855f7" };
+    const SL_CELL = 104, SL_REEL_W = 112, SL_GAP = 10;
+    const SL_WIN = { x: 196, y: 214, w: 5 * SL_REEL_W + 4 * SL_GAP, h: 3 * SL_CELL + 24 };
+
+    // ---------- 3D symbol art (rendered once into small canvases) ----------
+    function slPaintSymbol(id, ctx, S) {
+      const c = S / 2;
+      ctx.save(); ctx.translate(c, c);
+      const gloss = (x, y, rx, ry, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, rx); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, -0.5, 0, 7); ctx.fill(); };
+      if (id === "seven") {
+        ctx.font = `italic 900 ${S * 0.86}px 'Plus Jakarta Sans', Arial Black, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (let i = 7; i >= 1; i--) { ctx.fillStyle = i > 4 ? "#3b0707" : "#7f1d1d"; ctx.fillText("7", i * 0.9, i * 1.1 + 4); }
+        const g = ctx.createLinearGradient(0, -S * 0.4, 0, S * 0.4); g.addColorStop(0, "#fff1a8"); g.addColorStop(0.3, "#f87171"); g.addColorStop(0.65, "#dc2626"); g.addColorStop(1, "#7f1d1d");
+        ctx.fillStyle = g; ctx.fillText("7", 0, 4);
+        ctx.lineWidth = S * 0.035; ctx.strokeStyle = "#fde68a"; ctx.strokeText("7", 0, 4);
+        ctx.save(); ctx.globalCompositeOperation = "source-atop"; gloss(-S * 0.1, -S * 0.22, S * 0.3, S * 0.12, 0.7); ctx.restore();
+      } else if (id === "diamond") {
+        const w = S * 0.4, top = -S * 0.2, mid = -S * 0.06, bot = S * 0.38;
+        const facets = [
+          [[-w * 0.55, top], [w * 0.55, top], [w * 0.2, mid], [-w * 0.2, mid], "#a5f3fc"],
+          [[-w * 0.55, top], [-w, mid], [-w * 0.2, mid], null, "#67e8f9"],
+          [[w * 0.55, top], [w, mid], [w * 0.2, mid], null, "#22d3ee"],
+          [[-w, mid], [-w * 0.2, mid], [0, bot], null, "#0891b2"],
+          [[-w * 0.2, mid], [w * 0.2, mid], [0, bot], null, "#06b6d4"],
+          [[w * 0.2, mid], [w, mid], [0, bot], null, "#0e7490"],
+        ];
+        ctx.shadowColor = "rgba(8,145,178,0.8)"; ctx.shadowBlur = S * 0.08;
+        for (const f of facets) { ctx.fillStyle = f[4]; ctx.beginPath(); ctx.moveTo(...f[0]); ctx.lineTo(...f[1]); ctx.lineTo(...f[2]); if (f[3]) ctx.lineTo(...f[3]); ctx.closePath(); ctx.fill(); }
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1.3;
+        for (const f of facets) { ctx.beginPath(); ctx.moveTo(...f[0]); ctx.lineTo(...f[1]); ctx.lineTo(...f[2]); if (f[3]) ctx.lineTo(...f[3]); ctx.closePath(); ctx.stroke(); }
+        gloss(-w * 0.35, top + 6, S * 0.12, S * 0.05, 0.9);
+      } else if (id === "crown") {
+        const g = ctx.createLinearGradient(0, -S * 0.3, 0, S * 0.3); g.addColorStop(0, "#fff7c2"); g.addColorStop(0.35, "#fbbf24"); g.addColorStop(0.75, "#b45309"); g.addColorStop(1, "#78350f");
+        ctx.fillStyle = g; ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 4;
+        ctx.beginPath(); ctx.moveTo(-S * 0.38, S * 0.2); ctx.lineTo(-S * 0.42, -S * 0.18); ctx.lineTo(-S * 0.2, S * 0.0); ctx.lineTo(0, -S * 0.3); ctx.lineTo(S * 0.2, 0); ctx.lineTo(S * 0.42, -S * 0.18); ctx.lineTo(S * 0.38, S * 0.2); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        const bg = ctx.createLinearGradient(0, S * 0.14, 0, S * 0.32); bg.addColorStop(0, "#fde68a"); bg.addColorStop(1, "#92400e");
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-S * 0.4, S * 0.14, S * 0.8, S * 0.17, 4); ctx.fill();
+        for (const [x, y] of [[-S * 0.42, -S * 0.18], [0, -S * 0.3], [S * 0.42, -S * 0.18]]) { const bb = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, S * 0.06); bb.addColorStop(0, "#fff"); bb.addColorStop(1, "#f59e0b"); ctx.fillStyle = bb; ctx.beginPath(); ctx.arc(x, y, S * 0.055, 0, 7); ctx.fill(); }
+        [[-S * 0.22, "#ef4444"], [0, "#3b82f6"], [S * 0.22, "#22c55e"]].forEach(([x, col]) => { const gg = ctx.createRadialGradient(x - 2, S * 0.2, 1, x, S * 0.225, S * 0.06); gg.addColorStop(0, "#fff"); gg.addColorStop(0.4, col); gg.addColorStop(1, "#111"); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(x, S * 0.225, S * 0.055, S * 0.045, 0, 0, 7); ctx.fill(); });
+        gloss(-S * 0.15, -S * 0.05, S * 0.18, S * 0.07, 0.55);
+      } else if (id === "bell") {
+        const g = ctx.createLinearGradient(-S * 0.35, 0, S * 0.35, 0); g.addColorStop(0, "#92400e"); g.addColorStop(0.3, "#fbbf24"); g.addColorStop(0.45, "#fff3b0"); g.addColorStop(0.7, "#f59e0b"); g.addColorStop(1, "#78350f");
+        ctx.fillStyle = "#a16207"; ctx.beginPath(); ctx.arc(0, -S * 0.33, S * 0.06, 0, 7); ctx.fill();
+        ctx.fillStyle = g; ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 4;
+        ctx.beginPath(); ctx.moveTo(0, -S * 0.3); ctx.bezierCurveTo(S * 0.26, -S * 0.3, S * 0.24, S * 0.08, S * 0.38, S * 0.2); ctx.lineTo(-S * 0.38, S * 0.2); ctx.bezierCurveTo(-S * 0.24, S * 0.08, -S * 0.26, -S * 0.3, 0, -S * 0.3); ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        const rg = ctx.createLinearGradient(0, S * 0.17, 0, S * 0.27); rg.addColorStop(0, "#fde68a"); rg.addColorStop(1, "#92400e");
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(0, S * 0.21, S * 0.4, S * 0.06, 0, 0, 7); ctx.fill();
+        const cb = ctx.createRadialGradient(-3, S * 0.27, 1, 0, S * 0.29, S * 0.08); cb.addColorStop(0, "#fff7d6"); cb.addColorStop(1, "#b45309");
+        ctx.fillStyle = cb; ctx.beginPath(); ctx.arc(0, S * 0.29, S * 0.07, 0, 7); ctx.fill();
+        gloss(-S * 0.1, -S * 0.12, S * 0.07, S * 0.18, 0.6);
+      } else if (id === "clover") {
+        ctx.fillStyle = "#166534"; ctx.lineWidth = S * 0.05; ctx.strokeStyle = "#15803d"; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(0, S * 0.05); ctx.quadraticCurveTo(S * 0.06, S * 0.3, S * 0.18, S * 0.4); ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          ctx.save(); ctx.rotate(i * Math.PI / 2 + Math.PI / 4);
+          const lg = ctx.createRadialGradient(-S * 0.04, -S * 0.2, 2, 0, -S * 0.17, S * 0.2); lg.addColorStop(0, "#bbf7d0"); lg.addColorStop(0.35, "#22c55e"); lg.addColorStop(1, "#14532d");
+          ctx.fillStyle = lg; ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-S * 0.24, -S * 0.12, -S * 0.2, -S * 0.36, 0, -S * 0.24); ctx.bezierCurveTo(S * 0.2, -S * 0.36, S * 0.24, -S * 0.12, 0, 0); ctx.fill();
+          ctx.restore();
+        }
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.fillStyle = "#bbf7d0"; ctx.beginPath(); ctx.arc(0, 0, S * 0.03, 0, 7); ctx.fill();
+      } else if (id === "cherry") {
+        ctx.strokeStyle = "#4d7c0f"; ctx.lineWidth = S * 0.035; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-S * 0.17, S * 0.06); ctx.quadraticCurveTo(-S * 0.05, -S * 0.2, S * 0.08, -S * 0.34); ctx.moveTo(S * 0.18, S * 0.1); ctx.quadraticCurveTo(S * 0.15, -S * 0.15, S * 0.08, -S * 0.34); ctx.stroke();
+        const lf = ctx.createLinearGradient(S * 0.08, -S * 0.36, S * 0.34, -S * 0.22); lf.addColorStop(0, "#86efac"); lf.addColorStop(1, "#15803d");
+        ctx.fillStyle = lf; ctx.beginPath(); ctx.moveTo(S * 0.08, -S * 0.34); ctx.quadraticCurveTo(S * 0.28, -S * 0.42, S * 0.36, -S * 0.24); ctx.quadraticCurveTo(S * 0.2, -S * 0.2, S * 0.08, -S * 0.34); ctx.fill();
+        for (const [x, y] of [[-S * 0.18, S * 0.17], [S * 0.18, S * 0.21]]) {
+          const g = ctx.createRadialGradient(x - S * 0.06, y - S * 0.06, 1, x, y, S * 0.17); g.addColorStop(0, "#fecdd3"); g.addColorStop(0.25, "#f43f5e"); g.addColorStop(0.8, "#9f1239"); g.addColorStop(1, "#4c0519");
+          ctx.fillStyle = g; ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+          ctx.beginPath(); ctx.arc(x, y, S * 0.16, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          gloss(x - S * 0.06, y - S * 0.07, S * 0.06, S * 0.035, 0.9);
+        }
+      } else if (id === "lemon") {
+        const g = ctx.createRadialGradient(-S * 0.1, -S * 0.1, 2, 0, 0, S * 0.4); g.addColorStop(0, "#fefce8"); g.addColorStop(0.3, "#fde047"); g.addColorStop(0.85, "#ca8a04"); g.addColorStop(1, "#713f12");
+        ctx.fillStyle = g; ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+        ctx.beginPath(); ctx.moveTo(-S * 0.4, 0); ctx.bezierCurveTo(-S * 0.32, -S * 0.3, S * 0.32, -S * 0.3, S * 0.4, 0); ctx.bezierCurveTo(S * 0.32, S * 0.3, -S * 0.32, S * 0.3, -S * 0.4, 0); ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.fillStyle = "rgba(161,98,7,0.35)"; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = (i % 5) / 5; ctx.beginPath(); ctx.arc(Math.cos(a) * S * 0.26 * r, Math.sin(a) * S * 0.16 * r, 1.1, 0, 7); ctx.fill(); }
+        ctx.fillStyle = "#4d7c0f"; ctx.beginPath(); ctx.ellipse(S * 0.38, -S * 0.04, S * 0.05, S * 0.03, 0.4, 0, 7); ctx.fill();
+        gloss(-S * 0.12, -S * 0.12, S * 0.12, S * 0.05, 0.85);
+      }
+      ctx.restore();
+    }
+    function slBuild() {
+      if (SL.built) return; SL.built = true;
+      for (const s of SLOT_SYMS) { const cv = document.createElement("canvas"); cv.width = cv.height = 220; slPaintSymbol(s.id, cv.getContext("2d"), 220); SL.sym[s.id] = cv; }
+    }
+
+    // ---------- reels ----------
+    function slReelPos(R, now) {
+      const t = (now - R.t0) / 1000;
+      if (t < 0) return { pos: 0, v: 0 };
+      if (t < 0.16) return { pos: -0.22 * Math.sin((t / 0.16) * Math.PI), v: 0 };   // little kick-back before it goes
+      const tt = t - 0.16;
+      if (tt < R.dur) { const p = tt / R.dur, e = 1 - Math.pow(1 - p, 2.3); return { pos: R.L * e, v: (R.L * 2.3 * Math.pow(1 - p, 1.3)) / R.dur }; }
+      const u = Math.min(1, (tt - R.dur) / 0.3);
+      return { pos: R.L + 0.2 * Math.sin(Math.PI * u) * (1 - u), v: 0 };       // overshoot and settle
+    }
+    function slSymAt(c, k, spinning) {
+      if (spinning) { const R = slotsState.reels[c]; return R.A[Math.max(0, Math.min(R.A.length - 1, k + 3))]; }
+      const g = slotsState.grid[c]; return g[k] || g[((k % 3) + 3) % 3];
+    }
+
+    // ---------- the lever ----------
+    function slLeverAngle(now) {
+      const L = SL.lever;
+      if (L.drag) return L.a;
+      const t = (now - L.t0) / 1000;
+      if (L.mode === "pull") { const k = Math.min(1, t / 0.22); L.a = k * k * (3 - 2 * k); if (k >= 1 && !L.fired) { L.fired = true; L.mode = "hold"; L.t0 = now; if (L.onDown) L.onDown(); } return L.a; }
+      if (L.mode === "hold") { if (t > 0.08) { L.mode = "return"; L.t0 = now; L.from = 1; } return 1; }
+      if (L.mode === "return") { const a = L.from * Math.exp(-t * 7) * Math.cos(t * 16); L.a = Math.max(-0.12, a); if (t > 1.1) { L.mode = "rest"; L.a = 0; } return L.a; }
+      return 0;
+    }
+    function slotsPull() {
+      if (slotsState.spinning || SL.lever.mode === "pull" || SL.lever.mode === "hold") return;
+      const w = Math.floor(Number(slotsState.wager) || 0);
+      if (w < 10 || w > BET_CAP || w > state.user.balance) { slotsSpin(); return; } // shows the error
+      SL.lever = { a: 0, mode: "pull", t0: performance.now(), fired: false, onDown: () => slotsSpin(), drag: false };
+      playSound("click");
+    }
+
+    // ---------- drawing ----------
+    function slText3D(ctx, txt, x, y, size) {
+      ctx.font = `900 ${size}px 'Plus Jakarta Sans', Arial Black, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let i = 6; i >= 1; i--) { ctx.fillStyle = i > 3 ? "#3b1f04" : "#7c4a03"; ctx.fillText(txt, x + i * 0.6, y + i); }
+      const g = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2); g.addColorStop(0, "#fffbe6"); g.addColorStop(0.45, "#fbbf24"); g.addColorStop(0.55, "#d97706"); g.addColorStop(1, "#fde68a");
+      ctx.fillStyle = g; ctx.fillText(txt, x, y);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(255,248,220,0.8)"; ctx.strokeText(txt, x, y);
+    }
+    function slLed(ctx, x, y, w, h, label, value, col) {
+      ctx.fillStyle = "#050505"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "800 10px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(label, x + 10, y + 15);
+      ctx.font = "700 22px 'JetBrains Mono', monospace"; ctx.textAlign = "right"; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.fillText(value, x + w - 10, y + h - 10); ctx.shadowBlur = 0;
+    }
+    function slDraw() {
+      if (currentView !== "slots") { SL.drawing = false; return; }
+      requestAnimationFrame(slDraw);
+      const cv = document.getElementById("slots-canvas"); if (!cv) return;
+      slBuild();
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d");
+      const sc = Math.min(W / 1000, H / 760), ox = (W - 1000 * sc) / 2, oy = (H - 760 * sc) / 2;
+      SL.view = { sc, ox, oy };
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bgc = ctx.createRadialGradient(W / 2, H * 0.4, 10, W / 2, H * 0.5, Math.max(W, H)); bgc.addColorStop(0, "#2a1035"); bgc.addColorStop(1, "#07040c");
+      ctx.fillStyle = bgc; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
+      const now = performance.now(), ss = slotsState, spinning = ss.spinning && ss.reels;
+      // casino bokeh
+      for (let i = 0; i < 18; i++) { const x = (i * 157) % 1000, y = (i * 97) % 760, r = 20 + (i % 5) * 10; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${i % 2 ? "245,158,11" : "168,85,247"},0.12)`); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+
+      // ----- cabinet body (front face + right side for depth) -----
+      ctx.fillStyle = "#2a0a0f"; ctx.beginPath(); ctx.moveTo(810, 70); ctx.lineTo(842, 90); ctx.lineTo(842, 742); ctx.lineTo(810, 748); ctx.closePath(); ctx.fill();
+      const body = ctx.createLinearGradient(150, 0, 810, 0); body.addColorStop(0, "#3d0a14"); body.addColorStop(0.18, "#8b1a2b"); body.addColorStop(0.5, "#b91c3a"); body.addColorStop(0.82, "#7f1426"); body.addColorStop(1, "#3d0a14");
+      ctx.fillStyle = body; ctx.beginPath(); ctx.roundRect(150, 70, 660, 678, 26); ctx.fill();
+      const chrome = ctx.createLinearGradient(0, 70, 0, 748); chrome.addColorStop(0, "#f8fafc"); chrome.addColorStop(0.3, "#94a3b8"); chrome.addColorStop(0.5, "#e2e8f0"); chrome.addColorStop(0.75, "#64748b"); chrome.addColorStop(1, "#cbd5e1");
+      ctx.strokeStyle = chrome; ctx.lineWidth = 6; ctx.stroke();
+      // ----- marquee -----
+      ctx.save(); ctx.beginPath(); ctx.moveTo(170, 190); ctx.lineTo(170, 120); ctx.quadraticCurveTo(480, 20, 790, 120); ctx.lineTo(790, 190); ctx.closePath();
+      const mq = ctx.createLinearGradient(0, 40, 0, 190); mq.addColorStop(0, "#4c1d95"); mq.addColorStop(1, "#1e0b3a"); ctx.fillStyle = mq; ctx.fill(); ctx.strokeStyle = chrome; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+      for (let i = 0; i <= 26; i++) { // chasing bulbs along the arch
+        const t = i / 26, x = 170 + t * 620, y = 120 - Math.sin(t * Math.PI) * 58 + 8, on = (Math.floor(now / 140) + i) % 3 !== 0 || (ss.lastSpin && ss.lastSpin.totalPayout > 0 && Math.floor(now / 90) % 2 === i % 2);
+        const col = ["#fde047", "#f472b6", "#60a5fa"][i % 3];
+        if (on) { const g = ctx.createRadialGradient(x, y, 0, x, y, 12); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill(); }
+        ctx.fillStyle = on ? "#fff" : "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.fill();
+      }
+      slText3D(ctx, "AURUM ROYALE", 480, 132, 54);
+      ctx.font = "800 11px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fde68a"; ctx.fillText("★  5 LINES  •  WILDS  •  SCATTERS  ★", 480, 174);
+
+      // ----- reel window (recessed, chrome bezel) -----
+      const Wn = SL_WIN;
+      ctx.fillStyle = "#0b0306"; ctx.beginPath(); ctx.roundRect(Wn.x - 22, Wn.y - 18, Wn.w + 44, Wn.h + 36, 18); ctx.fill();
+      ctx.strokeStyle = chrome; ctx.lineWidth = 5; ctx.stroke();
+      const cy = Wn.y + Wn.h / 2, Rr = SL_CELL * 1.72, rowA = 0.62;
+      for (let c = 0; c < 5; c++) {
+        const x0 = Wn.x + c * (SL_REEL_W + SL_GAP), xc = x0 + SL_REEL_W / 2;
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, Wn.y, SL_REEL_W, Wn.h); ctx.clip();
+        // the drum: cream with cylindrical shading
+        const dg = ctx.createLinearGradient(0, Wn.y, 0, Wn.y + Wn.h); dg.addColorStop(0, "#3a3226"); dg.addColorStop(0.18, "#d8cfbd"); dg.addColorStop(0.5, "#fffdf6"); dg.addColorStop(0.82, "#d8cfbd"); dg.addColorStop(1, "#3a3226");
+        ctx.fillStyle = dg; ctx.fillRect(x0, Wn.y, SL_REEL_W, Wn.h);
+        const sg = ctx.createLinearGradient(x0, 0, x0 + SL_REEL_W, 0); sg.addColorStop(0, "rgba(0,0,0,0.28)"); sg.addColorStop(0.2, "rgba(0,0,0,0)"); sg.addColorStop(0.8, "rgba(0,0,0,0)"); sg.addColorStop(1, "rgba(0,0,0,0.28)");
+        ctx.fillStyle = sg; ctx.fillRect(x0, Wn.y, SL_REEL_W, Wn.h);
+        let pos = 0, v = 0, stillSpin = false;
+        if (spinning) { const p = slReelPos(ss.reels[c], now); pos = p.pos; v = p.v; stillSpin = true; }
+        const base = Math.floor(pos);
+        for (let k = base - 2; k <= base + 3; k++) {
+          const r = pos - k;               // 0 = top row, 1 = middle, 2 = bottom
+          const th = (r - 1) * rowA;
+          if (Math.abs(th) > 1.45) continue;
+          const y = cy + Rr * Math.sin(th), sy = Math.cos(th), shade = 0.35 + 0.65 * Math.cos(th);
+          const id = slSymAt(c, k, stillSpin), img = SL.sym[id];
+          const rowIdx = Math.round(r);
+          const isWin = !stillSpin && SL.winCells && SL.winCells.has(c + "-" + rowIdx) && Math.abs(r - rowIdx) < 0.01;
+          const size = 84;
+          ctx.save(); ctx.translate(xc, y);
+          let s2 = 1, rot = 0;
+          if (isWin) { const tt = (now - SL.winT0) / 1000; s2 = 1 + 0.1 * Math.abs(Math.sin(tt * 5)); rot = Math.sin(tt * 4) * 0.08; }
+          else if (!stillSpin) { s2 = 1 + 0.015 * Math.sin(now / 600 + c + k); }   // idle "breathing"
+          ctx.rotate(rot); ctx.scale(s2, s2 * sy);
+          if (isWin) { ctx.shadowColor = SYM_MAP[id].win; ctx.shadowBlur = 26; }
+          if (v > 9) { // motion blur: ghost copies along the spin direction
+            ctx.globalAlpha = 0.35 * shade;
+            for (let gI = 1; gI <= 3; gI++) ctx.drawImage(img, -size / 2, -size / 2 - gI * 9, size, size);
+          }
+          ctx.globalAlpha = shade;
+          ctx.drawImage(img, -size / 2, -size / 2, size, size);
+          ctx.restore();
+        }
+        ctx.restore();
+        // dark separators between reels
+        if (c < 4) { ctx.fillStyle = "#14060a"; ctx.fillRect(x0 + SL_REEL_W, Wn.y, SL_GAP, Wn.h); }
+      }
+      // glass: soft reflection + top/bottom shadows
+      ctx.save(); ctx.beginPath(); ctx.rect(Wn.x, Wn.y, Wn.w, Wn.h); ctx.clip();
+      const gl = ctx.createLinearGradient(Wn.x, Wn.y, Wn.x + Wn.w, Wn.y + Wn.h); gl.addColorStop(0, "rgba(255,255,255,0)"); gl.addColorStop(0.3, "rgba(255,255,255,0.09)"); gl.addColorStop(0.34, "rgba(255,255,255,0)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gl; ctx.fillRect(Wn.x, Wn.y, Wn.w, Wn.h);
+      ctx.restore();
+      // payline markers both sides
+      const rowY = (r) => cy + Rr * Math.sin((r - 1) * rowA);
+      for (const L of PAYLINES) {
+        const hit = !spinning && ss.lastSpin && ss.lastSpin.lineWins.some((w) => w.lineId === L.id);
+        for (const [x, r] of [[Wn.x - 13, L.rows[0]], [Wn.x + Wn.w + 13, L.rows[4]]]) {
+          const yy = rowY(r) + (L.id === 4 ? -14 : L.id === 5 ? 14 : 0);
+          ctx.fillStyle = hit ? SL_LINE_COL[L.id] : "rgba(0,0,0,0.6)"; ctx.strokeStyle = SL_LINE_COL[L.id]; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, yy, 9, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = hit ? "#000" : SL_LINE_COL[L.id]; ctx.font = "800 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(L.id, x, yy + 0.5);
+        }
+      }
+      // winning paylines, cycling one at a time
+      if (!spinning && ss.lastSpin && ss.lastSpin.lineWins.length) {
+        const wins = ss.lastSpin.lineWins, idx = Math.floor((now - SL.winT0) / 1400) % wins.length, w = wins[idx];
+        const pts = PAYLINES.find((l) => l.id === w.lineId).rows.map((r, c) => [Wn.x + c * (SL_REEL_W + SL_GAP) + SL_REEL_W / 2, rowY(r)]);
+        ctx.strokeStyle = SL_LINE_COL[w.lineId]; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.shadowColor = SL_LINE_COL[w.lineId]; ctx.shadowBlur = 16; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.beginPath(); ctx.roundRect(480 - 110, Wn.y + Wn.h + 2, 220, 22, 11); ctx.fill();
+        ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = SL_LINE_COL[w.lineId]; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(`${w.lineName}: ${w.count}× ${SYM_MAP[w.symbol].label} +${fmt(w.payout)}`, 480, Wn.y + Wn.h + 13);
+      }
+      ctx.textBaseline = "alphabetic";
+
+      // ----- LED displays -----
+      const win = ss.lastSpin ? ss.lastSpin.totalPayout : 0;
+      const shown = SL.winT0 && win ? Math.floor(win * Math.min(1, (now - SL.winT0) / 1100)) : 0;
+      slLed(ctx, 196, 598, 200, 56, "CREDITS", fmt(Math.floor(state.user.balance)), "#fbbf24");
+      slLed(ctx, 410, 598, 150, 56, "BET", fmt(ss.wager), "#f87171");
+      slLed(ctx, 574, 598, 210, 56, "WIN", fmt(shown), win ? "#4ade80" : "#3f6212");
+      // coin tray
+      const tg = ctx.createLinearGradient(0, 670, 0, 735); tg.addColorStop(0, "#e2e8f0"); tg.addColorStop(0.5, "#64748b"); tg.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.roundRect(300, 676, 360, 50, 12); ctx.fill();
+      ctx.fillStyle = "#0b0b0f"; ctx.beginPath(); ctx.roundRect(316, 688, 328, 26, 8); ctx.fill();
+      if (win && SL.winT0 && now - SL.winT0 < 3000) { for (let i = 0; i < 9; i++) { const cx2 = 340 + i * 35, cy2 = 702 + Math.sin(now / 120 + i) * 2; const cg = ctx.createRadialGradient(cx2 - 3, cy2 - 3, 1, cx2, cy2, 10); cg.addColorStop(0, "#fff7c2"); cg.addColorStop(1, "#b45309"); ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(cx2, cy2, 11, 7, 0, 0, 7); ctx.fill(); } }
+
+      // ----- lever on the right side -----
+      const la = slLeverAngle(now), px = 876, py = 410, len = 210;
+      const phi = la * 2.6; // 0 = straight up, ~150° = pulled toward you and down
+      const kx = px, ky = py - len * Math.cos(phi), kScale = 1 + 0.45 * Math.max(0, Math.sin(phi));
+      // mount
+      const mg = ctx.createLinearGradient(842, 0, 900, 0); mg.addColorStop(0, "#475569"); mg.addColorStop(0.5, "#f1f5f9"); mg.addColorStop(1, "#334155");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.roundRect(840, 372, 64, 78, 14); ctx.fill();
+      // shaft
+      const sh = ctx.createLinearGradient(px - 7, 0, px + 7, 0); sh.addColorStop(0, "#64748b"); sh.addColorStop(0.5, "#ffffff"); sh.addColorStop(1, "#475569");
+      ctx.strokeStyle = sh; ctx.lineWidth = 12 * (1 + 0.2 * Math.sin(phi)); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(kx, ky); ctx.stroke();
+      // pivot cap
+      const pc = ctx.createRadialGradient(px - 6, py - 6, 2, px, py, 22); pc.addColorStop(0, "#fff"); pc.addColorStop(1, "#475569");
+      ctx.fillStyle = pc; ctx.beginPath(); ctx.arc(px, py, 20, 0, 7); ctx.fill();
+      // knob
+      const kr = 28 * kScale, kg = ctx.createRadialGradient(kx - kr * 0.35, ky - kr * 0.4, 2, kx, ky, kr);
+      kg.addColorStop(0, "#fecaca"); kg.addColorStop(0.3, "#ef4444"); kg.addColorStop(0.85, "#991b1b"); kg.addColorStop(1, "#450a0a");
+      ctx.fillStyle = kg; ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
+      ctx.beginPath(); ctx.arc(kx, ky, kr, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.ellipse(kx - kr * 0.35, ky - kr * 0.42, kr * 0.28, kr * 0.15, -0.6, 0, 7); ctx.fill();
+      SL.knob = { x: kx, y: ky, r: kr };
+      if (!ss.spinning && SL.lever.mode === "rest") { ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.font = "800 11px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillText("PULL", kx, ky - kr - 10 + Math.sin(now / 300) * 3); }
+
+      // win sparks around the window
+      if (!spinning && SL.winT0 && win > 0 && now - SL.winT0 < 2500) {
+        if (SL.sparks.length < 60) SL.sparks.push({ x: Wn.x + Math.random() * Wn.w, y: Wn.y + Math.random() * Wn.h, vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 2, life: 1, c: ["#fde047", "#f472b6", "#60a5fa", "#4ade80"][(Math.random() * 4) | 0] });
+      }
+      SL.sparks = SL.sparks.filter((p) => (p.life -= 0.02) > 0);
+      for (const p of SL.sparks) { p.x += p.vx; p.y += p.vy; p.vy += 0.05; ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      // big win banner
+      if (!spinning && ss.lastSpin && ss.lastSpin.multiplier >= 5 && now - SL.winT0 < 3200) {
+        const k = Math.min(1, (now - SL.winT0) / 300), s2 = 0.6 + 0.4 * k + 0.04 * Math.sin(now / 120);
+        ctx.save(); ctx.translate(480, 370); ctx.scale(s2, s2); ctx.globalAlpha = Math.min(1, (3200 - (now - SL.winT0)) / 400);
+        ctx.fillStyle = "rgba(10,5,20,0.82)"; ctx.beginPath(); ctx.roundRect(-210, -62, 420, 124, 22); ctx.fill(); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3; ctx.stroke();
+        slText3D(ctx, "BIG WIN!", 0, -16, 52);
+        ctx.font = "800 28px 'JetBrains Mono', monospace"; ctx.fillStyle = "#4ade80"; ctx.textAlign = "center"; ctx.fillText("+" + fmt(ss.lastSpin.totalPayout) + " VC", 0, 38);
+        ctx.restore();
+      }
+    }
+
+    // lever: click or drag the red knob
+    function slPt(e) { const cv = document.getElementById("slots-canvas"); if (!cv || !SL.view) return null; const r = cv.getBoundingClientRect(), v = SL.view; return { x: (e.clientX - r.left - v.ox) / v.sc, y: (e.clientY - r.top - v.oy) / v.sc }; }
+    function slDown(e) {
+      const p = slPt(e); if (!p || !SL.knob) return;
+      if (Math.hypot(p.x - SL.knob.x, p.y - SL.knob.y) < SL.knob.r + 16 || (p.x > 836 && p.y > 150 && p.y < 660)) {
+        if (slotsState.spinning || SL.lever.mode !== "rest") return;
+        SL.lever = { a: 0, mode: "rest", drag: true, y0: p.y, moved: false, t0: performance.now() };
+        e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+      }
+    }
+    function slMove(e) {
+      const p = slPt(e); if (!p) return;
+      const cv = document.getElementById("slots-canvas");
+      if (SL.lever.drag) { SL.lever.a = Math.max(0, Math.min(1, (p.y - SL.lever.y0) / 260)); if (SL.lever.a > 0.05) SL.lever.moved = true; if (cv) cv.style.cursor = "grabbing"; return; }
+      if (cv) cv.style.cursor = SL.knob && (Math.hypot(p.x - SL.knob.x, p.y - SL.knob.y) < SL.knob.r + 16) ? "grab" : "default";
+    }
+    function slUp() {
+      if (!SL.lever.drag) return;
+      const a = SL.lever.a, moved = SL.lever.moved;
+      if (!moved) { SL.lever.drag = false; slotsPull(); return; }   // a simple click pulls it
+      if (a > 0.55) { SL.lever = { a, mode: "return", t0: performance.now(), from: a, drag: false }; playSound("click"); slotsSpin(); }
+      else SL.lever = { a, mode: "return", t0: performance.now(), from: a, drag: false };
+    }
+
     function slotsSpin() {
       if (slotsState.spinning) return;
-      slotsState.error = "";
-      const w = Math.floor(Number(slotsState.wager) || 0);
-      if (w < 10 || w > BET_CAP) { slotsState.error = "Wager must be 10 – 5,000,000,000 VC."; slotsState.autoLeft = 0; renderCurrentView(); return; }
-      if (w > state.user.balance) { slotsState.error = "Insufficient virtual chips."; slotsState.autoLeft = 0; renderCurrentView(); return; }
-
+      const ss = slotsState;
+      ss.error = "";
+      const w = Math.floor(Number(ss.wager) || 0);
+      if (w < 10 || w > BET_CAP) { ss.error = "Wager must be 10 – 5,000,000,000 VC."; ss.autoLeft = 0; slotsCtlUpdate(); return; }
+      if (w > state.user.balance) { ss.error = "Insufficient virtual chips."; ss.autoLeft = 0; slotsCtlUpdate(); return; }
       state.user.balance -= w;
       state.user.totalWagered += w;
       saveState();
-
       const res = predSlotsResult(w);
-      const prevGrid = slotsState.grid.map((c) => c.slice());
-      slotsState.spinning = true;
-      slotsState.lastSpin = null;
-      slotsState.spinCols = [true, true, true, true, true];
-      slotsState.spinStart = performance.now();
-      slotsState.landedAt = [0, 0, 0, 0, 0];
-      // Each reel gets a strip: [2 fillers, final x3, random fillers..., previous x3].
-      // It slides down from the old symbols to the new ones.
-      slotsState.strips = res.grid.map((finalCol, col) => {
-        const fillers = Array.from({ length: 12 + col * 4 }, pickSlotSym);
-        return [pickSlotSym(), pickSlotSym(), ...finalCol, ...fillers, ...prevGrid[col]];
+      const prev = ss.grid.map((c) => c.slice());
+      const now = performance.now();
+      // each reel: a strip of symbols; it rolls from the old 3 to the new 3 (A[k+3] is symbol k)
+      ss.reels = res.grid.map((fin, c) => {
+        const L = 16 + c * 5;
+        const A = Array.from({ length: L + 7 }, pickSlotSym);
+        for (let r = 0; r < 3; r++) { A[3 - r] = prev[c][r]; A[L + 3 - r] = fin[r]; }
+        return { A, L, t0: now + c * 70, dur: 0.95 + c * 0.3 };
       });
+      ss.spinning = true;
+      ss.lastSpin = null;
+      SL.winCells = null; SL.winT0 = 0;
       playSound("spin");
-      renderCurrentView();
-
-      for (let col = 0; col < 5; col++) {
+      slotsCtlUpdate();
+      updateHeaderUI();
+      ss.reels.forEach((R, c) => {
         setTimeout(() => {
-          slotsState.grid[col] = res.grid[col];
-          slotsState.spinCols[col] = false;
-          slotsState.landedAt[col] = performance.now();
           playSound("click");
-          if (col === 4) {
-            slotsState.spinning = false;
-            slotsState.lastSpin = { ...res, wager: w };
+          if (c < 4) return;
+          setTimeout(() => {
+            ss.grid = res.grid.map((col) => col.slice());
+            ss.spinning = false;
+            ss.reels = null;
+            ss.lastSpin = { ...res, wager: w };
             state.user.balance += res.totalPayout;
             state.user.totalWon += res.totalPayout;
             let summary = "No matching paylines";
@@ -3461,151 +3886,61 @@
               summary = `${top.count}x ${SYM_MAP[top.symbol].label}${res.lineWins.length > 1 ? ` +${res.lineWins.length - 1} more` : ""}`;
             } else if (res.scatterPayout > 0) summary = `${res.scatterCount}x Crown Scatter Bonus`;
             logRound("slots", w, res.totalPayout, res.multiplier, summary);
-
+            // which cells light up
+            SL.winCells = new Set();
+            res.lineWins.forEach((lw) => lw.positions.forEach(([cc, rr]) => SL.winCells.add(cc + "-" + rr)));
+            if (res.scatterPayout > 0) for (let cc = 0; cc < 5; cc++) for (let rr = 0; rr < 3; rr++) if (res.grid[cc][rr] === "crown") SL.winCells.add(cc + "-" + rr);
+            SL.winT0 = performance.now();
             if (res.totalPayout > 0) {
               playSound(res.multiplier >= 5 ? "bigwin" : "win");
               if (res.multiplier >= 5) notify(`BIG WIN on Aurum Royale! +${fmt(res.totalPayout)} VC (${res.multiplier}x)!`, "emerald");
             }
-            if (currentView === "slots") {
-              renderCurrentView();
-              if (res.totalPayout > 0) slotsCelebrate(res);
+            slotsCtlUpdate();
+            updateHeaderUI();
+            if (ss.autoLeft > 0 && currentView === "slots") {
+              setTimeout(() => { if (ss.autoLeft > 0 && !ss.spinning && currentView === "slots") { ss.autoLeft--; slotsPull(); } }, res.totalPayout > 0 ? 1400 : 650);
             }
-
-            if (slotsState.autoLeft > 0 && currentView === "slots") {
-              setTimeout(() => {
-                if (slotsState.autoLeft > 0 && !slotsState.spinning && currentView === "slots") {
-                  slotsState.autoLeft--;
-                  slotsSpin();
-                }
-              }, 620);
-            }
-          } else if (currentView === "slots") {
-            renderCurrentView();
-          }
-        },
-        {
-          id: "chicken", title: "Chicken Cross", badge: "🐔 New • Up to 3,000×+",
-          desc: "Hop your chicken across busy lanes. Every lane raises the multiplier — cash out before a car gets you.",
-          artBg: "radial-gradient(circle at 40% 40%, rgba(250,204,21,0.25), #14161d 72%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            <rect x="0" y="0" width="34" height="120" fill="#2b303c"/>
-            <rect x="34" y="0" width="52" height="120" fill="#1a2620"/><rect x="86" y="0" width="52" height="120" fill="#1d2029"/><rect x="138" y="0" width="52" height="120" fill="#1d2029"/>
-            <path d="M86 0v120M138 0v120" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-dasharray="8 8"/>
-            <rect x="44" y="76" width="32" height="14" rx="7" fill="rgba(16,185,129,.3)"/><text x="60" y="86" font-size="9" font-weight="800" fill="#6ee7b7" text-anchor="middle" font-family="monospace">1.15×</text>
-            <rect x="96" y="76" width="32" height="14" rx="7" fill="rgba(245,158,11,.25)"/><text x="112" y="86" font-size="9" font-weight="800" fill="#fde68a" text-anchor="middle" font-family="monospace">1.31×</text>
-            <rect x="148" y="76" width="32" height="14" rx="7" fill="#2b303c"/><text x="164" y="86" font-size="9" font-weight="800" fill="#a1a1aa" text-anchor="middle" font-family="monospace">1.49×</text>
-            <rect x="151" y="6" width="26" height="46" rx="8" fill="#3b82f6"/><rect x="155" y="34" width="18" height="10" rx="3" fill="#0f172a" opacity=".8"/>
-            <text x="60" y="62" font-size="30" text-anchor="middle">🐔</text>
-          </svg>`
-        },
-        {
-          id: "rps", title: "Rock Paper Scissors", badge: "✊ New • 1.96× per win",
-          desc: "Beat the house with rock, paper or scissors. Go for a streak to stack 1.96× after 1.96×.",
-          artBg: "radial-gradient(circle at 30% 50%, rgba(59,130,246,0.25), transparent 60%), radial-gradient(circle at 70% 50%, rgba(239,68,68,0.25), #12141c 72%)",
-          svg: `<svg width="190" height="110" viewBox="0 0 190 110">
-            <circle cx="50" cy="55" r="40" fill="rgba(59,130,246,.15)" stroke="rgba(59,130,246,.6)" stroke-width="2"/>
-            <circle cx="140" cy="55" r="40" fill="rgba(239,68,68,.15)" stroke="rgba(239,68,68,.6)" stroke-width="2"/>
-            <text x="50" y="70" font-size="40" text-anchor="middle">✊</text>
-            <text x="140" y="70" font-size="40" text-anchor="middle" transform="translate(280 0) scale(-1 1)">✌️</text>
-            <text x="95" y="62" font-size="16" font-weight="800" fill="#f59e0b" text-anchor="middle" font-family="sans-serif">VS</text>
-          </svg>`
-        },
-        {
-          id: "crash", title: "Crash", badge: "📈 New • Up to 1,000,000×",
-          desc: "Watch the multiplier climb and cash out before it crashes. New round every few seconds with live players.",
-          artBg: "radial-gradient(circle at 70% 25%, rgba(168,85,247,0.35), #13111c 72%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            <defs><linearGradient id="crl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset="1" stop-color="#a855f7" stop-opacity=".45"/></linearGradient></defs>
-            <path d="M14 108 C 80 104, 130 84, 172 18 L172 108 Z" fill="url(#crl)"/>
-            <path d="M14 108 C 80 104, 130 84, 172 18" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="172" cy="18" r="7" fill="#fff"/>
-            <text x="84" y="62" font-size="30" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">8.42×</text>
-          </svg>`
-        },
-        {
-          id: "sky", title: "Sky Ace", badge: "✈ New • Land to win",
-          desc: "Take off from the carrier, fly through + and × bonuses, dodge rockets, and stick the landing to cash in.",
-          artBg: "linear-gradient(180deg, #1e3a8a 0%, #3b82f6 62%, #1d4ed8 62%, #0b1f5c 100%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            <ellipse cx="40" cy="30" rx="22" ry="10" fill="rgba(191,219,254,.55)"/><ellipse cx="150" cy="22" rx="26" ry="11" fill="rgba(191,219,254,.45)"/>
-            <path d="M10 98 L120 98 L112 110 L16 110 Z" fill="#475569"/><rect x="8" y="94" width="114" height="5" fill="#64748b"/>
-            <circle cx="120" cy="52" r="12" fill="#facc15"/><text x="120" y="57" font-size="11" font-weight="900" fill="#713f12" text-anchor="middle" font-family="sans-serif">×2</text>
-            <circle cx="160" cy="64" r="12" fill="#38bdf8"/><text x="160" y="69" font-size="11" font-weight="900" fill="#082f49" text-anchor="middle" font-family="sans-serif">+5</text>
-            <g transform="translate(70 62) rotate(-12)"><ellipse cx="0" cy="0" rx="24" ry="7" fill="#dc2626"/><rect x="-6" y="-14" width="16" height="4" fill="#fbbf24"/><rect x="-6" y="7" width="16" height="4" fill="#fbbf24"/><path d="M-22 -3 L-30 -12 L-25 -12 L-17 -4Z" fill="#b91c1c"/><rect x="25" y="-9" width="2.5" height="18" fill="#e2e8f0"/></g>
-          </svg>`
-        },
-        {
-          id: "penalty", title: "Penalty", badge: "⚽ New • Up to ×64",
-          desc: "Pick your spot and beat the keeper. Every goal doubles your bet — cash out before he saves one.",
-          artBg: "linear-gradient(180deg, #1b2547 0%, #28407a 48%, #1f8a3b 48%, #2fb24c 100%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            <rect x="30" y="18" width="130" height="62" fill="none" stroke="#fff" stroke-width="5"/>
-            <g stroke="rgba(255,255,255,.35)" stroke-width="1">${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<line x1="${36+i*10}" y1="22" x2="${36+i*10}" y2="78"/>`).join("")}${[0,1,2,3,4,5].map(i=>`<line x1="33" y1="${28+i*10}" x2="157" y2="${28+i*10}"/>`).join("")}</g>
-            <g transform="translate(118 46) rotate(40)"><rect x="-8" y="-18" width="16" height="30" rx="4" fill="#d9e021"/><circle cx="0" cy="-24" r="6" fill="#f1c08d"/><circle cx="-10" cy="-30" r="4.5" fill="#dbeafe"/><circle cx="10" cy="-30" r="4.5" fill="#dbeafe"/></g>
-            <text x="58" y="44" font-size="15" font-weight="900" fill="#fde047" font-family="sans-serif" style="paint-order:stroke" stroke="#7c2d12" stroke-width="3">GOAL!</text>
-            <circle cx="95" cy="100" r="13" fill="#fff"/><path d="M95 93l5 3.5-2 5.5h-6l-2-5.5z" fill="#1f2433"/>
-          </svg>`
-        },
-        {
-          id: "plinko", title: "Plinko", badge: "🔻 New • Up to 1,000×",
-          desc: "Drop balls through the pegs and watch them bounce into the multiplier slots. Pick your rows and risk.",
-          artBg: "radial-gradient(circle at 50% 20%, rgba(244,63,94,0.25), #12131f 70%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            ${[0,1,2,3,4,5].map(r=>[...Array(r+3)].map((_,j)=>`<circle cx="${95+(j-(r+2)/2)*20}" cy="${14+r*15}" r="2.6" fill="#c7cfe8"/>`).join("")).join("")}
-            ${[0,1,2,3,4,5,6].map(i=>`<rect x="${95+(i-3)*20-9}" y="102" width="18" height="12" rx="3" fill="${["#ff1f1e","#ff6a1e","#ffb21e","#ffe11e","#ffb21e","#ff6a1e","#ff1f1e"][i]}"/>`).join("")}
-            <circle cx="105" cy="52" r="6" fill="#fb7185" style="filter:drop-shadow(0 0 4px #f43f5e)"/>
-          </svg>`
-        },
-        {
-          id: "cups", title: "Cup Shuffle", badge: "🥤 New • Up to ×5.82",
-          desc: "Watch the ball go under the middle cup, then try to follow it through a lightning-fast shuffle.",
-          artBg: "radial-gradient(circle at 50% 30%, rgba(250,204,21,0.18), #120e1f 70%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            <rect x="0" y="92" width="190" height="28" fill="#14532d"/>
-            ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
-            <circle cx="95" cy="84" r="8" fill="#facc15"/>
-          </svg>`
-        },
-        {
-          id: "glass", title: "Glass Steps", badge: "🪟 New • Huge multipliers",
-          desc: "Cross a bridge of glass panels one row at a time. Pick wrong and it shatters — cash out before you fall.",
-          artBg: "radial-gradient(circle at 50% 10%, rgba(59,130,246,0.35), #030716 70%)",
-          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
-            <circle cx="95" cy="14" r="10" fill="#fbbf24"/>
-            ${[0,1,2,3,4].map(r=>{const y=30+r*17,sc=0.45+r*0.16;return [-1,0,1].map(c=>`<rect x="${95+c*34*sc-14*sc}" y="${y}" width="${28*sc}" height="${11+r*2}" rx="2" fill="${r===2&&c===1?'rgba(239,68,68,.6)':r>2&&c===0?'rgba(16,185,129,.75)':'rgba(59,130,246,.7)'}" stroke="#93c5fd" stroke-width="1"/>`).join("")}).join("")}
-          </svg>`
-        }, SLOT_STOP_MS(col));
-      }
+          }, 320);
+        }, (R.t0 - now) + (0.16 + R.dur) * 1000);
+      });
     }
+
+    function slotsCtlHtml() {
+      const ss = slotsState, lock = ss.spinning || ss.autoLeft > 0;
+      return `${ss.error ? `<div class="alert-err" style="margin-bottom:14px">${esc(ss.error)}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted)">Total Bet:</span>
+              <input type="number" class="input-dark font-mono" style="width:150px" value="${ss.wager}" min="10" max="5000000000" ${lock ? "disabled" : ""}
+                onchange="slotsState.wager=Math.max(10,Math.floor(Number(this.value)||10));slotsCtlUpdate()" />
+              ${[50, 100, 250, 500, 1000, 2500].map(a => `<button class="preset-btn ${ss.wager===a?"active":""}" style="padding:7px 11px" ${lock ? "disabled" : ""} onclick="playSound('click');slotsState.wager=${a};slotsCtlUpdate()">${a>=1000?a/1000+"K":a}</button>`).join("")}
+              <button class="preset-btn" style="padding:7px 11px" ${lock ? "disabled" : ""} onclick="playSound('click');slotsState.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));slotsCtlUpdate()">Max</button>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              ${ss.autoLeft > 0
+                ? `<button class="btn-subtle" style="border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.16);color:#fca5a5" onclick="slotsState.autoLeft=0;slotsCtlUpdate()">■ Stop Auto (${ss.autoLeft})</button>`
+                : `<button class="btn-subtle" ${ss.spinning?"disabled":""} onclick="slotsState.autoLeft=4;slotsPull()">▶ Auto 5×</button>`}
+              <button class="btn-spin" ${ss.spinning?"disabled":""} onclick="slotsPull()">${ss.spinning ? "Spinning..." : "✦ Pull to Spin"}</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--dim);margin-top:10px">Tip: grab the red lever on the machine and pull it down — or press Space.</div>`;
+    }
+    function slotsCtlUpdate() { if (currentView !== "slots") return; const el = document.getElementById("slots-ctl"); if (el) el.innerHTML = slotsCtlHtml(); }
 
     function renderSlots() {
       const ss = slotsState;
-      const now = performance.now();
-      const lineColour = (id) => ["#f43f5e", "#facc15", "#10b981", "#22d3ee", "#a855f7"][id - 1];
-      const hi = new Map();
-      const hitLines = new Set();
-      if (!ss.spinning && ss.lastSpin) {
-        ss.lastSpin.lineWins.forEach((w) => {
-          hitLines.add(w.lineId);
-          w.positions.forEach(([c, r]) => hi.set(c + "-" + r, lineColour(w.lineId)));
-        });
-        if (ss.lastSpin.scatterPayout > 0) {
-          for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) if (ss.grid[c][r] === "crown") hi.set(c + "-" + r, "#a855f7");
-        }
-      }
-
+      if (!SL.drawing) { SL.drawing = true; requestAnimationFrame(slDraw); }
       return `
         <div class="page-head">
           <div>
             <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">5 Paylines • Wilds & Scatters</span><span style="font-size:12px;color:var(--muted)">Max Line Jackpot: 150× Total Bet</span></div>
             <h1 class="page-title">Aurum Royale Slots</h1>
-            <p class="page-sub">Diamond Wilds substitute on all 5 paylines. Land 3+ Royal Crowns anywhere for Scatter bonuses.</p>
+            <p class="page-sub">Pull the lever! Diamond Wilds substitute on all 5 paylines. Land 3+ Royal Crowns anywhere for Scatter bonuses.</p>
           </div>
           <button class="btn-subtle" onclick="slotsState.showPaytable=!slotsState.showPaytable;renderCurrentView()">
             ${ss.showPaytable ? "▲ Hide Paytable" : "▼ View Paytable"}
           </button>
         </div>
-
         ${ss.showPaytable ? `
           <div class="card anim-pop" style="padding:18px;margin-bottom:20px;border-color:rgba(245,158,11,0.24)">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px">
@@ -3622,81 +3957,11 @@
                     <div style="color:var(--gold-light)">4× : ${s.p[4]}×</div>
                     <div style="color:var(--gold);font-weight:800">5× : ${s.p[5]}×</div>
                   </div>
-                </div>
-              `).join("")}
+                </div>`).join("")}
             </div>
-          </div>
-        ` : ""}
-
-        <div class="slot-cabinet ${ss.spinning ? "is-spinning" : ""}" id="slot-cabinet">
-          <div class="slot-bulbs">
-            ${Array.from({ length: 22 }, (_, i) => `<span class="slot-bulb" style="--c:${SLOT_COLOURS[i % SLOT_COLOURS.length]};animation-delay:${(i % 4) * -0.35}s"></span>`).join("")}
-          </div>
-          <div class="slot-marquee">
-            <div class="slot-title" style="display:flex;align-items:center;gap:10px"><span style="color:#facc15;font-size:22px;display:flex">${icon("crown")}</span>Aurum Royale</div>
-            <div style="text-align:right">
-              <div style="font-size:10px;text-transform:uppercase;color:#c4b5fd;letter-spacing:0.1em">Last Win</div>
-              <div class="font-mono" style="font-size:16px;font-weight:800;color:${ss.lastSpin && ss.lastSpin.totalPayout>0?'var(--emerald-light)':'var(--muted)'}">
-                ${fmt(ss.lastSpin ? ss.lastSpin.totalPayout : 0)} VC
-                ${ss.lastSpin && ss.lastSpin.multiplier > 0 ? `<span style="font-size:12px;color:var(--gold)">(${ss.lastSpin.multiplier.toFixed(2)}×)</span>` : ""}
-              </div>
-            </div>
-          </div>
-
-          <div class="slot-frame">
-            <div class="slot-lines">${[2, 4, 1, 5, 3].map(id => `<span class="slot-line-dot ${hitLines.has(id) ? "hit" : ""}" style="--c:${lineColour(id)}">${id}</span>`).join("")}</div>
-            <div class="slot-window">
-              ${ss.grid.map((col, ci) => {
-                const spinning = ss.spinCols[ci];
-                const justLanded = !spinning && ss.landedAt && now - ss.landedAt[ci] < 300;
-                const cells = col.map((symId, ri) => {
-                  const win = hi.get(ci + "-" + ri);
-                  return slotCellHTML(symId, (win ? "win " : "") + (justLanded ? "landed" : ""), win);
-                }).join("");
-                if (!spinning || !ss.strips) return `<div class="slot-col">${cells}</div>`;
-                const strip = ss.strips[ci];
-                const n = strip.length;
-                const elapsed = now - ss.spinStart;
-                return `<div class="slot-col spinning">${cells}
-                  <div class="reel-viewport">
-                    <div class="reel-strip" style="--from:${(-(n - 3) / n * 100).toFixed(4)}%;--to:${(-2 / n * 100).toFixed(4)}%;--dur:${SLOT_STOP_MS(ci)}ms;--delay:${-elapsed.toFixed(0)}ms">
-                      ${strip.map(id => `<div class="reel-item">${slotCellHTML(id)}</div>`).join("")}
-                    </div>
-                  </div>
-                </div>`;
-              }).join("")}
-            </div>
-            <div class="slot-lines">${[2, 4, 1, 5, 3].map(id => `<span class="slot-line-dot ${hitLines.has(id) ? "hit" : ""}" style="--c:${lineColour(id)}">${id}</span>`).join("")}</div>
-          </div>
-
-          <div style="min-height:36px;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px">
-            ${!ss.spinning && ss.lastSpin && ss.lastSpin.totalPayout > 0 ? `
-              ${ss.lastSpin.lineWins.map(w => `<span class="anim-pop font-mono" style="padding:4px 11px;border-radius:999px;border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.14);color:#6ee7b7;font-size:11.5px;font-weight:700">${w.lineName}: ${w.count}× ${w.symbol.toUpperCase()} (+${fmt(w.payout)} VC)</span>`).join("")}
-              ${ss.lastSpin.scatterPayout > 0 ? `<span class="anim-pop font-mono" style="padding:4px 11px;border-radius:999px;border:1px solid rgba(245,158,11,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700">${ss.lastSpin.scatterCount}× CROWN SCATTER (+${fmt(ss.lastSpin.scatterPayout)} VC)</span>` : ""}
-            ` : `<span style="font-size:12px;color:var(--dim)">${ss.spinning ? "Reels spinning — good luck!" : "Select your wager and spin all 5 paylines."}</span>`}
-          </div>
-        </div>
-
-        <div class="card" style="padding:20px;margin-top:20px">
-          ${ss.error ? `<div class="alert-err" style="margin-bottom:14px">${esc(ss.error)}</div>` : ""}
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-              <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted)">Total Bet:</span>
-              <input type="number" class="input-dark font-mono" style="width:150px" value="${ss.wager}" min="10" max="5000000000" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""}
-                onchange="slotsState.wager=Math.max(10,Math.floor(Number(this.value)||10));renderCurrentView()" />
-              ${[50, 100, 250, 500, 1000, 2500].map(a => `<button class="preset-btn ${ss.wager===a?"active":""}" style="padding:7px 11px" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""} onclick="playSound('click');slotsState.wager=${a};renderCurrentView()">${a>=1000?a/1000+"K":a}</button>`).join("")}
-              <button class="preset-btn" style="padding:7px 11px" ${ss.spinning || ss.autoLeft>0 ? "disabled" : ""} onclick="playSound('click');slotsState.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              ${ss.autoLeft > 0
-                ? `<button class="btn-subtle" style="border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.16);color:#fca5a5" onclick="slotsState.autoLeft=0;renderCurrentView()">■ Stop Auto (${ss.autoLeft})</button>`
-                : `<button class="btn-subtle" ${ss.spinning?"disabled":""} onclick="slotsState.autoLeft=4;slotsSpin()">▶ Auto 5×</button>`}
-              <button class="btn-spin" ${ss.spinning?"disabled":""} onclick="slotsSpin()">
-                ${ss.spinning ? "Spinning..." : "✦ Spin Reels"}
-              </button>
-            </div>
-          </div>
-        </div>
+          </div>` : ""}
+        <div class="slots3d-stage"><canvas id="slots-canvas" onpointerdown="slDown(event)" onpointermove="slMove(event)" onpointerup="slUp(event)" onpointercancel="slUp(event)"></canvas></div>
+        <div class="card" id="slots-ctl" style="padding:20px;margin-top:20px">${slotsCtlHtml()}</div>
       `;
     }
 
@@ -3921,6 +4186,7 @@
           bjDeal();
         }
       }
+      if (currentView === "slots" && e.key === " " && !e.repeat && !(e.target.closest && e.target.closest("#pred-win, .modal-backdrop, #sys-overlay"))) { e.preventDefault(); slotsPull(); }
     });
 
     // =========================================================================
