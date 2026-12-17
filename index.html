@@ -1412,6 +1412,52 @@
       .gift-wrap { grid-template-columns: 1fr; } .vip-plans { grid-template-columns: 1fr; } .vip-claims { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) { .sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .sh-prev-n { font-size: 12px; } .mrg-rars { grid-template-columns: repeat(3, 1fr); } .mrg-slots { grid-template-columns: repeat(5, 1fr); gap: 4px; } }
+    /* ===== brag card ===== */
+    #brag-overlay { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(3, 4, 8, .82); backdrop-filter: blur(6px); }
+    #brag-overlay.open { display: flex; animation: fadeIn .2s ease-out; }
+    .brag-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: bragIn .5s cubic-bezier(.2, 1.4, .4, 1); }
+    @keyframes bragIn { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    .brag-card { width: min(400px, 90vw); aspect-ratio: 400 / 600; max-height: calc(100vh - 120px); border-radius: 26px; padding: 3px; position: relative;
+      background: linear-gradient(160deg, var(--rc), color-mix(in srgb, var(--rc) 30%, #000) 50%, var(--rc)); box-shadow: 0 0 40px color-mix(in srgb, var(--rc) 45%, transparent), 0 30px 80px rgba(0,0,0,.7); }
+    .brag-card.ultra { background: conic-gradient(from var(--ultra), #22d3ee, #a855f7, #ec4899, #facc15, #22d3ee); animation: ultraSpin 3s linear infinite; }
+    .brag-card.r-celestial { background: conic-gradient(from var(--ultra), #fff, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fff); }
+    .brag-card.r-ascended { background: conic-gradient(from var(--ultra), #fff04d, #ff9d00, #fff, #39ff14, #fff04d, #ff3df5, #fff04d); animation-duration: 2s; box-shadow: 0 0 60px rgba(255,240,77,.6), 0 30px 80px rgba(0,0,0,.7); }
+    .brag-in { position: relative; width: 100%; height: 100%; border-radius: 23px; overflow: hidden; background: #07080d; display: flex; flex-direction: column; align-items: center; padding: 16px 20px 18px; text-align: center; }
+    .bb-base { position: absolute; inset: 0; background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--rc) 60%, transparent), transparent 55%), radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--rc) 35%, transparent), transparent 60%), linear-gradient(180deg, #0b0d16, #05060a); }
+    .bb-rays { position: absolute; left: 50%; top: 34%; width: 260%; aspect-ratio: 1; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 28%, transparent) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 48%); mask: radial-gradient(circle, #000 10%, transparent 48%); animation: bragRays 22s linear infinite; }
+    @keyframes bragRays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    .bb-aurora { position: absolute; inset: -30%; background: conic-gradient(from 0deg, transparent, rgba(34,211,238,.25), transparent, rgba(236,72,153,.25), transparent, rgba(250,204,21,.2), transparent); filter: blur(30px); animation: bragRays 14s linear infinite reverse; }
+    .bb-stars .bs { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: bragTw var(--d) ease-in-out infinite; }
+    @keyframes bragTw { 50% { opacity: .15; } }
+    .bb-case { position: absolute; right: -40px; bottom: 40px; width: 230px; opacity: .1; transform: rotate(-14deg); }
+    .bb-case svg { width: 100%; height: auto; }
+    .bb-parts .bp { position: absolute; font-style: normal; font-size: var(--s); color: color-mix(in srgb, var(--rc) 70%, #fff); text-shadow: 0 0 8px var(--rc); animation: bragFloat var(--d) ease-in-out infinite; animation-delay: var(--del); opacity: .8; }
+    @keyframes bragFloat { 0% { transform: translateY(20px) scale(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-60px) scale(1.1); opacity: 0; } }
+    .brag-top { position: relative; width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 900; letter-spacing: .14em; }
+    .brag-logo { color: #fde68a; } .brag-serial { color: rgba(255,255,255,.55); letter-spacing: .05em; }
+    .brag-stage { position: relative; width: 100%; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .brag-halo { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 55%, transparent), transparent 68%); filter: blur(6px); animation: bragPulse 2.4s ease-in-out infinite; }
+    @keyframes bragPulse { 50% { transform: scale(1.12); opacity: .75; } }
+    .brag-art { position: relative; width: 82%; display: flex; align-items: center; justify-content: center; animation: bragBob 3.2s ease-in-out infinite; filter: drop-shadow(0 18px 24px rgba(0,0,0,.65)) drop-shadow(0 0 20px color-mix(in srgb, var(--rc) 60%, transparent)); }
+    @keyframes bragBob { 50% { transform: translateY(-10px) rotate(-3deg); } }
+    .brag-art .it-svg { width: 100%; max-width: none; filter: none; }
+    .brag-art .it-emoji { font-size: clamp(90px, 30vw, 140px); filter: none; }
+    .brag-rar { position: relative; padding: 4px 14px; border-radius: 99px; font-size: 11px; font-weight: 900; letter-spacing: .18em; color: #0a0a0a; background: var(--rc); box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 70%, transparent); }
+    .brag-card.ultra .brag-rar { background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899, #facc15); background-size: 200% 100%; animation: hueShift 2.5s linear infinite; color: #fff; }
+    .brag-card.r-ascended .brag-rar { background: linear-gradient(90deg, #fff04d, #ff9d00, #fff, #fff04d); background-size: 200% 100%; color: #2a1a00; }
+    .brag-name { position: relative; margin-top: 10px; font: 900 clamp(22px, 6vw, 30px)/1.05 var(--font-display); color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 24px color-mix(in srgb, var(--rc) 70%, transparent); }
+    .brag-skin { position: relative; margin-top: 3px; font-size: 15px; font-weight: 800; color: var(--rc); text-shadow: 0 0 12px color-mix(in srgb, var(--rc) 60%, transparent); }
+    .brag-val { position: relative; margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 12px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.12); font-size: clamp(13px, 3.6vw, 17px); font-weight: 900; color: #fde68a; }
+    .brag-val .coin-s { width: 18px; height: 18px; }
+    .brag-facts { position: relative; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+    .brag-facts > div { padding: 7px 4px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); min-width: 0; }
+    .brag-facts > div > span { display: block; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+    .brag-facts b { display: block; font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brag-owner { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 7px 14px 7px 8px; border-radius: 99px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.1); }
+    .brag-owner > div > span { display: block; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5); text-align: left; }
+    .brag-owner b { font-size: 14px; }
+    .brag-hint { color: #e5e7eb; font-size: 13.5px; font-weight: 700; }
+    .brag-close { padding: 9px 22px; }
     .ck-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; }
     .ck-layout > * { min-width: 0; }
     .ck-diff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -8374,7 +8420,7 @@
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             ${csUI.invSel.size ? `<span style="font-size:12.5px;color:var(--muted)">${csUI.invSel.size} selected • <strong class="font-mono" style="color:var(--gold-light)">${fmt(selVal)} VC</strong></span>` : ""}
-            ${one ? `<button class="btn-subtle" onclick="mkOpenList('${one.u}')">List on market</button>` : ""}
+            ${one ? `<button class="btn-gold" style="padding:9px 16px;font-size:12.5px" onclick="bragOpen('${one.u}')">✨ Brag</button><button class="btn-subtle" onclick="mkOpenList('${one.u}')">List on market</button>` : ""}
             <button class="btn-emerald" style="padding:10px 16px;font-size:12px" ${csUI.invSel.size ? "" : "disabled"} onclick="invSellSelected()">Sell${csUI.invSel.size ? " for " + fmt(selVal) + " VC" : ""}</button>
           </div>
         </div>
@@ -10769,7 +10815,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121708; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121709; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16471,6 +16517,57 @@
         <div class="m2-h">Item Merger</div><div class="m2-card"><div class="pred-opts">${o2.map(([id, l, e]) => `<button class="pred-opt ${(pred.mrg || "off") === id ? "on" : ""}" onclick="pred.mrg='${id}';predSave();renderPredictor()"><span style="font-size:15px;display:inline-flex;width:20px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
           <div class="pred-note">Only your account. Stays on until you pick Random.</div></div>`;
     }
+
+    // =========================================================================
+    // BRAG CARD — a big screenshot-ready card for one of your items
+    // =========================================================================
+    function bragOpen(u) {
+      const e = inv().find((x) => x.u === u), it = e && ITEMS[e.i];
+      if (!it) return;
+      const R = RARITIES[it.rarity], rank = RAR_ORDER.indexOf(it.rarity), c = CASES[it.caseId];
+      let h = 7; for (const ch of e.u) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const serial = String(h % 100000).padStart(5, "0");
+      const rnd = (k) => { const x = Math.sin(h * 0.001 + k * 12.9898) * 43758.5453; return x - Math.floor(x); };
+      const nP = 14 + rank * 6;
+      const parts = [...Array(nP)].map((_, i) => `<i class="bp" style="left:${(rnd(i) * 100).toFixed(1)}%;top:${(rnd(i + 50) * 100).toFixed(1)}%;--d:${(3 + rnd(i + 9) * 5).toFixed(1)}s;--del:-${(rnd(i + 3) * 6).toFixed(1)}s;--s:${(6 + rnd(i + 7) * (8 + rank * 2)).toFixed(0)}px">${i % 3 ? "✦" : "•"}</i>`).join("");
+      const stars = rank >= 6 ? [...Array(60)].map((_, i) => `<i class="bs" style="left:${(rnd(i + 200) * 100).toFixed(1)}%;top:${(rnd(i + 300) * 100).toFixed(1)}%;--d:${(1.5 + rnd(i + 400) * 3).toFixed(1)}s"></i>`).join("") : "";
+      const odds = it.crown ? `${CROWN_NEED} Celestials` : `${chanceText(it.weight)} pull`;
+      const cos = typeof myCos === "function" ? myCos() : null;
+      const o = document.getElementById("brag-overlay") || Object.assign(document.createElement("div"), { id: "brag-overlay" });
+      if (!o.parentNode) document.body.appendChild(o);
+      o.innerHTML = `
+        <div class="brag-wrap" onclick="event.stopPropagation()">
+          <div class="brag-card r-${it.rarity} ${rank >= 6 ? "ultra" : ""}" style="--rc:${R.color}">
+            <div class="brag-in">
+              <div class="bb-base"></div>
+              <div class="bb-rays"></div>
+              ${rank >= 6 ? `<div class="bb-aurora"></div><div class="bb-stars">${stars}</div>` : ""}
+              ${c ? `<div class="bb-case">${caseArt(c)}</div>` : ""}
+              <div class="bb-parts">${parts}</div>
+              <div class="brag-top"><span class="brag-logo">👑 AURUM LOUNGE</span><span class="brag-serial font-mono">#${serial}</span></div>
+              <div class="brag-stage"><div class="brag-halo"></div><div class="brag-art">${itemArt(it)}</div></div>
+              <div class="brag-rar">${R.label.toUpperCase()}</div>
+              <div class="brag-name">${esc(it.name)}</div>
+              ${it.skin ? `<div class="brag-skin">${esc(it.skin)}</div>` : ""}
+              <div class="brag-val font-mono">${coinSvg()} ${fmt(it.value)} VC</div>
+              <div class="brag-facts">
+                <div><span>From</span><b>${c ? esc(c.name) : "—"}</b></div>
+                <div><span>${it.crown ? "Made from" : "Odds"}</span><b>${odds}</b></div>
+                <div><span>Got it</span><b>${e.t ? new Date(e.t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—"}</b></div>
+              </div>
+              <div class="brag-owner">${typeof avHtml === "function" ? avHtml(state.user.username, state.user.avatarColor, cos, 30) : ""}<div><span>Owned by</span><b>${typeof nameHtml === "function" ? nameHtml(state.user.username, cos) : esc(state.user.username)}</b></div></div>
+            </div>
+          </div>
+          <div class="brag-hint">📸 Screenshot it and send it to your friends!</div>
+          <button class="btn-subtle brag-close" onclick="bragClose()">Close</button>
+        </div>`;
+      o.onclick = bragClose;
+      o.classList.add("open");
+      playSound(rank >= 5 ? "bigwin" : "win");
+      if (rank >= 6 && typeof confettiBurst === "function") confettiBurst(1500);
+    }
+    function bragClose() { const o = document.getElementById("brag-overlay"); if (o) { o.classList.remove("open"); o.innerHTML = ""; } }
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") bragClose(); });
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
