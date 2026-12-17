@@ -2582,6 +2582,218 @@
       .pf-show { gap: 8px; }
     }
     @media (max-width: 420px) { .pf-show { grid-template-columns: repeat(2, 1fr); } }
+    /* ===== Pump ===== */
+    .pm-arena { align-items: center; justify-content: space-between; background: radial-gradient(circle at 50% 35%, rgba(96,165,250,.12), transparent 60%), linear-gradient(180deg, #121827, #0b0f19); }
+    .pm-ladder { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .pm-step { min-width: 64px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); text-align: center; }
+    .pm-step span { display: block; font-size: 10px; color: var(--dim); font-weight: 800; }
+    .pm-step b { font-size: 12.5px; color: #cbd5e1; }
+    .pm-step.done { opacity: .55; }
+    .pm-step.cur { border-color: rgba(250,204,21,.7); background: rgba(250,204,21,.12); }
+    .pm-step.cur b { color: #fde68a; }
+    .pm-stage { position: relative; width: 260px; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .pm-balloon { position: absolute; bottom: 116px; left: 50%; width: 200px; margin-left: -100px; transform-origin: 50% 100%; transform: scale(var(--s)); transition: transform .32s cubic-bezier(.3,1.6,.5,1); }
+    .pm-balloon svg { width: 100%; display: block; filter: drop-shadow(0 16px 30px rgba(0,0,0,.45)); }
+    .pm-balloon.live svg { animation: pmBob 2.4s ease-in-out infinite; }
+    @keyframes pmBob { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-5px); } }
+    .pm-mult { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.45); transform: translateY(-50%) scale(calc(1 / var(--s) * .85 + .15)); }
+    .pm-string { position: absolute; bottom: 84px; left: 50%; width: 2px; height: 34px; background: rgba(255,255,255,.35); }
+    .pm-pump { position: relative; width: 70px; height: 90px; }
+    .pm-handle { position: absolute; left: 50%; top: -26px; width: 66px; height: 12px; margin-left: -33px; border-radius: 6px; background: linear-gradient(180deg, #f87171, #b91c1c); box-shadow: 0 3px 8px rgba(0,0,0,.4); transition: transform .14s; z-index: 2; }
+    .pm-rod { position: absolute; left: 50%; top: -16px; width: 6px; height: 30px; margin-left: -3px; background: linear-gradient(90deg, #a1a1aa, #e4e4e7, #71717a); transition: transform .14s; }
+    .pm-body { position: absolute; left: 50%; bottom: 10px; width: 40px; height: 76px; margin-left: -20px; border-radius: 8px; background: linear-gradient(90deg, #1d4ed8, #3b82f6 45%, #1e3a8a); border: 2px solid rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; }
+    .pm-body span { writing-mode: vertical-rl; transform: rotate(180deg); font: 900 10px var(--font-display); letter-spacing: .15em; color: #bfdbfe; }
+    .pm-foot { position: absolute; left: 50%; bottom: 0; width: 70px; height: 12px; margin-left: -35px; border-radius: 6px; background: #334155; }
+    .pm-stage.pumping .pm-handle, .pm-stage.pumping .pm-rod { animation: pmPush .28s ease-in-out; }
+    @keyframes pmPush { 50% { transform: translateY(24px); } }
+    .pm-stage.pumping .pm-balloon { animation: pmSquish .28s ease-out; }
+    @keyframes pmSquish { 50% { transform: scale(calc(var(--s) * 1.06), calc(var(--s) * .97)); } }
+    .pm-burst { position: absolute; bottom: 150px; left: 50%; width: 0; height: 0; }
+    .pm-burst i { position: absolute; width: 22px; height: 14px; border-radius: 50% 40% 60% 30%; animation: pmShard .7s cubic-bezier(.2,.8,.3,1) forwards; }
+    @keyframes pmShard { from { transform: translate(-50%, -50%) scale(1.6); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.6); opacity: 0; } }
+    .pm-boom { position: absolute; transform: translate(-50%, -50%); font: 900 38px var(--font-display); color: #fff; text-shadow: 0 0 24px rgba(239,68,68,.9); white-space: nowrap; animation: pmBoom .5s cubic-bezier(.3,1.8,.5,1); }
+    @keyframes pmBoom { from { transform: translate(-50%, -50%) scale(.2); } }
+    .pm-msg { text-align: center; font-size: 14px; font-weight: 800; color: var(--muted); min-height: 20px; }
+    .pm-msg.w, .pm-arena.cashed .pm-msg { color: var(--emerald-light); }
+    .pm-arena.popped .pm-msg { color: #f87171; }
+    .pm-btn { font-size: 16px; }
+    .pm-cash { color: #6ee7b7 !important; border-color: rgba(16,185,129,.45) !important; background: rgba(16,185,129,.12) !important; }
+
+    /* ===== Darts ===== */
+    .dt-arena { align-items: center; background: radial-gradient(circle at 50% 40%, rgba(180,83,9,.16), transparent 65%), linear-gradient(180deg, #17120d, #0b0906); }
+    .dt-board { position: relative; width: min(100%, 420px); aspect-ratio: 1; }
+    .dt-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)); }
+    .dt-ring.hit { animation: dtHit 1s ease-out; }
+    @keyframes dtHit { 0%, 40% { filter: brightness(1.8) saturate(1.3); } }
+    .dt-dart { position: absolute; width: 60px; height: 60px; margin-top: -58px; margin-left: -2px; transform-origin: 2px 58px; pointer-events: none; opacity: .55; filter: drop-shadow(3px 5px 3px rgba(0,0,0,.6)); }
+    .dt-dart:last-of-type { opacity: 1; }
+    .dt-dart.fly { opacity: 1; animation: dtFly .5s cubic-bezier(.25,.9,.35,1) both; }
+    @keyframes dtFly { 0% { transform: translate(160px, 220px) scale(2.6) rotate(-14deg); opacity: 0; } 70% { opacity: 1; } 88% { transform: translate(-2px, 2px) scale(1.04); } 100% { transform: none; } }
+    .dt-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 18px; border-radius: 14px; font: 900 34px var(--font-mono); color: #0a0a0a; background: var(--c); box-shadow: 0 0 40px var(--c); animation: dtPop 1.6s ease-out both; pointer-events: none; }
+    .dt-pop.l { color: #fff; background: #3f3f46; box-shadow: none; }
+    @keyframes dtPop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 30%, 70% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -90%) scale(.9); opacity: 0; } }
+    .dt-table { display: grid; gap: 4px; }
+    .dt-table div { display: grid; grid-template-columns: 14px 1fr auto 54px; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 9px; background: var(--surface-dark); font-size: 12.5px; font-weight: 700; border: 1px solid transparent; }
+    .dt-table div.on { border-color: rgba(250,204,21,.6); background: rgba(250,204,21,.08); }
+    .dt-table i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); }
+    .dt-table b { color: #fff; }
+    .dt-table em { font-style: normal; color: var(--dim); font-size: 11px; text-align: right; }
+
+    /* ===== Scratch cards ===== */
+    .sc-arena { align-items: center; background: radial-gradient(circle at 50% 30%, rgba(250,204,21,.08), transparent 60%), linear-gradient(180deg, #131722, #0b0e16); }
+    .sc-ticket { width: min(100%, 440px); border-radius: 20px; padding: 16px; background: radial-gradient(circle at 20% 0%, rgba(255,255,255,.25), transparent 40%), linear-gradient(150deg, var(--c1), var(--c2)); box-shadow: 0 24px 60px -18px rgba(0,0,0,.8), inset 0 0 0 2px rgba(255,255,255,.18); position: relative; }
+    .sc-ticket::before { content: ""; position: absolute; inset: 7px; border-radius: 15px; border: 2px dashed rgba(255,255,255,.25); pointer-events: none; }
+    .sc-top { text-align: center; margin-bottom: 12px; }
+    .sc-name { font: 900 28px var(--font-display); color: #fff; letter-spacing: .02em; text-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 22px var(--acc); }
+    .sc-sub { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--acc); margin-top: 2px; }
+    .sc-play { position: relative; border-radius: 14px; overflow: hidden; background: #fffbeb; }
+    .sc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; }
+    .sc-cell { aspect-ratio: 1; border-radius: 10px; background: #fff; border: 2px solid rgba(0,0,0,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: opacity .3s, transform .3s; }
+    .sc-cell span { font-size: clamp(30px, 6vw, 44px); line-height: 1; }
+    .sc-cell em { font-style: normal; font-size: 11px; font-weight: 900; color: #57534e; }
+    .sc-cell.win { background: #fef9c3; border-color: #facc15; box-shadow: 0 0 0 3px #facc15, 0 0 22px rgba(250,204,21,.8); animation: scWin .9s ease-in-out infinite alternate; }
+    @keyframes scWin { to { transform: scale(1.06); } }
+    .sc-cell.dim { opacity: .4; }
+    .sc-foil { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; transition: opacity .38s; border-radius: 14px; }
+    .sc-foil.gone { opacity: 0; pointer-events: none; }
+    .sc-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, #d4d4d8 0 10px, #c4c4c8 10px 20px); color: #3f3f46; font: 900 18px var(--font-display); }
+    .sc-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,.75); }
+    .sc-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sc-pick button { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); border: 2px solid transparent; opacity: .7; }
+    .sc-pick button.on { opacity: 1; border-color: #fff; }
+    .sc-pick button span { font-size: 18px; }
+    .sc-pay { display: grid; gap: 4px; }
+    .sc-pay div { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 9px; background: var(--surface-dark); border: 1px solid transparent; }
+    .sc-pay div.on { border-color: rgba(250,204,21,.6); background: rgba(250,204,21,.1); }
+    .sc-pay span { font-size: 15px; letter-spacing: 1px; }
+    .sc-pay b { color: #fde68a; font-size: 13px; }
+    .sc-pay em { font-style: normal; text-align: right; color: var(--muted); font-size: 11.5px; }
+
+    /* ===== Baccarat ===== */
+    .bc-hands > * { min-width: 0; }
+    .bc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+    .bc-table { min-width: 0; }
+    .bc-felt { position: relative; border-radius: 26px; padding: 22px 18px 18px; background: radial-gradient(ellipse at 50% 0%, #1f7a52, #0c3b27 70%); border: 10px solid #4a2c12; box-shadow: inset 0 0 0 2px rgba(250,204,21,.35), inset 0 10px 40px rgba(0,0,0,.4), 0 20px 50px -20px rgba(0,0,0,.8); }
+    .bc-logo { text-align: center; font: 900 12px var(--font-display); letter-spacing: .3em; color: rgba(253,230,138,.55); margin-bottom: 12px; }
+    .bc-hands { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; min-height: 210px; }
+    .bc-hand { padding: 10px; border-radius: 16px; border: 2px solid rgba(255,255,255,.08); background: rgba(0,0,0,.15); transition: box-shadow .3s, border-color .3s; }
+    .bc-hand.pl.win { border-color: #60a5fa; box-shadow: 0 0 30px rgba(96,165,250,.45); }
+    .bc-hand.bk.win { border-color: #f87171; box-shadow: 0 0 30px rgba(248,113,113,.45); }
+    .bc-hand.tie { border-color: #4ade80; box-shadow: 0 0 30px rgba(74,222,128,.4); }
+    .bc-hlbl { display: flex; align-items: center; justify-content: center; gap: 8px; font: 900 13px var(--font-display); letter-spacing: .12em; color: #ecfdf5; margin-bottom: 10px; }
+    .bc-hand.pl .bc-hlbl { color: #bfdbfe; } .bc-hand.bk .bc-hlbl { color: #fecaca; }
+    .bc-tot { min-width: 30px; padding: 2px 8px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; font-size: 16px; }
+    .bc-cards { display: flex; justify-content: center; gap: 6px; min-height: 140px; align-items: center; }
+    .bc-cards .hl-card { width: 84px; height: 118px; }
+    .bc-cards .hl-card i { font-size: 40px; }
+    .bc-cards .hl-card b { font-size: 19px; }
+    .bc-cards .bc-third { transform: rotate(90deg) scale(.9); margin: 0 14px; }
+    .bc-slot { width: 84px; height: 118px; border-radius: 14px; border: 2px dashed rgba(255,255,255,.15); }
+    .bc-vs { font: 900 14px var(--font-display); color: rgba(255,255,255,.4); text-align: center; min-width: 70px; }
+    .bc-res { padding: 8px 12px; border-radius: 12px; font-size: 12px; letter-spacing: .08em; color: #fff; animation: pmBoom .4s cubic-bezier(.3,1.8,.5,1); }
+    .bc-res.r-p { background: #2563eb; } .bc-res.r-b { background: #dc2626; } .bc-res.r-t { background: #16a34a; }
+    .bc-spots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .bc-spots.top { grid-template-columns: 1fr 1.2fr 1fr; margin-top: 16px; }
+    .bc-spot { position: relative; min-height: 76px; border-radius: 16px; border: 2px solid rgba(253,230,138,.45); background: rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; transition: background .15s, transform .1s; }
+    .bc-spots:not(.top) .bc-spot { min-height: 100px; }
+    .bc-spot:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+    .bc-spot:active:not(:disabled) { transform: scale(.98); }
+    .bc-spot:disabled { opacity: 1; cursor: default; }
+    .bc-sn { font: 900 15px var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+    .bc-spots:not(.top) .bc-sn { font-size: 22px; }
+    .bc-so { font-size: 11px; font-weight: 700; color: rgba(253,230,138,.75); }
+    .bc-spot.s-p { border-color: rgba(96,165,250,.6); } .bc-spot.s-p .bc-sn { color: #bfdbfe; }
+    .bc-spot.s-b { border-color: rgba(248,113,113,.6); } .bc-spot.s-b .bc-sn { color: #fecaca; }
+    .bc-spot.s-t .bc-sn { color: #bbf7d0; }
+    .bc-spot.won { background: rgba(250,204,21,.18); box-shadow: 0 0 0 2px #facc15, 0 0 26px rgba(250,204,21,.45); }
+    .bc-stack { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: 11.5px; }
+    .bc-chip { --cc: #475569; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; font: 900 11px var(--font-mono); color: #fff; background: radial-gradient(circle, var(--cc) 54%, transparent 55%), repeating-conic-gradient(var(--cc) 0 22.5deg, #fff 22.5deg 45deg); border: 2px solid rgba(0,0,0,.35); box-shadow: 0 3px 8px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.25); }
+    .bc-chip.sm { width: 24px; height: 24px; font-size: 7px; }
+    .bc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+    .bc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bc-chips button { border-radius: 50%; padding: 2px; transition: transform .12s; }
+    .bc-chips button.on { transform: translateY(-5px); box-shadow: 0 0 0 2px #facc15; }
+    .bc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .bc-acts .btn-subtle, .bc-acts .btn-gold { padding: 10px 14px; font-size: 13px; }
+    .bc-total { font-size: 12px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .bc-total b { color: #fff; font-size: 14px; }
+    .bc-road { padding: 14px; }
+    .bc-rh { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 10px; }
+    .bc-rh span { display: flex; align-items: center; gap: 5px; font: 700 12px var(--font-mono); color: var(--muted); }
+    .bc-rh i { width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
+    .bc-rh i.p, .bc-beads .r-p { background: #2563eb; } .bc-rh i.b, .bc-beads .r-b { background: #dc2626; } .bc-rh i.t, .bc-beads .r-t { background: #16a34a; }
+    .bc-beads { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+    .bc-beads span { position: relative; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.04); display: flex; align-items: center; justify-content: center; font: 900 9px var(--font-display); color: #fff; }
+    .bc-beads i { position: absolute; width: 5px; height: 5px; border-radius: 50%; border: 1px solid #fff; }
+    .bc-beads i.pp { left: 0; bottom: 0; background: #2563eb; } .bc-beads i.bp { right: 0; top: 0; background: #dc2626; }
+    @media (max-width: 1000px) { .bc-wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) {
+      .bc-felt { padding: 14px 8px 10px; border-width: 6px; }
+      .bc-hands { grid-template-columns: 1fr 1fr; min-height: 0; }
+      .bc-vs { grid-column: 1 / -1; grid-row: 2; }
+      .bc-cards { min-height: 100px; gap: 3px; }
+      .bc-hand { padding: 8px 4px; }
+      .bc-cards .hl-card, .bc-slot { width: 40px; height: 58px; border-radius: 7px; }
+      .bc-cards .hl-card i { font-size: 19px; margin-top: 8px; } .bc-cards .hl-card b { font-size: 11px; top: 3px; left: 5px; } .bc-cards .hl-card b.rb { display: none; }
+      .bc-cards .bc-third { margin: 0 6px; }
+      .bc-hlbl { font-size: 11px; gap: 5px; }
+      .bc-spots.top { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .bc-sn { font-size: 11px; } .bc-spots:not(.top) .bc-sn { font-size: 17px; }
+      .bc-chip { width: 34px; height: 34px; font-size: 9px; }
+    }
+
+    /* ===== Coinflip ===== */
+    .cf-arena { gap: 16px; background: radial-gradient(circle at 50% 0%, rgba(250,204,21,.1), transparent 55%), linear-gradient(180deg, #121624, #0c0f18); }
+    .cf-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 220px; padding: 14px; border-radius: 18px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.06); }
+    .cf-stage.idle { grid-template-columns: 1fr; justify-items: center; }
+    .cf-idle { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .cf-pl { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border-radius: 16px; transition: all .3s; min-width: 0; text-align: center; }
+    .cf-pl.win { background: rgba(16,185,129,.14); box-shadow: 0 0 0 2px rgba(16,185,129,.6), 0 0 30px rgba(16,185,129,.35); }
+    .cf-pl.lose { opacity: .45; filter: grayscale(.6); }
+    .cf-pn { font-weight: 800; font-size: 14px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+    .cf-pn em { font-style: normal; color: var(--gold-light); font-size: 11px; }
+    .cf-ps { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .cf-mid { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .cf-coin { width: 120px; height: 120px; perspective: 700px; }
+    .cf-coin.toss { animation: cfToss 2300ms cubic-bezier(.3,.7,.4,1) both; }
+    @keyframes cfToss { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-26px) scale(1.14); } 100% { transform: translateY(0) scale(1); } }
+    .cf-c3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .cf-c3d.spin { animation: cfSpin 2300ms cubic-bezier(.15,.6,.25,1) both; }
+    @keyframes cfSpin { from { transform: rotateY(0deg); } to { transform: rotateY(var(--end)); } }
+    .cf-face { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 900; }
+    .cf-c3d .cf-face { position: absolute; inset: 0; font-size: 52px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .cf-face.h { background: radial-gradient(circle at 35% 30%, #fff7cc, #facc15 35%, #b45309 100%); box-shadow: inset 0 0 0 6px rgba(120,53,15,.55), inset 0 0 0 9px #fde68a, 0 10px 30px rgba(0,0,0,.45); color: #78350f; }
+    .cf-face.t { background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 35%, #475569 100%); box-shadow: inset 0 0 0 6px rgba(30,41,59,.5), inset 0 0 0 9px #e2e8f0, 0 10px 30px rgba(0,0,0,.45); color: #334155; }
+    .cf-c3d .cf-face.back { transform: rotateY(180deg); }
+    .cf-face.mini { width: 22px; height: 22px; font-size: 11px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); flex: none; }
+    .cf-pot { display: flex; flex-direction: column; align-items: center; font-size: 18px; font-weight: 900; color: #fde68a; }
+    .cf-pot span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .cf-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cf-sides button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-dark); color: #fff; }
+    .cf-sides button .cf-face { width: 46px; height: 46px; font-size: 22px; }
+    .cf-sides button.on { border-color: #facc15; background: rgba(250,204,21,.08); }
+    .cf-sec h3 { display: flex; align-items: center; gap: 8px; font: 800 14px var(--font-display); margin: 4px 2px 8px; }
+    .cf-sec h3 span { padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 11px; }
+    .cf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); margin-bottom: 6px; }
+    .cf-row.real { border-color: rgba(16,185,129,.35); }
+    .cf-row.mine { border-color: rgba(250,204,21,.45); background: rgba(250,204,21,.05); }
+    .cf-row.done { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+    .cf-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cf-wn { font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .cf-amt { font-weight: 900; color: #fde68a; font-size: 13.5px; }
+    .cf-tag, .cf-wait { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .cf-btns { display: flex; gap: 6px; }
+    .cf-btns button { padding: 7px 11px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .cf-vs { font-size: 11px; color: var(--dim); font-weight: 800; }
+    .cf-w .cf-wn { color: #6ee7b7; } .cf-l { opacity: .5; }
+    @media (max-width: 640px) {
+      .cf-stage { grid-template-columns: 1fr 1fr; }
+      .cf-mid { grid-column: 1 / -1; grid-row: 1; }
+      .cf-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .cf-row .cf-tag, .cf-row .cf-wait { display: none; }
+      .cf-btns { grid-column: 1 / -1; } .cf-btns button { flex: 1; justify-content: center; }
+      .cf-row.done { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .cf-row.done .cf-amt { grid-column: 1 / -1; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -2847,6 +3059,10 @@
         else if (effect === "chip") { tone(1350, 0.06, "sine", 0.06); tone(1950, 0.05, "triangle", 0.04, 0.02); }
         else if (effect === "card") { tone(320, 0.06, "triangle", 0.06); tone(480, 0.05, "sine", 0.04, 0.02); }
         else if (effect === "gem") { tone(660, 0.12, "sine", 0.08); tone(990, 0.16, "triangle", 0.07, 0.05); }
+        else if (effect === "pump") { tone(260, 0.09, "sine", 0.07); tone(380, 0.07, "triangle", 0.04, 0.05); }
+        else if (effect === "pop") { tone(110, 0.22, "square", 0.12); tone(1400, 0.05, "sawtooth", 0.07); tone(700, 0.08, "sawtooth", 0.05, 0.03); }
+        else if (effect === "thud") { tone(150, 0.09, "triangle", 0.12); tone(900, 0.03, "square", 0.03); }
+        else if (effect === "scratch") tone(2600 + Math.random() * 900, 0.025, "sawtooth", 0.012);
         else if (effect === "mine") { tone(160, 0.25, "sawtooth", 0.09); tone(95, 0.35, "sawtooth", 0.08, 0.08); }
         else if (effect === "spin") { tone(440, 0.07, "sine", 0.05); tone(550, 0.07, "sine", 0.05, 0.06); }
         else if (effect === "win") { tone(523.25, 0.14, "triangle", 0.08, 0); tone(659.25, 0.14, "triangle", 0.08, 0.08); tone(783.99, 0.24, "triangle", 0.09, 0.16); }
@@ -3034,10 +3250,10 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "dice", "limbo", "hilo", "wheel", "vpoker"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "baccarat", "baccarat", "flip"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
-      if (game === "dice" || game === "limbo" || game === "hilo" || game === "wheel" || game === "vpoker") {
+      if (["dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "baccarat", "flip"].includes(game)) {
         const r = clBotRound(game, w); payout = r[0]; summary = r[1];
       } else
 
@@ -3295,6 +3511,11 @@
       limbo: '<path d="M12 2.5c3 2 4.5 5.5 4.5 9.5l-2 3h-5l-2-3c0-4 1.5-7.5 4.5-9.5z"/><circle cx="12" cy="9" r="1.6"/><path d="M9.5 15l-2.5 3.5h3M14.5 15l2.5 3.5h-3M12 17v4"/>',
       hilo: '<rect x="4" y="5" width="11" height="15" rx="2"/><path d="M19 4l2.5 3h-5zM19 20l2.5-3h-5z" fill="currentColor"/><path d="M8 10.5h3M9.5 9v3"/>',
       wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/>',
+      pump: '<path d="M12 2.5c3.6 0 6 2.7 6 6.2 0 3.8-3 6.6-5.4 7.3h-1.2C9 15.3 6 12.5 6 8.7 6 5.2 8.4 2.5 12 2.5z"/><path d="M12 16v2.5M9 21.5h6M12 18.5v3"/>',
+      darts: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12l7-7M17 3.5l2 2 1.5-2.5L19 1.5z"/>',
+      scratch: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h4M7 13h3M14 8.5l4 7M18 8.5l-4 7"/>',
+      baccarat: '<rect x="3" y="5" width="9" height="13" rx="1.5" transform="rotate(-8 7.5 11.5)"/><rect x="12" y="5" width="9" height="13" rx="1.5" transform="rotate(8 16.5 11.5)"/>',
+      flip: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z"/>',
       vpoker: '<rect x="2.5" y="6" width="5.5" height="12" rx="1.2"/><rect x="9.25" y="6" width="5.5" height="12" rx="1.2"/><rect x="16" y="6" width="5.5" height="12" rx="1.2"/><path d="M5.25 10.5v3M12 10.5v3M18.75 10.5v3"/>',
       penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
       sky: '<path d="M2.5 13.5l7-1.5 5-7.5h2.5l-2.5 7.5 5.5-1 1.6-2.2h1.7l-.9 3.6.9 3.6h-1.7L20 14l-5.5-1 2.5 7.5h-2.5l-5-7.5-7-1.5z" fill="currentColor" stroke="none"/>',
@@ -3316,6 +3537,11 @@
       { id: "hilo", label: "Hi-Lo", icon: "🃏" },
       { id: "wheel", label: "Wheel", icon: "🎡" },
       { id: "vpoker", label: "Video Poker", icon: "🂡" },
+      { id: "baccarat", label: "Baccarat", icon: "🂠" },
+      { id: "pump", label: "Pump", icon: "🎈" },
+      { id: "darts", label: "Darts", icon: "🎯" },
+      { id: "scratch", label: "Scratch Cards", icon: "🎟️" },
+      { id: "flip", label: "Coinflip", icon: "🪙" },
       { id: "slots", label: "Slots", icon: "✦" },
       { id: "chicken", label: "Chicken", icon: "🐔" },
       { id: "rps", label: "RPS", icon: "✊" },
@@ -3341,6 +3567,9 @@
       }
       slotsState.autoLeft = 0;
       if (view !== "profile" && typeof pfStop === "function") { pfStop(); pf.edit = false; }
+      if (view !== "scratch" && typeof scReveal === "function" && sc.card && !sc.card.shown) scReveal(true);
+      if (view !== "flip" && typeof cfListStop === "function") cfListStop();
+      if (typeof dt !== "undefined") { dt.autoLeft = 0; clearTimeout(dt.autoT); }
       currentView = view;
       if (view === "leaderboard" || view === "lobby") cloudFetchLeaderboard();
       if (M2_GAMES.some((g) => g[0] === view)) predGame = view;
@@ -3351,8 +3580,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "dice", "limbo", "hilo", "wheel", "vpoker", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher"];
+    const GAME_NAMES = { baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
     const ORIGINAL_VIEWS = ["heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
@@ -3408,7 +3637,7 @@
     }
     window.addEventListener("resize", () => { clearTimeout(window._hfT); window._hfT = setTimeout(headerFit, 80); });
     function updateHeaderUI() {
-      document.getElementById("header-balance").textContent = fmt(state.user.balance);
+      document.getElementById("header-balance").textContent = fmt(state.user.balance - (typeof scHiddenAmt === "function" ? scHiddenAmt() : 0));
       if (typeof nameHtml === "function") { const c = myCos(); document.getElementById("header-username").innerHTML = nameHtml(state.user.username, c, { noTitle: true }); document.getElementById("header-avf").className = "avf" + (c.f ? " fr-" + c.f : ""); skinApply(); }
       else document.getElementById("header-username").textContent = state.user.username;
       const av = document.getElementById("header-avatar");
@@ -3538,7 +3767,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { dice: 15, limbo: 12, hilo: 9, wheel: 9, vpoker: 7, pusher: 11, heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { baccarat: 9, pump: 10, darts: 9, scratch: 8, flip: 12, dice: 15, limbo: 12, hilo: 9, wheel: 9, vpoker: 7, pusher: 11, heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -3547,7 +3776,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", pusher: "Penny Pusher", heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch", flip: "Coinflip", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", pusher: "Penny Pusher", heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -3667,6 +3896,61 @@
           svg: `<svg width="190" height="120" viewBox="0 0 190 120">
             ${["A","K","Q","J","10"].map((r,i)=>`<g transform="translate(${18+i*32} ${i===2?24:30})"><rect width="28" height="40" rx="4" fill="#fff" stroke="${i<5?'#facc15':'#fff'}" stroke-width="2"/><text x="4" y="13" font-size="10" font-weight="900" fill="#dc2626" font-family="sans-serif">${r}</text><text x="14" y="31" font-size="15" fill="#dc2626" text-anchor="middle">♦</text></g>`).join("")}
             <rect x="34" y="84" width="122" height="20" rx="6" fill="#facc15"/><text x="95" y="98" font-size="11" font-weight="900" fill="#422006" text-anchor="middle" font-family="sans-serif">ROYAL FLUSH 800×</text>
+          </svg>`
+        },
+        {
+          id: "baccarat", title: "Baccarat", badge: "🂠 New • Tie pays 8:1",
+          desc: "Player, Banker or Tie — the real punto banco table with chips, side bets and a bead road.",
+          artBg: "radial-gradient(ellipse at 50% 20%, #1f7a52, #0b2e1f 75%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="10" y="78" width="80" height="30" rx="10" fill="none" stroke="#60a5fa" stroke-width="2.5"/><text x="50" y="98" font-size="12" font-weight="900" fill="#bfdbfe" text-anchor="middle" font-family="sans-serif">PLAYER</text>
+            <rect x="100" y="78" width="80" height="30" rx="10" fill="none" stroke="#f87171" stroke-width="2.5"/><text x="140" y="98" font-size="12" font-weight="900" fill="#fecaca" text-anchor="middle" font-family="sans-serif">BANKER</text>
+            <g transform="rotate(-8 50 40)"><rect x="30" y="10" width="40" height="56" rx="6" fill="#fff"/><text x="36" y="26" font-size="12" font-weight="900" fill="#18181b">9</text><text x="50" y="50" font-size="22" fill="#18181b" text-anchor="middle">♠</text></g>
+            <g transform="rotate(8 140 40)"><rect x="120" y="10" width="40" height="56" rx="6" fill="#fff"/><text x="126" y="26" font-size="12" font-weight="900" fill="#dc2626">K</text><text x="140" y="50" font-size="22" fill="#dc2626" text-anchor="middle">♥</text></g>
+            <circle cx="95" cy="40" r="13" fill="#d97706" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>
+          </svg>`
+        },
+        {
+          id: "pump", title: "Pump", badge: "🎈 New • Cash out before it pops",
+          desc: "Pump the balloon to grow your multiplier. One pump too many and it bursts!",
+          artBg: "radial-gradient(circle at 50% 35%, rgba(96,165,250,.35), #0b1020 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <defs><radialGradient id="lpm" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#f472b6"/><stop offset="1" stop-color="#9d174d"/></radialGradient></defs>
+            <path d="M95 6 C122 6 134 28 134 48 C134 72 114 88 98 92 L92 92 C76 88 56 72 56 48 C56 28 68 6 95 6Z" fill="url(#lpm)"/>
+            <text x="95" y="54" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" font-family="monospace">4.95×</text>
+            <path d="M95 92 V100" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><rect x="85" y="100" width="20" height="16" rx="3" fill="#3b82f6"/><rect x="74" y="96" width="42" height="5" rx="2.5" fill="#ef4444"/>
+          </svg>`
+        },
+        {
+          id: "darts", title: "Darts", badge: "🎯 New • Bullseye pays 80×",
+          desc: "Throw a dart at the board. Wherever it sticks is your multiplier — pick low, medium or high risk.",
+          artBg: "radial-gradient(circle at 50% 45%, rgba(180,83,9,.35), #120d08 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <circle cx="95" cy="62" r="50" fill="#0b0b0b"/><circle cx="95" cy="62" r="44" fill="#475569"/><circle cx="95" cy="62" r="35" fill="#94a3b8"/><circle cx="95" cy="62" r="25" fill="#34d399"/><circle cx="95" cy="62" r="15" fill="#a78bfa"/><circle cx="95" cy="62" r="6" fill="#facc15"/>
+            <path d="M97 60 L120 37" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/><path d="M118 39 L132 25 L127 41Z M118 39 L114 25 L130 29Z" fill="#facc15"/>
+          </svg>`
+        },
+        {
+          id: "scratch", title: "Scratch Cards", badge: "🎟️ New • Top prize 500×",
+          desc: "Buy a ticket, scratch the silver off with your mouse or finger, and match 3 symbols to win.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(220,38,38,.35), #140909 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="36" y="10" width="118" height="100" rx="12" fill="#dc2626" stroke="#fde047" stroke-width="2"/><text x="95" y="28" font-size="12" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">LUCKY 7s</text>
+            <rect x="46" y="34" width="98" height="68" rx="7" fill="#fffbeb"/>
+            ${[0,1,2].map(r=>[0,1,2].map(k=>`<text x="${62+k*31}" y="${54+r*21}" font-size="15" text-anchor="middle">${["7️⃣","🍒","7️⃣","🔔","7️⃣","🍋","🍀","🍒","💎"][r*3+k]}</text>`).join("")).join("")}
+            <path d="M104 34 h40 v68 h-40 Z" fill="#a1a1aa"/><path d="M104 34 q12 20 0 34 q14 18 0 34" fill="#fffbeb"/>
+          </svg>`
+        },
+        {
+          id: "flip", title: "Coinflip Duels", badge: "🪙 New • Play real players",
+          desc: "Challenge other players to a 50/50 coinflip. Winner takes the whole pot — or flip vs the house.",
+          artBg: "radial-gradient(circle at 50% 40%, rgba(250,204,21,.3), #0e0c06 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <defs><radialGradient id="lcf" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff7cc"/><stop offset=".35" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></radialGradient></defs>
+            <circle cx="28" cy="62" r="14" fill="#3b82f6"/><text x="28" y="67" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">A</text>
+            <circle cx="162" cy="62" r="14" fill="#ec4899"/><text x="162" y="67" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">B</text>
+            <ellipse cx="95" cy="56" rx="34" ry="38" fill="url(#lcf)" stroke="#78350f" stroke-width="3"/><text x="95" y="68" font-size="30" text-anchor="middle">👑</text>
+            <text x="58" y="66" font-size="12" font-weight="900" fill="#fde68a" text-anchor="middle">VS</text><text x="132" y="66" font-size="12" font-weight="900" fill="#fde68a" text-anchor="middle">VS</text>
           </svg>`
         },
         {
@@ -5968,7 +6252,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
+    const FEED_GAMES = { baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -6017,7 +6301,7 @@
       setTimeout(() => {
         if (document.visibilityState === "visible" && typeof SEED_RIVALS !== "undefined") {
           const b = SEED_RIVALS[(Math.random() * SEED_RIVALS.length) | 0];
-          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "heist", "heist", "pusher", "pusher", "rps", "dice", "dice", "dice", "limbo", "limbo", "hilo", "hilo", "wheel", "wheel", "vpoker"];
+          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "heist", "heist", "pusher", "pusher", "rps", "dice", "dice", "dice", "limbo", "limbo", "hilo", "hilo", "wheel", "wheel", "vpoker", "pump", "pump", "darts", "darts", "scratch", "baccarat", "baccarat", "flip", "flip"];
           const game = games[(Math.random() * games.length) | 0];
           const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
           const wager = steps[Math.min(steps.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * steps.length))];
@@ -6172,6 +6456,11 @@
       else if (currentView === "wheel") root.innerHTML = renderWheel();
       else if (currentView === "vpoker") root.innerHTML = renderVpoker();
       else if (currentView === "profile") root.innerHTML = renderProfile();
+      else if (currentView === "pump") root.innerHTML = renderPump();
+      else if (currentView === "darts") root.innerHTML = renderDarts();
+      else if (currentView === "scratch") root.innerHTML = renderScratch();
+      else if (currentView === "baccarat") root.innerHTML = renderBaccarat();
+      else if (currentView === "flip") root.innerHTML = renderFlip();
       else root.innerHTML = renderLobby();
       if (typeof admEnsure === "function") admEnsure(focusKeep);
       updateHeaderUI();
@@ -9779,7 +10068,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "live", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["dice", "Dice"], ["limbo", "Limbo"], ["hilo", "Hi-Lo"], ["wheel", "Wheel"], ["vpoker", "Video Poker"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["dice", "Dice"], ["limbo", "Limbo"], ["hilo", "Hi-Lo"], ["wheel", "Wheel"], ["vpoker", "Video Poker"], ["baccarat", "Baccarat"], ["pump", "Pump"], ["darts", "Darts"], ["scratch", "Scratch Cards"], ["flip", "Coinflip"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"]];
 
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
@@ -9863,6 +10152,11 @@
       } else if (g === "hilo") { h += m2Hilo();
       } else if (g === "wheel") { h += m2Wheel();
       } else if (g === "vpoker") { h += m2Vpoker();
+      } else if (g === "pump") { h += m2Pump();
+      } else if (g === "darts") { h += m2Darts();
+      } else if (g === "scratch") { h += m2Scratch();
+      } else if (g === "baccarat") { h += m2Bacc();
+      } else if (g === "flip") { h += m2Flip();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -10261,6 +10555,7 @@
       return String(names[v] || (typeof GAME_NAMES !== "undefined" && GAME_NAMES[v]) || v).slice(0, 40);
     }
     function presencePing(force) {
+      if (typeof cfMineStart === "function") cfMineStart();
       if (!cloud.user || !cloud.db || document.hidden) return;
       const now = Date.now(); if (!force && now - presence.at < 40000) return;
       presence.at = now;
@@ -11152,7 +11447,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121715; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121716; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16301,12 +16596,36 @@
         }
       }
     });
-    const clBusy = () => dc.anim || lb.anim || !!hl.anim || wh.spinning || vp.anim;
+    const clBusy = () => dc.anim || lb.anim || !!hl.anim || wh.spinning || vp.anim || (typeof pm !== "undefined" && (pm.anim || dt.anim || bc.anim));
     function clStopAuto() { dc.autoLeft = lb.autoLeft = wh.autoLeft = 0; clearTimeout(dc.autoT); clearTimeout(lb.autoT); clearTimeout(wh.autoT); }
 
 
     // the house players play the classic games too (same odds as you)
     function clBotRound(game, w) {
+      if (game === "pump") {
+        const dk = ["easy", "medium", "medium", "hard", "expert"][secureRandomInt(5)], goal = 1 + secureRandomInt(Math.min(8, pmMax(dk)));
+        for (let n = 0; n < goal; n++) if (secureRandomInt(PM_N - n) < PM_DIFF[dk].k) return [0, `Popped on pump ${n + 1} (${PM_DIFF[dk].label})`];
+        const m = pmMult(dk, goal); return [Math.floor(w * m), `Cashed out at ${clFix(m)}× after ${goal} pumps (${PM_DIFF[dk].label})`];
+      }
+      if (game === "darts") {
+        const risk = ["low", "medium", "medium", "high"][secureRandomInt(4)], T = DT_TAB[risk];
+        let u = Math.random(), r = 0; for (; r < 5; r++) { u -= T.p[r]; if (u < 0) break; }
+        return [Math.floor(w * T.m[r]), `${["Bullseye", "Inner ring", "Middle ring", "Outer ring", "Edge", "Missed the board"][r]} — ${T.m[r]}× (${risk} risk)`];
+      }
+      if (game === "scratch") {
+        let u = Math.random(), m = 0; for (const [pm2, p] of SC_PRIZES) { u -= p; if (u < 0) { m = pm2; break; } }
+        const t = SC_TICKETS[secureRandomInt(SC_TICKETS.length)];
+        return [Math.floor(w * m), m ? `Matched 3 on ${t.name} — ${m}×` : `No match on ${t.name}`];
+      }
+      if (game === "baccarat") {
+        const h = bcDeal(bcRandCard), win = bcWinner(h), side = ["p", "b", "b", "t"][secureRandomInt(4)];
+        const pay = win === side ? Math.floor(w * (side === "p" ? 2 : side === "b" ? 1.95 : 9)) : win === "t" ? w : 0;
+        return [pay, `Bet ${{ p: "Player", b: "Banker", t: "Tie" }[side]} • ${{ p: "Player", b: "Banker", t: "Tie" }[win]} ${bcTot(h.P)}–${bcTot(h.B)}`];
+      }
+      if (game === "flip") {
+        const side = secureRandomInt(2) ? "h" : "t", res = secureRandomInt(2) ? "h" : "t";
+        return [res === side ? w * 2 : 0, `${res === side ? "Won" : "Lost"} a coinflip (${cfSideName(side)})`];
+      }
       if (game === "dice") {
         const ch = [49.5, 49.5, 33, 66, 75, 90, 20, 10, 5][secureRandomInt(9)], over = Math.random() < 0.5;
         const t = over ? 100 - ch : ch, r = secureRandomInt(10001) / 100, m = Math.floor((99 / ch) * 10000) / 10000;
@@ -17392,6 +17711,893 @@
       const id = p.isMe || p.id === "me" ? "me" : p.id;
       return `onclick="openPlayer('${esc(id)}')"`;
     }
+
+    // =========================================================================
+    // 🎈 PUMP — pump the balloon, every pump raises the multiplier, cash out before it pops
+    // 25 slots with 1/3/5/10 hidden pop points (same math as Mines, 99% RTP)
+    // =========================================================================
+    const PM_N = 25;
+    const PM_DIFF = { easy: { k: 1, label: "Easy", c1: "#4ade80", c2: "#15803d" }, medium: { k: 3, label: "Medium", c1: "#60a5fa", c2: "#1d4ed8" }, hard: { k: 5, label: "Hard", c1: "#f472b6", c2: "#be185d" }, expert: { k: 10, label: "Expert", c1: "#f87171", c2: "#991b1b" } };
+    const pmMax = (dk) => PM_N - PM_DIFF[dk].k;
+    function pmMult(dk, n) {
+      if (n <= 0) return 1;
+      const k = PM_DIFF[dk].k; let p = 1;
+      for (let i = 0; i < n; i++) p *= (PM_N - k - i) / (PM_N - i);
+      return Math.floor((0.99 / p) * 100) / 100;
+    }
+    const pm = { wager: 100, diff: "medium", run: null, last: null, hist: [], error: "", anim: false };
+    function pmPops(run) {
+      if (run.n >= pmMax(run.dk)) return false;
+      if (admOn() && pred.pump && pred.pump !== "off") {
+        if (pred.pump === "first") return true;
+        if (pred.pump === "never") return false;
+        if (pred.pump === "at") return run.n + 1 >= Math.max(1, Math.floor(Number(pred.pumpAt) || 1));
+      }
+      return secureRandomInt(PM_N - run.n) < PM_DIFF[run.dk].k;
+    }
+    function pmStart() {
+      if (pm.run || pm.anim) return;
+      pm.error = "";
+      const err = clTake(pm.wager);
+      if (err) { pm.error = err; renderCurrentView(); return; }
+      pm.run = { w: Math.floor(pm.wager), dk: pm.diff, n: 0 };
+      pm.last = null;
+      playSound("chip");
+      renderCurrentView();
+      if (admShowing("pump")) admRefresh();
+    }
+    function pmPump() {
+      const r = pm.run;
+      if (!r) { pmStart(); return; }
+      if (pm.anim) return;
+      pm.anim = true;
+      const st = document.getElementById("pm-stage"); if (st) { st.classList.remove("pumping"); void st.offsetWidth; st.classList.add("pumping"); }
+      playSound("pump");
+      setTimeout(() => {
+        pm.anim = false;
+        if (!pm.run) return;
+        if (pmPops(r)) {
+          pm.run = null;
+          pm.last = { pop: true, n: r.n, dk: r.dk, w: r.w };
+          logRound("pump", r.w, 0, 0, `Popped on pump ${r.n + 1} (${PM_DIFF[r.dk].label})`);
+          pm.hist.unshift({ win: false, t: "💥 " + (r.n + 1) }); if (pm.hist.length > 12) pm.hist.length = 12;
+          playSound("pop");
+          if (currentView === "pump") renderCurrentView();
+          if (admShowing("pump")) admRefresh();
+          return;
+        }
+        r.n++;
+        if (r.n >= pmMax(r.dk)) { pmCash(); return; }
+        if (currentView === "pump") renderCurrentView();
+        if (admShowing("pump")) admRefresh();
+      }, 280);
+    }
+    function pmCash() {
+      const r = pm.run;
+      if (!r || r.n < 1 || pm.anim) return;
+      const m = pmMult(r.dk, r.n), pay = Math.floor(r.w * m);
+      pm.run = null;
+      clPay(pay);
+      logRound("pump", r.w, pay, m, `Cashed out at ${clFix(m)}× after ${r.n} pump${r.n > 1 ? "s" : ""} (${PM_DIFF[r.dk].label})`);
+      pm.last = { pop: false, n: r.n, dk: r.dk, w: r.w, m, pay };
+      pm.hist.unshift({ win: true, t: clFix(m) + "×" }); if (pm.hist.length > 12) pm.hist.length = 12;
+      playSound(m >= 10 ? "bigwin" : "win");
+      if (currentView === "pump") renderCurrentView();
+      if (admShowing("pump")) admRefresh();
+    }
+    function renderPump() {
+      const r = pm.run, L = pm.last, dk = r ? r.dk : pm.diff, D = PM_DIFF[dk], max = pmMax(dk);
+      const n = r ? r.n : L ? L.n : 0;
+      const cur = pmMult(dk, n), next = pmMult(dk, n + 1);
+      const scale = (0.42 + 0.58 * Math.min(1, n / Math.min(max, 12))).toFixed(3);
+      const popped = !r && L && L.pop;
+      const ladder = [];
+      for (let i = Math.max(1, n - 1); ladder.length < 6 && i <= max; i++) ladder.push(i);
+      const shards = popped ? [...Array(12)].map((_, i) => { const a = (i / 12) * Math.PI * 2; return `<i style="--dx:${Math.round(Math.cos(a) * 160)}px;--dy:${Math.round(Math.sin(a) * 140)}px;--r:${i * 47}deg;background:${i % 2 ? D.c1 : D.c2}"></i>`; }).join("") : "";
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">99% RTP • up to ${fmt(pmMult("expert", pmMax("expert")))}×</span></div>
+          <h1 class="page-title">Pump</h1>
+          <p class="page-sub">Every pump blows the balloon up and raises your multiplier. Cash out before it pops! Space = pump, C = cash out.</p>
+        </div></div>
+        <div class="ck-layout">
+          <div class="card cl-panel">
+            ${clBetHtml(pm, "pm", !!r)}
+            <div>
+              <div class="cl-lbl"><span>DIFFICULTY</span><span>${D.k} pop point${D.k > 1 ? "s" : ""} in ${PM_N}</span></div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${Object.keys(PM_DIFF).map((k) => `<button class="preset-btn ${pm.diff === k ? "active" : ""}" ${r ? "disabled" : ""} onclick="pm.diff='${k}';pm.last=null;renderCurrentView()">${PM_DIFF[k].label}</button>`).join("")}</div>
+            </div>
+            <div class="cl-two">
+              <div><div class="cl-lbl"><span>NOW</span></div><div class="cl-readout font-mono" style="color:#fff">${clFix(cur)}×</div></div>
+              <div><div class="cl-lbl"><span>NEXT PUMP</span></div><div class="cl-readout font-mono">${n < max ? clFix(next) + "×" : "MAX"}</div></div>
+            </div>
+            <div>
+              <div class="cl-lbl"><span>${r ? "CASH OUT NOW" : "PROFIT ON NEXT PUMP"}</span></div>
+              <div class="cl-readout font-mono">${r ? fmt(Math.floor(r.w * cur)) : "+" + fmt(Math.max(0, Math.floor(pm.wager * pmMult(pm.diff, 1)) - pm.wager))} VC</div>
+            </div>
+            ${pm.error ? `<div class="alert-err">${esc(pm.error)}</div>` : ""}
+            ${r ? `<button class="btn-gold cl-big pm-btn" ${pm.anim ? "disabled" : ""} onclick="pmPump()">🎈 Pump</button>
+                   <button class="btn-subtle cl-big pm-cash" ${pm.anim || r.n < 1 ? "disabled" : ""} onclick="pmCash()">Cash out ${r.n ? fmt(Math.floor(r.w * cur)) + " VC" : ""}</button>`
+                : `<button class="btn-gold cl-big" onclick="pmStart()">Bet</button>`}
+          </div>
+          <div class="cl-arena pm-arena ${popped ? "popped" : L && !r ? "cashed" : ""}">
+            <div class="pm-ladder">${ladder.map((i) => `<div class="pm-step ${i === n ? "cur" : i < n ? "done" : ""}"><span>${i}</span><b class="font-mono">${clFix(pmMult(dk, i))}×</b></div>`).join("")}</div>
+            <div class="pm-stage" id="pm-stage" style="--c1:${D.c1};--c2:${D.c2};--s:${popped ? 1 : scale}">
+              ${popped ? `<div class="pm-burst">${shards}<div class="pm-boom">💥 POP!</div></div>` : `
+              <div class="pm-balloon ${r ? "live" : ""}">
+                <svg viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="pmg" cx="34%" cy="28%" r="78%"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".2" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--c2)"/></radialGradient></defs>
+                  <path d="M60 4 C98 4 116 36 116 66 C116 100 88 128 64 134 L56 134 C32 128 4 100 4 66 C4 36 22 4 60 4Z" fill="url(#pmg)"/>
+                  <path d="M53 133 L67 133 L63 143 L57 143Z" style="fill:var(--c2)"/>
+                  <ellipse cx="36" cy="36" rx="11" ry="21" fill="#fff" opacity=".38" transform="rotate(-28 36 36)"/>
+                </svg>
+                <div class="pm-mult font-mono">${clFix(cur)}×</div>
+              </div>`}
+              <div class="pm-string"></div>
+              <div class="pm-pump"><div class="pm-handle"><i></i></div><div class="pm-rod"></div><div class="pm-body"><span>AURUM</span></div><div class="pm-foot"></div></div>
+            </div>
+            <div class="pm-msg">${popped ? `Popped on pump ${L.n + 1} — lost ${fmt(L.w)} VC` : L && !r ? `Cashed out ${clFix(L.m)}× • +${fmt(L.pay - L.w)} VC` : r ? `${r.n} / ${max} pumps • ${PM_DIFF[r.dk].k} pop point${PM_DIFF[r.dk].k > 1 ? "s" : ""}` : "Place a bet to start pumping"}</div>
+            ${clHist(pm.hist)}
+          </div>
+        </div>`;
+    }
+    function m2Pump() {
+      const mode = pred.pump || "off";
+      const opts = [["off", "Random", "🎲"], ["never", "Never pops", "🎈"], ["first", "Pops on the first pump", "💥"], ["at", "Pops on pump #…", "🎯"]];
+      const r = pm.run;
+      return `<div class="m2-h">Pump</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.pump='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+        ${mode === "at" ? `<div class="m2-row" style="margin-top:8px"><input class="input-dark font-mono" value="${Math.max(1, Math.floor(Number(pred.pumpAt) || 3))}" onchange="pred.pumpAt=Math.max(1,Math.floor(Number(this.value)||1));predSave();renderPredictor()" /><span style="font-size:12px;color:var(--muted);align-self:center">pump</span></div>` : ""}
+        <div class="pred-note">${mode === "never" ? "The balloon never pops — it auto cashes out at the max." : mode === "first" ? "The first pump of every round pops it." : mode === "at" ? `It pops on pump #${Math.max(1, Math.floor(Number(pred.pumpAt) || 3))}.` : "Pops are random."}${r ? ` Current round: ${r.n} pumps.` : ""}</div></div>`;
+    }
+    // =========================================================================
+    // 🎯 DARTS — throw at a board, the ring the dart lands in is your multiplier
+    // =========================================================================
+    // rings from the bullseye out: bull, inner, middle, outer, edge, miss (off the board)
+    const DT_R = [[0, 0.09], [0.09, 0.25], [0.25, 0.45], [0.45, 0.66], [0.66, 0.9], [1.02, 1.17]];
+    const DT_TAB = {
+      low: { p: [0.02, 0.08, 0.2, 0.3, 0.25, 0.15], m: [6, 2.5, 1.35, 1, 0.4, 0] },
+      medium: { p: [0.01, 0.05, 0.14, 0.25, 0.25, 0.3], m: [18, 4, 1.75, 1.1, 0.36, 0] },
+      high: { p: [0.005, 0.025, 0.07, 0.2, 0.2, 0.5], m: [80, 8, 2.7, 1, 0, 0] },
+    };
+    const dt = { wager: 100, risk: "medium", anim: false, darts: [], last: null, hist: [], error: "", autoPick: 0, autoLeft: 0, autoT: 0, seq: 0 };
+    function dtRing(risk) {
+      const T = DT_TAB[risk];
+      if (admOn() && pred.darts && pred.darts !== "off") {
+        const pickOf = (ok) => { const c = T.m.map((m, i) => (ok(m, i) ? i : -1)).filter((i) => i >= 0); return c.length ? c[secureRandomInt(c.length)] : -1; };
+        let k = -1;
+        if (pred.darts === "bull") k = 0;
+        else if (pred.darts === "miss") k = 5;
+        else if (pred.darts === "win") k = pickOf((m) => m >= 1.5);
+        else if (pred.darts === "lose") k = pickOf((m) => m < 1);
+        if (k >= 0) return k;
+      }
+      let u = CL_RAND();
+      for (let i = 0; i < T.p.length; i++) { u -= T.p[i]; if (u < 0) return i; }
+      return T.p.length - 1;
+    }
+    function dtSpot(ring) {
+      const [a, b] = DT_R[ring], rr = a + (b - a) * (0.15 + CL_RAND() * 0.7), ang = CL_RAND() * Math.PI * 2;
+      return { x: Math.cos(ang) * rr, y: Math.sin(ang) * rr };
+    }
+    function dtColor(m) {
+      if (m === 0) return "#1f2533";
+      if (m < 1) return "#475569";
+      if (m < 1.2) return "#94a3b8";
+      if (m < 2) return "#34d399";
+      if (m < 3) return "#38bdf8";
+      if (m < 6) return "#a78bfa";
+      if (m < 10) return "#f472b6";
+      if (m < 50) return "#fb923c";
+      return "#facc15";
+    }
+    function dtThrow(fromAuto) {
+      if (dt.anim) return;
+      clearTimeout(dt.autoT);
+      dt.error = "";
+      const err = clTake(dt.wager);
+      if (err) { dt.error = err; dt.autoLeft = 0; renderCurrentView(); return; }
+      if (!fromAuto && dt.autoPick) dt.autoLeft = dt.autoPick;
+      const w = Math.floor(dt.wager), risk = dt.risk, ring = dtRing(risk), m = DT_TAB[risk].m[ring], spot = dtSpot(ring);
+      dt.anim = true;
+      dt.darts.push({ id: ++dt.seq, ...spot, ring, fresh: true });
+      if (dt.darts.length > 7) dt.darts.shift();
+      dt.last = null;
+      playSound("click");
+      renderCurrentView();
+      setTimeout(() => {
+        const pay = Math.floor(w * m);
+        clPay(pay);
+        logRound("darts", w, pay, m, `${["Bullseye", "Inner ring", "Middle ring", "Outer ring", "Edge", "Missed the board"][ring]} — ${m}× (${risk} risk)`);
+        dt.anim = false;
+        dt.darts.forEach((d) => (d.fresh = false));
+        dt.last = { ring, m, pay, w };
+        dt.hist.unshift({ win: m >= 1, t: m + "×" }); if (dt.hist.length > 12) dt.hist.length = 12;
+        playSound("thud");
+        if (m >= 10) setTimeout(() => playSound("bigwin"), 120); else if (m > 1) setTimeout(() => playSound("win"), 120);
+        if (currentView === "darts") renderCurrentView();
+        if (admShowing("darts")) admRefresh();
+        clAutoNext(dt, "darts", dtThrow);
+      }, 520);
+    }
+    function dtBoardSvg(risk, hitRing) {
+      const T = DT_TAB[risk], C = 170, R = 128;
+      let s = `<svg viewBox="0 0 340 340" class="dt-svg" aria-hidden="true">
+        <defs><radialGradient id="dtwall" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2b2116"/><stop offset="1" stop-color="#140f0a"/></radialGradient>
+        <radialGradient id="dtshade" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>
+        <circle cx="${C}" cy="${C}" r="${R * 1.2}" fill="url(#dtwall)"/>
+        <circle cx="${C}" cy="${C}" r="${R * 0.99}" fill="#0b0b0b" stroke="#3f3f46" stroke-width="3"/>`;
+      for (let i = 4; i >= 0; i--) {
+        const r1 = DT_R[i][1] * R, r0 = DT_R[i][0] * R, col = dtColor(T.m[i]);
+        s += `<circle cx="${C}" cy="${C}" r="${r1}" fill="${col}" class="dt-ring ${hitRing === i ? "hit" : ""}"/>`;
+        // 20 dartboard wedges darken every other slice
+        if (i > 0) for (let k = 0; k < 20; k += 2) {
+          const a0 = (k / 20) * Math.PI * 2 - Math.PI / 2 - Math.PI / 20, a1 = a0 + Math.PI / 10;
+          s += `<path d="M${C + r0 * Math.cos(a0)} ${C + r0 * Math.sin(a0)} L${C + r1 * Math.cos(a0)} ${C + r1 * Math.sin(a0)} A${r1} ${r1} 0 0 1 ${C + r1 * Math.cos(a1)} ${C + r1 * Math.sin(a1)} L${C + r0 * Math.cos(a1)} ${C + r0 * Math.sin(a1)} A${r0} ${r0} 0 0 0 ${C + r0 * Math.cos(a0)} ${C + r0 * Math.sin(a0)}Z" fill="#000" opacity=".22"/>`;
+        }
+        s += `<circle cx="${C}" cy="${C}" r="${r1}" fill="none" stroke="#d4d4d8" stroke-opacity=".55" stroke-width="1.4"/>`;
+      }
+      s += `<circle cx="${C}" cy="${C}" r="${R * 0.9}" fill="url(#dtshade)" pointer-events="none"/>`;
+      // numbers around the rim like a real board
+      [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5].forEach((n, k) => {
+        const a = (k / 20) * Math.PI * 2 - Math.PI / 2, rr = R * 0.945;
+        s += `<text x="${C + rr * Math.cos(a)}" y="${C + rr * Math.sin(a) + 4}" font-size="11" font-weight="800" fill="#e4e4e7" text-anchor="middle" font-family="sans-serif">${n}</text>`;
+      });
+      // multiplier labels on the right
+      for (let i = 0; i <= 4; i++) {
+        const mid = ((DT_R[i][0] + DT_R[i][1]) / 2) * R;
+        s += `<text x="${C}" y="${C - mid + 4}" font-size="${i === 0 ? 9 : 11}" font-weight="900" fill="#0a0a0a" text-anchor="middle" font-family="monospace" style="paint-order:stroke" stroke="rgba(255,255,255,.55)" stroke-width="2.5">${T.m[i]}×</text>`;
+      }
+      return s + `</svg>`;
+    }
+    function dtDartHtml(d) {
+      const left = 50 + (d.x * 128 / 340) * 100, top = 50 + (d.y * 128 / 340) * 100;
+      return `<div class="dt-dart ${d.fresh ? "fly" : ""}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%">
+        <svg viewBox="0 0 60 60" width="60" height="60"><path d="M2 58 L14 46" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/><path d="M14 46 L36 24" stroke="#b91c1c" stroke-width="6" stroke-linecap="round"/><path d="M20 40 L30 30" stroke="#fde68a" stroke-width="6.4"/><path d="M36 24 L46 14" stroke="#52525b" stroke-width="3"/><path d="M44 16 L58 4 L52 20 Z M44 16 L40 2 L56 6 Z" fill="#facc15" stroke="#a16207" stroke-width="1"/></svg>
+      </div>`;
+    }
+    function renderDarts() {
+      const T = DT_TAB[dt.risk], L = dt.last, lock = dt.anim || dt.autoLeft > 0;
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">99% RTP • bullseye pays up to 80×</span></div>
+          <h1 class="page-title">Darts</h1>
+          <p class="page-sub">Throw a dart — the ring it sticks in is your multiplier. Higher risk makes the bullseye pay more and the edge pay nothing. Space = throw.</p>
+        </div></div>
+        <div class="ck-layout">
+          <div class="card cl-panel">
+            ${clBetHtml(dt, "dt", lock)}
+            <div>
+              <div class="cl-lbl"><span>RISK</span></div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${["low", "medium", "high"].map((k) => `<button class="preset-btn ${dt.risk === k ? "active" : ""}" ${lock ? "disabled" : ""} onclick="dt.risk='${k}';dt.darts=[];dt.last=null;renderCurrentView()">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>
+            </div>
+            <div class="dt-table">${T.m.map((m, i) => `<div class="${L && L.ring === i && !dt.anim ? "on" : ""}"><i style="background:${dtColor(m)}"></i><span>${["Bullseye", "Inner", "Middle", "Outer", "Edge", "Miss"][i]}</span><b class="font-mono">${m}×</b><em>${(T.p[i] * 100).toFixed(1)}%</em></div>`).join("")}</div>
+            ${clAutoHtml(dt, "dt", "throws")}
+            ${dt.error ? `<div class="alert-err">${esc(dt.error)}</div>` : ""}
+            ${dt.autoLeft > 0 ? `<button class="btn-subtle cl-big" style="color:#fca5a5;border-color:rgba(239,68,68,.4)" onclick="dt.autoLeft=0;clearTimeout(dt.autoT);renderCurrentView()">■ Stop auto</button>`
+              : `<button class="btn-gold cl-big" ${dt.anim ? "disabled" : ""} onclick="dtThrow()">${dt.autoPick ? `Start auto (${dt.autoPick === Infinity ? "∞" : dt.autoPick})` : "🎯 Throw"}</button>`}
+          </div>
+          <div class="cl-arena dt-arena">
+            <div class="dt-board">${dtBoardSvg(dt.risk, L && !dt.anim ? L.ring : -1)}${dt.darts.map(dtDartHtml).join("")}
+              ${L && !dt.anim ? `<div class="dt-pop ${L.m >= 1 ? "w" : "l"}" style="--c:${dtColor(L.m)}">${L.m}×</div>` : ""}</div>
+            <div class="pm-msg">${dt.anim ? "…" : L ? (L.m > 1 ? `+${fmt(L.pay - L.w)} VC` : L.m === 1 ? "Money back" : L.m > 0 ? `Got ${fmt(L.pay)} VC back` : L.ring === 5 ? "Missed the board!" : "No win") : "Take your shot"}</div>
+            ${clHist(dt.hist)}
+          </div>
+        </div>`;
+    }
+    function m2Darts() {
+      const mode = pred.darts || "off";
+      const opts = [["off", "Random", "🎲"], ["bull", "Always bullseye", "🎯"], ["win", "Always a winning ring", "🏆"], ["lose", "Always a losing ring", "✖️"], ["miss", "Always miss the board", "🙈"]];
+      return `<div class="m2-h">Darts</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.darts='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+        <div class="pred-note">${mode === "off" ? "Darts land at random." : "Stays on until you pick Random."}</div></div>`;
+    }
+    // =========================================================================
+    // 🎟️ SCRATCH CARDS — buy a ticket, scratch the foil, match 3 to win
+    // =========================================================================
+    const SC_PRIZES = [[1, 0.2], [2, 0.1], [5, 0.04], [10, 0.02], [50, 0.002], [500, 0.00018]];   // 99% RTP
+    const SC_TICKETS = [
+      { id: "lucky", name: "Lucky 7s", sym: ["🍒", "🍋", "🔔", "🍀", "💎", "7️⃣"], c1: "#dc2626", c2: "#7f1d1d", acc: "#fde047" },
+      { id: "gold", name: "Gold Rush", sym: ["🪙", "💰", "🏆", "👑", "💎", "🐉"], c1: "#d97706", c2: "#78350f", acc: "#fef3c7" },
+      { id: "neon", name: "Neon Nights", sym: ["⚡", "🎧", "🌙", "🪐", "🔮", "🦄"], c1: "#7c3aed", c2: "#1e1b4b", acc: "#f0abfc" },
+      { id: "ocean", name: "Deep Sea", sym: ["🐚", "🐠", "🐙", "🐬", "🧜", "🔱"], c1: "#0891b2", c2: "#083344", acc: "#a5f3fc" },
+    ];
+    const sc = { wager: 100, tk: "lucky", card: null, hist: [], error: "", strokes: [], done: false, last: null };
+    const scHiddenAmt = () => (sc.card && !sc.card.shown ? sc.card.pay : 0);
+    function scTicket(id) { return SC_TICKETS.find((t) => t.id === id) || SC_TICKETS[0]; }
+    function scTier() {
+      if (admOn() && pred.scratch && pred.scratch !== "off") {
+        if (pred.scratch === "lose") return -1;
+        if (pred.scratch === "jackpot") return SC_PRIZES.length - 1;
+        if (pred.scratch === "win") return 1 + secureRandomInt(3);
+      }
+      let u = CL_RAND();
+      for (let i = 0; i < SC_PRIZES.length; i++) { u -= SC_PRIZES[i][1]; if (u < 0) return i; }
+      return -1;
+    }
+    function scGrid(tier) {
+      const cells = [], cnt = [0, 0, 0, 0, 0, 0];
+      if (tier >= 0) { for (let i = 0; i < 3; i++) cells.push(tier); cnt[tier] = 3; }
+      while (cells.length < 9) {
+        const ok = [0, 1, 2, 3, 4, 5].filter((s) => s !== tier && cnt[s] < 2);
+        // cheap symbols show up more often, like a real ticket
+        const wts = ok.map((s) => 6 - s), tot = wts.reduce((a, b) => a + b, 0);
+        let u = secureRandomInt(tot), pick = ok[0];
+        for (let i = 0; i < ok.length; i++) { u -= wts[i]; if (u < 0) { pick = ok[i]; break; } }
+        cells.push(pick); cnt[pick]++;
+      }
+      for (let i = cells.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+      return cells;
+    }
+    function scBuy() {
+      if (sc.card && !sc.card.shown) scReveal(true);
+      sc.error = "";
+      const err = clTake(sc.wager);
+      if (err) { sc.error = err; renderCurrentView(); return; }
+      const w = Math.floor(sc.wager), tier = scTier(), m = tier >= 0 ? SC_PRIZES[tier][0] : 0, pay = Math.floor(w * m);
+      clPay(pay); saveState();           // paid now so it's never lost, but kept hidden until the foil is off
+      sc.card = { w, tk: sc.tk, tier, m, pay, cells: scGrid(tier), shown: false, at: Date.now() };
+      sc.strokes = [];
+      playSound("chip");
+      renderCurrentView();
+      updateHeaderUI();
+      if (admShowing("scratch")) admRefresh();
+    }
+    function scReveal(quiet) {
+      const c = sc.card;
+      if (!c || c.shown) return;
+      c.shown = true;
+      const T = scTicket(c.tk);
+      logRound("scratch", c.w, c.pay, c.m, c.m ? `Matched 3× ${T.sym[c.tier]} on ${T.name} — ${c.m}×` : `No match on ${T.name}`);
+      sc.hist.unshift({ win: c.m >= 1, t: c.m ? c.m + "×" : "✖" }); if (sc.hist.length > 12) sc.hist.length = 12;
+      updateHeaderUI();
+      if (quiet) return;
+      playSound(c.m >= 50 ? "bigwin" : c.m > 1 ? "win" : c.m === 1 ? "chip" : "mine");
+      if (c.m >= 50 && typeof confettiBurst === "function") confettiBurst(1800);
+      if (currentView === "scratch") renderCurrentView();
+    }
+    // ---- the foil ----
+    function scFoil(cv, T) {
+      const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, "#d4d4d8"); gr.addColorStop(0.35, "#f4f4f5"); gr.addColorStop(0.5, "#a1a1aa"); gr.addColorStop(0.7, "#e4e4e7"); gr.addColorStop(1, "#9ca3af");
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.globalAlpha = 0.16; g.fillStyle = "#000";
+      for (let y = 0; y < H; y += 6) for (let x = (y / 6) % 2 ? 3 : 0; x < W; x += 6) g.fillRect(x, y, 1.5, 1.5);
+      g.globalAlpha = 0.5; g.fillStyle = "#52525b"; g.font = `900 ${Math.round(W / 14)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) g.fillText(k % 2 === r % 2 ? "$" : "★", (W / 3) * (k + 0.5), (H / 3) * (r + 0.5));
+      g.globalAlpha = 1;
+    }
+    function scInit() {
+      const cv = document.getElementById("sc-foil");
+      if (!cv || !sc.card || sc.card.shown) return;
+      const box = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(box.width * dpr); cv.height = Math.round(box.height * dpr);
+      scFoil(cv, scTicket(sc.card.tk));
+      const g = cv.getContext("2d");
+      g.globalCompositeOperation = "destination-out"; g.lineCap = "round"; g.lineJoin = "round";
+      const rad = Math.max(16, box.width / 15) * dpr;
+      const seg = (a, b) => { g.lineWidth = rad * 2; g.beginPath(); g.moveTo(a[0] * cv.width, a[1] * cv.height); g.lineTo(b[0] * cv.width, b[1] * cv.height); g.stroke(); };
+      sc.strokes.forEach((s) => { for (let i = 0; i < s.length; i++) seg(s[Math.max(0, i - 1)], s[i]); });
+      let cur = null, moves = 0, lastSnd = 0;
+      const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      cv.onpointerdown = (e) => { if (!sc.card || sc.card.shown) return; e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); cur = [pos(e)]; sc.strokes.push(cur); seg(cur[0], cur[0]); };
+      cv.onpointermove = (e) => {
+        if (!cur) return; e.preventDefault();
+        const p = pos(e); seg(cur[cur.length - 1], p); cur.push(p);
+        if (Date.now() - lastSnd > 70) { lastSnd = Date.now(); playSound("scratch"); }
+        if (++moves % 12 === 0) scCheck(cv);
+      };
+      cv.onpointerup = cv.onpointercancel = () => { if (cur) { cur = null; scCheck(cv); } };
+    }
+    function scCheck(cv) {
+      if (!sc.card || sc.card.shown) return;
+      const g = cv.getContext("2d"), d = g.getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, tot = 0;
+      for (let y = 4; y < cv.height; y += 10) for (let x = 4; x < cv.width; x += 10) { tot++; if (d[(y * cv.width + x) * 4 + 3] < 40) clear++; }
+      const pct = clear / tot, el = document.getElementById("sc-pct");
+      if (el) el.textContent = Math.round(pct * 100) + "% scratched";
+      if (pct > 0.62) { cv.classList.add("gone"); setTimeout(() => scReveal(), 380); }
+    }
+    function renderScratch() {
+      const c = sc.card, T = scTicket(c ? c.tk : sc.tk), shown = c && c.shown;
+      if (c && !shown) setTimeout(scInit, 0);
+      const counts = {}; if (c) c.cells.forEach((s) => (counts[s] = (counts[s] || 0) + 1));
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">99% RTP • top prize 500×</span></div>
+          <h1 class="page-title">Scratch Cards</h1>
+          <p class="page-sub">Buy a ticket and scratch off the silver with your mouse or finger. Find 3 of the same symbol to win its prize. Space = buy.</p>
+        </div></div>
+        <div class="ck-layout">
+          <div class="card cl-panel">
+            ${clBetHtml(sc, "sc", c && !shown)}
+            <div>
+              <div class="cl-lbl"><span>TICKET</span></div>
+              <div class="sc-pick">${SC_TICKETS.map((t) => `<button class="${sc.tk === t.id ? "on" : ""}" style="--c1:${t.c1};--c2:${t.c2}" ${c && !shown ? "disabled" : ""} onclick="sc.tk='${t.id}';if(sc.card&&sc.card.shown)sc.card=null;renderCurrentView()"><span>${t.sym[5]}</span>${t.name}</button>`).join("")}</div>
+            </div>
+            <div class="sc-pay">${SC_PRIZES.slice().reverse().map(([m], i) => { const k = SC_PRIZES.length - 1 - i; return `<div class="${shown && c.tier === k ? "on" : ""}"><span>${T.sym[k]}${T.sym[k]}${T.sym[k]}</span><b class="font-mono">${m}×</b><em class="font-mono">${fmt(Math.floor(sc.wager * m))}</em></div>`; }).join("")}</div>
+            ${sc.error ? `<div class="alert-err">${esc(sc.error)}</div>` : ""}
+            ${c && !shown ? `<button class="btn-subtle cl-big" onclick="scReveal()">Reveal all</button>` : `<button class="btn-gold cl-big" onclick="scBuy()">🎟️ Buy ticket — ${fmt(Math.floor(sc.wager))} VC</button>`}
+          </div>
+          <div class="cl-arena sc-arena">
+            <div class="sc-ticket" style="--c1:${T.c1};--c2:${T.c2};--acc:${T.acc}">
+              <div class="sc-top"><div class="sc-name">${T.name}</div><div class="sc-sub">MATCH 3 TO WIN • TOP PRIZE <b>500×</b></div></div>
+              <div class="sc-play">
+                <div class="sc-grid">${(c ? c.cells : Array(9).fill(-1)).map((s) => `<div class="sc-cell ${shown && s === c.tier ? "win" : ""} ${shown && s !== c.tier ? "dim" : ""}">${s >= 0 ? `<span>${T.sym[s]}</span><em class="font-mono">${SC_PRIZES[s][0]}×</em>` : `<span style="opacity:.25">${T.sym[5]}</span>`}</div>`).join("")}</div>
+                ${c && !shown ? `<canvas id="sc-foil" class="sc-foil"></canvas>` : ""}
+                ${!c ? `<div class="sc-empty">Buy a ticket to play</div>` : ""}
+              </div>
+              <div class="sc-foot"><span class="font-mono">#${c ? String(c.at % 1000000).padStart(6, "0") : "000000"}</span><span id="sc-pct">${c && !shown ? "Scratch the silver!" : ""}</span><span class="font-mono">${c ? fmt(c.w) + " VC" : ""}</span></div>
+            </div>
+            <div class="pm-msg ${shown ? (c.m > 1 ? "w" : "") : ""}">${shown ? (c.m ? `${T.sym[c.tier]} × 3 — you won ${fmt(c.pay)} VC (${c.m}×)!` : "No match this time.") : c ? "Scratch it off or press Reveal all" : ""}</div>
+            ${clHist(sc.hist)}
+          </div>
+        </div>`;
+    }
+    function m2Scratch() {
+      const mode = pred.scratch || "off";
+      const opts = [["off", "Random", "🎲"], ["win", "Always a win (2×–10×)", "🏆"], ["jackpot", "Jackpot (500×)", "💎"], ["lose", "Never wins", "✖️"]];
+      const c = sc.card;
+      return `<div class="m2-h">Scratch Cards</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.scratch='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+        <div class="pred-note">Decides the next ticket you buy.${c && !c.shown ? ` The ticket you're holding pays <strong style="color:#fff">${c.m}×</strong>.` : ""}</div></div>`;
+    }
+    // =========================================================================
+    // 🂠 BACCARAT — Player, Banker or Tie with the real third-card rules (8-deck shoe)
+    // =========================================================================
+    const BC_SPOTS = [["pp", "Player Pair", "11:1", 12], ["t", "Tie", "8:1", 9], ["bp", "Banker Pair", "11:1", 12], ["p", "Player", "1:1", 2], ["b", "Banker", "0.95:1", 1.95]];
+    const BC_CHIPS = [10, 100, 1000, 10000, 100000, 1000000, 10000000];
+    const bc = { chip: 100, bets: { p: 0, b: 0, t: 0, pp: 0, bp: 0 }, prev: null, hand: null, shown: 0, anim: false, last: null, road: [], error: "", shoe: [] };
+    const bcv = (c) => (c.r >= 10 ? 0 : c.r);
+    const bcTot = (h) => h.reduce((s, c) => s + bcv(c), 0) % 10;
+    const bcSum = () => Object.values(bc.bets).reduce((a, b) => a + b, 0);
+    function bcShoe() {
+      const d = [];
+      for (let k = 0; k < 8; k++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ r, s });
+      for (let i = d.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+      return d;
+    }
+    function bcDeal(draw) {
+      const P = [draw()], B = [draw()]; P.push(draw()); B.push(draw());
+      const pt = bcTot(P), b0 = bcTot(B);
+      if (pt >= 8 || b0 >= 8) return { P, B };
+      let p3 = null;
+      if (pt <= 5) { p3 = draw(); P.push(p3); }
+      const b = bcTot(B);
+      if (!p3) { if (b <= 5) B.push(draw()); }
+      else {
+        const v = bcv(p3);
+        if (b <= 2 || (b === 3 && v !== 8) || (b === 4 && v >= 2 && v <= 7) || (b === 5 && v >= 4 && v <= 7) || (b === 6 && (v === 6 || v === 7))) B.push(draw());
+      }
+      return { P, B };
+    }
+    const bcWinner = (h) => { const p = bcTot(h.P), b = bcTot(h.B); return p > b ? "p" : b > p ? "b" : "t"; };
+    const bcRandCard = () => ({ r: 1 + secureRandomInt(13), s: secureRandomInt(4) });
+    function bcHand() {
+      const want = admOn() && pred.bacc && pred.bacc !== "off" ? pred.bacc : "";
+      if (want) {
+        for (let i = 0; i < 400; i++) {
+          const h = bcDeal(bcRandCard);
+          const ok = want === "ppair" ? h.P[0].r === h.P[1].r : want === "nat" ? bcTot(h.P.slice(0, 2)) >= 8 && bcWinner(h) === "p" : bcWinner(h) === want;
+          if (ok) return h;
+        }
+      }
+      if (bc.shoe.length < 30) bc.shoe = bcShoe();
+      return bcDeal(() => bc.shoe.pop());
+    }
+    function bcAdd(spot) {
+      if (bc.anim) return;
+      if (bc.hand && bc.shown >= 99) { bc.hand = null; bc.last = null; }
+      const room = Math.min(BET_CAP, state.user.balance) - bcSum();
+      if (room < bc.chip) { notify("Not enough chips for that.", "red"); return; }
+      bc.bets[spot] += bc.chip; bc.error = "";
+      playSound("chip"); renderCurrentView();
+    }
+    function bcClear() { if (bc.anim) return; bc.bets = { p: 0, b: 0, t: 0, pp: 0, bp: 0 }; renderCurrentView(); }
+    function bcDouble() {
+      if (bc.anim) return;
+      const tot = bcSum(); if (!tot) return;
+      if (tot * 2 > Math.min(BET_CAP, state.user.balance)) { notify("Not enough chips to double.", "red"); return; }
+      for (const k in bc.bets) bc.bets[k] *= 2;
+      playSound("chip"); renderCurrentView();
+    }
+    function bcRebet() { if (bc.anim || !bc.prev) return; bc.bets = { ...bc.prev }; renderCurrentView(); }
+    function bcPlay() {
+      if (bc.anim) return;
+      const total = bcSum();
+      if (!total) { if (bc.prev) { bc.bets = { ...bc.prev }; return bcPlay(); } bc.error = "Put chips on Player, Banker or Tie first."; renderCurrentView(); return; }
+      const err = clTake(total);
+      if (err) { bc.error = err; renderCurrentView(); return; }
+      bc.error = ""; bc.prev = { ...bc.bets };
+      const h = bcHand(), bets = { ...bc.bets };
+      // deal order: P, B, P, B, then any third cards
+      const order = [["P", 0], ["B", 0], ["P", 1], ["B", 1]];
+      if (h.P[2]) order.push(["P", 2]);
+      if (h.B[2]) order.push(["B", 2]);
+      bc.hand = h; bc.order = order; bc.shown = 0; bc.anim = true; bc.last = null;
+      renderCurrentView();
+      const step = () => {
+        bc.shown++;
+        playSound("card");
+        if (currentView === "baccarat") renderCurrentView();
+        if (bc.shown < order.length) setTimeout(step, bc.shown >= 4 ? 700 : 420);
+        else setTimeout(() => bcSettle(h, bets, total), 550);
+      };
+      setTimeout(step, 250);
+    }
+    function bcSettle(h, bets, total) {
+      const w = bcWinner(h), pt = bcTot(h.P), bt = bcTot(h.B);
+      const ppair = h.P[0].r === h.P[1].r, bpair = h.B[0].r === h.B[1].r;
+      let pay = 0;
+      if (w === "p") pay += bets.p * 2;
+      if (w === "b") pay += bets.b * 1.95;
+      if (w === "t") pay += bets.t * 9 + bets.p + bets.b;
+      if (ppair) pay += bets.pp * 12;
+      if (bpair) pay += bets.bp * 12;
+      pay = Math.floor(pay);
+      clPay(pay);
+      const nm = { p: "Player", b: "Banker", t: "Tie" }[w];
+      logRound("baccarat", total, pay, total ? Math.round((pay / total) * 100) / 100 : 0, `${nm} ${w === "t" ? pt + "–" + bt : "wins " + Math.max(pt, bt) + "–" + Math.min(pt, bt)}${ppair ? " • Player pair" : ""}${bpair ? " • Banker pair" : ""}`);
+      bc.anim = false; bc.shown = 99;
+      bc.last = { w, pt, bt, pay, total, ppair, bpair };
+      bc.road.push(w + (ppair ? "1" : "") + (bpair ? "2" : "")); if (bc.road.length > 72) bc.road.shift();
+      bc.bets = { p: 0, b: 0, t: 0, pp: 0, bp: 0 };
+      playSound(pay > total ? (pay >= total * 5 ? "bigwin" : "win") : pay > 0 ? "chip" : "mine");
+      if (currentView === "baccarat") renderCurrentView();
+      if (admShowing("baccarat")) admRefresh();
+    }
+    function bcChipHtml(v, small) {
+      const cols = { 10: "#64748b", 100: "#2563eb", 1000: "#16a34a", 10000: "#9333ea", 100000: "#dc2626", 1000000: "#d97706", 10000000: "#0f172a" };
+      const lbl = v >= 1e6 ? v / 1e6 + "M" : v >= 1e3 ? v / 1e3 + "K" : v;
+      return `<span class="bc-chip ${small ? "sm" : ""}" style="--cc:${cols[v] || "#475569"}">${lbl}</span>`;
+    }
+    function bcHandHtml(side) {
+      const h = bc.hand, cards = h ? h[side] : [], seen = h ? (bc.order || []).slice(0, bc.shown >= 99 ? 9 : bc.shown).filter((o) => o[0] === side).map((o) => cards[o[1]]) : [];
+      const tot = seen.length ? bcTot(seen) : null, done = bc.shown >= 99 && bc.last;
+      const win = done && bc.last.w === (side === "P" ? "p" : "b"), tie = done && bc.last.w === "t";
+      return `<div class="bc-hand ${win ? "win" : ""} ${tie ? "tie" : ""} ${side === "P" ? "pl" : "bk"}">
+        <div class="bc-hlbl">${side === "P" ? "PLAYER" : "BANKER"} <span class="bc-tot font-mono">${tot === null ? "–" : tot}</span></div>
+        <div class="bc-cards">${seen.map((c, i) => hlCardHtml(c, (i === 2 ? "bc-third " : "") + (bc.anim && i === seen.length - 1 ? "dealt" : ""), false)).join("") || `<div class="bc-slot"></div><div class="bc-slot"></div>`}</div>
+      </div>`;
+    }
+    function renderBaccarat() {
+      const L = bc.last, sum = bcSum(), lock = bc.anim;
+      const spot = ([k, name, odds]) => {
+        const v = bc.bets[k], won = L && !bc.anim && ((k === L.w) || (k === "pp" && L.ppair) || (k === "bp" && L.bpair) || (L.w === "t" && false));
+        return `<button class="bc-spot s-${k} ${won ? "won" : ""}" ${lock ? "disabled" : ""} onclick="bcAdd('${k}')"><span class="bc-sn">${name}</span><span class="bc-so">pays ${odds}</span>${v ? `<span class="bc-stack">${bcChipHtml(BC_CHIPS.slice().reverse().find((c) => c <= v) || 10, true)}<b class="font-mono">${fmt(v)}</b></span>` : ""}</button>`;
+      };
+      const cnt = { p: 0, b: 0, t: 0 }; bc.road.forEach((r) => cnt[r[0]]++);
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Punto Banco • 8-deck shoe</span></div>
+          <h1 class="page-title">Baccarat</h1>
+          <p class="page-sub">Bet on the hand that ends closest to 9. Banker wins pay 0.95 to 1, Tie pays 8 to 1, and a tie gives Player and Banker bets back. Space = deal.</p>
+        </div></div>
+        <div class="bc-wrap">
+          <div class="bc-table">
+            <div class="bc-felt">
+              <div class="bc-logo">AURUM • BACCARAT</div>
+              <div class="bc-hands">${bcHandHtml("P")}<div class="bc-vs">${L && !bc.anim ? `<div class="bc-res r-${L.w}">${{ p: "PLAYER WINS", b: "BANKER WINS", t: "TIE" }[L.w]}</div>` : bc.anim ? "" : "VS"}</div>${bcHandHtml("B")}</div>
+              <div class="bc-spots top">${BC_SPOTS.slice(0, 3).map(spot).join("")}</div>
+              <div class="bc-spots">${BC_SPOTS.slice(3).map(spot).join("")}</div>
+            </div>
+            <div class="bc-bar">
+              <div class="bc-chips">${BC_CHIPS.map((v) => `<button class="${bc.chip === v ? "on" : ""}" ${lock ? "disabled" : ""} onclick="bc.chip=${v};renderCurrentView()">${bcChipHtml(v)}</button>`).join("")}</div>
+              <div class="bc-acts">
+                <span class="bc-total">Total bet <b class="font-mono">${fmt(sum)}</b></span>
+                <button class="btn-subtle" ${lock || !sum ? "disabled" : ""} onclick="bcClear()">Clear</button>
+                <button class="btn-subtle" ${lock || !sum ? "disabled" : ""} onclick="bcDouble()">2×</button>
+                ${!sum && bc.prev ? `<button class="btn-subtle" ${lock ? "disabled" : ""} onclick="bcRebet()">Rebet</button>` : ""}
+                <button class="btn-gold" ${lock ? "disabled" : ""} onclick="bcPlay()">${bc.anim ? "Dealing…" : !sum && bc.prev ? "Rebet & deal" : "Deal"}</button>
+              </div>
+            </div>
+            ${bc.error ? `<div class="alert-err" style="margin-top:10px">${esc(bc.error)}</div>` : ""}
+            ${L && !bc.anim ? `<div class="pm-msg ${L.pay > L.total ? "w" : ""}" style="margin-top:12px">${L.pay > L.total ? `You won ${fmt(L.pay)} VC (+${fmt(L.pay - L.total)})` : L.pay > 0 ? `${fmt(L.pay)} VC back` : `Lost ${fmt(L.total)} VC`}</div>` : ""}
+          </div>
+          <div class="card bc-road">
+            <div class="bc-rh"><b>Bead road</b><span><i class="p"></i>${cnt.p} <i class="b"></i>${cnt.b} <i class="t"></i>${cnt.t}</span></div>
+            <div class="bc-beads">${Array.from({ length: 72 }, (_, i) => { const r = bc.road[i]; return `<span class="${r ? "r-" + r[0] : ""}">${r ? (r[0] === "t" ? "T" : r[0].toUpperCase()) : ""}${r && r.includes("1") ? "<i class='pp'></i>" : ""}${r && r.includes("2") ? "<i class='bp'></i>" : ""}</span>`; }).join("")}</div>
+            <div class="pred-note" style="margin-top:10px">Natural 8 or 9 stands. Player draws on 0–5. Banker draws by the standard table.</div>
+          </div>
+        </div>`;
+    }
+    function m2Bacc() {
+      const mode = pred.bacc || "off";
+      const opts = [["off", "Random", "🎲"], ["p", "Player wins", "🔵"], ["b", "Banker wins", "🔴"], ["t", "Tie", "🟢"], ["nat", "Player natural 8/9", "✨"], ["ppair", "Player pair", "👯"]];
+      return `<div class="m2-h">Baccarat</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.bacc='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+        <div class="pred-note">${mode === "off" ? "Cards come off the shoe." : "Every deal comes out this way. Stays on until you pick Random."}</div></div>`;
+    }
+    // =========================================================================
+    // 🪙 COINFLIP DUELS — make a flip, a real player (or a house player) takes the other side, winner gets both bets
+    // flips/{id}: { by, name, color, cos, amt, side:'h'|'t', status:'open'|'done'|'cancel', at, opp:{uid,name,color,cos,house}, res, win, done, cp }
+    // =========================================================================
+    const CF_MAX_OPEN = 3, CF_ANIM = 2300;
+    const cf = { wager: 100, side: "h", list: [], mine: [], unsub: null, unsubM: null, mineUid: null, anim: null, error: "", busy: false, bots: [], botDone: [], paid: new Set(), settling: new Set(), err: "", seq: 0 };
+    try { JSON.parse(localStorage.getItem("aurum_cf_paid") || "[]").forEach((id) => cf.paid.add(id)); } catch (_) {}
+    function cfSavePaid() { try { localStorage.setItem("aurum_cf_paid", JSON.stringify([...cf.paid].slice(-300))); } catch (_) {} }
+    const cfOther = (s) => (s === "h" ? "t" : "h");
+    const cfSideName = (s) => (s === "h" ? "Heads" : "Tails");
+    function cfRes(mySide) {
+      if (admOn() && pred.flip && pred.flip !== "off") return pred.flip === "win" ? mySide : cfOther(mySide);
+      return secureRandomInt(2) ? "h" : "t";
+    }
+    function cfRefund(w) { state.user.balance += w; state.user.totalWagered = Math.max(0, state.user.totalWagered - w); saveState(); updateHeaderUI(); }
+    const cfMe = () => ({ uid: cloud.user ? cloud.user.uid : "me", name: state.user.username, color: state.user.avatarColor, cos: myCos() });
+
+    // ---- house players keep a few flips open so there's always someone to play ----
+    function cfBotFlip() {
+      const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
+      const steps = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 1000000];
+      return { id: "bot_" + (++cf.seq) + "_" + Date.now().toString(36), bot: true, by: b.id, name: b.username, color: b.avatarColor, cos: botCos(b.id), amt: steps[Math.min(steps.length - 1, Math.floor(Math.pow(Math.random(), 1.5) * steps.length))], side: secureRandomInt(2) ? "h" : "t", status: "open", at: Date.now() - secureRandomInt(60000) };
+    }
+    function cfBotsTick() {
+      while (cf.bots.length < 4) cf.bots.push(cfBotFlip());
+      // now and then two house players settle one between themselves
+      if (Math.random() < 0.35) {
+        const i = secureRandomInt(cf.bots.length), f = cf.bots[i], b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
+        if (b.id !== f.by) {
+          cf.bots.splice(i, 1);
+          const res = secureRandomInt(2) ? "h" : "t";
+          cf.botDone.unshift({ ...f, status: "done", opp: { uid: b.id, name: b.username, color: b.avatarColor, cos: botCos(b.id), house: true }, res, win: res === f.side ? f.by : b.id, done: Date.now() });
+          if (cf.botDone.length > 12) cf.botDone.length = 12;
+        }
+      }
+      if (cf.bots.length < 5 && Math.random() < 0.5) cf.bots.push(cfBotFlip());
+      if (currentView === "flip") cfRepaint();
+    }
+    setInterval(() => { if (currentView === "flip" && !document.hidden) cfBotsTick(); }, 7000);
+
+    // ---- live data ----
+    function cfMineStart() {
+      if (!cloud.db || !cloud.user) { if (cf.unsubM) { try { cf.unsubM(); } catch (_) {} cf.unsubM = null; } cf.mineUid = null; cf.mine = []; return; }
+      if (cf.mineUid === cloud.user.uid) return;
+      if (cf.unsubM) { try { cf.unsubM(); } catch (_) {} }
+      cf.mineUid = cloud.user.uid;
+      cf.unsubM = cloud.db.collection("flips").where("by", "==", cloud.user.uid).onSnapshot((s) => {
+        cf.mine = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        cfSettleMine();
+        if (currentView === "flip") cfRepaint();
+      }, (e) => { console.warn("flips", e); });
+    }
+    function cfListStart() {
+      cfMineStart();
+      if (!cloud.db || cf.unsub) return;
+      cf.unsub = cloud.db.collection("flips").orderBy("at", "desc").limit(40).onSnapshot((s) => {
+        cf.err = "";
+        cf.list = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (currentView === "flip") cfRepaint();
+      }, (e) => { console.warn("flips", e); cf.err = "rules"; if (currentView === "flip") cfRepaint(); });
+    }
+    function cfListStop() { if (cf.unsub) { try { cf.unsub(); } catch (_) {} cf.unsub = null; } }
+
+    // my flips that finished while I was away (or just now): pay out once
+    async function cfSettleMine() {
+      const uid = cloud.user && cloud.user.uid; if (!uid || !cloud.db) return;
+      for (const f of cf.mine) {
+        if (f.status !== "done" || f.cp || cf.paid.has(f.id) || cf.settling.has(f.id)) continue;
+        cf.settling.add(f.id);
+        try {
+          const ref = cloud.db.collection("flips").doc(f.id);
+          let ok = false;
+          await cloud.db.runTransaction(async (tx) => { const d = await tx.get(ref); ok = false; if (!d.exists || d.data().cp) return; tx.update(ref, { cp: true }); ok = true; });
+          if (!ok) continue;
+          cf.paid.add(f.id); cfSavePaid();
+          const won = f.win === uid, pay = won ? f.amt * 2 : 0, opp = (f.opp && f.opp.name) || "someone";
+          const fresh = currentView === "flip" && Date.now() - (f.done || 0) < 20000;
+          const finish = () => {
+            if (pay) clPay(pay);
+            logRound("flip", f.amt, pay, won ? 2 : 0, `${won ? "Won" : "Lost"} a coinflip vs ${opp} (${cfSideName(f.side)})`);
+            saveState(); updateHeaderUI();
+            if (!fresh) notify(won ? `🪙 You won your coinflip vs ${opp}! +${fmt(pay)} VC` : `🪙 You lost your ${fmt(f.amt)} VC coinflip vs ${opp}.`, won ? "emerald" : "red");
+          };
+          if (fresh) { cfAnimate({ a: { name: f.name, color: f.color, cos: f.cos, side: f.side, me: true }, b: { ...f.opp, side: cfOther(f.side) }, res: f.res, amt: f.amt }); setTimeout(finish, CF_ANIM); }
+          else finish();
+        } catch (e) { console.warn("flip settle", e); }
+        finally { cf.settling.delete(f.id); }
+      }
+      // tidy up old finished flips of mine
+      cf.mine.filter((f) => f.status !== "open" && (f.cp || f.status === "cancel") && Date.now() - (f.done || f.at || 0) > 2 * 86400000).slice(0, 5)
+        .forEach((f) => cloud.db.collection("flips").doc(f.id).delete().catch(() => {}));
+    }
+
+    // ---- actions ----
+    async function cfCreate() {
+      if (!cloud.user || !cloud.db) { notify("Log in to make a flip other players can join — or flip vs the house!", "gold"); return; }
+      if (cf.mine.filter((f) => f.status === "open").length >= CF_MAX_OPEN) { notify(`You can have ${CF_MAX_OPEN} open flips at once.`, "gold"); return; }
+      if (cf.busy) return;
+      cf.error = "";
+      const w = Math.floor(cf.wager), err = clTake(w);
+      if (err) { cf.error = err; renderCurrentView(); return; }
+      cf.busy = true;
+      const id = cloud.user.uid.slice(0, 6) + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      try {
+        await cloud.db.collection("flips").doc(id).set({ by: cloud.user.uid, name: state.user.username, color: state.user.avatarColor, cos: myCos(), amt: w, side: cf.side, status: "open", at: Date.now() });
+        playSound("chip");
+        notify("Flip created! Waiting for someone to take the other side…", "emerald");
+      } catch (e) { console.warn(e); cfRefund(w); notify("Couldn't create the flip — the database rules need updating.", "red"); }
+      cf.busy = false;
+      renderCurrentView();
+    }
+    async function cfCancel(id) {
+      if (cf.busy) return; cf.busy = true;
+      const ref = cloud.db.collection("flips").doc(id);
+      let amt = 0;
+      try {
+        await cloud.db.runTransaction(async (tx) => { const d = await tx.get(ref); amt = 0; if (!d.exists || d.data().status !== "open") return; amt = d.data().amt; tx.update(ref, { status: "cancel", done: Date.now() }); });
+        if (amt) { cfRefund(amt); notify(`Flip cancelled — ${fmt(amt)} VC returned.`, "gold"); ref.delete().catch(() => {}); }
+        else notify("Too late — someone already took that flip!", "gold");
+      } catch (e) { console.warn(e); notify("Couldn't cancel. Try again.", "red"); }
+      cf.busy = false; cfRepaint();
+    }
+    // a house player takes my open flip
+    async function cfCallHouse(id) {
+      if (cf.busy) return; cf.busy = true;
+      const ref = cloud.db.collection("flips").doc(id), b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
+      try {
+        await cloud.db.runTransaction(async (tx) => {
+          const d = await tx.get(ref); if (!d.exists || d.data().status !== "open") return;
+          const f = d.data(), res = cfRes(f.side);
+          tx.update(ref, { status: "done", opp: { uid: b.id, name: b.username, color: b.avatarColor, cos: botCos(b.id), house: true }, res, win: res === f.side ? f.by : b.id, done: Date.now() });
+        });
+      } catch (e) { console.warn(e); notify("Couldn't do that. Try again.", "red"); }
+      cf.busy = false;
+    }
+    async function cfJoin(id) {
+      if (cf.busy || cf.anim && Date.now() - cf.anim.t0 < CF_ANIM) return;
+      const bot = cf.bots.find((x) => x.id === id);
+      const f = bot || cf.list.find((x) => x.id === id);
+      if (!f || f.status !== "open") { notify("That flip is gone.", "gold"); cfRepaint(); return; }
+      if (!bot && (!cloud.user || !cloud.db)) { notify("Log in to play against real players.", "red"); return; }
+      if (!bot && f.by === cloud.user.uid) return;
+      const err = clTake(f.amt);
+      if (err) { notify(err, "red"); return; }
+      const my = cfOther(f.side), res = cfRes(my), won = res === my, me = cfMe();
+      if (bot) {
+        cf.bots = cf.bots.filter((x) => x.id !== id);
+        setTimeout(() => { cf.botDone.unshift({ ...f, status: "done", opp: me, res, win: won ? me.uid : f.by, done: Date.now() }); if (cf.botDone.length > 12) cf.botDone.length = 12; cfRepaint(); }, CF_ANIM + 20);
+      } else {
+        cf.busy = true;
+        let ok = false;
+        try {
+          const ref = cloud.db.collection("flips").doc(id);
+          await cloud.db.runTransaction(async (tx) => {
+            const d = await tx.get(ref); ok = false;
+            if (!d.exists || d.data().status !== "open") return;
+            tx.update(ref, { status: "done", opp: { uid: me.uid, name: me.name, color: me.color, cos: me.cos }, res, win: won ? me.uid : f.by, done: Date.now() });
+            ok = true;
+          });
+        } catch (e) { console.warn(e); }
+        cf.busy = false;
+        if (!ok) { cfRefund(f.amt); notify("Someone else took that flip first!", "gold"); cfRepaint(); return; }
+      }
+      cfAnimate({ a: { name: f.name, color: f.color, cos: f.cos, side: f.side, uid: f.by, bot: !!f.bot }, b: { ...me, side: my, me: true }, res, amt: f.amt });
+      setTimeout(() => {
+        const pay = won ? f.amt * 2 : 0;
+        clPay(pay);
+        logRound("flip", f.amt, pay, won ? 2 : 0, `${won ? "Won" : "Lost"} a coinflip vs ${f.name} (${cfSideName(my)})`);
+        saveState(); updateHeaderUI();
+        if (admShowing("flip")) admRefresh();
+      }, CF_ANIM);
+    }
+    // instant flip against the house
+    function cfQuick() {
+      if (cf.anim && Date.now() - cf.anim.t0 < CF_ANIM) return;
+      cf.error = "";
+      const w = Math.floor(cf.wager), err = clTake(w);
+      if (err) { cf.error = err; renderCurrentView(); return; }
+      const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)], res = cfRes(cf.side), won = res === cf.side, me = cfMe();
+      const rec = { id: "q" + Date.now(), bot: true, by: me.uid, name: me.name, color: me.color, cos: me.cos, amt: w, side: cf.side, status: "done", opp: { uid: b.id, name: b.username, color: b.avatarColor, cos: botCos(b.id), house: true }, res, win: won ? me.uid : b.id, done: Date.now() };
+      cfAnimate({ a: { ...me, side: cf.side, me: true }, b: { name: b.username, color: b.avatarColor, cos: botCos(b.id), side: cfOther(cf.side), bot: true }, res, amt: w });
+      setTimeout(() => {
+        const pay = won ? w * 2 : 0;
+        clPay(pay);
+        logRound("flip", w, pay, won ? 2 : 0, `${won ? "Won" : "Lost"} a coinflip vs ${b.username} (${cfSideName(rec.side)})`);
+        cf.botDone.unshift(rec); if (cf.botDone.length > 12) cf.botDone.length = 12;
+        saveState(); updateHeaderUI();
+        if (admShowing("flip")) admRefresh();
+      }, CF_ANIM);
+    }
+    function cfAnimate(a) {
+      cf.anim = { ...a, t0: Date.now() };
+      playSound("spin");
+      const el = document.getElementById("cf-stage");
+      if (el && currentView === "flip") el.outerHTML = cfStageHtml();
+      clearTimeout(cf.animT);
+      cf.animT = setTimeout(() => {
+        const won = (cf.anim.a.me && cf.anim.res === cf.anim.a.side) || (cf.anim.b.me && cf.anim.res === cf.anim.b.side);
+        playSound(won ? (cf.anim.amt >= 1e6 ? "bigwin" : "win") : "mine");
+        const st = document.getElementById("cf-stage"); if (st && currentView === "flip") st.outerHTML = cfStageHtml();
+        cfRepaint();
+      }, CF_ANIM);
+    }
+
+    // ---- drawing ----
+    const cfFace = (s, cls) => `<span class="cf-face ${s === "h" ? "h" : "t"} ${cls || ""}">${s === "h" ? "👑" : "★"}</span>`;
+    function cfStageHtml() {
+      const A = cf.anim;
+      if (!A) return `<div class="cf-stage idle" id="cf-stage"><div class="cf-coin"><div class="cf-c3d" style="--end:0deg">${cfFace("h", "front")}${cfFace("t", "back")}</div></div><div class="cf-idle">Pick a side and flip — or join someone's flip below</div></div>`;
+      const el = Date.now() - A.t0, done = el >= CF_ANIM - 30, end = 1800 + (A.res === "t" ? 180 : 0);
+      const side = (p, k) => { const win = done && A.res === p.side; return `<div class="cf-pl ${k} ${win ? "win" : done ? "lose" : ""}">${avHtml(p.name, p.color, p.cos, 54)}<div class="cf-pn">${nameHtml(p.name, p.cos, { noTitle: true })}${p.me ? " <em>(you)</em>" : ""}</div>${cfFace(p.side, "mini")}<div class="cf-ps">${cfSideName(p.side)}</div></div>`; };
+      return `<div class="cf-stage ${done ? "done" : "spinning"}" id="cf-stage">
+        ${side(A.a, "l")}
+        <div class="cf-mid">
+          <div class="cf-coin ${done ? "" : "toss"}" style="${done ? "" : `animation-delay:-${el}ms`}"><div class="cf-c3d ${done ? "" : "spin"}" style="--end:${end}deg;${done ? `transform:rotateY(${end}deg)` : `animation-delay:-${el}ms`}">${cfFace("h", "front")}${cfFace("t", "back")}</div></div>
+          <div class="cf-pot font-mono">${done ? `${cfSideName(A.res)}!` : "Flipping…"}<span>${fmt(A.amt * 2)} VC pot</span></div>
+        </div>
+        ${side(A.b, "r")}
+      </div>`;
+    }
+    function cfRowP(p, side) {
+      const click = p && p.uid && !p.house && !String(p.uid).startsWith("bot") ? `onclick="openPlayer('${esc(p.uid)}')" class="cf-who pf-link"` : `class="cf-who"`;
+      return `<span ${click}>${avHtml(p.name, p.color, p.cos, 28)}<span class="cf-wn">${nameHtml(p.name, p.cos, { noTitle: true })}</span>${cfFace(side, "mini")}</span>`;
+    }
+    function cfListsHtml() {
+      const uid = cloud.user && cloud.user.uid;
+      const mineOpen = cf.mine.filter((f) => f.status === "open");
+      const others = cf.list.filter((f) => f.status === "open" && f.by !== uid);
+      const open = [...others, ...cf.bots].sort((a, b) => b.amt - a.amt);
+      const busy = cf.anim && Date.now() - cf.anim.t0 < CF_ANIM, hideAfter = busy ? cf.anim.t0 - 1500 : Infinity;   // don't spoil a flip that's still in the air
+      const done = [...cf.list.filter((f) => f.status === "done"), ...cf.botDone].filter((f) => (f.done || 0) < hideAfter).sort((a, b) => (b.done || 0) - (a.done || 0)).slice(0, 12);
+      return `
+        ${mineOpen.length ? `<div class="cf-sec"><h3>Your open flips</h3>${mineOpen.map((f) => `<div class="cf-row mine">${cfRowP({ name: f.name, color: f.color, cos: f.cos }, f.side)}<span class="cf-amt font-mono">${fmt(f.amt)}</span><span class="cf-wait">Waiting for a player…</span><span class="cf-btns"><button class="btn-subtle" onclick="cfCallHouse('${f.id}')">🤖 House joins</button><button class="btn-subtle" onclick="cfCancel('${f.id}')">Cancel</button></span></div>`).join("")}</div>` : ""}
+        <div class="cf-sec"><h3>Open flips <span>${open.length}</span></h3>
+          ${open.map((f) => `<div class="cf-row ${f.bot ? "" : "real"}">${cfRowP({ uid: f.bot ? "" : f.by, name: f.name, color: f.color, cos: f.cos }, f.side)}<span class="cf-amt font-mono">${fmt(f.amt)}</span><span class="cf-tag">${f.bot ? "House player" : "🟢 Real player"}</span><span class="cf-btns"><button class="btn-gold" ${busy || f.amt > state.user.balance ? "disabled" : ""} onclick="cfJoin('${f.id}')">Join as ${cfFace(cfOther(f.side), "mini")} ${cfSideName(cfOther(f.side))}</button></span></div>`).join("") || `<div class="pred-note" style="padding:10px">No open flips — make one!</div>`}
+        </div>
+        <div class="cf-sec"><h3>Recent flips</h3>
+          ${done.map((f) => { const aw = f.win === f.by; return `<div class="cf-row done"><span class="${aw ? "cf-w" : "cf-l"}">${cfRowP({ uid: f.bot ? "" : f.by, name: f.name, color: f.color, cos: f.cos }, f.side)}</span><span class="cf-vs">vs</span><span class="${!aw ? "cf-w" : "cf-l"}">${cfRowP(f.opp || { name: "?" }, cfOther(f.side))}</span><span class="cf-amt font-mono">${fmt(f.amt * 2)}</span></div>`; }).join("") || `<div class="pred-note" style="padding:10px">No flips yet.</div>`}
+        </div>
+        ${cf.err ? `<div class="pred-note" style="padding:4px 2px">⚠️ Real-player flips are offline until the new database rules are published. House flips still work.</div>` : ""}`;
+    }
+    function cfRepaint() {
+      const el = document.getElementById("cf-lists");
+      if (el && currentView === "flip") el.innerHTML = cfListsHtml();
+    }
+    function renderFlip() {
+      cfListStart();
+      if (!cf.bots.length) for (let i = 0; i < 4; i++) cf.bots.push(cfBotFlip());
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Player vs player • 50/50 • winner takes the pot</span></div>
+          <h1 class="page-title">Coinflip Duels</h1>
+          <p class="page-sub">Make a flip for any amount and pick Heads or Tails. Another player takes the other side, and whoever the coin picks wins both bets. In a hurry? Flip vs the house.</p>
+        </div></div>
+        <div class="ck-layout">
+          <div class="card cl-panel">
+            ${clBetHtml(cf, "cf", false)}
+            <div>
+              <div class="cl-lbl"><span>YOUR SIDE</span></div>
+              <div class="cf-sides">${["h", "t"].map((s) => `<button class="${cf.side === s ? "on" : ""}" onclick="cf.side='${s}';renderCurrentView()">${cfFace(s)}<b>${cfSideName(s)}</b></button>`).join("")}</div>
+            </div>
+            <div>
+              <div class="cl-lbl"><span>WIN</span></div>
+              <div class="cl-readout font-mono">+${fmt(Math.floor(cf.wager))} VC (2×)</div>
+            </div>
+            ${cf.error ? `<div class="alert-err">${esc(cf.error)}</div>` : ""}
+            <button class="btn-gold cl-big" onclick="cfCreate()">🪙 Create flip</button>
+            <button class="btn-subtle cl-big" onclick="cfQuick()">⚡ Flip vs house now</button>
+            <div class="pred-note">Your bet is held while the flip is open. Cancel anytime to get it back. You can have ${CF_MAX_OPEN} open at once.</div>
+          </div>
+          <div class="cl-arena cf-arena">
+            ${cfStageHtml()}
+            <div id="cf-lists">${cfListsHtml()}</div>
+          </div>
+        </div>`;
+    }
+    function m2Flip() {
+      const mode = pred.flip || "off";
+      const opts = [["off", "Fair 50/50", "🎲"], ["win", "I always win", "🏆"], ["lose", "I always lose", "✖️"]];
+      return `<div class="m2-h">Coinflip</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.flip='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+        <div class="pred-note">Works when you join a flip, flip vs the house, or have the house join yours. Flips other players join are decided on their side.</div></div>`;
+    }
+
+    // keys for the new games
+    window.addEventListener("keydown", (e) => {
+      if (!["pump", "darts", "scratch", "baccarat", "flip"].includes(currentView) || !clKeyOk(e)) return;
+      const k = e.key.toLowerCase();
+      if (currentView === "pump") { if (k === " ") { e.preventDefault(); pm.run ? pmPump() : pmStart(); } else if (k === "c") pmCash(); }
+      else if (currentView === "darts" && k === " ") { e.preventDefault(); if (!dt.autoLeft) dtThrow(); }
+      else if (currentView === "scratch" && k === " ") { e.preventDefault(); sc.card && !sc.card.shown ? scReveal() : scBuy(); }
+      else if (currentView === "baccarat" && k === " ") { e.preventDefault(); bcPlay(); }
+      else if (currentView === "flip" && k === " ") { e.preventDefault(); cfQuick(); }
+    });
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
