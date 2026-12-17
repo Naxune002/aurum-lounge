@@ -2466,6 +2466,122 @@
     .fx-jp-s { font-size: 15px; color: #e4e4e7; margin-top: 8px; font-weight: 700; }
     @media (min-width: 820px) { .slots3d-stage { aspect-ratio: 1500 / 760; max-width: 1500px; } }
     .slots3d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    /* ===== Player profiles ===== */
+    .pf-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .pf-back { padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: #e4e4e7; font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .pf-back:hover { border-color: rgba(245,158,11,.45); color: var(--gold-light); }
+    .pf-find { display: flex; gap: 6px; flex: 1; min-width: 220px; max-width: 460px; margin-left: auto; }
+    .pf-find input { flex: 1; min-width: 0; padding: 9px 12px; }
+    .pf-find .btn-gold { padding: 9px 14px; font-size: 13px; }
+    .pf-hero { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.08); background: #10131b; margin-bottom: 16px; box-shadow: 0 20px 60px -25px rgba(0,0,0,.8); }
+    .pf-banner { position: relative; height: 170px; overflow: hidden; background: var(--bnbg); background-size: 100% 100%; }
+    .pf-hero.bn-aurora .pf-banner, .pf-hero.bn-prism .pf-banner { background-size: 300% 300%; }
+    .pf-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(16,19,27,.85)); }
+    .pf-bfx { position: absolute; inset: -40%; background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.22), transparent 30%), radial-gradient(circle at 80% 60%, rgba(255,255,255,.14), transparent 28%); animation: pfDrift 14s ease-in-out infinite alternate; }
+    .pf-bfx::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.4px); background-size: 34px 34px; opacity: .25; mask-image: linear-gradient(180deg, #000, transparent 75%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%); }
+    .pf-shine { position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-20deg); animation: pfShine 6s ease-in-out infinite; }
+    @keyframes pfShine { 0%, 55% { left: -50%; } 100% { left: 130%; } }
+    @keyframes pfDrift { from { transform: translate(-4%, -3%) rotate(0deg); } to { transform: translate(4%, 3%) rotate(8deg); } }
+    @keyframes pfFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .bn-gold { --bnbg: linear-gradient(125deg, #2a1a04, #a16207 35%, #fde68a 52%, #b45309 68%, #3b2606); }
+    .bn-neon { --bnbg: linear-gradient(125deg, #12061f, #6d28d9 35%, #ec4899 60%, #22d3ee 85%, #0b1020); }
+    .bn-ocean { --bnbg: linear-gradient(125deg, #031525, #075985 40%, #22d3ee 65%, #0c4a6e); }
+    .bn-ember { --bnbg: linear-gradient(125deg, #2b0606, #b91c1c 40%, #fb923c 65%, #431407); }
+    .bn-jade { --bnbg: linear-gradient(125deg, #031b0e, #047857 40%, #6ee7b7 62%, #064e3b); }
+    .bn-chrome { --bnbg: linear-gradient(125deg, #0f0f12, #52525b 30%, #f4f4f5 50%, #71717a 65%, #18181b); }
+    .bn-sunset { --bnbg: linear-gradient(125deg, #1e1b4b, #be185d 40%, #f97316 65%, #fde047 85%); }
+    .bn-midnight { --bnbg: linear-gradient(125deg, #020617, #1e3a8a 45%, #6366f1 65%, #020617); }
+    .bn-aurora { --bnbg: linear-gradient(120deg, #021a1a, #10b981, #22d3ee, #a78bfa, #f472b6, #021a1a); }
+    .bn-prism { --bnbg: linear-gradient(120deg, #ff3b6b, #ffb020, #f6ff3b, #3bff8a, #3bd5ff, #8a5bff, #ff3bd5, #ff3b6b); }
+    .pf-hero.bn-aurora .pf-banner, .pf-hero.bn-prism .pf-banner, .pf-bn.bn-aurora, .pf-bn.bn-prism { animation: pfFlow 9s ease infinite; background-size: 300% 300%; }
+    .pf-flag { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: 12px; font-weight: 800; }
+    .pf-flag.bad { background: rgba(185,28,28,.75); }
+    .pf-id { position: relative; display: flex; align-items: flex-end; gap: 18px; padding: 0 22px 20px; margin-top: -58px; z-index: 1; flex-wrap: wrap; }
+    .pf-av { position: relative; flex: none; padding: 5px; border-radius: 28px; background: #10131b; }
+    .pf-av .avatar { border-radius: 24px !important; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    .pf-dot { position: absolute; right: 6px; bottom: 6px; width: 20px; height: 20px; border-radius: 50%; background: #52525b; border: 4px solid #10131b; }
+    .pf-dot.on { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
+    .pf-who { flex: 1; min-width: 220px; padding-bottom: 2px; }
+    .pf-name { font-size: 28px; font-weight: 800; line-height: 1.15; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; word-break: break-word; }
+    .pf-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .pf-status { font-weight: 700; }
+    .pf-status.on { color: #4ade80; }
+    .pf-bio { margin-top: 10px; font-size: 14px; color: #d4d4d8; max-width: 640px; line-height: 1.45; font-style: italic; }
+    .pf-bio.muted { color: var(--muted); font-style: normal; font-size: 13px; }
+    .pf-bio-edit { position: relative; margin-top: 10px; max-width: 640px; }
+    .pf-bio-edit textarea { width: 100%; resize: none; padding: 10px 12px; font-size: 14px; }
+    .pf-count { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--muted); }
+    .pf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pf-actions .btn-gold, .pf-actions .btn-subtle { padding: 10px 15px; font-size: 13px; white-space: nowrap; }
+    .pf-m2 { color: #e9d5ff !important; border-color: rgba(168,85,247,.45) !important; background: rgba(168,85,247,.14) !important; }
+    .pf-editbar { padding: 4px 22px 20px; border-top: 1px dashed rgba(255,255,255,.08); }
+    .pf-elabel { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 8px; }
+    .pf-elabel em { text-transform: none; letter-spacing: 0; font-style: normal; font-weight: 600; color: var(--gold-light); }
+    .pf-bns { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+    .pf-bn { height: 52px; border-radius: 12px; background: var(--bnbg); background-size: 100% 100%; border: 2px solid transparent; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 6px 8px; }
+    .pf-bn span { font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+    .pf-bn.on { border-color: #fff; box-shadow: 0 0 0 3px rgba(245,158,11,.6); }
+    .pf-bn.lock { filter: grayscale(.7) brightness(.6); }
+    .pf-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .pf-stat { padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); min-width: 0; }
+    .pf-stat span { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .pf-stat b { display: block; margin-top: 4px; font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pf-stat.gold b { color: var(--gold-light); }
+    .pf-stat.up b { color: var(--emerald-light); }
+    .pf-stat.down b { color: var(--red-light); }
+    .pf-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pf-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); cursor: default; }
+    .pf-badge i { font-style: normal; font-size: 15px; }
+    .pf-badge.b-own, .pf-badge.b-crown { border-color: rgba(250,204,21,.55); background: rgba(250,204,21,.13); color: #fde68a; }
+    .pf-badge.b-omega { border: 1px solid transparent; background: linear-gradient(#141722, #141722) padding-box, linear-gradient(90deg, #ff3b6b, #ffb020, #3bff8a, #3bd5ff, #8a5bff, #ff3bd5) border-box; color: #fff; }
+    .pf-badge.b-dev { border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.12); color: #a5f3fc; }
+    .pf-badge.b-vip, .pf-badge.b-cel { border-color: rgba(168,85,247,.5); background: rgba(168,85,247,.13); color: #e9d5ff; }
+    .pf-badge.b-rich, .pf-badge.b-jp { border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.12); color: #a7f3d0; }
+    .pf-card { padding: 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 16px; }
+    .pf-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .pf-h h2 { font-size: 18px; font-weight: 800; }
+    .pf-sub { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .pf-link-btn { color: var(--gold-light); font-weight: 700; font-size: 13px; }
+    .pf-ctl { display: flex; gap: 8px; }
+    .pf-ctl select { padding: 8px 10px; font-size: 13px; }
+    .pf-show { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+    .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+    .pf-it .it-val { font-size: clamp(9px, 1.05vw, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .pf-it { cursor: pointer; transition: transform .15s; position: relative; }
+    .pf-it:hover { transform: translateY(-3px); }
+    .pf-it.pinned { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .pf-pin { position: absolute; top: 6px; right: 6px; z-index: 3; font-size: 15px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+    .pf-rbar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 2px; background: rgba(0,0,0,.35); }
+    .pf-rbar i { display: block; min-width: 4px; }
+    .pf-rkeys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .pf-rk { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0,0,0,.25); font-size: 12px; font-weight: 700; color: #e4e4e7; }
+    .pf-rk i { width: 10px; height: 10px; border-radius: 3px; background: var(--rc); box-shadow: 0 0 8px var(--rc); }
+    .pf-rk b { color: var(--muted); }
+    .pf-rk.on { border-color: var(--rc); background: color-mix(in srgb, var(--rc) 16%, transparent); }
+    .pf-more { display: block; margin: 14px auto 0; padding: 10px 18px; }
+    .pf-note { padding: 10px 2px; font-size: 13px; color: var(--muted); text-align: center; }
+    .pf-empty { padding: 40px 20px; text-align: center; font-size: 15px; color: #d4d4d8; }
+    .pf-skel .pf-banner { background: linear-gradient(90deg, #161a24, #1f2431, #161a24); background-size: 200% 100%; animation: pfFlow 1.4s linear infinite; }
+    .pf-skel-av { width: 118px; height: 118px; border-radius: 28px; background: #1a1f2b; border: 5px solid #10131b; }
+    .pf-skel-line { height: 14px; border-radius: 7px; background: #1a1f2b; margin: 10px 0; }
+    .pf-link { cursor: pointer; }
+    .pf-link:hover .pn { text-decoration: underline; text-underline-offset: 3px; }
+    tr.pf-link:hover td { background: rgba(255,255,255,.03); }
+    .au-faces .avatar.pf-link:hover { transform: translateY(-2px); }
+    @media (max-width: 1000px) { .pf-show { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 760px) {
+      .pf-stats { grid-template-columns: repeat(2, 1fr); }
+      .pf-banner { height: 130px; }
+      .pf-id { padding: 0 14px 16px; gap: 12px; margin-top: -50px; }
+      .pf-name { font-size: 22px; }
+      .pf-actions { width: 100%; }
+      .pf-actions > * { flex: 1; }
+      .pf-find { max-width: none; margin-left: 0; order: 3; flex-basis: 100%; }
+      .pf-card { padding: 14px; }
+      .pf-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+      .pf-show { gap: 8px; }
+    }
+    @media (max-width: 420px) { .pf-show { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
@@ -2500,7 +2616,7 @@
 
         <button class="login-pill" id="header-login-btn" style="display:none" onclick="openAuthModal('login')">Log In</button>
 
-        <button class="profile-btn" onclick="openProfileModal()">
+        <button class="profile-btn" onclick="openPlayer('me')" title="Your profile">
           <span class="avf" id="header-avf" style="--av:26px"><span class="avatar" id="header-avatar" style="background:#F59E0B">P</span></span>
           <span id="header-username" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Player</span>
         </button>
@@ -2539,6 +2655,7 @@
       </div>
 
       <div id="account-section"></div>
+      <button class="btn-gold" style="width:100%;padding:11px;margin-bottom:14px" onclick="closeProfileModal();openPlayer('me')">👤 View my profile page</button>
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:13px;border:1px solid var(--border);background:var(--surface-dark);text-align:center;margin-bottom:16px">
         <div>
@@ -3223,6 +3340,7 @@
         return;
       }
       slotsState.autoLeft = 0;
+      if (view !== "profile" && typeof pfStop === "function") { pfStop(); pf.edit = false; }
       currentView = view;
       if (view === "leaderboard" || view === "lobby") cloudFetchLeaderboard();
       if (M2_GAMES.some((g) => g[0] === view)) predGame = view;
@@ -3425,7 +3543,7 @@
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
       const split = games.map(([g, w], i) => { const n = i === games.length - 1 ? left : Math.round((total * w) / sumW); left -= n; return [g, Math.max(0, n)]; }).sort((a, b) => b[1] - a[1]);
-      return { total, real: real.length, faces: [...real.map((p) => ({ name: p.username, color: p.avatarColor })), ...botsOn.map((b) => ({ name: b.username, color: b.avatarColor }))].slice(0, 7), split };
+      return { total, real: real.length, faces: [...real.map((p) => ({ name: p.username, color: p.avatarColor, id: p.id })), ...botsOn.map((b) => ({ name: b.username, color: b.avatarColor }))].slice(0, 7), split };
     }
     function activeUsersHtml() {
       const a = activeNow();
@@ -3437,7 +3555,7 @@
             <div class="au-num font-mono">${fmt(a.total)}</div>
             <div class="au-sub">players online now</div>
           </div>
-          <div class="au-faces">${a.faces.map((f) => `<span class="avatar" title="${esc(f.name)}" style="background:${esc(f.color)}">${esc(f.name[0].toUpperCase())}</span>`).join("")}<span class="au-more">+${fmt(Math.max(0, a.total - a.faces.length))}</span></div>
+          <div class="au-faces">${a.faces.map((f) => `<span class="avatar ${f.id ? "pf-link" : ""}" ${f.id ? `onclick="openPlayer('${esc(f.id)}')"` : ""} title="${esc(f.name)}" style="background:${esc(f.color)}">${esc(f.name[0].toUpperCase())}</span>`).join("")}<span class="au-more">+${fmt(Math.max(0, a.total - a.faces.length))}</span></div>
         </div>
         <div class="au-games">${a.split.slice(0, 6).map(([g, n]) => `<button class="au-game" onclick="navigate('${g}')"><span>${label[g]}</span><b class="font-mono">${n}</b></button>`).join("")}</div>
       </section>`;
@@ -5942,7 +6060,7 @@
                 </div>
               </div>
             </div>
-            <button class="btn-gold" style="padding:10px 16px;font-size:12px" onclick="openProfileModal()">Edit Display Name</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-gold" style="padding:10px 16px;font-size:12px" onclick="openPlayer('me')">👤 My Profile</button><button class="btn-subtle" style="padding:10px 16px;font-size:12px" onclick="openProfileModal()">Edit Display Name</button></div>
           </div>
         ` : ""}
 
@@ -5968,7 +6086,7 @@
             const bg = c1 ? "linear-gradient(180deg,rgba(245,158,11,0.2),#12151e)" : "linear-gradient(180deg,rgba(255,255,255,0.06),#12151e)";
             const badgeBg = c1 ? "#fbbf24" : p.rank === 2 ? "#d4d4d8" : "#fb923c";
             return `
-              <div class="card" style="padding:${c1?'26px 20px':'20px'};border-color:${brd};background:${bg}">
+              <div class="card ${p.isBot ? "" : "pf-link"}" ${pfClick(p)} style="padding:${c1?'26px 20px':'20px'};border-color:${brd};background:${bg}">
                 <div style="display:flex;justify-content:space-between;align-items:center">
                   <span class="font-mono" style="padding:3px 10px;border-radius:999px;background:${badgeBg};color:#09090b;font-size:12px;font-weight:800">#${p.rank}</span>
                   <span style="font-size:18px">${c1 ? "♛" : "🏆"}</span>
@@ -5998,13 +6116,13 @@
                 </thead>
                 <tbody>
                   ${entries.map(e => `
-                    <tr class="${e.isMe ? "me-row" : ""}">
+                    <tr class="${e.isMe ? "me-row" : ""} ${e.isBot ? "" : "pf-link"}" ${pfClick(e)}>
                       <td class="font-mono" style="font-weight:700;color:var(--muted)">#${e.rank}</td>
                       <td>
                         <div style="display:flex;align-items:center;gap:9px">
                           ${avHtml(e.username, e.avatarColor, e.cos, 26)}
                           <strong>${nameHtml(e.username, e.cos)}</strong>
-                          ${e.isMe ? `<span class="tag tag-gold" style="font-size:9px">You</span>` : !e.isBot && cloud.user && e.id !== cloud.user.uid ? `<button class="lb-gift" title="Send ${esc(e.username)} a gift" onclick="giftTo('${esc(e.username)}')">🎁</button>` : ""}
+                          ${e.isMe ? `<span class="tag tag-gold" style="font-size:9px">You</span>` : !e.isBot && cloud.user && e.id !== cloud.user.uid ? `<button class="lb-gift" title="Send ${esc(e.username)} a gift" onclick="event.stopPropagation();giftTo('${esc(e.username)}')">🎁</button>` : ""}
                         </div>
                       </td>
                       <td class="text-right font-mono" style="font-weight:700;color:var(--gold-light)">${fmt(e.balance)}</td>
@@ -6053,6 +6171,7 @@
       else if (currentView === "hilo") root.innerHTML = renderHilo();
       else if (currentView === "wheel") root.innerHTML = renderWheel();
       else if (currentView === "vpoker") root.innerHTML = renderVpoker();
+      else if (currentView === "profile") root.innerHTML = renderProfile();
       else root.innerHTML = renderLobby();
       if (typeof admEnsure === "function") admEnsure(focusKeep);
       updateHeaderUI();
@@ -6080,7 +6199,7 @@
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
     // =========================================================================
-    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop", "caseInv"];
+    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop", "caseInv", "prof"];
     const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "banned", "hidden"];
     let authMode = "login";
     let idRevealed = false;
@@ -6213,7 +6332,8 @@
       // public copy of the inventory so other players can pick items when trading
       batch.set(cloud.db.collection("inventories").doc(uid), {
         username: state.user.username, avatarColor: state.user.avatarColor,
-        items: (state.user.inventory || []).slice(0, 400).map((e) => ({ u: e.u, i: e.i })), updatedAt: Date.now(),
+        items: (state.user.inventory || []).slice(0, 400).map((e) => ({ u: e.u, i: e.i, t: e.t || 0 })), updatedAt: Date.now(),
+        ...(typeof profPublic === "function" ? { prof: profPublic() } : {}),
       });
       return batch.commit().catch((err) => {
         // the site's rules may not allow cosmetics on the leaderboard yet — save without them instead of failing
@@ -10137,7 +10257,7 @@
     function presenceLabel() {
       const v = currentView;
       if (v === "slots" && typeof slT === "function") return ("Slots: " + slT().name).slice(0, 40);
-      const names = { lobby: "Lobby", cases: "Cases", leaderboard: "Leaderboard", slotlist: "Slots" };
+      const names = { lobby: "Lobby", cases: "Cases", leaderboard: "Leaderboard", slotlist: "Slots", profile: "Profiles", shop: "Shop" };
       return String(names[v] || (typeof GAME_NAMES !== "undefined" && GAME_NAMES[v]) || v).slice(0, 40);
     }
     function presencePing(force) {
@@ -10495,6 +10615,7 @@
               ${me ? "" : `<div class="m2-row"><input id="m2-msg-${x.uid}" class="input-dark" placeholder="Send a message…" maxlength="300" /><button class="m2-chip pur" onclick="m2Message('${x.uid}')">Send</button></div>`}
               <div class="m2-row" style="flex-wrap:wrap">
                 <button class="m2-chip ${adm.edit === x.uid ? "pur" : ""}" onclick="admStatsOpen('${x.uid}')">📊 Leaderboard stats</button>
+                <button class="m2-chip" onclick="openPlayer('${x.uid}')">👤 Profile</button>
                 <button class="m2-chip ${adm.invOpen === x.uid ? "pur" : ""}" onclick="m2InvToggle('${x.uid}')">🎒 ${adm.invOpen === x.uid ? "Hide" : "View"} inventory</button>
                 <button class="m2-chip pur" onclick="m2GiveFromPlayer(${jsName})">🎁 Give items</button>
                 <button class="m2-chip bad" onclick="m2Wipe('${x.uid}',${jsName})">🗑 Wipe inventory</button>
@@ -11031,7 +11152,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121714; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121715; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16751,8 +16872,9 @@
         <div style="display:flex;gap:10px;justify-content:center;margin-top:18px"><button class="btn-gold" onclick="document.getElementById('omega-reveal').remove();const e=inv().find(x=>x.i==='${OMEGA_ID}');if(e)bragOpen(e.u)">✨ Brag</button><button class="btn-subtle" onclick="document.getElementById('omega-reveal').remove()">Close</button></div></div>`;
       document.body.appendChild(o);
     }
-    function bragOpen(u) {
-      const e = inv().find((x) => x.u === u), it = e && ITEMS[e.i];
+    function bragOpen(u, other) {
+      const src = other && typeof pfData === "function" && currentView === "profile" ? pfData() : null;
+      const e = (src && src.items ? src.items : inv()).find((x) => x.u === u), it = e && ITEMS[e.i];
       if (!it) return;
       const R = RARITIES[it.rarity], rank = RAR_ORDER.indexOf(it.rarity), c = CASES[it.caseId];
       let h = 7; for (const ch of e.u) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -16762,7 +16884,8 @@
       const parts = [...Array(nP)].map((_, i) => `<i class="bp" style="left:${(rnd(i) * 100).toFixed(1)}%;top:${(rnd(i + 50) * 100).toFixed(1)}%;--d:${(3 + rnd(i + 9) * 5).toFixed(1)}s;--del:-${(rnd(i + 3) * 6).toFixed(1)}s;--s:${(6 + rnd(i + 7) * (8 + rank * 2)).toFixed(0)}px">${i % 3 ? "✦" : "•"}</i>`).join("");
       const stars = rank >= 6 ? [...Array(60)].map((_, i) => `<i class="bs" style="left:${(rnd(i + 200) * 100).toFixed(1)}%;top:${(rnd(i + 300) * 100).toFixed(1)}%;--d:${(1.5 + rnd(i + 400) * 3).toFixed(1)}s"></i>`).join("") : "";
       const odds = it.omega ? `2 Golden Neon Crowns` : it.crown ? `${CROWN_NEED} Celestials` : `${chanceText(it.weight)} pull`;
-      const cos = typeof myCos === "function" ? myCos() : null;
+      const cos = src ? src.cos : typeof myCos === "function" ? myCos() : null;
+      const oName = src ? src.name : state.user.username, oColor = src ? src.color : state.user.avatarColor;
       const o = document.getElementById("brag-overlay") || Object.assign(document.createElement("div"), { id: "brag-overlay" });
       if (!o.parentNode) document.body.appendChild(o);
       o.innerHTML = `
@@ -16785,7 +16908,7 @@
                 <div><span>${it.crown || it.omega ? "Made from" : "Odds"}</span><b>${odds}</b></div>
                 <div><span>Got it</span><b>${e.t ? new Date(e.t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—"}</b></div>
               </div>
-              <div class="brag-owner">${typeof avHtml === "function" ? avHtml(state.user.username, state.user.avatarColor, cos, 30) : ""}<div><span>Owned by</span><b>${typeof nameHtml === "function" ? nameHtml(state.user.username, cos) : esc(state.user.username)}</b></div></div>
+              <div class="brag-owner">${typeof avHtml === "function" ? avHtml(oName, oColor, cos, 30) : ""}<div><span>Owned by</span><b>${typeof nameHtml === "function" ? nameHtml(oName, cos) : esc(oName)}</b></div></div>
             </div>
           </div>
           <div class="brag-hint">📸 Screenshot it and send it to your friends!</div>
@@ -16921,6 +17044,353 @@
         <select id="m2-case-${uid}" class="input-dark" style="flex:1;min-width:140px;padding:7px 9px;font-size:12.5px">${opts.map((c) => `<option value="${c.id}">${c.dev ? "🧪 " : ""}${esc(c.name)}${c.dev ? " (dev only)" : ""}</option>`).join("")}</select>
         <input id="m2-caseq-${uid}" class="input-dark font-mono" style="width:58px" value="1" inputmode="numeric" />
         <button class="m2-chip pur" onclick="m2GiveCase('${uid}',${jsName})">📦 Give case</button></div>`;
+    }
+
+    // =========================================================================
+    // PLAYER PROFILES — a real page for every signed-in player
+    // public data: leaderboard/{uid} (stats, cosmetics, online) + inventories/{uid} (items, bio, showcase)
+    // =========================================================================
+    const PF_BANNERS = [
+      ["gold", "Gold Rush", 0], ["neon", "Neon Night", 0], ["ocean", "Deep Ocean", 0], ["ember", "Ember", 0],
+      ["jade", "Jade", 0], ["chrome", "Chrome", 0], ["sunset", "Sunset", 0], ["midnight", "Midnight", 0],
+      ["aurora", "Aurora", 1], ["prism", "Prismatic", 1],
+    ];
+    const pfBanner = (id) => PF_BANNERS.find((b) => b[0] === id) || PF_BANNERS[0];
+    function profS() {
+      const u = state.user;
+      if (!u.prof || typeof u.prof !== "object") u.prof = {};
+      const p = u.prof;
+      if (typeof p.bio !== "string") p.bio = "";
+      if (!Array.isArray(p.show)) p.show = [];
+      if (typeof p.bn !== "string") p.bn = "gold";
+      return p;
+    }
+    function pfFavGame() {
+      const n = {};
+      (state.rounds || []).forEach((r) => { if (r && r.userId === "me" && r.game) n[r.game] = (n[r.game] || 0) + 1; });
+      let best = "", bn = 0; for (const g in n) if (n[g] > bn) { best = g; bn = n[g]; }
+      return best;
+    }
+    // the part of my profile everyone can see (saved with the public inventory copy)
+    function profPublic() {
+      const p = profS(), list = inv();
+      if (!p.joined) {
+        const c = cloud.profile && cloud.profile.createdAt;
+        p.joined = c && typeof c.toMillis === "function" ? c.toMillis() : typeof c === "number" ? c : Date.now();
+      }
+      const byU = new Map(list.map((e) => [e.u, e]));
+      p.show = p.show.filter((u) => byU.has(u)).slice(0, 6);
+      const top = list.filter((e) => ITEMS[e.i]).slice().sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 12);
+      const rc = {}; list.forEach((e) => { const it = ITEMS[e.i]; if (it) rc[it.rarity] = (rc[it.rarity] || 0) + 1; });
+      const pub = (e) => ({ u: e.u, i: e.i, t: e.t || 0 });
+      return {
+        bio: p.bio.slice(0, 160), bn: p.bn, joined: p.joined, fav: pfFavGame(),
+        show: p.show.map((u) => pub(byU.get(u))), top: top.map(pub),
+        n: list.length, v: invValue(list), rc,
+      };
+    }
+
+    const pf = { uid: null, prev: "leaderboard", lb: null, inv: null, unsub: [], rar: "all", sort: "value", show: 48, edit: false, draft: null };
+    const pfIsMe = (uid) => uid === "me" || (cloud.user && uid === cloud.user.uid);
+    function openPlayer(uid) {
+      if (!uid) return;
+      if (typeof casesBusy === "function" && casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
+      if (typeof bragClose === "function") bragClose();
+      if (typeof predIsOpen === "function" && predIsOpen() && window.innerWidth < 900) closePredictor();
+      pfStop();
+      if (currentView !== "profile") pf.prev = currentView;
+      pf.uid = pfIsMe(uid) ? "me" : uid;
+      pf.lb = null; pf.inv = null; pf.rar = "all"; pf.sort = "value"; pf.show = 48; pf.edit = false; pf.draft = null;
+      if (pf.uid !== "me") pfListen(pf.uid);
+      if (currentView === "profile") { renderCurrentView(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      else navigate("profile");
+    }
+    function pfListen(uid) {
+      if (!cloud.db) { pf.lb = { err: true }; pf.inv = { err: true }; return; }
+      const on = (col, key) => {
+        const ref = cloud.db.collection(col).doc(uid);
+        const got = (d) => { if (pf.uid !== uid) return; pf[key] = d.exists ? d.data() : { none: true }; pfRepaint(); };
+        const bad = (err) => { console.warn("profile", err); if (pf.uid !== uid) return; pf[key] = { err: true }; pfRepaint(); };
+        if (typeof ref.onSnapshot === "function") pf.unsub.push(ref.onSnapshot(got, bad));
+        else ref.get().then(got, bad);
+      };
+      on("leaderboard", "lb"); on("inventories", "inv");
+    }
+    function pfStop() { pf.unsub.forEach((f) => { try { f(); } catch (_) {} }); pf.unsub = []; }
+    let pfRepaintT = 0;
+    function pfRepaint() { clearTimeout(pfRepaintT); pfRepaintT = setTimeout(() => { if (currentView === "profile") renderCurrentView(); }, 60); }
+    // re-check "online / last seen" every 30s while looking at someone
+    setInterval(() => { if (currentView === "profile" && pf.uid && pf.uid !== "me" && !pf.edit) renderCurrentView(); }, 30000);
+
+    async function pfFind(name) {
+      name = String(name || "").trim();
+      if (!name) return;
+      if (name.toLowerCase() === String(state.user.username).toLowerCase()) { openPlayer("me"); return; }
+      if (!cloud.db) { notify("Log in to look up other players.", "red"); return; }
+      try {
+        const u = await cloud.db.collection("usernames").doc(name.toLowerCase()).get();
+        if (!u.exists || !u.data().uid) {
+          const bot = typeof SEED_RIVALS !== "undefined" && SEED_RIVALS.some((b) => b.username.toLowerCase() === name.toLowerCase());
+          notify(bot ? "That's a house player — only real players have profiles." : "No player with that username.", "red");
+          return;
+        }
+        openPlayer(u.data().uid);
+      } catch (err) { console.warn(err); notify("Couldn't look that up. Try again.", "red"); }
+    }
+    function pfBack() { const v = pf.prev && pf.prev !== "profile" ? pf.prev : "leaderboard"; navigate(v); }
+
+    const pfMs = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : typeof t === "number" ? t : 0);
+    function pfAgo(ms) {
+      if (!ms) return "a while ago";
+      const s = Math.max(0, (Date.now() + (typeof crOff === "number" ? crOff : 0) - ms) / 1000);
+      if (s < 90) return "just now";
+      if (s < 3600) return Math.round(s / 60) + " min ago";
+      if (s < 86400) return Math.round(s / 3600) + "h ago";
+      if (s < 86400 * 30) return Math.round(s / 86400) + "d ago";
+      return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    // one shape for my profile and someone else's
+    function pfData() {
+      if (pf.uid === "me") {
+        const p = profPublic();
+        return {
+          me: true, uid: "me", name: state.user.username, color: state.user.avatarColor, cos: myCos(),
+          bal: state.user.balance, wag: state.user.totalWagered, won: state.user.totalWon, best: state.user.biggestWin, rounds: state.user.gamesPlayed,
+          online: true, where: "", seen: Date.now(), items: inv().filter((e) => ITEMS[e.i]), prof: p, n: p.n, v: p.v, rc: p.rc,
+        };
+      }
+      const L = pf.lb, I = pf.inv;
+      if (!L || !I) return { loading: true };
+      if (L.err && I.err) return { err: true };
+      if ((L.none || L.err) && (I.none || I.err)) return { none: true };
+      const Ld = L.none || L.err ? {} : L, Id = I.none || I.err ? {} : I;
+      const prof = Id.prof && typeof Id.prof === "object" ? Id.prof : {};
+      const seenU = new Set(), items = [];
+      const add = (e) => { if (e && typeof e.u === "string" && ITEMS[e.i] && !seenU.has(e.u)) { seenU.add(e.u); items.push(e); } };
+      (Array.isArray(Id.items) ? Id.items : []).forEach(add);
+      (Array.isArray(prof.show) ? prof.show : []).forEach(add);
+      (Array.isArray(prof.top) ? prof.top : []).forEach(add);
+      const rc = prof.rc && typeof prof.rc === "object" ? prof.rc : (() => { const o = {}; items.forEach((e) => { const r = ITEMS[e.i].rarity; o[r] = (o[r] || 0) + 1; }); return o; })();
+      return {
+        uid: pf.uid, name: Ld.username || Id.username || "Player", color: Ld.avatarColor || Id.avatarColor || "#71717a", cos: Ld.cos || null,
+        bal: +Ld.balance || 0, wag: +Ld.totalWagered || 0, won: +Ld.totalWon || 0, best: +Ld.biggestWin || 0, rounds: +Ld.gamesPlayed || 0,
+        online: typeof m2Online === "function" ? !!m2Online(Ld) : false, where: typeof m2Where === "function" ? m2Where(Ld) : "", seen: pfMs(Ld.updatedAt) || +Id.updatedAt || 0,
+        items, prof, n: typeof prof.n === "number" ? prof.n : items.length, v: typeof prof.v === "number" ? prof.v : invValue(items), rc,
+        banned: !!Ld.banned, hidden: !!Ld.hidden,
+      };
+    }
+
+    function pfBadges(d) {
+      const b = [], has = (f) => d.items.some((e) => f(ITEMS[e.i]));
+      if (d.me && typeof predIsOwner !== "undefined" && predIsOwner && cloud.user) b.push(["👑", "Owner", "Runs Aurum Lounge", "own"]);
+      if (has((it) => it.omega)) b.push(["♾️", "Omega Holder", "Owns The Omega Aurum", "omega"]);
+      if (has((it) => it.crown)) b.push(["👑", "Crown Holder", "Owns a Golden Neon Crown", "crown"]);
+      if (has((it) => it.dev)) b.push(["🧪", "Dev Item", "Owns an item from the Developer Case", "dev"]);
+      if ((d.rc.celestial || 0) > 0) b.push(["🌌", "Celestial", "Owns a Celestial item", "cel"]);
+      else if ((d.rc.mythic || 0) > 0) b.push(["🔮", "Mythic", "Owns a Mythic item", "myth"]);
+      if (vipActive(cosClean(d.cos))) b.push(["💎", "VIP", "Has an active VIP pass", "vip"]);
+      if (d.bal >= 1e12) b.push(["🏦", "Trillionaire", "1T+ VC balance", "rich"]);
+      else if (d.bal >= 1e9) b.push(["💰", "Billionaire", "1B+ VC balance", "rich"]);
+      else if (d.bal >= 1e6) b.push(["💵", "Millionaire", "1M+ VC balance", "rich"]);
+      if (d.wag >= 1e9) b.push(["🎰", "Whale", "Wagered 1B+ VC", "wag"]);
+      else if (d.wag >= 1e7) b.push(["🎲", "High Roller", "Wagered 10M+ VC", "wag"]);
+      if (d.best >= 1e8) b.push(["⚡", "Jackpot", "Won 100M+ VC in one round", "jp"]);
+      else if (d.best >= 1e6) b.push(["✨", "Big Hit", "Won 1M+ VC in one round", "jp"]);
+      if (d.rounds >= 10000) b.push(["🏅", "Legend", "10,000+ rounds played", "rnd"]);
+      else if (d.rounds >= 1000) b.push(["🎖️", "Veteran", "1,000+ rounds played", "rnd"]);
+      else if (d.rounds >= 100) b.push(["🎟️", "Regular", "100+ rounds played", "rnd"]);
+      if (d.n >= 500) b.push(["📦", "Collector", "500+ items", "col"]);
+      const j = d.prof && d.prof.joined; if (j && Date.now() - j > 30 * 86400000) b.push(["🕰️", "OG", "Member for 30+ days", "og"]);
+      return b;
+    }
+
+    function pfRank(d) {
+      try {
+        const rows = computeLeaderboard("balance", "all");
+        const r = rows.find((x) => (d.me ? x.isMe : x.id === d.uid));
+        return r ? r.rank : 0;
+      } catch (_) { return 0; }
+    }
+
+    function pfTile(e, d, opts) {
+      const it = ITEMS[e.i]; if (!it) return "";
+      const o = opts || {};
+      const pinned = pf.edit && pf.draft && pf.draft.show.includes(e.u);
+      const click = pf.edit && d.me ? `pfPin('${e.u}')` : `bragOpen('${e.u}',${d.me ? "false" : "true"})`;
+      return itemTile(it, { cls: "pf-it" + (pinned ? " pinned" : "") + (o.big ? " big" : ""), attrs: `onclick="${click}" title="${esc(itemFullName(it))}"`, extra: pinned ? `<span class="pf-pin">📌</span>` : "" });
+    }
+
+    function pfStat(label, val, cls) { return `<div class="pf-stat ${cls || ""}"><span>${label}</span><b class="font-mono">${val}</b></div>`; }
+
+    function renderProfile() {
+      if (!pf.uid) pf.uid = "me";
+      const top = `<div class="pf-top">
+          <button class="pf-back" onclick="pfBack()">← Back</button>
+          <form class="pf-find" onsubmit="event.preventDefault();pfFind(this.q.value)">
+            <input name="q" class="input-dark" placeholder="Find a player by username…" maxlength="20" autocomplete="off" />
+            <button class="btn-gold" type="submit">Search</button>
+          </form>
+          ${pf.uid !== "me" ? `<button class="pf-back" onclick="openPlayer('me')">👤 My profile</button>` : ""}
+        </div>`;
+      const d = pfData();
+      if (d.loading) return top + `<div class="pf-hero pf-skel"><div class="pf-banner"></div><div class="pf-id"><div class="pf-skel-av"></div><div style="flex:1"><div class="pf-skel-line" style="width:40%"></div><div class="pf-skel-line" style="width:65%"></div></div></div></div><div class="pf-note">Loading profile…</div>`;
+      if (d.err) return top + `<div class="pf-empty card">⚠️ Couldn't load this profile. Check your connection and try again.</div>`;
+      if (d.none) return top + `<div class="pf-empty card">🤷 This player doesn't exist anymore.</div>`;
+      const boss = typeof predIsOwner !== "undefined" && predIsOwner;
+      if (d.banned && !boss) return top + `<div class="pf-empty card">⛔ <b>${esc(d.name)}</b> has been banned from Aurum Lounge.</div>`;
+      if (d.hidden && !boss) return top + `<div class="pf-empty card">🔒 This profile is private.</div>`;
+
+      const prof = d.prof || {};
+      const draft = pf.edit && d.me ? pf.draft : null;
+      const bn = pfBanner(draft ? draft.bn : prof.bn);
+      const bio = draft ? draft.bio : typeof prof.bio === "string" ? prof.bio : "";
+      const rank = pfRank(d);
+      const fav = prof.fav && GAME_NAMES[prof.fav] ? GAME_NAMES[prof.fav] : prof.fav === "cases" ? "Cases" : "";
+      const joined = prof.joined ? new Date(prof.joined).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "";
+      const net = d.won - d.wag, rtp = d.wag > 0 ? (d.won / d.wag) * 100 : 0;
+      const badges = pfBadges(d);
+
+      // showcase: pinned items, otherwise their best
+      const byU = new Map(d.items.map((e) => [e.u, e]));
+      const pins = (draft ? draft.show : Array.isArray(prof.show) ? prof.show.map((x) => x && x.u) : []).map((u) => byU.get(u)).filter(Boolean);
+      const best = d.items.slice().sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value);
+      const showcase = pins.length ? pins : best.slice(0, 6);
+
+      // rarity breakdown
+      const rTotal = RAR_ORDER.reduce((s, r) => s + (d.rc[r] || 0), 0);
+      const rBar = rTotal ? RAR_ORDER.filter((r) => d.rc[r]).map((r) => `<i style="flex:${Math.max(d.rc[r] / rTotal, 0.012)};background:${RARITIES[r].color}" title="${RARITIES[r].label}: ${fmt(d.rc[r])}"></i>`).join("") : "";
+      const rKeys = RAR_ORDER.filter((r) => d.rc[r]).slice().reverse();
+
+      // inventory grid
+      let list = d.items.filter((e) => pf.rar === "all" || ITEMS[e.i].rarity === pf.rar);
+      list.sort(pf.sort === "new" ? (a, b) => (b.t || 0) - (a.t || 0) : pf.sort === "low" ? (a, b) => ITEMS[a.i].value - ITEMS[b.i].value : (a, b) => ITEMS[b.i].value - ITEMS[a.i].value);
+      const shown = list.slice(0, pf.show);
+
+      const actions = d.me
+        ? (pf.edit
+          ? `<button class="btn-gold" onclick="pfSave()">💾 Save</button><button class="btn-subtle" onclick="pfEdit(false)">Cancel</button>`
+          : `<button class="btn-gold" onclick="pfEdit(true)">✏️ Edit profile</button><button class="btn-subtle" onclick="openProfileModal()">⚙️ Account</button>`)
+        : `${cloud.user ? `<button class="btn-gold" onclick="giftTo(${esc(JSON.stringify(d.name))})">🎁 Send gift</button><button class="btn-subtle" onclick="pfTrade(${esc(JSON.stringify(d.name))})">🤝 Trade</button>` : ""}
+           ${typeof predOn === "function" && predOn() ? `<button class="btn-subtle pf-m2" onclick="pfM2('${d.uid}')">🔮 Menu V2</button>` : ""}`;
+
+      return `${top}
+        <section class="pf-hero bn-${bn[0]}">
+          <div class="pf-banner"><div class="pf-bfx"></div><i class="pf-shine"></i>
+            ${d.banned ? `<span class="pf-flag bad">⛔ Banned</span>` : d.hidden ? `<span class="pf-flag">🙈 Hidden</span>` : ""}
+          </div>
+          <div class="pf-id">
+            <div class="pf-av">${avHtml(d.name, d.color, d.cos, 108)}<span class="pf-dot ${d.online ? "on" : ""}" title="${d.online ? "Online" : "Offline"}"></span></div>
+            <div class="pf-who">
+              <div class="pf-name font-display">${nameHtml(d.name, d.cos)}${d.me ? ` <span class="tag tag-gold" style="font-size:10px;vertical-align:middle">You</span>` : ""}</div>
+              <div class="pf-meta">
+                <span class="pf-status ${d.online ? "on" : ""}">${d.online ? `● Online${d.where ? " · " + esc(d.where) : ""}` : `○ Last seen ${pfAgo(d.seen)}`}</span>
+                ${rank ? `<span>🏆 #${rank} on the leaderboard</span>` : ""}
+                ${joined ? `<span>📅 Joined ${joined}</span>` : ""}
+                ${fav ? `<span>🎮 Plays ${esc(fav)} the most</span>` : ""}
+              </div>
+              ${draft
+                ? `<div class="pf-bio-edit"><textarea class="input-dark" maxlength="160" rows="2" placeholder="Write something about yourself…" oninput="pf.draft.bio=this.value;this.nextElementSibling.textContent=this.value.length+'/160'">${esc(bio)}</textarea><span class="pf-count">${bio.length}/160</span></div>`
+                : bio ? `<p class="pf-bio">“${esc(bio)}”</p>` : d.me ? `<p class="pf-bio muted">No bio yet — hit Edit profile to add one.</p>` : ""}
+            </div>
+            <div class="pf-actions">${actions}</div>
+          </div>
+          ${draft ? `<div class="pf-editbar">
+            <div class="pf-elabel">Banner</div>
+            <div class="pf-bns">${PF_BANNERS.map((b) => { const lock = b[2] && !vipActive(); return `<button class="pf-bn bn-${b[0]} ${draft.bn === b[0] ? "on" : ""} ${lock ? "lock" : ""}" onclick="pfSetBanner('${b[0]}')" title="${b[1]}${b[2] ? " (VIP)" : ""}"><span>${lock ? "🔒 " : ""}${b[1]}${b[2] && !lock ? " 💎" : ""}</span></button>`; }).join("")}</div>
+            <div class="pf-elabel">Showcase <em>— click items in your collection below to pin up to 6 (${draft.show.length}/6)</em></div>
+          </div>` : ""}
+        </section>
+
+        <div class="pf-stats">
+          ${pfStat("Balance", fmt(d.bal) + " VC", "gold")}
+          ${pfStat("Net profit", (net >= 0 ? "+" : "") + fmt(net) + " VC", net >= 0 ? "up" : "down")}
+          ${pfStat("Biggest win", fmt(d.best) + " VC", "up")}
+          ${pfStat("Total wagered", fmt(d.wag) + " VC")}
+          ${pfStat("Rounds played", fmt(d.rounds))}
+          ${pfStat("Return", d.wag > 0 ? rtp.toFixed(1) + "%" : "—", rtp >= 100 ? "up" : "")}
+          ${pfStat("Inventory value", fmt(d.v) + " VC", "gold")}
+          ${pfStat("Items", fmt(d.n))}
+        </div>
+
+        ${badges.length ? `<div class="pf-badges">${badges.map((b) => `<span class="pf-badge b-${b[3]}" title="${esc(b[2])}"><i>${b[0]}</i>${esc(b[1])}</span>`).join("")}</div>` : ""}
+
+        <section class="pf-card">
+          <div class="pf-h"><h2 class="font-display">${pins.length ? "📌 Showcase" : "🏆 Best items"}</h2>${d.me && !pf.edit && !pins.length && d.items.length ? `<button class="pf-link-btn" onclick="pfEdit(true)">Pick your showcase →</button>` : ""}</div>
+          ${showcase.length ? `<div class="pf-show">${showcase.map((e) => pfTile(e, d, { big: true })).join("")}</div>` : `<div class="pf-note">${d.me ? "Open some cases and your best items will show up here." : "No items yet."}</div>`}
+        </section>
+
+        ${rTotal ? `<section class="pf-card">
+          <div class="pf-h"><h2 class="font-display">🎨 Collection</h2><span class="pf-sub">${fmt(d.n)} items · ${fmt(d.v)} VC</span></div>
+          <div class="pf-rbar">${rBar}</div>
+          <div class="pf-rkeys">${rKeys.map((r) => `<button class="pf-rk ${pf.rar === r ? "on" : ""}" style="--rc:${RARITIES[r].color}" onclick="pf.rar=pf.rar==='${r}'?'all':'${r}';pf.show=48;renderCurrentView()"><i></i>${RARITIES[r].label}<b class="font-mono">${fmt(d.rc[r])}</b></button>`).join("")}</div>
+        </section>` : ""}
+
+        <section class="pf-card">
+          <div class="pf-h">
+            <h2 class="font-display">🎒 ${d.me ? "Your" : esc(d.name) + "'s"} inventory</h2>
+            <div class="pf-ctl">
+              <select class="input-dark" onchange="pf.rar=this.value;pf.show=48;renderCurrentView()">
+                <option value="all">All rarities</option>${RAR_ORDER.slice().reverse().filter((r) => d.rc[r]).map((r) => `<option value="${r}" ${pf.rar === r ? "selected" : ""}>${RARITIES[r].label}</option>`).join("")}
+              </select>
+              <select class="input-dark" onchange="pf.sort=this.value;renderCurrentView()">
+                <option value="value" ${pf.sort === "value" ? "selected" : ""}>Highest value</option>
+                <option value="low" ${pf.sort === "low" ? "selected" : ""}>Lowest value</option>
+                <option value="new" ${pf.sort === "new" ? "selected" : ""}>Newest</option>
+              </select>
+            </div>
+          </div>
+          ${shown.length ? `<div class="pf-grid">${shown.map((e) => pfTile(e, d)).join("")}</div>` : `<div class="pf-note">Nothing here.</div>`}
+          ${list.length > shown.length ? `<button class="btn-subtle pf-more" onclick="pf.show+=48;renderCurrentView()">Show more (${fmt(list.length - shown.length)} left)</button>` : ""}
+          ${!d.me && d.n > d.items.length ? `<div class="pf-note">Showing ${fmt(d.items.length)} of ${fmt(d.n)} items — their best and newest.</div>` : ""}
+        </section>`;
+    }
+
+    function pfEdit(on) {
+      if (on) { const p = profS(); pf.draft = { bio: p.bio, bn: p.bn, show: p.show.filter((u) => inv().some((e) => e.u === u)).slice(0, 6) }; pf.edit = true; }
+      else { pf.edit = false; pf.draft = null; }
+      renderCurrentView();
+    }
+    function pfSetBanner(id) {
+      const b = pfBanner(id);
+      if (b[2] && !vipActive()) { notify("That banner is for VIP members.", "gold"); return; }
+      pf.draft.bn = b[0]; playSound("click"); renderCurrentView();
+    }
+    function pfPin(u) {
+      if (!pf.draft) return;
+      const s = pf.draft.show, i = s.indexOf(u);
+      if (i >= 0) s.splice(i, 1);
+      else if (s.length >= 6) { notify("You can pin up to 6 items. Unpin one first.", "gold"); return; }
+      else s.push(u);
+      playSound("click"); renderCurrentView();
+    }
+    function pfSave() {
+      const p = profS(), d = pf.draft; if (!d) return;
+      p.bio = String(d.bio || "").replace(/\s+/g, " ").trim().slice(0, 160);
+      p.bn = pfBanner(d.bn)[0];
+      p.show = d.show.slice(0, 6);
+      pf.edit = false; pf.draft = null;
+      saveState();
+      notify("Profile saved!", "emerald");
+      renderCurrentView();
+    }
+    function pfTrade(name) {
+      navigate("cases");
+      if (currentView !== "cases") return;
+      csUI.tab = "trades"; csUI.openCase = null; csUI.spin = null;
+      if (typeof trRefresh === "function") trRefresh();
+      trStartWith(name);
+    }
+    function pfM2(uid) {
+      if (typeof predOn !== "function" || !predOn()) return;
+      predMain = "players"; adm.open = uid;
+      if (predIsOpen()) renderPredictor(); else openPredictor();
+    }
+    // clickable name: real players + me open a profile; house players don't have one
+    function pfClick(p) {
+      if (!p || p.isBot) return "";
+      const id = p.isMe || p.id === "me" ? "me" : p.id;
+      return `onclick="openPlayer('${esc(id)}')"`;
     }
 
     // Boot
