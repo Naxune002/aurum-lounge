@@ -959,6 +959,11 @@
 
     /* open page */
     .open-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
+    .reels.many { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-top: 12px; }
+    .reels.many .reel-box { margin-top: 0; }
+    .qty-wrap { display: flex; flex-wrap: wrap; gap: 5px; max-width: 420px; }
+    .qty-max { font-size: 11px; color: var(--dim); font-weight: 700; white-space: nowrap; }
+    @media (max-width: 760px) { .reels.many { grid-template-columns: 1fr; } }
     .reel-box { position: relative; height: 172px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #07080d, #10131c 50%, #07080d); border: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
     .reel-box::before, .reel-box::after { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; z-index: 2; pointer-events: none; }
     .reel-box::before { left: 0; background: linear-gradient(90deg, #07080d, transparent); }
@@ -8345,6 +8350,7 @@
       if (!c || casesBusy()) return;
       const n = csUI.qty;
       if (csUI.tab !== "inventory") { caseOpenOwned(c.id); return; }   // cases are only opened from the inventory
+      if (n > caseOpenMax()) { csUI.qty = caseOpenMax(); notify(`You can open up to ${caseOpenMax()} cases at once.`, "gold"); renderCurrentView(); return; }
       if (cinvCount(c.id) < n) { notify(`You only have ${cinvCount(c.id)} of these.`, "red"); return; }
       cinvAdd(c.id, -n);
       const cost = c.dev ? 0 : c.price * n;   // what the cases were worth (for stats / the live board)
@@ -8479,12 +8485,13 @@
     function renderOpenCase() {
       const invMode = csUI.tab === "inventory", owned = cinvCount(csUI.openCase);
       if (!invMode && ![1, 2, 3, 5, 10].includes(csUI.qty)) csUI.qty = 1;
-      if (invMode && csUI.qty > Math.max(1, Math.min(4, owned)) && !(csUI.spin && !csUI.spin.done)) csUI.qty = Math.max(1, Math.min(4, owned));
+      if (invMode && csUI.qty > Math.max(1, Math.min(caseOpenMax(), owned)) && !(csUI.spin && !csUI.spin.done)) csUI.qty = Math.max(1, Math.min(caseOpenMax(), owned));
+      const openMax = Math.max(1, Math.min(caseOpenMax(), owned)), qOpts = [1, 2, 3, 4, 5, 6, 7, 8, ...(caseOpenMax() > 8 ? [10, 12, 15, 20] : [])].filter((q) => q <= openMax);
       const c = CASES[csUI.openCase];
       const sp = csUI.spin && csUI.spin.caseId === c.id ? csUI.spin : null;
       const spinning = sp && !sp.done;
       let reels;
-      if (sp) reels = sp.strips.map((s, k) => renderReel(s, k, sp)).join("");
+      if (sp) reels = `<div class="reels ${sp.strips.length > 4 ? "many" : ""}">${sp.strips.map((s, k) => renderReel(s, k, sp)).join("")}</div>`;
       else {
         // idle preview reel
         const ids = c.items.concat(c.items).slice(0, 12).map((x) => x.id);
@@ -8517,7 +8524,8 @@
             ${invMode ? `
             <span class="own-chip">📦 You own <b class="font-mono">${fmt(owned)}</b></span>
             <label class="toggle-row"><input type="checkbox" ${csUI.fast ? "checked" : ""} ${spinning ? "disabled" : ""} onchange="csUI.fast=this.checked"> Fast open</label>
-            <div style="display:flex;gap:5px">${[1, 2, 3, 4].filter((q) => q <= Math.max(1, owned)).map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${q};csUI.spin=null;renderCurrentView()">${q}×</button>`).join("")}</div>
+            <div class="qty-wrap">${qOpts.map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${q};csUI.spin=null;renderCurrentView()">${q}×</button>`).join("")}${openMax > 1 && !qOpts.includes(openMax) ? `<button class="qty-btn ${csUI.qty === openMax ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${openMax};csUI.spin=null;renderCurrentView()">${openMax}×</button>` : ""}</div>
+            <span class="qty-max">max ${caseOpenMax()} at once${caseOpenMax() > 8 ? " 👑" : ""}</span>
             <button class="btn-gold" ${spinning || owned < csUI.qty ? "disabled" : ""} onclick="openCaseStart()">${spinning ? "Opening…" : owned < 1 ? "None left" : `Open ${csUI.qty > 1 ? csUI.qty + " cases" : "case"}`}</button>` : c.hidden ? `
             ${owned ? `<button class="btn-gold" onclick="caseOpenOwned('${c.id}')">📦 Open yours (${fmt(owned)})</button>` : `<span class="own-chip">🧪 Can't be bought — only given out by the owner</span>`}` : `
             ${owned ? `<button class="own-chip own-go" onclick="caseOpenOwned('${c.id}')">📦 You own <b class="font-mono">${fmt(owned)}</b> — open in inventory →</button>` : ""}
@@ -10970,7 +10978,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121712; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121713; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16727,6 +16735,8 @@
     // =========================================================================
     // CASE INVENTORY — cases you buy go here (state.user.caseInv = { caseId: count }) and are opened from the inventory
     // =========================================================================
+    // how many cases can be opened in one go: 8 for everyone, 20 for the owner account
+    function caseOpenMax() { return typeof predIsOwner !== "undefined" && predIsOwner && cloud.user ? 20 : 8; }
     function cinv() { const u = state.user; if (!u.caseInv || typeof u.caseInv !== "object") u.caseInv = {}; return u.caseInv; }
     const cinvCount = (id) => Math.max(0, Math.floor(cinv()[id] || 0));
     function cinvAdd(id, n) { if (!CASES[id]) return; const v = cinvCount(id) + n; if (v > 0) cinv()[id] = v; else delete cinv()[id]; }
@@ -16751,7 +16761,7 @@
     // open a case you own (from the inventory)
     function caseOpenOwned(id) {
       if (casesBusy() || !cinvCount(id)) return;
-      csUI.tab = "inventory"; csUI.openCase = id; csUI.spin = null; csUI.qty = Math.min(csUI.qty || 1, cinvCount(id), 4) || 1;
+      csUI.tab = "inventory"; csUI.openCase = id; csUI.spin = null; csUI.qty = Math.min(csUI.qty || 1, cinvCount(id), caseOpenMax()) || 1;
       renderCurrentView(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function cinvHtml() {
