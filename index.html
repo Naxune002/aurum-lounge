@@ -897,6 +897,54 @@
     .it-tile.ultra .rar-pill { background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899, #facc15); background-size: 200% 100%; animation: hueShift 2.5s linear infinite; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
     .it-tile.celestial .rar-pill { background: linear-gradient(90deg, #fff, #f0abfc, #a5b4fc, #fde68a, #fff); background-size: 200% 100%; color: #1e1b4b; text-shadow: none; }
     .price-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    /* ===== OMEGA — The Omega Aurum ===== */
+    .it-tile.omega { border: 2px solid transparent; animation: ultraSpin 1.4s linear infinite;
+      background: radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.35), transparent 65%) padding-box, radial-gradient(circle at 30% 20%, #2b1055, #0a0418 70%) padding-box,
+        conic-gradient(from var(--ultra), #ff0040, #ff9d00, #fff04d, #39ff14, #00e5ff, #7b5cff, #ff3df5, #ff0040) border-box;
+      box-shadow: 0 0 24px rgba(255,255,255,.55), 0 0 50px rgba(123,92,255,.55), 0 0 90px rgba(255,61,245,.35); }
+    .it-tile.omega .rar-pill { background: linear-gradient(90deg, #ff0040, #ff9d00, #fff04d, #39ff14, #00e5ff, #7b5cff, #ff3df5, #ff0040); background-size: 300% 100%; animation: hueShift 1.2s linear infinite; color: #fff; text-shadow: 0 1px 2px #000; }
+    .it-tile.omega .it-name1, .it-tile.omega .it-name2 { background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nsSlide 2s linear infinite; }
+    .it-tile.omega .it-val { font-size: 10px; white-space: nowrap; letter-spacing: -.03em; }
+    .omega-art { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; filter: none !important; }
+    .omega-art .om-aura { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(123,92,255,.35) 35%, rgba(255,61,245,.15) 55%, transparent 70%); animation: omPulse 1.6s ease-in-out infinite; }
+    .omega-art .om-core { position: absolute; inset: 8%; border-radius: 50%; background: conic-gradient(from 0deg, #ff0040, #ff9d00, #fff04d, #39ff14, #00e5ff, #7b5cff, #ff3df5, #ff0040); filter: blur(1px) saturate(1.4); box-shadow: 0 0 18px #fff, 0 0 40px #7b5cff; animation: frSpin 2.2s linear infinite; }
+    .omega-art .om-core::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff, #e0e7ff 25%, #312e81 70%, #0a0418); }
+    .omega-art .om-ring { position: absolute; inset: -14%; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 0 10px #fff, inset 0 0 8px rgba(255,255,255,.6); }
+    .omega-art .om-ring.r1 { transform: rotateX(70deg); animation: omOrbit1 3s linear infinite; border-color: #00e5ff #fff #ff3df5 #fff; }
+    .omega-art .om-ring.r2 { inset: -24%; transform: rotateY(70deg); animation: omOrbit2 4s linear infinite; border-color: #fff04d #fff #39ff14 #fff; opacity: .85; }
+    .omega-art .om-ring.r3 { inset: -32%; transform: rotate(45deg) rotateX(75deg); animation: omOrbit3 5s linear infinite; border-color: #ff9d00 transparent #7b5cff transparent; opacity: .7; }
+    @keyframes omOrbit1 { to { transform: rotateX(70deg) rotateZ(360deg); } }
+    @keyframes omOrbit2 { to { transform: rotateY(70deg) rotateZ(-360deg); } }
+    @keyframes omOrbit3 { to { transform: rotate(45deg) rotateX(75deg) rotateZ(360deg); } }
+    @keyframes omPulse { 50% { transform: scale(1.15); opacity: .75; } }
+    .omega-art .om-crown { position: absolute; top: -32%; font-size: .55em; font-style: normal; filter: drop-shadow(0 0 6px #fff04d) drop-shadow(0 0 12px #ff9d00); animation: omBob 2s ease-in-out infinite; z-index: 2; }
+    .omega-art .om-inf { position: relative; z-index: 2; font: 900 .62em/1 var(--font-display); background: linear-gradient(90deg, #ff3df5, #00e5ff, #fff04d, #ff3df5); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nsSlide 1.4s linear infinite; filter: drop-shadow(0 0 4px #fff); }
+    @keyframes omBob { 50% { transform: translateY(-3px) rotate(-6deg); } }
+    .omega-art .om-sp { position: absolute; font-style: normal; font-size: .28em; color: #fff; text-shadow: 0 0 6px #fff, 0 0 12px #7b5cff; animation: cnSpark 1.2s ease-in-out infinite; z-index: 3; }
+    .omega-art .s1 { top: -30%; left: -30%; } .omega-art .s2 { top: -20%; right: -36%; animation-delay: .3s; } .omega-art .s3 { bottom: -30%; right: -20%; animation-delay: .6s; } .omega-art .s4 { bottom: -22%; left: -34%; animation-delay: .9s; }
+    .omega-promo { border-color: rgba(196,181,253,.6); background: radial-gradient(ellipse at 10% 50%, rgba(123,92,255,.3), transparent 60%), linear-gradient(90deg, #170a2e, #11141d); box-shadow: 0 0 40px rgba(123,92,255,.25); }
+    .omega-promo > div > b { background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9, #f0abfc, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: nsSlide 2.5s linear infinite; text-shadow: none !important; }
+    .omega-promo .omega-art { font-size: 50px; } .omega-promo .it-art { height: 76px; }
+    .mrg-rar.omegar { background: linear-gradient(180deg, rgba(123,92,255,.15), var(--surface)); }
+    .mrg-rar.omegar em { background: linear-gradient(90deg, #ff3df5, #00e5ff, #fff04d); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900; }
+    .mrg-slots.n2 { grid-template-columns: repeat(2, 1fr); max-width: 320px; margin: 0 auto; }
+    .brag-card.r-omega { background: conic-gradient(from var(--ultra), #ff0040, #ff9d00, #fff04d, #39ff14, #00e5ff, #7b5cff, #ff3df5, #ff0040); animation-duration: 1.4s; box-shadow: 0 0 60px rgba(255,255,255,.4), 0 0 120px rgba(123,92,255,.5), 0 30px 80px rgba(0,0,0,.7); }
+    .brag-card.r-omega .bb-base { background: radial-gradient(circle at 50% 34%, rgba(255,255,255,.45), rgba(123,92,255,.4) 30%, transparent 60%), radial-gradient(ellipse at 50% 120%, rgba(255,61,245,.4), transparent 60%), linear-gradient(180deg, #120626, #05020c); }
+    .brag-card.r-omega .brag-rar { background: linear-gradient(90deg, #ff0040, #ff9d00, #fff04d, #39ff14, #00e5ff, #7b5cff, #ff3df5); background-size: 300% 100%; animation: hueShift 1.2s linear infinite; color: #fff; text-shadow: 0 1px 2px #000; }
+    .brag-card.r-omega .brag-art .omega-art { font-size: clamp(110px, 32vw, 160px); }
+    #omega-reveal { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; background: #05020c; overflow: hidden; animation: fadeIn .3s; }
+    .omr-flash { position: absolute; inset: 0; background: #fff; animation: omrFlash 1.2s ease-out forwards; pointer-events: none; z-index: 3; }
+    @keyframes omrFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+    .omr-rays { position: absolute; left: 50%; top: 42%; width: 300vmax; height: 300vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.12) 0 4deg, transparent 4deg 12deg), conic-gradient(from 0deg, rgba(255,0,64,.25), rgba(255,157,0,.25), rgba(255,240,77,.25), rgba(57,255,20,.25), rgba(0,229,255,.25), rgba(123,92,255,.25), rgba(255,61,245,.25), rgba(255,0,64,.25)); -webkit-mask: radial-gradient(circle, #000 5%, transparent 40%); mask: radial-gradient(circle, #000 5%, transparent 40%); animation: bragRays 12s linear infinite; }
+    .omr-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: bragTw 2s ease-in-out infinite; }
+    .omr-box { position: relative; z-index: 2; text-align: center; padding: 20px; animation: bragIn 1s cubic-bezier(.2, 1.4, .4, 1) .4s both; }
+    .omr-k { font-size: 13px; font-weight: 900; letter-spacing: .4em; color: rgba(255,255,255,.7); }
+    .omr-art { margin: 30px 0 34px; font-size: clamp(120px, 30vw, 200px); display: flex; justify-content: center; }
+    .omr-name { font: 900 clamp(30px, 7vw, 60px)/1 var(--font-display); letter-spacing: .04em; background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9, #fff04d, #f0abfc, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nsSlide 2.4s linear infinite; filter: drop-shadow(0 0 18px rgba(196,181,253,.8)); }
+    .omr-sub { margin-top: 8px; font-size: 15px; font-weight: 800; color: #e0e7ff; letter-spacing: .1em; text-transform: uppercase; }
+    .omr-val { margin-top: 14px; font-size: clamp(20px, 4vw, 30px); font-weight: 900; color: #fff; text-shadow: 0 0 14px #7b5cff; }
+    .omr-note { margin-top: 8px; font-size: 14px; color: #c7d2fe; }
+
     /* ===== case inventory + developer case ===== */
     .cinv-wrap { margin-bottom: 18px; }
     .cinv-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; } .cinv-h b { font: 800 17px var(--font-display); } .cinv-h span { font-size: 12.5px; color: var(--muted); }
@@ -6639,9 +6687,10 @@
       mythic:    { label: "Mythic",    color: "#22d3ee", w: 0.012 },   // ~1 in 8,300
       celestial: { label: "Celestial", color: "#f5f3ff", w: 0.0015 },  // ~1 in 66,700
       ascended:  { label: "Ascended",  color: "#fff04d", w: 0 },       // merge only — the Golden Neon Crown
+      omega:     { label: "Omega",     color: "#ffffff", w: 0 },       // merge only — 2 Golden Neon Crowns → The Omega Aurum
     };
-    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold", "mythic", "celestial", "ascended"];
-    const ULTRA = new Set(["mythic", "celestial", "ascended"]);
+    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold", "mythic", "celestial", "ascended", "omega"];
+    const ULTRA = new Set(["mythic", "celestial", "ascended", "omega"]);
     // value range per rarity, as a multiple of the case price (rescaled below)
     const RAR_MULT = { common: [0.2, 0.55], uncommon: [0.9, 1.6], rare: [2.4, 4.2], epic: [7, 12], legendary: [22, 40], gold: [80, 160], mythic: [600, 900], celestial: [3500, 5000] };
     const CASE_RTP = 0.92; // average item value = 92% of case price
@@ -7976,6 +8025,9 @@
       const v = Math.ceil((top * CROWN_NEED * 1.5) / 1e12) * 1e12;      // worth far more than 8 of the best Celestials
       ITEMS[CROWN_ID] = { id: CROWN_ID, caseId: crownCase.id, name: "Golden Neon Crown", skin: "Ascended", type: "emoji", rarity: "ascended", glyph: "👑", hue: 0, value: v, weight: 0, crown: true };
     })();
+    // ---- THE OMEGA AURUM: the rarest item that can ever exist. Only 2 Golden Neon Crowns merged together make it.
+    const OMEGA_ID = "omegaaurum", OMEGA_NEED = 2;
+    ITEMS[OMEGA_ID] = { id: OMEGA_ID, caseId: crownCase.id, name: "The Omega Aurum", skin: "Beyond Infinity", type: "emoji", rarity: "omega", glyph: "♾️", hue: 0, value: 1e15, weight: 0, omega: true };
 
     // ---- THE DEVELOPER CASE: only the owner (Menu V2) can hand it out. Neon + chrome everything.
     //      Values and odds are set by hand (not the normal 92% maths). Top item stays below the Golden Neon Crown.
@@ -8041,6 +8093,7 @@
     let artSeq = 0;
     function itemArt(it) {
       if (!it) return "";
+      if (it.omega) return `<span class="it-emoji omega-art"><i class="om-aura"></i><i class="om-ring r1"></i><i class="om-ring r2"></i><i class="om-ring r3"></i><i class="om-core"></i><b class="om-crown">👑</b><b class="om-inf">∞</b><i class="om-sp s1">✦</i><i class="om-sp s2">✧</i><i class="om-sp s3">✦</i><i class="om-sp s4">✧</i></span>`;
       if (it.crown) return `<span class="it-emoji crown-neon"><i class="cn-ring"></i>👑<i class="cn-spark s1">✦</i><i class="cn-spark s2">✦</i><i class="cn-spark s3">✧</i></span>`;
       if (it.type === "emoji") {
         if (it.dev) return `<span class="it-emoji dev-emo">${it.glyph}</span>`;
@@ -8282,7 +8335,7 @@
       const rc = RARITIES[it.rarity].color;
       const l1 = it.skin ? it.name : RARITIES[it.rarity].label;
       const l2 = it.skin ? it.skin : it.name;
-      const ultra = ULTRA.has(it.rarity) ? " ultra" + (it.rarity === "celestial" ? " celestial" : it.rarity === "ascended" ? " ascended" : "") : "";
+      const ultra = ULTRA.has(it.rarity) ? " ultra" + (it.rarity === "celestial" ? " celestial" : it.rarity === "ascended" ? " ascended" : it.rarity === "omega" ? " omega" : "") : "";
       return `<div class="it-tile${ultra}${it.dev ? " dev" : ""} ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
         ${opts.noPill ? "" : `<span class="rar-pill">${RARITIES[it.rarity].label}</span>`}
         ${opts.check ? `<span class="it-check">${opts.selected ? "✓" : ""}</span>` : ""}
@@ -8541,7 +8594,7 @@
             <strong class="font-display" style="font-size:15px">Case contents</strong>
             <span style="font-size:11.5px;color:var(--muted)">Average pull: ${fmt(Math.round(c.items.reduce((s, x) => s + x.value * x.weight, 0)))} VC</span>
           </div>
-          ${c.id === crownCase.id ? `<div class="crown-promo">${itemTile(ITEMS[CROWN_ID], { glow: true })}<div><b>The Golden Neon Crown</b><span>The best item in Aurum Lounge. It never drops from this case — the only way to get it is to merge <strong>${CROWN_NEED} Celestial items</strong> in the Merger.</span><button class="btn-gold" onclick="mrg.rar='celestial';mrg.sel.clear();mrg.last=null;csGo('merger')">Go to the Merger →</button></div></div>` : ""}
+          ${c.id === crownCase.id ? `<div class="crown-promo">${itemTile(ITEMS[CROWN_ID], { glow: true })}<div><b>The Golden Neon Crown</b><span>One of the rarest items in Aurum Lounge. It never drops from this case — the only way to get it is to merge <strong>${CROWN_NEED} Celestial items</strong> in the Merger. Merge two crowns to make <strong>The Omega Aurum</strong>, the rarest item of all.</span><button class="btn-gold" onclick="mrg.rar='celestial';mrg.sel.clear();mrg.last=null;csGo('merger')">Go to the Merger →</button></div></div>` : ""}
           <div class="content-grid">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { extra: `<div class="chance">${chanceText(it.weight)}</div>` })).join("")}</div>
         </div>`;
     }
@@ -10978,7 +11031,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121713; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121714; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16501,7 +16554,7 @@
     function upgPickMult(m) {
       const v = upgInVal(); if (!v) { notify("Pick your items first.", "gold"); return; }
       const want = v * m; let best = null;
-      for (const it of Object.values(ITEMS)) if (!it.crown && !it.dev && it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
+      for (const it of Object.values(ITEMS)) if (!it.crown && !it.omega && !it.dev && it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
       if (best) { upg.target = best.id; upg.last = null; playSound("click"); renderCurrentView(); }
     }
     function upgToggle(u) {
@@ -16556,7 +16609,7 @@
       const q = upg.q.trim().toLowerCase(), tq = upg.tq.trim().toLowerCase();
       const mine = inv().filter((e) => ITEMS[e.i] && (!q || itemFullName(ITEMS[e.i]).toLowerCase().includes(q))).sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 120);
       const vSel = invValue(sel);
-      const targets = vSel ? Object.values(ITEMS).filter((it) => !it.crown && !it.dev && it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
+      const targets = vSel ? Object.values(ITEMS).filter((it) => !it.crown && !it.omega && !it.dev && it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
       const L = upg.last;
       return `
         <div class="upg-top">
@@ -16586,11 +16639,12 @@
     const MERGE_N = 10;
     const mrg = { rar: "common", sel: new Set(), anim: false, last: null };
     const mrgNext = (r) => RAR_ORDER[RAR_ORDER.indexOf(r) + 1];
-    const mrgNeed = (r) => ((r || mrg.rar) === "celestial" ? CROWN_NEED : MERGE_N);
+    const mrgNeed = (r) => ((r || mrg.rar) === "celestial" ? CROWN_NEED : (r || mrg.rar) === "ascended" ? OMEGA_NEED : MERGE_N);
     // where each input item can turn into: the next rarity from its own case (or similar cases if it has none)
     function mrgPool(itemIds) {
       const nx = mrgNext(mrg.rar), odds = {};
       if (nx === "ascended") return [{ it: ITEMS[CROWN_ID], p: 1 }];
+      if (nx === "omega") return [{ it: ITEMS[OMEGA_ID], p: 1 }];
       for (const id of itemIds) {
         const it = ITEMS[id], c = CASES[it.caseId];
         let pool = c ? c.items.filter((x) => x.rarity === nx) : [];
@@ -16633,8 +16687,9 @@
         mrg.last = { id: out.id, inVal, u: e.u };
         playSound(out.value > inVal ? "bigwin" : "win");
         if (RAR_ORDER.indexOf(out.rarity) >= 5 && typeof confettiBurst === "function") confettiBurst(out.crown ? 6000 : 2000);
-        if (out.crown) { playSound("bigwin"); sysPopup("👑", "THE GOLDEN NEON CROWN", `You merged ${CROWN_NEED} Celestials into the best item in Aurum Lounge — worth <strong style="color:#fff04d">${fmt(out.value)} VC</strong>. Only a handful of players will ever hold one.`); }
-        if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "merger", wager: inVal, payout: out.value, multiplier: out.value / inVal, summary: `Merged ${out.crown ? CROWN_NEED : MERGE_N} ${RARITIES[RAR_ORDER[RAR_ORDER.indexOf(out.rarity) - 1]].label} into ${itemFullName(out)}`, ts: Date.now(), me: true });
+        if (out.omega) { omegaReveal(out); }
+        else if (out.crown) { playSound("bigwin"); sysPopup("👑", "THE GOLDEN NEON CROWN", `You merged ${CROWN_NEED} Celestials into the best item in Aurum Lounge — worth <strong style="color:#fff04d">${fmt(out.value)} VC</strong>. Only a handful of players will ever hold one.`); }
+        if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "merger", wager: inVal, payout: out.value, multiplier: out.value / inVal, summary: `Merged ${mrgNeed(RAR_ORDER[RAR_ORDER.indexOf(out.rarity) - 1])} ${RARITIES[RAR_ORDER[RAR_ORDER.indexOf(out.rarity) - 1]].label} into ${itemFullName(out)}`, ts: Date.now(), me: true });
         saveState();
         if (currentView === "cases" && csUI.tab === "merger") renderCurrentView();
       }, 2600);
@@ -16650,9 +16705,9 @@
       const ev = pool.reduce((s, x) => s + x.it.value * x.p, 0);
       const L = mrg.last;
       return `
-        <div class="mrg-rars">${rars.map((r) => `<button class="mrg-rar ${mrg.rar === r ? "on" : ""}" style="--rc:${RARITIES[r].color}" onclick="if(!mrg.anim){mrg.rar='${r}';mrg.sel.clear();mrg.last=null;renderCurrentView()}"><b>${RARITIES[r].label}</b><span>${counts[r] || 0} owned</span><em>${r === "celestial" ? `${CROWN_NEED} → 👑 Crown` : `→ ${RARITIES[mrgNext(r)].label}`}</em></button>`).join("")}</div>
+        <div class="mrg-rars">${rars.map((r) => `<button class="mrg-rar ${mrg.rar === r ? "on" : ""} ${r === "celestial" ? "crownr" : r === "ascended" ? "omegar" : ""}" style="--rc:${RARITIES[r].color}" onclick="if(!mrg.anim){mrg.rar='${r}';mrg.sel.clear();mrg.last=null;renderCurrentView()}"><b>${RARITIES[r].label}</b><span>${counts[r] || 0} owned</span><em>${r === "ascended" ? `${OMEGA_NEED} → ♾ Omega` : r === "celestial" ? `${CROWN_NEED} → 👑 Crown` : `→ ${RARITIES[mrgNext(r)].label}`}</em></button>`).join("")}</div>
         <div class="mrg-top card">
-          <div class="mrg-slots ${mrgNeed() === 8 ? "n8" : ""}">${[...Array(mrgNeed())].map((_, i) => { const e = sel[i], id = mrg.anim && mrg.melting ? mrg.melting[i] : e && e.i; return `<div class="mrg-slot ${id ? "full" : ""} ${mrg.anim ? "melt" : ""}" style="--i:${i};--rc:${RARITIES[mrg.rar].color}">${id ? `<span class="mrg-art">${itemArt(ITEMS[id])}</span>` : `<span class="mrg-n">${i + 1}</span>`}</div>`; }).join("")}</div>
+          <div class="mrg-slots ${mrgNeed() === 8 ? "n8" : mrgNeed() === 2 ? "n2" : ""}">${[...Array(mrgNeed())].map((_, i) => { const e = sel[i], id = mrg.anim && mrg.melting ? mrg.melting[i] : e && e.i; return `<div class="mrg-slot ${id ? "full" : ""} ${mrg.anim ? "melt" : ""}" style="--i:${i};--rc:${RARITIES[mrg.rar].color}">${id ? `<span class="mrg-art">${itemArt(ITEMS[id])}</span>` : `<span class="mrg-n">${i + 1}</span>`}</div>`; }).join("")}</div>
           <div class="mrg-core ${mrg.anim ? "on" : L ? "done" : ""}" style="--rc:${RARITIES[nx].color}">
             ${mrg.anim ? `<div class="mrg-orb"></div><b>Merging…</b>` : L ? `<div class="mrg-out">${itemTile(ITEMS[L.id], { glow: true })}</div>` : `<div class="mrg-q">?</div><b>${RARITIES[nx].label}</b>`}
           </div>
@@ -16665,7 +16720,8 @@
             ${L && !mrg.anim ? `<div class="upg-res ${ITEMS[L.id].value >= L.inVal ? "w" : "l"}">You got <b>${esc(itemFullName(ITEMS[L.id]))}</b> — ${fmt(ITEMS[L.id].value)} VC from ${fmt(L.inVal)} VC of items.</div>` : ""}
           </div>
         </div>
-        ${mrg.rar === "celestial" ? `<div class="crown-promo">${itemTile(ITEMS[CROWN_ID], { glow: true })}<div><b>8 Celestials → the Golden Neon Crown</b><span>The best item in the game. It can't be pulled from any case — this merge is the only way to get it. It's worth <strong style="color:#fff04d">${fmt(ITEMS[CROWN_ID].value)} VC</strong>.</span></div></div>` : ""}
+        ${mrg.rar === "ascended" ? `<div class="crown-promo omega-promo">${itemTile(ITEMS[OMEGA_ID], { glow: true })}<div><b>2 Golden Neon Crowns → The Omega Aurum</b><span>The rarest item that can ever exist. The only way to make it is to merge two Golden Neon Crowns — that's 16 Celestials in total. It's worth <strong>${fmt(ITEMS[OMEGA_ID].value)} VC</strong>.</span></div></div>` : ""}
+        ${mrg.rar === "celestial" ? `<div class="crown-promo">${itemTile(ITEMS[CROWN_ID], { glow: true })}<div><b>8 Celestials → the Golden Neon Crown</b><span>It can't be pulled from any case — this merge is the only way to get it. Two of them merge into The Omega Aurum. It's worth <strong style="color:#fff04d">${fmt(ITEMS[CROWN_ID].value)} VC</strong>.</span></div></div>` : ""}
         <div class="upg-note">The merger melts <b>${mrgNeed()} items of the same rarity</b> into <b>1 item of the next rarity</b>, picked from the cases your items came from. It takes a lot of items — good for turning piles of cheap pulls into something rarer.</div>
         <div class="upg-lists">
           <div class="card upg-list"><div class="upg-h">${RARITIES[mrg.rar].label} items you own <span>${mine.length}</span></div>
@@ -16684,6 +16740,17 @@
     // =========================================================================
     // BRAG CARD — a big screenshot-ready card for one of your items
     // =========================================================================
+    // full-screen reveal for The Omega Aurum
+    function omegaReveal(it) {
+      playSound("bigwin"); setTimeout(() => playSound("bigwin"), 700); setTimeout(() => playSound("bigwin"), 1400);
+      if (typeof confettiBurst === "function") confettiBurst(9000);
+      const o = document.createElement("div"); o.id = "omega-reveal";
+      o.innerHTML = `<div class="omr-flash"></div><div class="omr-rays"></div><div class="omr-stars">${[...Array(90)].map(() => `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:-${(Math.random() * 3).toFixed(2)}s"></i>`).join("")}</div>
+        <div class="omr-box"><div class="omr-k">YOU CREATED</div><div class="omr-art">${itemArt(it)}</div><div class="omr-name">THE OMEGA AURUM</div><div class="omr-sub">Beyond Infinity • Omega rarity</div>
+        <div class="omr-val font-mono">${fmt(it.value)} VC</div><div class="omr-note">The rarest item that can ever exist in Aurum Lounge.</div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px"><button class="btn-gold" onclick="document.getElementById('omega-reveal').remove();const e=inv().find(x=>x.i==='${OMEGA_ID}');if(e)bragOpen(e.u)">✨ Brag</button><button class="btn-subtle" onclick="document.getElementById('omega-reveal').remove()">Close</button></div></div>`;
+      document.body.appendChild(o);
+    }
     function bragOpen(u) {
       const e = inv().find((x) => x.u === u), it = e && ITEMS[e.i];
       if (!it) return;
@@ -16694,7 +16761,7 @@
       const nP = 14 + rank * 6;
       const parts = [...Array(nP)].map((_, i) => `<i class="bp" style="left:${(rnd(i) * 100).toFixed(1)}%;top:${(rnd(i + 50) * 100).toFixed(1)}%;--d:${(3 + rnd(i + 9) * 5).toFixed(1)}s;--del:-${(rnd(i + 3) * 6).toFixed(1)}s;--s:${(6 + rnd(i + 7) * (8 + rank * 2)).toFixed(0)}px">${i % 3 ? "✦" : "•"}</i>`).join("");
       const stars = rank >= 6 ? [...Array(60)].map((_, i) => `<i class="bs" style="left:${(rnd(i + 200) * 100).toFixed(1)}%;top:${(rnd(i + 300) * 100).toFixed(1)}%;--d:${(1.5 + rnd(i + 400) * 3).toFixed(1)}s"></i>`).join("") : "";
-      const odds = it.crown ? `${CROWN_NEED} Celestials` : `${chanceText(it.weight)} pull`;
+      const odds = it.omega ? `2 Golden Neon Crowns` : it.crown ? `${CROWN_NEED} Celestials` : `${chanceText(it.weight)} pull`;
       const cos = typeof myCos === "function" ? myCos() : null;
       const o = document.getElementById("brag-overlay") || Object.assign(document.createElement("div"), { id: "brag-overlay" });
       if (!o.parentNode) document.body.appendChild(o);
@@ -16715,7 +16782,7 @@
               <div class="brag-val font-mono">${coinSvg()} ${fmt(it.value)} VC</div>
               <div class="brag-facts">
                 <div><span>From</span><b>${c ? esc(c.name) : "—"}</b></div>
-                <div><span>${it.crown ? "Made from" : "Odds"}</span><b>${odds}</b></div>
+                <div><span>${it.crown || it.omega ? "Made from" : "Odds"}</span><b>${odds}</b></div>
                 <div><span>Got it</span><b>${e.t ? new Date(e.t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—"}</b></div>
               </div>
               <div class="brag-owner">${typeof avHtml === "function" ? avHtml(state.user.username, state.user.avatarColor, cos, 30) : ""}<div><span>Owned by</span><b>${typeof nameHtml === "function" ? nameHtml(state.user.username, cos) : esc(state.user.username)}</b></div></div>
