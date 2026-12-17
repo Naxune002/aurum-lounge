@@ -1844,6 +1844,8 @@
     /* ---- Menu V2 new tabs ---- */
     .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
     .m2-main button { font-size: 11px; }
+    .m2-livetag { margin-left: 6px; font-size: 10px; font-weight: 900; color: #4ade80; letter-spacing: .08em; animation: unoBlink 1.6s ease-in-out infinite; }
+    .m2-where { font-size: 10.5px; color: #86efac; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .m2-live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .m2-stat { padding: 10px; border-radius: 12px; background: #12151e; border: 1px solid var(--border); }
     .m2-stat-l { font-size: 10.5px; color: var(--muted); font-weight: 700; }
@@ -2635,6 +2637,7 @@
       if (view === "leaderboard" || view === "lobby") cloudFetchLeaderboard();
       if (M2_GAMES.some((g) => g[0] === view)) predGame = view;
       window.location.hash = view === "lobby" ? "" : view;
+      clearTimeout(presence.t); presence.t = setTimeout(() => presencePing(true), 1500);
       renderNav();
       renderCurrentView();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5248,7 +5251,7 @@
       const uid = cloud.user.uid;
       const batch = cloud.db.batch();
       batch.set(cloud.db.collection("users").doc(uid), pick(state.user, PROFILE_FIELDS), { merge: true });
-      batch.set(cloud.db.collection("leaderboard").doc(uid), { ...pick(state.user, PUBLIC_FIELDS), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      batch.set(cloud.db.collection("leaderboard").doc(uid), { ...pick(state.user, PUBLIC_FIELDS), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       // public copy of the inventory so other players can pick items when trading
       batch.set(cloud.db.collection("inventories").doc(uid), {
         username: state.user.username, avatarColor: state.user.avatarColor,
@@ -5527,12 +5530,13 @@
       if (predIsOpen()) { closePredictor(); return; }
       renderPredictorGUI();
       predWin().classList.add("open");
+      admLiveStart();
       let pos = null;
       try { pos = JSON.parse(localStorage.getItem(PRED_POS_KEY) || "null"); } catch (_) {}
       if (!pos) pos = { x: window.innerWidth - predWin().offsetWidth - 24, y: 90 };
       predPlace(pos.x, pos.y);
     }
-    function closePredictor() { predWin().classList.remove("open"); }
+    function closePredictor() { predWin().classList.remove("open"); admLiveStop(); }
     function predRefresh() {
       if (!predIsOpen()) return;
       if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.closest("#pred-win")) return;
@@ -5612,7 +5616,41 @@
 
     // ---- Menu V2: change real players' chip balances ----
     const adm = { list: [], loading: false, q: "", loaded: 0, open: null, edit: null, draft: null, saving: false, ids: {}, idsLoading: false, admins: new Set(), ownerUid: null, markedOwner: false };
+    // ---- live player list: while Menu V2 is open, the leaderboard collection streams in ----
+    const admLiveSt = { unsub: null, renderT: 0, tick: 0 };
+    function admLiveStart() {
+      if (admLiveSt.unsub || !predOn() || !cloud.db) return;
+      let q = cloud.db.collection("leaderboard");
+      if (typeof q.orderBy === "function") q = q.orderBy("balance", "desc");
+      if (typeof q.limit === "function") q = q.limit(300);
+      if (typeof q.onSnapshot !== "function") return;
+      admLiveSt.unsub = q.onSnapshot((snap) => {
+        adm.list = snap.docs.map((d) => ({ uid: d.id, ...d.data(), balance: d.data().balance || 0 })).sort((a, b) => b.balance - a.balance);
+        adm.loaded = Date.now(); adm.live = true;
+        admLiveRender();
+      }, (err) => { console.warn("Live players:", err); admLiveStop(); });
+      if (!admLiveSt.tick) admLiveSt.tick = setInterval(() => { if (predIsOpen() && ["players", "live", "fun", "giveaway"].includes(predMain)) admLiveRender(); }, 15000); // online dots age out
+    }
+    function admLiveStop() { if (admLiveSt.unsub) { try { admLiveSt.unsub(); } catch (_) {} } admLiveSt.unsub = null; adm.live = false; }
+    // repaint the open tab without losing what you've typed, which player is open, or the scroll spot
+    function admLiveRender() {
+      if (!predIsOpen() || !["players", "live", "fun", "giveaway"].includes(predMain)) return;
+      if (admLiveSt.renderT) return;   // a redraw is already queued (throttle, so a busy feed can't starve it)
+      admLiveSt.renderT = setTimeout(() => {
+        admLiveSt.renderT = 0;
+        const body = document.getElementById("pred-body"); if (!body) return;
+        const a = document.activeElement;
+        if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && body.contains(a) && a.id !== "" && a.type !== "checkbox") { admLiveRender(); return; }  // typing: try again shortly
+        const keep = {}; body.querySelectorAll("input[id], select[id], textarea[id]").forEach((el) => { keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+        const sc = body.closest(".pred-scroll"), top = sc ? sc.scrollTop : 0;
+        renderPredictorGUI();
+        Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (!el) return; if (el.type === "checkbox") el.checked = v; else if (el.value !== v) el.value = v; });
+        if (sc) sc.scrollTop = top;
+      }, 500);
+    }
     async function admLoad() {
+      if (adm.live) { predRefresh(); return; }
+      admLiveStart();
       if (!predOn() || adm.loading) return;
       adm.loading = true;
       try {
@@ -7807,7 +7845,7 @@
           ${tile("🚫", "Banned", list.filter((x) => x.banned).length, "#fca5a5")}
         </div>
         <div class="m2-h">Online players</div>
-        <div class="m2-card">${online.length ? `<div class="m2-online">${online.map((x) => `<span class="m2-pill"><span class="m2-dot on"></span>${esc(x.username || "Player")}${x.uid === me ? " <em>(you)</em>" : ""}</span>`).join("")}</div>` : `<div class="pred-note" style="margin:0">Nobody else is online.</div>`}</div>
+        <div class="m2-card">${online.length ? `<div class="m2-online">${online.map((x) => `<span class="m2-pill"><span class="m2-dot on"></span>${esc(x.username || "Player")}${x.uid === me ? " <em>(you)</em>" : ""}${(x.uid === me ? presenceLabel() : m2Where(x)) ? `<em>· ${esc(x.uid === me ? presenceLabel() : m2Where(x))}</em>` : ""}</span>`).join("")}</div>` : `<div class="pred-note" style="margin:0">Nobody else is online.</div>`}</div>
         <div class="m2-h">Live events</div>
         <div class="m2-card">${ev.length ? ev.map((e) => `<div class="m2-rank"><span>${(EVENT_TYPES[e.type] || {}).icon || "🎉"}</span><span class="m2-rank-n">${esc((EVENT_TYPES[e.type] || {}).name || e.type)}</span><span class="font-mono">${Math.max(0, Math.ceil((e.endsAt - Date.now()) / 1000))}s</span></div>`).join("") : `<div class="pred-note" style="margin:0">No events running. Start one in the Events tab.</div>`}</div>
         <div class="m2-two">
@@ -8072,8 +8110,29 @@
 
     function m2Online(x) {
       const t = x.updatedAt && (typeof x.updatedAt.toMillis === "function" ? x.updatedAt.toMillis() : typeof x.updatedAt === "number" ? x.updatedAt : 0);
-      return t && Date.now() - t < 3 * 60 * 1000;
+      return t && Date.now() + crOff - t < 2 * 60 * 1000;   // updatedAt is server time
     }
+    function m2Where(x) { return typeof x.where === "string" && x.where ? x.where : ""; }
+    // presence heartbeat: "I'm here, on this page" (every 45s while the tab is visible, and right after changing page)
+    const presence = { at: 0, noWhere: false, t: 0 };
+    function presenceLabel() {
+      const v = currentView;
+      if (v === "slots" && typeof slT === "function") return ("Slots: " + slT().name).slice(0, 40);
+      const names = { lobby: "Lobby", cases: "Cases", leaderboard: "Leaderboard", slotlist: "Slots" };
+      return String(names[v] || (typeof GAME_NAMES !== "undefined" && GAME_NAMES[v]) || v).slice(0, 40);
+    }
+    function presencePing(force) {
+      if (!cloud.user || !cloud.db || document.hidden) return;
+      const now = Date.now(); if (!force && now - presence.at < 40000) return;
+      presence.at = now;
+      const ref = cloud.db.collection("leaderboard").doc(cloud.user.uid), ts = firebase.firestore.FieldValue.serverTimestamp();
+      const data = presence.noWhere ? { updatedAt: ts } : { updatedAt: ts, where: presenceLabel() };
+      ref.set(data, { merge: true }).catch((err) => {
+        if (!presence.noWhere && err && /permission/i.test(String(err.code || err.message))) { presence.noWhere = true; ref.set({ updatedAt: ts }, { merge: true }).catch(() => {}); }
+      });
+    }
+    setInterval(() => presencePing(false), 45000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) presencePing(true); });
 
     async function m2Quick(uid, mode, amount) {
       const el = document.getElementById("adm-amt-" + uid);
@@ -8373,7 +8432,7 @@
       if (adm.open && predIsOwner && !adm.ids[adm.open]) admLoadId(adm.open).then(() => predIsOpen() && predMain === "players" && renderPredictor());
       const online = list.filter((x) => x.uid === myUid || m2Online(x)).length;
       return `
-        <div class="m2-h">Real players <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${adm.list.length} total • ${online} online</span></div>
+        <div class="m2-h">Real players <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${adm.list.length} total • ${online} online ${adm.live ? `<span class="m2-livetag">● LIVE</span>` : ""}</span></div>
         <div class="m2-row">
           <input class="input-dark" placeholder="Search players…" value="${esc(adm.q)}"
             oninput="adm.q=this.value;clearTimeout(window._admT);window._admT=setTimeout(()=>{renderPredictor();const i=document.querySelector('#pred-body .m2-row input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
@@ -8387,7 +8446,7 @@
               <span style="display:flex;align-items:center;gap:8px;min-width:0">
                 <span class="m2-dot ${me || m2Online(x) ? "on" : ""}" title="${me || m2Online(x) ? "Online" : "Offline"}"></span>
                 <span class="avatar" style="width:24px;height:24px;font-size:10px;background:${x.avatarColor || "#71717a"}">${esc((x.username || "?")[0].toUpperCase())}</span>
-                <strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</strong>
+                <span style="display:flex;flex-direction:column;min-width:0;line-height:1.15"><strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</strong>${(me || m2Online(x)) && (me ? presenceLabel() : m2Where(x)) ? `<span class="m2-where">${esc(me ? presenceLabel() : m2Where(x))}</span>` : ""}</span>
                 ${me ? `<span class="m2-badge" style="background:rgba(168,85,247,.25);color:#e9d5ff">You</span>` : ""}
                 ${x.banned ? `<span class="m2-badge" style="background:rgba(239,68,68,.25);color:#fca5a5">Banned</span>` : ""}
                 ${x.hidden ? `<span class="m2-badge" style="background:rgba(148,163,184,.2);color:#cbd5e1">Hidden</span>` : ""}
@@ -8888,7 +8947,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121607; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121701; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
