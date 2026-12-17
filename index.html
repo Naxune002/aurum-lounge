@@ -2887,6 +2887,109 @@
     @keyframes pfTwinkle { from { opacity: .35; } to { opacity: 1; } }
     .pf-bn { position: relative; overflow: hidden; }
     .pf-bn span { position: relative; z-index: 2; }
+    .it-svg.wa { overflow: visible; }
+    .wa .wa-glow { filter: drop-shadow(0 0 2px currentColor); animation: waGlow 1.8s ease-in-out infinite; }
+    @keyframes waGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    .wa .wa-spark { transform-box: fill-box; transform-origin: center; animation: waSpark 2s ease-in-out infinite; opacity: 0; }
+    @keyframes waSpark { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+    /* ===== Elevator Drop ===== */
+    .ev-stage { position: relative; height: 460px; overflow: hidden; border-radius: 0 0 16px 16px; --sky1: #38bdf8; --sky2: #e0f2fe; --scroll: 0px; --scroll2: 0px; --scroll3: 0px; --stars: 0; isolation: isolate; }
+    .ev-sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--sky1), var(--sky2)); z-index: 0; }
+    .ev-stars { position: absolute; inset: 0; opacity: var(--stars); z-index: 0; background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#c7d2fe 1px, transparent 1.4px); background-size: 53px 47px, 89px 71px; background-position: 0 var(--scroll3), 17px calc(var(--scroll3) + 23px); }
+    .ev-clouds { position: absolute; inset: -40px 0; z-index: 0; opacity: calc(1 - var(--stars)); background-image: radial-gradient(ellipse 70px 22px at 20% 30%, rgba(255,255,255,.85) 50%, transparent 52%), radial-gradient(ellipse 50px 16px at 28% 26%, rgba(255,255,255,.9) 50%, transparent 52%), radial-gradient(ellipse 80px 20px at 78% 70%, rgba(255,255,255,.7) 50%, transparent 52%), radial-gradient(ellipse 40px 14px at 70% 66%, rgba(255,255,255,.8) 50%, transparent 52%); background-size: 100% 520px; background-position: 0 var(--scroll2); }
+    .ev-city { position: absolute; left: 0; right: 0; bottom: 30px; height: 140px; z-index: 1; transform: translateY(calc(var(--scroll2) * 1)); background:
+      linear-gradient(180deg, transparent 0 30%, #1e293b 30%) 0 0 / 46px 100% no-repeat, linear-gradient(180deg, transparent 0 55%, #334155 55%) 50px 0 / 38px 100% no-repeat, linear-gradient(180deg, transparent 0 15%, #1f2937 15%) 92px 0 / 30px 100% no-repeat,
+      linear-gradient(180deg, transparent 0 45%, #273449 45%) calc(100% - 20px) 0 / 52px 100% no-repeat, linear-gradient(180deg, transparent 0 22%, #1e293b 22%) calc(100% - 78px) 0 / 36px 100% no-repeat, linear-gradient(180deg, transparent 0 60%, #334155 60%) calc(100% - 120px) 0 / 44px 100% no-repeat; opacity: .75; }
+    .ev-tower { position: absolute; top: -60px; bottom: 0; width: min(26%, 230px); z-index: 2; box-shadow: 0 0 30px rgba(0,0,0,.35); }
+    .ev-tower.l { right: calc(50% + 100px); background:
+      repeating-linear-gradient(180deg, #1e293b 0 10px, transparent 10px 38px, #1e293b 38px 46px),
+      repeating-linear-gradient(180deg, transparent 0 92px, rgba(15,23,42,.55) 92px 184px),
+      repeating-linear-gradient(90deg, transparent 0 66px, rgba(253,224,71,.55) 66px 88px, transparent 88px 154px),
+      repeating-linear-gradient(90deg, #1e293b 0 8px, rgba(125,211,252,.42) 8px 30px, #1e293b 30px 38px),
+      linear-gradient(90deg, #0f172a, #334155);
+      background-position: 0 var(--scroll), 0 calc(var(--scroll) * 1), 0 0, 0 0, 0 0; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%, 0 7%); }
+    .ev-tower.r { left: calc(50% + 100px); background:
+      repeating-linear-gradient(180deg, #172033 0 9px, transparent 9px 37px, #172033 37px 46px),
+      repeating-linear-gradient(180deg, transparent 0 138px, rgba(15,23,42,.5) 138px 230px),
+      repeating-linear-gradient(90deg, transparent 0 40px, rgba(253,224,71,.6) 40px 60px, transparent 60px 120px),
+      repeating-linear-gradient(90deg, #172033 0 6px, rgba(165,180,252,.38) 6px 26px, #172033 26px 32px),
+      linear-gradient(270deg, #0f172a, #334155);
+      background-position: 0 var(--scroll), 0 var(--scroll), 0 0, 0 0, 0 0; clip-path: polygon(0 0, 78% 0, 100% 5%, 100% 100%, 0 100%); }
+    .ev-tower::after { content: ""; position: absolute; top: 0; left: 50%; width: 3px; height: 60px; margin-left: -1.5px; background: #94a3b8; }
+    .ev-tower::before { content: ""; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: evBlink 1.2s steps(2) infinite; z-index: 1; }
+    .ev-shaft { position: absolute; top: 0; bottom: 0; left: 50%; width: 200px; margin-left: -100px; z-index: 2; background: linear-gradient(90deg, rgba(148,163,184,.25), rgba(255,255,255,.08) 30%, rgba(255,255,255,.04) 70%, rgba(148,163,184,.25)); border-left: 3px solid rgba(15,23,42,.8); border-right: 3px solid rgba(15,23,42,.8); }
+    .ev-rails { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(15,23,42,.55) 0 2px, transparent 2px 46px), linear-gradient(90deg, transparent 18px, #475569 18px 22px, transparent 22px calc(100% - 22px), #475569 calc(100% - 22px) calc(100% - 18px), transparent calc(100% - 18px)); background-position: 0 var(--scroll), 0 0; }
+    #ev-signs { position: absolute; inset: 0; }
+    .ev-sign { position: absolute; left: -46px; top: 0; }
+    .ev-sign span { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #facc15; color: #111; font: 900 11px var(--font-mono); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+    .ev-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 3; transform: translateY(var(--scroll)); background: linear-gradient(180deg, #3f3f46, #18181b); border-top: 3px solid #a16207; }
+    .ev-lobby { position: absolute; left: 50%; bottom: 190px; width: 240px; margin-left: -120px; height: 24px; display: flex; align-items: flex-start; justify-content: center; }
+    .ev-lobby span { padding: 3px 12px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #fde68a, #ca8a04); color: #422006; font: 900 11px var(--font-display); letter-spacing: .2em; box-shadow: 0 -4px 16px rgba(250,204,21,.4); }
+    .ev-cable { position: absolute; top: 0; left: 50%; width: 4px; margin-left: -2px; z-index: 4; background: repeating-linear-gradient(180deg, #52525b 0 4px, #a1a1aa 4px 6px); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+    .ev-cable.snapped::after { content: "✦"; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); color: #fde047; font-size: 18px; text-shadow: 0 0 12px #f97316; animation: evSpark .25s steps(2) infinite; }
+    @keyframes evSpark { 50% { opacity: .2; transform: translateX(-50%) scale(1.5) rotate(30deg); } }
+    .ev-car { position: absolute; top: 0; left: 50%; width: 156px; margin-left: -78px; height: 150px; z-index: 5; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }
+    .ev-car.falling { animation: evTumble .5s ease-in forwards; }
+    @keyframes evTumble { to { rotate: 9deg; } }
+    .ev-top { height: 22px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #e4e4e7, #71717a); display: flex; align-items: center; justify-content: center; position: relative; border: 2px solid #3f3f46; border-bottom: 0; }
+    .ev-led { min-width: 40px; padding: 0 6px; height: 16px; border-radius: 4px; background: #0a0a0a; color: #f87171; font-size: 12px; font-weight: 900; line-height: 16px; text-align: center; text-shadow: 0 0 6px #ef4444; letter-spacing: .08em; }
+    .ev-lamp { position: absolute; right: 10px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .ev-stage.alarm .ev-lamp { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: evBlink .3s steps(2) infinite; }
+    @keyframes evBlink { 50% { opacity: .2; } }
+    .ev-cabin { position: relative; height: 112px; overflow: hidden; border: 3px solid #3f3f46; border-top-width: 2px; background: linear-gradient(180deg, rgba(254,243,199,.95), rgba(253,230,138,.8)); box-shadow: inset 0 0 22px rgba(161,98,7,.45); }
+    .ev-cabin::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(180deg, #fff, transparent); opacity: .7; }
+    .ev-riders { position: absolute; left: 6px; right: 6px; bottom: 6px; top: 14px; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 3px; }
+    .ev-rider { animation: evBoard .35s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--i) * 40ms); }
+    .ev-rider .avatar { width: 30px; height: 30px; font-size: 13px; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+    .ev-rider.me .avatar { border-color: #facc15; box-shadow: 0 0 0 2px #facc15, 0 3px 8px rgba(0,0,0,.4); }
+    .ev-rider.real .avatar { border-color: #34d399; }
+    @keyframes evBoard { from { transform: translateY(20px) scale(.6); opacity: 0; } }
+    .ev-more { align-self: center; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font: 800 11px var(--font-mono); }
+    .ev-empty { align-self: center; color: #78350f; font-size: 12px; font-weight: 800; opacity: .6; }
+    .ev-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #a1a1aa, #e4e4e7 40%, #a1a1aa); border: 1px solid #52525b; transition: transform .7s cubic-bezier(.5,0,.3,1); z-index: 2; }
+    .ev-door::after { content: ""; position: absolute; top: 42%; width: 14px; height: 3px; border-radius: 2px; background: #52525b; }
+    .ev-door.l { left: 0; transform: translateX(0); } .ev-door.l::after { right: 6px; }
+    .ev-door.r { right: 0; transform: translateX(0); } .ev-door.r::after { left: 6px; }
+    .ev-car.doors-open .ev-door.l { transform: translateX(-94%); }
+    .ev-car.doors-open .ev-door.r { transform: translateX(94%); }
+    .ev-car:not(.doors-open) .ev-door { opacity: .32; }
+    .ev-bottom { height: 16px; border-radius: 0 0 8px 8px; background: linear-gradient(180deg, #71717a, #27272a); border: 2px solid #3f3f46; border-top: 0; }
+    .ev-big { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; flex-direction: column; align-items: center; padding: 8px 18px; border-radius: 16px; background: rgba(9,9,11,.62); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.12); min-width: 200px; text-align: center; }
+    .ev-big b { font: 900 36px var(--font-mono); color: #fff; line-height: 1.1; text-shadow: 0 0 18px rgba(168,85,247,.7); }
+    .ev-big span { font-size: 12.5px; font-weight: 800; color: #e9d5ff; }
+    .ev-big.wait b { font: 900 20px var(--font-display); text-shadow: none; }
+    .ev-big.wait .cr-bar { width: 160px; margin-top: 6px; }
+    .ev-big.snapped { border-color: rgba(239,68,68,.6); }
+    .ev-big.snapped b { color: #fca5a5; text-shadow: 0 0 18px rgba(239,68,68,.8); }
+    .ev-big.snapped span { color: #fecaca; }
+    .ev-alarm { position: absolute; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle, transparent 40%, rgba(220,38,38,.55)); opacity: 0; }
+    .ev-stage.alarm .ev-alarm { animation: evAlarm .55s ease-in-out infinite; }
+    @keyframes evAlarm { 50% { opacity: 1; } }
+    .ev-stage.shake { animation: evShake .1s linear infinite; }
+    @keyframes evShake { 25% { transform: translate(3px, -2px); } 75% { transform: translate(-3px, 2px); } }
+    #ev-pops { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+    .ev-pop { position: absolute; left: 50%; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(9,9,11,.78); color: #fff; font-size: 11.5px; white-space: nowrap; border: 1px solid rgba(255,255,255,.15); animation: evJumpR 2.6s cubic-bezier(.2,.7,.3,1) forwards; }
+    .ev-pop.l { animation-name: evJumpL; }
+    .ev-pop .avatar { width: 22px; height: 22px; font-size: 10px; }
+    .ev-pop em { font-style: normal; color: #6ee7b7; font-weight: 800; margin-left: 2px; }
+    .ev-pop.me { background: rgba(16,185,129,.92); border-color: #6ee7b7; } .ev-pop.me em { color: #fff; }
+    .ev-pop.real { border-color: #34d399; }
+    .ev-chute { position: absolute; top: -20px; left: 4px; font-style: normal; font-size: 18px; }
+    @keyframes evJumpR { 0% { transform: translate(40px, 0) scale(.5); opacity: 0; } 12% { transform: translate(92px, -18px) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(130px, 120px); opacity: 0; } }
+    @keyframes evJumpL { 0% { transform: translate(calc(-100% - 40px), 0) scale(.5); opacity: 0; } 12% { transform: translate(calc(-100% - 92px), -18px) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(calc(-100% - 130px), 120px); opacity: 0; } }
+    .ev-btn, .ev-jump { width: 100%; padding: 16px; font-size: 15px; }
+    .ev-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; text-align: center; }
+    .ev-ph { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); font-weight: 700; padding: 0 10px 6px; }
+    @media (max-width: 640px) {
+      .ev-stage { height: 380px; }
+      .ev-tower { width: 24%; } .ev-tower.l { right: calc(50% + 75px); } .ev-tower.r { left: calc(50% + 75px); }
+      .ev-shaft { width: 150px; margin-left: -75px; }
+      .ev-car { width: 128px; margin-left: -64px; }
+      .ev-rider .avatar { width: 24px; height: 24px; font-size: 11px; }
+      .ev-big b { font-size: 28px; }
+      .ev-sign { left: -40px; }
+      .ev-pop { font-size: 10px; } .ev-pop div b { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -3596,6 +3699,7 @@
       players: '<circle cx="9" cy="8" r="3.4" fill="currentColor" stroke="none"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.4a5 5 0 0 1 6 5.1h-4"/>',
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
+      elevator: '<rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 3v18M9 8l1.5-2 1.5 2M15 16l-1.5 2-1.5-2"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
       pusher: '<ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M5 15v2.5c0 1.7 3.1 3 7 3s7-1.3 7-3V15"/><path d="M4 8h16M6 4h12v4H6z"/>',
@@ -3650,6 +3754,7 @@
       { id: "uno", label: "Color Clash", icon: "🃏" },
       { id: "heist", label: "Vault Heist", icon: "🏦" },
       { id: "pusher", label: "Penny Pusher", icon: "🪙" },
+      { id: "elevator", label: "Elevator Drop", icon: "🛗" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "shop", label: "Shop", icon: "🛍️" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
@@ -3676,10 +3781,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher"];
-    const GAME_NAMES = { baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator"];
+    const GAME_NAMES = { elevator: "Elevator Drop", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["heist", "pusher"];
+    const ORIGINAL_VIEWS = ["elevator", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     function renderNav() {
       const go = (id) => (id === "slots" ? "slotlist" : id);   // "Slots" opens the list of machines
@@ -3863,7 +3968,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { baccarat: 9, pump: 10, darts: 9, scratch: 8, flip: 12, dice: 15, limbo: 12, hilo: 9, wheel: 9, vpoker: 7, pusher: 11, heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { elevator: 18, baccarat: 9, pump: 10, darts: 9, scratch: 8, flip: 12, dice: 15, limbo: 12, hilo: 9, wheel: 9, vpoker: 7, pusher: 11, heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -3872,7 +3977,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch", flip: "Coinflip", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", pusher: "Penny Pusher", heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { elevator: "Elevator", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch", flip: "Coinflip", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", pusher: "Penny Pusher", heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -4100,6 +4205,23 @@
             <path d="M14 108 C 80 104, 130 84, 172 18" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
             <circle cx="172" cy="18" r="7" fill="#fff"/>
             <text x="84" y="62" font-size="30" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">8.42×</text>
+          </svg>`
+        },
+        {
+          id: "elevator", title: "Elevator Drop", badge: "🛗 New • Ride with everyone",
+          desc: "Everyone boards the same elevator. Every floor raises the multiplier — jump out before the cable snaps!",
+          artBg: "linear-gradient(180deg, #f97316 0%, #fde68a 55%, #1e293b 55.5%, #0f172a 100%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="12" y="20" width="46" height="100" fill="#1e293b"/><rect x="132" y="8" width="50" height="112" fill="#1e293b"/>
+            ${[0,1,2,3,4,5].map(r=>[0,1,2].map(c=>`<rect x="${17+c*14}" y="${28+r*14}" width="8" height="7" fill="#fde68a" opacity="${(r+c)%3?0.25:0.8}"/>`).join("")+[0,1,2].map(c=>`<rect x="${138+c*14}" y="${16+r*16}" width="8" height="8" fill="#fde68a" opacity="${(r*2+c)%3?0.2:0.75}"/>`).join("")).join("")}
+            <rect x="70" y="0" width="50" height="120" fill="rgba(255,255,255,.12)" stroke="#0f172a" stroke-width="2"/>
+            <rect x="93.5" y="0" width="3" height="34" fill="#71717a"/>
+            <rect x="74" y="34" width="42" height="8" rx="3" fill="#a1a1aa"/><rect x="85" y="36" width="20" height="5" rx="1" fill="#0a0a0a"/><text x="95" y="40.6" font-size="5" font-weight="900" fill="#f87171" text-anchor="middle" font-family="monospace">42</text>
+            <rect x="74" y="42" width="42" height="34" fill="#fde68a" stroke="#3f3f46" stroke-width="2"/>
+            <circle cx="84" cy="66" r="5" fill="#3b82f6" stroke="#fff"/><circle cx="96" cy="66" r="5" fill="#ec4899" stroke="#fff"/><circle cx="108" cy="66" r="5" fill="#22c55e" stroke="#fff"/>
+            <rect x="74" y="76" width="42" height="6" rx="2" fill="#52525b"/>
+            <text x="44" y="16" font-size="20">🪂</text>
+            <text x="150" y="104" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="monospace" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">3.10×</text>
           </svg>`
         },
         {
@@ -6348,7 +6470,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
+    const FEED_GAMES = { elevator: "Elevator Drop", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -6536,6 +6658,7 @@
       else if (currentView === "chicken") root.innerHTML = renderChicken();
       else if (currentView === "rps") root.innerHTML = renderRps();
       else if (currentView === "crash") root.innerHTML = renderCrash();
+      else if (currentView === "elevator") root.innerHTML = renderElevator();
       else if (currentView === "sky") root.innerHTML = renderSky();
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
@@ -8604,6 +8727,7 @@
         if (it.dev) return `<span class="it-emoji dev-emo">${it.glyph}</span>`;
         return `<span class="it-emoji" style="${it.hue ? `filter:hue-rotate(${it.hue}deg) saturate(1.4) drop-shadow(0 6px 8px rgba(0,0,0,.6))` : ""}">${it.glyph}</span>`;
       }
+      if (typeof weaponArt === "function" && WA_PARTS && (it.type === "knife" || WA_PARTS[it.type])) return weaponArt(it);
       const g = "ig" + ++artSeq;
       const [c1, c2] = it.colors;
       const sheen = `<linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
@@ -10164,7 +10288,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "live", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["dice", "Dice"], ["limbo", "Limbo"], ["hilo", "Hi-Lo"], ["wheel", "Wheel"], ["vpoker", "Video Poker"], ["baccarat", "Baccarat"], ["pump", "Pump"], ["darts", "Darts"], ["scratch", "Scratch Cards"], ["flip", "Coinflip"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["dice", "Dice"], ["limbo", "Limbo"], ["hilo", "Hi-Lo"], ["wheel", "Wheel"], ["vpoker", "Video Poker"], ["baccarat", "Baccarat"], ["pump", "Pump"], ["darts", "Darts"], ["scratch", "Scratch Cards"], ["flip", "Coinflip"], ["elevator", "Elevator Drop"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"]];
 
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
@@ -10253,6 +10377,7 @@
       } else if (g === "scratch") { h += m2Scratch();
       } else if (g === "baccarat") { h += m2Bacc();
       } else if (g === "flip") { h += m2Flip();
+      } else if (g === "elevator") { h += m2Elev();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -11543,7 +11668,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121717; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121719; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -11560,7 +11685,7 @@
         const ms = ts && typeof ts.toMillis === "function" ? ts.toMillis() : 0;
         if (ms) {
           const off = ms - (t0 + t1) / 2;
-          if (Math.abs(off - crOff) > 150) { crOff = off; crResetClock(); crTick(); }
+          if (Math.abs(off - crOff) > 150) { crOff = off; crResetClock(); crTick(); if (typeof evResetClock === "function") { evResetClock(); evTick(); } }
           crSt.clock = "server"; crUpdatePlayers();
           crOwnerStamp();
         }
@@ -18912,6 +19037,694 @@
       const own = troOwned(), worth = own.reduce((a, t) => a + t[2], 0);
       return `<div class="tro-top"><div><b>${own.length} / ${SHOP_ITEMS.trophy.length} collected</b><span>Worth ${fmt(worth)} VC • shown in the Trophy Room on your profile</span></div><button class="btn-subtle" onclick="openPlayer('me')">👤 See my Trophy Room</button></div>`;
     }
+
+    // =========================================================================
+    // DETAILED WEAPON ART — every gun/knife is built from real parts (stock, receiver, rail, barrel,
+    // magazine, grip, scope…), painted with its skin, with a pattern picked from the skin's name
+    // and extra trim/glow for higher rarities. Drawn in the same 100×40 box as before.
+    // =========================================================================
+    const WA_HSL = (hex) => {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return [0, 0, 50];
+      const n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+      let h = 0, s = 0;
+      if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+      return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+    };
+    const WA_SHIFT = (hex, dh, dl) => { const [h, s, l] = WA_HSL(hex); return `hsl(${(h + (dh || 0) + 360) % 360},${Math.min(100, s + 8)}%,${Math.max(8, Math.min(88, l + (dl || 0)))}%)`; };
+    function waKind(it) {
+      const s = ((it.skin || "") + " " + it.name).toLowerCase(), has = (...w) => w.some((x) => s.includes(x));
+      if (has("gold", "24k", "midas", "aurum", "bullion", "royal", "crown", "sovereign", "golden")) return "gold";
+      if (has("chrome", "platinum", "pearl", "diamond", "jewel", "mirror", "silver")) return "chrome";
+      if (has("fade", "sunset", "synthwave", "prism", "rainbow", "horizon", "spectrum", "aurora")) return "fade";
+      if (has("fire", "inferno", "ember", "magma", "lava", "wildfire", "cinder", "dragon", "hot ", "blaze", "solar", "corona", "supernova", "flame", "heat")) return "flame";
+      if (has("ice", "frost", "glacier", "polar", "permafrost", "sleet", "icicle", "arctic", "snow", "blizzard", "frozen")) return "ice";
+      if (has("neon", "cyber", "static", "overload", "circuit", "glitch", "pulse", "electric", "volt", "grid", "laser", "plasma", "storm")) return "circuit";
+      if (has("camo", "woodland", "jungle", "olive", "drab", "ghillie", "predator", "dune", "desert", "pathfinder", "safari", "military")) return "camo";
+      if (has("tiger", "stripe", "zebra", "hazard", "racing", "rally")) return "stripe";
+      if (has("nebula", "galaxy", "cosmic", "quasar", "pulsar", "nova", "star", "gravity", "event", "orbit", "moon", "lunar", "void", "astro")) return "cosmic";
+      if (has("carbon", "graphite", "iron", "steel", "black", "obsidian", "shadow", "night", "midnight", "stealth", "wraith", "onyx", "concrete")) return "carbon";
+      if (has("graffiti", "candy", "bubblegum", "ketchup", "mustard", "market", "street", "splash", "paint", "toxic", "sludge")) return "splat";
+      if (has("marble", "quartz", "jade", "emerald", "ruby", "sapphire", "amethyst", "crystal", "opal")) return "marble";
+      let h = 0; for (const ch of it.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return ["hex", "digital", "wave", "plain"][h % 4];
+    }
+    function waPattern(id, kind, c1, c2) {
+      const dk = WA_SHIFT(c2, 0, -18), lt = WA_SHIFT(c1, 0, 16);
+      switch (kind) {
+        case "camo": return `<pattern id="${id}" width="22" height="14" patternUnits="userSpaceOnUse"><path d="M0 3 Q4 0 8 3 Q10 6 6 8 Q2 9 0 6Z" fill="${dk}" opacity=".85"/><path d="M11 8 Q15 5 19 8 Q22 12 16 13 Q11 13 11 10Z" fill="${lt}" opacity=".7"/><path d="M13 1 Q17 0 18 3 Q16 5 13 4Z" fill="#1c1917" opacity=".55"/><path d="M2 11 Q5 10 7 12 Q5 14 2 13Z" fill="#1c1917" opacity=".5"/></pattern>`;
+        case "flame": return `<pattern id="${id}" width="14" height="40" patternUnits="userSpaceOnUse"><path d="M0 40 Q2 28 5 30 Q4 22 8 18 Q8 26 11 24 Q14 30 14 40Z" fill="#facc15" opacity=".55"/><path d="M3 40 Q5 33 7 34 Q8 28 10 27 Q10 33 12 40Z" fill="#fff7cc" opacity=".55"/></pattern>`;
+        case "ice": return `<pattern id="${id}" width="18" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 L5 2 L9 7 L14 1 L18 5 M5 2 L6 12 M9 7 L12 12 M14 1 L13 -1" stroke="#fff" stroke-width=".45" fill="none" opacity=".8"/><path d="M5 2 L9 7 L6 12 Z" fill="#fff" opacity=".18"/></pattern>`;
+        case "circuit": return `<pattern id="${id}" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 3 H5 L7 5 H12 M7 5 V10 M12 5 L14 3 H16 M2 8 H5" stroke="${lt}" stroke-width=".55" fill="none"/><circle cx="12" cy="5" r=".9" fill="#fff"/><circle cx="5" cy="3" r=".7" fill="${lt}"/></pattern>`;
+        case "stripe": return `<pattern id="${id}" width="8" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)"><path d="M0 0 Q3 10 1 20 Q4 30 0 40 L3 40 Q6 30 3 20 Q5 10 3 0Z" fill="#0a0a0a" opacity=".72"/></pattern>`;
+        case "cosmic": return `<pattern id="${id}" width="20" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".6" fill="#fff"/><circle cx="11" cy="9" r=".45" fill="#fff"/><circle cx="16" cy="2" r=".8" fill="#e0e7ff"/><circle cx="7" cy="11" r=".35" fill="#fff"/><path d="M16 2 h1.6 M16 2 h-1.6 M16 2 v1.6 M16 2 v-1.6" stroke="#fff" stroke-width=".3"/><ellipse cx="9" cy="5" rx="6" ry="2.5" fill="${lt}" opacity=".18"/></pattern>`;
+        case "carbon": return `<pattern id="${id}" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="1.5" height="1.5" fill="#000" opacity=".35"/><rect x="1.5" y="1.5" width="1.5" height="1.5" fill="#000" opacity=".35"/><rect x="1.5" width="1.5" height="1.5" fill="#fff" opacity=".06"/></pattern>`;
+        case "splat": return `<pattern id="${id}" width="18" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" fill="#f472b6" opacity=".7"/><circle cx="6.5" cy="5.6" r=".8" fill="#f472b6" opacity=".7"/><circle cx="13" cy="8" r="1.8" fill="#22d3ee" opacity=".7"/><circle cx="15" cy="6" r=".6" fill="#22d3ee" opacity=".7"/><circle cx="10" cy="2" r="1.2" fill="#facc15" opacity=".75"/><circle cx="2" cy="10" r="1" fill="#a3e635" opacity=".7"/></pattern>`;
+        case "marble": return `<pattern id="${id}" width="30" height="16" patternUnits="userSpaceOnUse"><path d="M0 4 Q8 1 12 6 T24 5 T30 8 M4 16 Q8 10 16 12 T30 13 M12 6 Q14 9 13 12" stroke="#fff" stroke-width=".5" fill="none" opacity=".55"/><path d="M0 10 Q6 8 9 11" stroke="${dk}" stroke-width=".7" fill="none" opacity=".6"/></pattern>`;
+        case "hex": return `<pattern id="${id}" width="6" height="5.2" patternUnits="userSpaceOnUse"><path d="M1.5 0 L4.5 0 L6 2.6 L4.5 5.2 L1.5 5.2 L0 2.6Z" fill="none" stroke="#000" stroke-width=".35" opacity=".35"/></pattern>`;
+        case "digital": return `<pattern id="${id}" width="8" height="6" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="2" height="2" fill="${dk}" opacity=".7"/><rect x="2" y="2" width="2" height="2" fill="${dk}" opacity=".7"/><rect x="5" y="1" width="2" height="2" fill="${lt}" opacity=".5"/><rect x="4" y="4" width="2" height="2" fill="#000" opacity=".35"/><rect x="6" y="3" width="2" height="2" fill="${dk}" opacity=".6"/></pattern>`;
+        case "wave": return `<pattern id="${id}" width="10" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5 Q2.5 0 5 2.5 T10 2.5" stroke="#fff" stroke-width=".4" fill="none" opacity=".35"/></pattern>`;
+        case "gold": return `<pattern id="${id}" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 Q3 0 6 4 Q9 8 12 4 M3 2 q1 -1 2 0 M8 6 q1 1 2 0" stroke="#78350f" stroke-width=".35" fill="none" opacity=".55"/></pattern>`;
+        case "chrome": return `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0 L14 0 L4 40 L-10 40Z" fill="#fff" opacity=".35"/><path d="M20 0 L24 0 L14 40 L10 40Z" fill="#fff" opacity=".3"/></pattern>`;
+        default: return "";
+      }
+    }
+    // the shapes, part by part: [path, material]  materials: p = skin paint, m = metal, k = black polymer, d = dark detail
+    const WA_PARTS = {
+      rifle: [
+        ["M2 14.2 L4.4 14 L4.4 25.6 L2 26 Z", "k"],
+        ["M4.4 14 L18 12.8 L22 13.8 L22 21 L17.4 22 L7 25.4 Q4.4 26 4.4 24 Z", "p"],
+        ["M22 15 L30 15 L30 19.4 L22 19.4 Z", "m"],
+        ["M34 20.6 L40.4 20.6 L38.8 31 Q38.4 33 36.4 32.8 L33.2 32.4 Q31.4 32 31.8 30 Z", "k"],
+        ["M44 20.6 L51.6 20.6 L53.6 32.2 Q54 34.2 52 34.6 L47.4 35.2 Q45.4 35.4 45.1 33.4 Z", "k"],
+        ["M30 14 L54 14 L54 21 L47 21 L45.6 22.4 L36.4 22.4 L35 21 L30 21 Z", "p"],
+        ["M28 10.6 L57 10.6 L57 15 L28 15 Z", "p"],
+        ["M30 8.6 L57 8.6 L57 10.6 L30 10.6 Z", "m"],
+        ["M31 6 L35.6 6 L36.4 8.6 L30.4 8.6 Z", "m"],
+        ["M57 10.2 L80.4 10.2 Q82 10.2 82 11.8 L82 17.2 Q82 18.8 80.4 18.8 L57 18.8 Z", "p"],
+        ["M76.6 7 L78.6 7 L79.6 10.2 L75.8 10.2 Z", "m"],
+        ["M82 12.6 L91.6 12.6 L91.6 15.6 L82 15.6 Z", "m"],
+        ["M91.6 11.6 L98 11.6 L98 16.6 L91.6 16.6 Z", "m"],
+      ],
+      smg: [
+        ["M6 12.4 L8.4 12.4 L8.4 23.4 L6 23.4 Z", "k"],
+        ["M18 11 L60 11 Q62 11 62 13 L62 18 Q62 20 60 20 L18 20 Q16 20 16 18 L16 13 Q16 11 18 11 Z", "p"],
+        ["M46 20 L52.6 20 L53.4 36.4 Q53.4 37.4 52.4 37.4 L47.6 37.4 Q46.6 37.4 46.6 36.4 Z", "k"],
+        ["M26.4 20 L33.6 20 L32 31 Q31.6 33 29.6 32.6 L26.6 32.1 Q24.8 31.7 25.2 29.8 Z", "k"],
+        ["M62 11.6 L76 11.6 L76 18.4 L62 18.4 Z", "p"],
+        ["M64.4 18.4 L69.4 18.4 L68.8 27.2 Q68.6 28.6 67.2 28.6 L66 28.6 Q64.6 28.6 64.6 27.2 Z", "k"],
+        ["M24 9.2 L58 9.2 L58 11 L24 11 Z", "m"],
+        ["M38 4.8 L49 4.8 L49 9.2 L38 9.2 Z", "k"],
+        ["M76 13.2 L80 13.2 L80 16.6 L76 16.6 Z", "m"],
+        ["M80 11.8 L91.6 11.8 Q92.8 11.8 92.8 13 L92.8 16.8 Q92.8 18 91.6 18 L80 18 Z", "k"],
+      ],
+      pistol: [
+        ["M18.4 20 L29.6 20 L33 35 Q33.4 37 31.4 37 L22 37 Q20 37 19.8 35 L17.2 23 Z", "k"],
+        ["M17 17.4 L67 17.4 L67 20.6 L42.4 20.6 L40.8 22 L30.6 22 L29.2 20.6 L17 20.6 Z", "k"],
+        ["M70 12.4 L73 12.4 L73 15.4 L70 15.4 Z", "m"],
+        ["M12 9.6 L68 9.6 Q70.2 9.6 70.2 11.8 L70.2 17.4 L12 17.4 Q9.8 17.4 9.8 15.2 L9.8 11.8 Q9.8 9.6 12 9.6 Z", "p"],
+        ["M12.6 8 L17.2 8 L17.2 9.6 L12.6 9.6 Z", "m"],
+        ["M64.4 8.4 L66.6 8.4 L66.6 9.6 L64.4 9.6 Z", "m"],
+      ],
+      sniper: [
+        ["M2 16 L22 14.6 L26 15.4 L26 22.4 L20.4 22.4 Q14.4 22.4 12 25 L6.4 28.2 Q2.6 29.2 2 26.6 Z M13.6 18 Q18 17 21.4 18.4 Q20.4 20.8 16.2 21 Q13.2 20.6 13.6 18 Z", "p"],
+        ["M8 13 L19.4 12.2 L19.4 14.8 L8 15.8 Z", "k"],
+        ["M26 13.4 L58.6 13.4 L58.6 20.4 L26 20.4 Z", "p"],
+        ["M44.6 20.4 L52.4 20.4 L52.4 25.2 L44.6 25.2 Z", "k"],
+        ["M58.6 15 L94 15.6 L94 18.4 L58.6 19 Z", "m"],
+        ["M94 14.4 L99 14.4 L99 19.6 L94 19.6 Z", "m"],
+        ["M31 9.2 L35.2 9.2 L35.2 13.4 L31 13.4 Z", "m"],
+        ["M51 9.2 L55.2 9.2 L55.2 13.4 L51 13.4 Z", "m"],
+        ["M28 6.2 L58.4 6.2 L58.4 9.8 L28 9.8 Z", "k"],
+        ["M58.4 5.4 L66.6 3.8 L66.6 12.2 L58.4 10.6 Z", "k"],
+        ["M23.4 5.6 L28.4 6 L28.4 10 L23.4 10.4 Z", "k"],
+        ["M41.4 3.2 L46 3.2 L46 6.2 L41.4 6.2 Z", "m"],
+      ],
+    };
+    // little details drawn on top of each gun (vents, screws, serrations…)
+    function waDetails(type, M) {
+      const line = (d, w, c, o) => `<path d="${d}" stroke="${c || "rgba(0,0,0,.55)"}" stroke-width="${w || .5}" fill="none" ${o ? `opacity="${o}"` : ""} stroke-linecap="round"/>`;
+      const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r || .6}" fill="${c || `url(#${M})`}" stroke="rgba(0,0,0,.5)" stroke-width=".25"/>`;
+      if (type === "rifle") {
+        let s = line("M38.4 21 Q38.6 25.8 44.4 25.6 L45.6 22.4", .9, `url(#${M})`) + line("M41 21.2 Q41.8 23.4 40.6 24.6", .7, "#18181b");
+        for (let x = 31; x < 57; x += 2) s += `<rect x="${x}" y="8.6" width="1" height="1" fill="#000" opacity=".5"/>`;
+        for (let x = 60; x < 79; x += 4) s += `<rect x="${x}" y="13" width="2.4" height="3.2" rx=".8" fill="#000" opacity=".55"/>`;
+        for (let x = 93; x < 98; x += 1.6) s += `<rect x="${x}" y="12.6" width=".6" height="3" fill="#000" opacity=".6"/>`;
+        s += `<rect x="44" y="11.8" width="8.4" height="2.2" rx=".4" fill="#09090b"/>` + line("M45 12.9 H51.4", .4, "#52525b") + dot(55.4, 13.4, .9) + dot(32, 17.6, .5) + dot(51.4, 17.6, .5) + dot(19.4, 16.6, .45) + line("M6 19 L19 17.8", .4, "rgba(255,255,255,.18)");
+        for (let y = 23.4; y < 32; y += 1.6) s += line(`M${33.4 - (y - 23) * .26} ${y} L${39 - (y - 23) * .26} ${y}`, .35, "rgba(255,255,255,.12)");
+        s += line("M45.6 24 L52.6 23.6 M46 27 L53 26.6 M46.4 30 L53.4 29.6", .35, "rgba(255,255,255,.12)");
+        return s;
+      }
+      if (type === "smg") {
+        let s = line("M8.4 13.6 L16 13.6 M8.4 22 L19 19.4", 1.5, `url(#${M})`) + line("M33 20.4 Q33.6 25 39.6 24.8 L41 20.4", .9, `url(#${M})`) + line("M35.6 20.6 Q36.4 22.8 35.2 24", .7, "#18181b");
+        for (let x = 25; x < 58; x += 2) s += `<rect x="${x}" y="9.2" width="1" height=".9" fill="#000" opacity=".5"/>`;
+        for (let x = 64; x < 75; x += 3.2) s += `<circle cx="${x}" cy="15" r="1.1" fill="#000" opacity=".6"/>`;
+        for (let x = 82; x < 92; x += 2.2) s += line(`M${x} 12.4 V17.4`, .35, "rgba(255,255,255,.14)");
+        s += `<circle cx="47.8" cy="7" r="1.5" fill="#ef4444" opacity=".9"/><circle cx="47.4" cy="6.6" r=".5" fill="#fff" opacity=".8"/>` + `<rect x="30" y="12.6" width="10" height="2.2" rx=".4" fill="#09090b"/>` + dot(20, 15.6, .55) + dot(57, 15.6, .55);
+        for (let y = 38; y > 22; y -= 2.6) s += line(`M47 ${y - 1.4} H53`, .35, "rgba(255,255,255,.12)");
+        return s;
+      }
+      if (type === "pistol") {
+        let s = line("M30 21.4 Q30.8 27.4 38 27.2 Q41.4 27 41.4 21.6", .95, `url(#${M})`) + line("M34.6 21.2 Q35.8 24 34.4 25.8", .75, "#18181b");
+        for (let x = 13.4; x < 23; x += 1.5) s += line(`M${x} 10.6 V16.6`, .45, "rgba(0,0,0,.5)");
+        s += `<rect x="40" y="10.8" width="10" height="2.4" rx=".4" fill="#09090b"/>` + line("M12 13.6 H68", .35, "rgba(255,255,255,.16)") + dot(26, 24, .8) + dot(30.4, 33, .8) + dot(54, 19, .5);
+        for (let i = 0; i < 18; i++) s += `<circle cx="${20 + (i % 3) * 2.6 + Math.floor(i / 3) * .55}" cy="${24.4 + Math.floor(i / 3) * 2}" r=".42" fill="rgba(255,255,255,.14)"/>`;
+        return s;
+      }
+      if (type === "sniper") {
+        let s = line("M30.4 20.6 Q30.8 25.4 36.4 25.2 L37.4 20.6", .9, `url(#${M})`) + line("M33 20.8 Q33.8 23 32.6 24.2", .7, "#18181b");
+        s += line("M41.6 20.4 L44.4 25.4", 1.2, `url(#${M})`) + `<circle cx="44.8" cy="26.2" r="1.5" fill="url(#${M})" stroke="rgba(0,0,0,.6)" stroke-width=".3"/>`;
+        for (let x = 62; x < 92; x += 5) s += line(`M${x} 16.4 L${x + 3.4} 16.5`, .4, "rgba(255,255,255,.3)");
+        for (let x = 95; x < 98.6; x += 1.4) s += `<rect x="${x}" y="15.2" width=".5" height="3.6" fill="#000" opacity=".6"/>`;
+        s += `<ellipse cx="66.6" cy="8" rx="1" ry="3.8" fill="#22d3ee" opacity=".75"/><ellipse cx="66.4" cy="6.4" rx=".35" ry="1.2" fill="#fff" opacity=".85"/><ellipse cx="23.4" cy="8" rx=".6" ry="2.2" fill="#38bdf8" opacity=".6"/>`;
+        s += line("M70 19 L86 22.6 M72 19 L88 21.4", 1.1, `url(#${M})`) + `<rect x="27" y="7" width="31" height=".7" fill="#fff" opacity=".18"/>` + dot(41, 17, .5) + dot(56, 17, .5);
+        s += line("M4 21 L20.4 19.6", .4, "rgba(255,255,255,.16)");
+        return s;
+      }
+      return "";
+    }
+    // knives: a different shape for each kind
+    function waKnife(it, P, M, K, pat, sheen) {
+      const n = it.name.toLowerCase();
+      const blade = (d, edge, extra) => `<path d="${d}" fill="url(#${P})" stroke="rgba(0,0,0,.55)" stroke-width=".6"/>${pat ? `<path d="${d}" fill="url(#${pat})"/>` : ""}<path d="${d}" fill="url(#${sheen})"/>${edge ? `<path d="${edge}" stroke="#fff" stroke-width=".7" fill="none" opacity=".75" stroke-linecap="round"/>` : ""}${extra || ""}`;
+      const part = (d, f) => `<path d="${d}" fill="${f}" stroke="rgba(0,0,0,.6)" stroke-width=".55"/>`;
+      if (n.includes("karambit") || n.includes("talon")) {
+        return `<circle cx="11" cy="22.4" r="5.4" fill="none" stroke="url(#${M})" stroke-width="2.6"/><circle cx="11" cy="22.4" r="5.4" fill="none" stroke="rgba(0,0,0,.5)" stroke-width=".4"/>` +
+          part("M15.6 18.6 Q24 16 35 18.4 L35.6 25.4 Q26 27.6 16 25.8 Q14.4 22.2 15.6 18.6 Z", `url(#${K})`) +
+          `<path d="M19 20 Q26 18.6 33 20.2 M19 23.6 Q26 24.6 33 23.4" stroke="rgba(255,255,255,.15)" stroke-width=".5" fill="none"/>` + `<circle cx="20" cy="21.9" r=".75" fill="url(#${M})"/><circle cx="31" cy="21.9" r=".75" fill="url(#${M})"/>` +
+          part("M35 17.6 L38.6 17 L38.6 26.4 L35.4 26.2 Z", `url(#${M})`) +
+          blade("M38.6 17.4 Q55 10.6 70 11.2 Q86 12 95 24.4 Q84 18.4 70 18.6 Q54 19 38.6 26 Z", "M70 18.6 Q84 18.4 95 24.4");
+      }
+      if (n.includes("butterfly")) {
+        return part("M5 17.4 L36 17.4 L36 21 L5 21 Q3.4 21 3.4 19.2 Q3.4 17.4 5 17.4 Z", `url(#${M})`) + part("M5 21.4 L36 21.4 L36 25 L5 25 Q3.4 25 3.4 23.2 Q3.4 21.4 5 21.4 Z", `url(#${M})`) +
+          `${[9, 15, 21, 27].map((x) => `<rect x="${x}" y="18.4" width="4" height="1.6" rx=".8" fill="#000" opacity=".75"/><rect x="${x}" y="22.4" width="4" height="1.6" rx=".8" fill="#000" opacity=".75"/>`).join("")}` +
+          `<rect x="2" y="20.4" width="3" height="1.6" rx=".6" fill="url(#${M})"/><circle cx="34.6" cy="19.2" r=".7" fill="#18181b"/><circle cx="34.6" cy="23.2" r=".7" fill="#18181b"/>` +
+          blade("M36 18 L80 17.8 Q90 18 97.4 21.4 L85 25 L36 25 Z", "M36 24.8 L85 24.8 L97 21.6", `<path d="M44 20.2 L76 20" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>`);
+      }
+      if (n.includes("katana")) {
+        return part("M4 19 L30 18.2 L30 23.4 L4 23 Z", "#7f1d1d") + `${[8, 13, 18, 23].map((x) => `<path d="M${x} 19 L${x + 3} 23 M${x + 3} 18.8 L${x} 23.2" stroke="#fde68a" stroke-width=".7" opacity=".85"/>`).join("")}` +
+          `<ellipse cx="31.6" cy="20.8" rx="1.8" ry="5.4" fill="url(#${M})" stroke="rgba(0,0,0,.6)" stroke-width=".4"/>` + blade("M33.4 18.6 Q66 16 98 13.4 Q96 16.6 92 17.4 Q64 20.6 33.4 23 Z", "M33.4 22.8 Q64 20.4 92 17.2", `<path d="M36 20 Q64 17.8 92 15.6" stroke="#fff" stroke-width=".35" opacity=".5"/>`);
+      }
+      if (n.includes("bayonet") || n === "knife" || n.includes("cleaver") || n.includes("machete")) {
+        return part("M6 17.2 L31.6 16.6 L31.6 26.2 L6 25.6 Q3.6 21.4 6 17.2 Z", `url(#${K})`) + `${[10, 14, 18, 22, 26].map((x) => `<path d="M${x} 17.2 V25.6" stroke="rgba(255,255,255,.14)" stroke-width="1"/>`).join("")}` + `<rect x="3" y="19.6" width="3.4" height="3.6" rx=".8" fill="url(#${M})"/>` +
+          part("M31.6 12.6 L35 12.6 L35 29.2 L31.6 29.2 Z", `url(#${M})`) +
+          blade("M35 16.2 L80 16 Q92 16.6 97.6 21.4 Q90 25 80 25.2 L35 25.6 Z", "M35 25.4 L80 25 Q90 24.8 97.4 21.6", `<path d="M40 19.4 L78 19.2" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/><path d="M40 19 L78 18.8" stroke="#fff" stroke-width=".3" opacity=".5"/>${[46, 50, 54, 58, 62].map((x) => `<path d="M${x} 16.1 l1.4 1.4 l1.4 -1.4" stroke="rgba(0,0,0,.5)" stroke-width=".4" fill="none"/>`).join("")}`);
+      }
+      // daggers, cutlass, khopesh, blade… a double-edged dagger with a jeweled crossguard
+      return `<circle cx="7.4" cy="21" r="3" fill="url(#${M})" stroke="rgba(0,0,0,.6)" stroke-width=".4"/>` +
+        part("M10 18.4 L32.4 18.4 L32.4 23.6 L10 23.6 Z", `url(#${K})`) + `${[13, 17, 21, 25, 29].map((x) => `<path d="M${x} 18.4 L${x + 2.6} 23.6" stroke="url(#${M})" stroke-width=".9" opacity=".8"/>`).join("")}` +
+        part("M32.4 12.4 Q34.6 11.6 36.4 12.4 L36.4 29.6 Q34.6 30.4 32.4 29.6 Z", `url(#${M})`) + `<circle cx="34.4" cy="21" r="1.4" fill="#ef4444" stroke="#fff" stroke-width=".3"/>` +
+        blade("M36.4 21 L43 16.6 L88 19.4 Q96 20.6 98.4 21 Q96 21.4 88 22.6 L43 25.4 Z", "M43 16.6 L88 19.4 L98.4 21 L88 22.6 L43 25.4", `<path d="M40 21 L90 21" stroke="rgba(0,0,0,.3)" stroke-width=".7"/>`);
+    }
+    function weaponArt(it) {
+      const g = "wa" + ++artSeq, [c1, c2] = it.colors, kind = waKind(it), R = RAR_ORDER.indexOf(it.rarity);
+      const fade = kind === "fade", c3 = WA_SHIFT(c2, fade ? 70 : 0, fade ? 6 : -14);
+      const metalStops = kind === "gold" ? ["#fff7cc", "#facc15", "#a16207", "#fde68a"] : kind === "chrome" ? ["#ffffff", "#cbd5e1", "#64748b", "#f1f5f9"] : ["#a1a1aa", "#52525b", "#27272a", "#71717a"];
+      const patKind = kind === "plain" ? "" : kind;
+      const pat = patKind && patKind !== "fade" ? waPattern(g + "pt", patKind, c1, c2) : "";
+      const defs = `<linearGradient id="${g}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="${fade ? ".5" : ".6"}" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient>
+        <linearGradient id="${g}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${metalStops[0]}"/><stop offset=".45" stop-color="${metalStops[1]}"/><stop offset=".6" stop-color="${metalStops[2]}"/><stop offset="1" stop-color="${metalStops[3]}"/></linearGradient>
+        <linearGradient id="${g}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f3f46"/><stop offset=".5" stop-color="#18181b"/><stop offset="1" stop-color="#09090b"/></linearGradient>
+        <linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>${pat}`;
+      let body = "";
+      if (it.type === "knife") body = waKnife(it, g + "p", g + "m", g + "k", pat ? g + "pt" : "", g + "s");
+      else {
+        const parts = WA_PARTS[it.type] || WA_PARTS.rifle;
+        body = parts.map(([d, mat]) => {
+          const fill = mat === "p" ? `url(#${g}p)` : mat === "m" ? `url(#${g}m)` : `url(#${g}k)`;
+          let s = `<path d="${d}" fill="${fill}" stroke="rgba(0,0,0,.65)" stroke-width=".55" stroke-linejoin="round" fill-rule="evenodd"/>`;
+          if (mat === "p" && pat) s += `<path d="${d}" fill="url(#${g}pt)" fill-rule="evenodd"/>`;
+          if (mat !== "k") s += `<path d="${d}" fill="url(#${g}s)" fill-rule="evenodd"/>`;
+          else s += `<path d="${d}" fill="url(#${g}s)" opacity=".35" fill-rule="evenodd"/>`;
+          return s;
+        }).join("") + waDetails(it.type, g + "m");
+      }
+      // rarity extras: gold trim from legendary up, glowing strips + sparkles from mythic up
+      let extra = "";
+      if (R >= 4 && it.type !== "knife") {
+        const trim = { rifle: "M28.4 10.8 H56.6 M57.2 18.6 H80.4", smg: "M18 11.4 H60 M62.4 18 H75.6", pistol: "M12 10 H68", sniper: "M26.4 13.8 H58.2 M28.4 6.6 H58" }[it.type];
+        if (trim) extra += `<path d="${trim}" stroke="#fde68a" stroke-width=".45" opacity=".9"/>`;
+      }
+      if (R >= 6) {
+        const glow = { rifle: "M58 14.4 H80", smg: "M18 15.6 H44", pistol: "M24 15.4 H64", sniper: "M28 17 H56", knife: "M44 21 H84" }[it.type];
+        extra += `<path class="wa-glow" d="${glow}" stroke="${c1}" stroke-width="1.1" stroke-linecap="round"/><path d="${glow}" stroke="#fff" stroke-width=".35" stroke-linecap="round" opacity=".9"/>`;
+        extra += [[20, 8], [62, 6], [88, 27], [40, 31]].map(([x, y], i) => `<path class="wa-spark" style="animation-delay:${i * .5}s" d="M${x} ${y - 2.2} L${x + .5} ${y - .5} L${x + 2.2} ${y} L${x + .5} ${y + .5} L${x} ${y + 2.2} L${x - .5} ${y + .5} L${x - 2.2} ${y} L${x - .5} ${y - .5} Z" fill="#fff"/>`).join("");
+      }
+      return `<svg class="it-svg wa${it.dev ? " dev-svg" : ""}${R >= 6 ? " wa-hi" : ""}" viewBox="0 0 100 40" aria-hidden="true"><defs>${defs}</defs>${body}${extra}</svg>`;
+    }
+
+    // =========================================================================
+    // 🛗 ELEVATOR DROP — an Aurum Original. Everyone boards the same elevator during the countdown,
+    // it climbs the tower (each floor raises the multiplier) and the cable snaps at a random floor.
+    // Jump out before it does. Runs on Crash's shared server clock, so every player sees the same ride.
+    // =========================================================================
+    const EV_WAIT = 8000, EV_AFTER = 3500, EV_K = Math.LN2 / 6500;       // 2× at 6.5s
+    const evMultAt = (ms) => Math.exp(EV_K * ms);
+    const evTimeFor = (m) => Math.log(Math.max(1, m)) / EV_K;
+    const EV_FPM = 20;                                                    // floors per 1× of multiplier
+    const evFloorOf = (m) => 1 + Math.floor((m - 1) * EV_FPM);
+    const EV_DEFAULT = { seed: 284711093, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
+    let evCtl = { ...EV_DEFAULT };
+    const evSt = { ctl: "default", lastErr: "" };
+    function evPointOf(k) {
+      const c = evCtl;
+      if (c.ov && c.ov[k] != null && Number(c.ov[k]) >= 1) return Math.round(Number(c.ov[k]) * 100) / 100;
+      if (c.always >= 1 && k >= c.alwaysFrom) return c.always;
+      const r = crHash(c.seed, k, 11);
+      if (r < 0.01) return 1;                                             // 1% the cable snaps at the lobby
+      return Math.min(1000000, Math.max(1, Math.floor((0.99 / (1 - r)) * 100) / 100));
+    }
+    const evDur = (p) => EV_WAIT + evTimeFor(p) + EV_AFTER;
+    const evClock = { k: 0, S: 0, hist: [] };
+    function evResetClock() { evClock.k = evCtl.k0; evClock.S = evCtl.t0; evClock.hist = []; evAdvance(crNow()); }
+    function evAdvance(now) {
+      for (let guard = 0; guard < 5e6; guard++) {
+        const p = evPointOf(evClock.k), end = evClock.S + evDur(p);
+        if (now < end) break;
+        evClock.hist.unshift(p); if (evClock.hist.length > 30) evClock.hist.length = 30;
+        evClock.S = end; evClock.k++;
+      }
+    }
+    evResetClock();
+
+    const ev = { k: null, phase: "snapped", phaseStart: 0, runStart: 0, point: 1, mult: 1, hist: evClock.hist.slice(), bet: null, queued: null, bots: [], snapAt: 0, pops: [] };
+    const evUI = { wager: 100, auto: 2, autoOn: true, drawing: false };
+
+    function evNewBots() {
+      const R = (i) => crHash(evCtl.seed, ev.k, 500 + i);
+      const n = 12 + Math.floor(R(0) * 14);
+      const pool = SEED_RIVALS.map((b, i) => [R(10 + i), b]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+      const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
+      ev.bots = pool.map((b, i) => ({ id: b.id, name: b.username, color: b.avatarColor, cos: botCos(b.id), amount: steps[Math.floor(R(200 + i) * steps.length)], target: Math.min(60, Math.round((1.1 + -Math.log(1 - R(300 + i)) * 1.7) * 100) / 100), cashedAt: null, boardAt: R(400 + i) * 0.85 }));
+    }
+
+    // ---- real players in this ride (elevbets/{uid}) ----
+    const evReal = { list: [], unsub: null, k: null, err: null, warned: false, seen: {} };
+    function evSyncError(kind) {
+      evReal.err = kind; evUpdatePlayers();
+      if (!evReal.warned) { evReal.warned = true; notify("Elevator riders couldn't sync. The site owner needs to publish the latest Firebase rules.", "red"); }
+    }
+    function evBetsStop() { if (evReal.unsub) { try { typeof evReal.unsub === "function" ? evReal.unsub() : clearInterval(evReal.unsub); } catch (_) {} } evReal.unsub = null; evReal.k = null; evReal.list = []; }
+    function evBetsListen() {
+      if (!cloud.enabled || !cloud.db || ev.k == null || evReal.k === ev.k) return;
+      evBetsStop();
+      evReal.k = ev.k; evReal.seen = {};
+      const k = ev.k, q = cloud.db.collection("elevbets").where("k", "==", k);
+      const apply = (snap) => {
+        if (evReal.k !== k) return;
+        evReal.list = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).filter((x) => x.k === k && (!cloud.user || x.uid !== cloud.user.uid) && typeof x.amount === "number");
+        // someone real just jumped out: show it on the tower
+        evReal.list.forEach((x) => { if (x.cashedAt && !evReal.seen[x.uid]) { evReal.seen[x.uid] = 1; evPop({ name: x.name, color: x.color, m: x.cashedAt, amount: x.amount, real: true }); } });
+        evUpdatePlayers();
+      };
+      if (typeof q.onSnapshot === "function") evReal.unsub = q.onSnapshot((snap) => { if (evReal.err === "read") evReal.err = null; apply(snap); }, (err) => { console.warn("Elevator bets:", err); evSyncError("read"); evReal.unsub = null; evReal.k = null; });
+      else { const poll = () => q.get().then(apply).catch(() => {}); poll(); evReal.unsub = setInterval(poll, 2000); }
+    }
+    function evPushBet() {
+      if (!cloud.user || !cloud.db || !ev.bet) return;
+      cloud.db.collection("elevbets").doc(cloud.user.uid).set({ k: ev.k, name: state.user.username, color: state.user.avatarColor, amount: ev.bet.amount, cashedAt: ev.bet.cashedAt || null, at: Date.now() })
+        .then(() => { if (evReal.err === "write") { evReal.err = null; evUpdatePlayers(); } })
+        .catch((err) => { console.warn("Elevator bet sync:", err); evSyncError("write"); });
+    }
+    function evPullBet() { if (cloud.user && cloud.db) cloud.db.collection("elevbets").doc(cloud.user.uid).delete().catch(() => {}); }
+
+    // ---- owner controls live in crash/elevator, same as Crash's crash/live ----
+    function evCtlListen() {
+      if (!cloud.enabled || !cloud.db || evCtl.unsub) return;
+      const ref = cloud.db.collection("crash").doc("elevator");
+      const apply = (d) => {
+        const data = d && d.exists ? d.data() : null;
+        const next = data && typeof data.t0 === "number" ? { ...EV_DEFAULT, ...data, ov: data.ov || {} } : { ...EV_DEFAULT };
+        const unsub = evCtl.unsub; evCtl = next; evCtl.unsub = unsub;
+        evSt.ctl = "server";
+        evResetClock(); evTick(); evUpdatePlayers(); evOwnerStamp();
+      };
+      if (typeof ref.onSnapshot === "function") evCtl.unsub = ref.onSnapshot(apply, (err) => { console.warn("Elevator sync:", err); evSt.ctl = "error"; evSt.lastErr = String(err && err.code || err); });
+      else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); evCtl.unsub = setInterval(poll, 5000); }
+    }
+    const evNextK = () => (ev.phase === "waiting" ? evClock.k : evClock.k + 1);
+    async function evWriteCtl(mut) {
+      if (cloud.enabled && cloud.db && cloud.user && crSt.clock !== "server") {
+        await crSyncClock();
+        if (crSt.clock !== "server") { notify("The clock is still syncing with the server — try again in a few seconds.", "red"); return false; }
+      }
+      const c = { seed: evCtl.seed, k0: evClock.k, t0: evClock.S, ov: {}, always: evCtl.always || 0, alwaysFrom: evCtl.alwaysFrom || 0 };
+      for (const [k, v] of Object.entries(evCtl.ov || {})) if (Number(k) >= evClock.k) c.ov[k] = v;
+      if (c.always >= 1 && c.alwaysFrom < c.k0) c.alwaysFrom = c.k0;
+      mut(c);
+      if (cloud.enabled && cloud.db && cloud.user) {
+        try { await cloud.db.collection("crash").doc("elevator").set(c); }
+        catch (err) { console.warn(err); evSt.lastErr = String(err && err.code || err); notify("Change NOT applied — Firebase refused it. Publish the latest database rules.", "red"); return false; }
+      }
+      const unsub = evCtl.unsub; evCtl = { ...c, unsub };
+      evResetClock(); evTick();
+      return true;
+    }
+    let evStamped = false;
+    function evOwnerStamp() {   // the owner's tab moves the schedule's anchor forward so it never gets long
+      if (evStamped || typeof predOn !== "function" || !predOn() || !cloud.user || crSt.clock !== "server" || evSt.ctl !== "server") return;
+      evStamped = true;
+      if (evClock.k - evCtl.k0 < 5000) return;
+      evWriteCtl(() => {});
+    }
+
+    // ---- betting ----
+    function evPlace() {
+      if (ev.bet && !ev.bet.cashedAt && ev.phase === "waiting") {
+        state.user.balance += ev.bet.amount; state.user.totalWagered -= ev.bet.amount; ev.bet = null; saveState(); evPullBet(); evUpdate(); return;
+      }
+      if (ev.queued) { state.user.balance += ev.queued.amount; state.user.totalWagered -= ev.queued.amount; ev.queued = null; saveState(); evUpdate(); return; }
+      const w = Math.floor(evUI.wager);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
+      const auto = evUI.autoOn && evUI.auto >= 1.01 ? Math.round(evUI.auto * 100) / 100 : null;
+      state.user.balance -= w; state.user.totalWagered += w;
+      const b = { amount: w, auto, cashedAt: null, payout: 0 };
+      if (ev.phase === "waiting") { ev.bet = b; evPushBet(); } else ev.queued = b;
+      saveState(); playSound("chip"); evUpdate();
+    }
+    function evJump(atMult) {
+      const b = ev.bet;
+      if (!b || b.cashedAt || ev.phase !== "running") return;
+      const m = Math.min(ev.point, Math.floor((atMult || ev.mult) * 100) / 100);
+      b.cashedAt = m; b.payout = Math.floor(b.amount * m);
+      state.user.balance += b.payout; state.user.totalWon += b.payout;
+      logRound("elevator", b.amount, b.payout, m, `Jumped out on floor ${evFloorOf(m)} at ${m.toFixed(2)}×`);
+      playSound(m >= 10 ? "bigwin" : "win");
+      evPop({ name: state.user.username, color: state.user.avatarColor, m, amount: b.amount, me: true });
+      evPushBet(); evUpdate();
+    }
+    function evSnapNow() {
+      if (ev.phase !== "running") return;
+      const k = evClock.k, at = Math.max(1, Math.floor(ev.mult * 100) / 100);
+      evWriteCtl((c) => { c.ov[k] = at; });
+    }
+    function evOnSnap() {
+      if (ev.bet && !ev.bet.cashedAt && ev.bet.auto && ev.bet.auto < ev.point) { ev.phase = "running"; evJump(ev.bet.auto); }
+      ev.bots.forEach((b) => { if (!b.cashedAt && b.target < ev.point) b.cashedAt = b.target; });
+      ev.mult = ev.point;
+      ev.snapAt = ev.runStart + evTimeFor(ev.point);
+      ev.phase = "snapped"; ev.revivable = true;
+      ev.hist.unshift(ev.point); if (ev.hist.length > 30) ev.hist.length = 30;
+      if (currentView === "elevator") { playSound("pop"); setTimeout(() => playSound("mine"), 180); }
+      evUpdate();
+    }
+    function evFinalize() {
+      if (ev.bet && !ev.bet.cashedAt) logRound("elevator", ev.bet.amount, 0, 0, `Cable snapped on floor ${evFloorOf(ev.point)} (${ev.point.toFixed(2)}×) before jumping out`);
+      evSettleBots(); ev.revivable = false;
+    }
+    function evSettleBots() {
+      let shown = false;
+      ev.bots.forEach((b) => {
+        const st = bots.stats[b.id]; if (!st) return;
+        const payout = b.cashedAt ? Math.floor(b.amount * b.cashedAt) : 0;
+        st.balance += payout - b.amount; st.totalWagered += b.amount; st.totalWon += payout; st.gamesPlayed += 1;
+        if (payout > st.biggestWin) st.biggestWin = payout;
+        if (!shown && Math.random() < 0.4) {
+          shown = true;
+          bots.rounds.unshift({ id: Date.now() + Math.random(), userId: b.id, username: b.name, avatarColor: b.color, game: "elevator", wager: b.amount, payout, netProfit: payout - b.amount, multiplier: b.cashedAt || 0, summary: b.cashedAt ? `Jumped out on floor ${evFloorOf(b.cashedAt)} at ${b.cashedAt.toFixed(2)}×` : `Cable snapped on floor ${evFloorOf(ev.point)}`, ts: Date.now(), bot: true });
+          if (typeof feedPush === "function") feedPush(bots.rounds[0]);
+          if (bots.rounds.length > 120) bots.rounds.length = 120;
+        }
+      });
+      botsSave();
+    }
+
+    function evTick() {
+      const now = crNow();
+      evAdvance(now);
+      if (evClock.k !== ev.k) {
+        if (ev.k != null && ev.phase !== "snapped") {
+          const idx = evClock.k - ev.k - 1;
+          ev.point = idx >= 0 && idx < evClock.hist.length ? evClock.hist[idx] : evPointOf(ev.k);
+          evOnSnap();
+        }
+        if (ev.k != null) evFinalize();
+        const first = ev.k == null;
+        ev.k = evClock.k;
+        ev.bet = first ? null : ev.queued; ev.queued = null;
+        ev.phase = "waiting"; ev.mult = 1; ev.pops = [];
+        ev.hist = evClock.hist.slice();
+        evNewBots();
+        if (ev.bet) evPushBet();
+        evUpdate();
+      }
+      const p = evPointOf(ev.k), S = evClock.S, runAt = S + EV_WAIT, endAt = runAt + evTimeFor(p);
+      ev.point = p; ev.phaseStart = S; ev.runStart = runAt;
+      if (now < runAt) {
+        if (ev.phase !== "waiting") { ev.phase = "waiting"; evUpdate(); }
+        ev.mult = 1;
+      } else if (now < endAt) {
+        if (ev.phase === "waiting") { ev.phase = "running"; if (currentView === "elevator") playSound("spin"); evUpdate(); }
+        else if (ev.phase === "snapped" && ev.revivable) { ev.phase = "running"; if (ev.hist.length) ev.hist.shift(); evUpdate(); }
+        if (ev.phase !== "running") return;
+        const m = evMultAt(now - runAt);
+        ev.mult = m;
+        if (ev.bet && !ev.bet.cashedAt && ev.bet.auto && m >= ev.bet.auto) evJump(ev.bet.auto);
+        let changed = false;
+        ev.bots.forEach((b) => { if (!b.cashedAt && m >= b.target) { b.cashedAt = b.target; changed = true; if (b.amount >= 1000 || Math.random() < 0.35) evPop({ name: b.name, color: b.color, m: b.target, amount: b.amount }); } });
+        if (changed) evUpdatePlayers();
+      } else if (ev.phase !== "snapped") evOnSnap();
+      if (currentView === "elevator") { evBetsListen(); evCtlListen(); } else if (evReal.unsub) evBetsStop();
+    }
+    setInterval(evTick, 50);
+    setInterval(() => { if (evReal.err === "read" && currentView === "elevator") { evReal.k = null; evBetsListen(); } }, 20000);
+
+    // ---- page bits that update without re-rendering the whole page ----
+    function evUpdate() {
+      if (currentView !== "elevator") return;
+      const a = document.getElementById("ev-actions"); if (a) a.innerHTML = evActionsHtml();
+      const h = document.getElementById("ev-hist"); if (h) h.innerHTML = evHistHtml();
+      evUpdatePlayers(); updateHeaderUI();
+      if (admShowing("elevator") && !evTyping()) admRefresh();
+    }
+    function evUpdatePlayers() { const p = document.getElementById("ev-players"); if (p && currentView === "elevator") p.innerHTML = evPlayersHtml(); }
+    function evHistHtml() { return ev.hist.slice(0, 12).map((x, k) => `<span class="${x >= 10 ? "hi" : x >= 2 ? "mid" : ""} ${k === 0 && ev.phase !== "running" ? "new" : ""}" title="Floor ${evFloorOf(x)}">${x.toFixed(2)}×</span>`).join(""); }
+    function evActionsHtml() {
+      const b = ev.bet, q = ev.queued;
+      if (b && ev.phase === "running" && !b.cashedAt) return `<button class="btn-emerald ev-jump" id="ev-main" onclick="evJump()">🪂 Jump out — ${fmt(Math.floor(b.amount * ev.mult))} VC</button>
+        <div class="ev-note">${b.auto ? `Auto jump at ${b.auto.toFixed(2)}× (floor ${evFloorOf(b.auto)})` : "No auto jump"} • Space to jump</div>`;
+      if (b && ev.phase === "waiting") return `<button class="btn-subtle ev-btn" onclick="evPlace()">Get off (${fmt(b.amount)} VC back)</button><div class="ev-note" style="color:var(--emerald-light)">You're on board! ${b.auto ? `Auto jump at ${b.auto.toFixed(2)}×` : ""}</div>`;
+      if (q) return `<button class="btn-subtle ev-btn" onclick="evPlace()">Cancel next ride (${fmt(q.amount)} VC)</button><div class="ev-note">You'll board the next elevator</div>`;
+      return `<button class="btn-gold ev-btn" id="ev-main" onclick="evPlace()">${ev.phase === "waiting" ? `🛗 Board for ${fmt(evUI.wager)} VC` : "Board the next elevator"}</button>
+        ${b && b.cashedAt ? `<div class="ev-note" style="color:var(--emerald-light)">You jumped out on floor ${evFloorOf(b.cashedAt)} • +${fmt(b.payout)} VC</div>` : ""}`;
+    }
+    function evRows() {
+      const rows = [];
+      if (ev.bet) rows.push({ name: state.user.username, color: state.user.avatarColor, cos: myCos(), amount: ev.bet.amount, cashedAt: ev.bet.cashedAt, me: true });
+      if (evReal.k === ev.k) evReal.list.forEach((x) => rows.push({ name: x.name || "Player", color: x.color || "#71717a", amount: x.amount, cashedAt: x.cashedAt || null, real: true, uid: x.uid }));
+      ev.bots.forEach((b) => rows.push(b));
+      return rows;
+    }
+    function evPlayersHtml() {
+      const rows = evRows(), total = rows.reduce((s, r) => s + r.amount, 0), realN = evReal.k === ev.k ? evReal.list.length : 0;
+      const live = !cloud.enabled ? "" : evReal.err ? `<span style="color:#fca5a5">⚠ Riders not syncing</span>` : !cloud.user ? `<span>Log in so others see you ride</span>` : `<span style="color:#6ee7b7">● Live${realN ? ` • ${realN} other real player${realN > 1 ? "s" : ""}` : ""}</span>`;
+      return `<div class="ev-ph"><span>🛗 Ride #${ev.k} • ${rows.length} riders • ${fmt(total)} VC</span>${live}<span>Jumped at</span></div>
+        ${rows.map((r) => {
+          const lost = ev.phase === "snapped" && !r.cashedAt;
+          const nm = r.real && r.uid ? `<span class="pf-link" onclick="openPlayer('${esc(r.uid)}')">${esc(r.name)}</span>` : esc(r.name);
+          return `<div class="row ${r.cashedAt ? "won" : lost ? "lost" : ""} ${r.me ? "me" : ""}">
+            <span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="avatar" style="width:20px;height:20px;font-size:9px;background:${esc(r.color)}">${esc((r.name || "?")[0].toUpperCase())}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}${r.me ? " (you)" : ""}</span>${r.real ? `<span class="cr-real">LIVE</span>` : ""}</span>
+            <span class="font-mono">${fmt(r.amount)}</span>
+            <span class="font-mono" style="min-width:96px;text-align:right">${r.cashedAt ? `F${evFloorOf(r.cashedAt)} • ${r.cashedAt.toFixed(2)}×` : lost ? "💥" : ev.phase === "running" ? "riding…" : ""}</span>
+          </div>`;
+        }).join("")}`;
+    }
+    function evPop(p) {
+      if (currentView !== "elevator") return;
+      ev.pops.push({ ...p, t: performance.now(), side: Math.random() < 0.5 ? -1 : 1, id: Math.random().toString(36).slice(2) });
+      if (ev.pops.length > 8) ev.pops.shift();
+    }
+
+    // ---- the tower scene ----
+    const EV_FPX = 46;                    // pixels per floor
+    const EV_SKY = [[0, "#38bdf8", "#e0f2fe"], [120, "#0ea5e9", "#bae6fd"], [260, "#f97316", "#fde68a"], [420, "#7c3aed", "#f472b6"], [700, "#1e1b4b", "#4338ca"], [1200, "#020617", "#1e1b4b"]];
+    function evLerpHex(a, b, t) { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const c = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t); return `rgb(${c(16)},${c(8)},${c(0)})`; }
+    function evSkyAt(f) {
+      let i = 0; while (i < EV_SKY.length - 1 && f > EV_SKY[i + 1][0]) i++;
+      if (i >= EV_SKY.length - 1) return [EV_SKY[i][1], EV_SKY[i][2]];
+      const a = EV_SKY[i], b = EV_SKY[i + 1], t = (f - a[0]) / (b[0] - a[0]);
+      return [evLerpHex(a[1], b[1], t), evLerpHex(a[2], b[2], t)];
+    }
+    function evDraw() {
+      if (currentView !== "elevator") { evUI.drawing = false; return; }
+      requestAnimationFrame(evDraw);
+      const st = document.getElementById("ev-stage"); if (!st) return;
+      const now = crNow(), H = st.clientHeight;
+      const running = ev.phase === "running", snapped = ev.phase === "snapped";
+      const m = running ? evMultAt(now - ev.runStart) : snapped ? ev.point : 1;
+      const f = (m - 1) * EV_FPM, px = f * EV_FPX;
+      const groundY = H - 34, carH = 150;
+      const lift = Math.min(px, H * 0.42), scroll = px - lift;
+      const $ = (id) => document.getElementById(id);
+      const [s1, s2] = evSkyAt(f);
+      st.style.setProperty("--sky1", s1); st.style.setProperty("--sky2", s2);
+      st.style.setProperty("--scroll", scroll.toFixed(1) + "px");
+      st.style.setProperty("--scroll2", (scroll * 0.35).toFixed(1) + "px");
+      st.style.setProperty("--scroll3", (scroll * 0.12).toFixed(1) + "px");
+      st.style.setProperty("--stars", Math.max(0, Math.min(1, (f - 450) / 350)).toFixed(2));
+      // the car
+      let carY = groundY - carH - lift, fall = 0;
+      if (snapped) { const dt = Math.max(0, now - ev.snapAt) / 1000; fall = 0.5 * 2600 * dt * dt; carY += fall; }
+      const car = $("ev-car"); if (car) { car.style.transform = `translateY(${carY.toFixed(1)}px)`; car.classList.toggle("falling", snapped && fall > 2); car.classList.toggle("doors-open", ev.phase === "waiting"); }
+      const cab = $("ev-cable"); if (cab) { cab.style.height = snapped ? Math.max(0, Math.min(carY, H * 0.25)) + "px" : Math.max(0, carY + 4) + "px"; cab.classList.toggle("snapped", snapped); }
+      st.classList.toggle("shake", snapped && now - ev.snapAt < 700);
+      st.classList.toggle("alarm", snapped && now - ev.snapAt < 2200);
+      // floor counter + big number
+      const led = $("ev-led"); if (led) { const t = ev.phase === "waiting" ? "L" : String(evFloorOf(m)).padStart(2, "0"); if (led.textContent !== t) led.textContent = t; }
+      const big = $("ev-big");
+      if (big) {
+        let html, cls;
+        if (ev.phase === "waiting") { const left = Math.max(0, EV_WAIT - (now - ev.phaseStart)); cls = "ev-big wait"; html = `<b>Boarding</b><span>Doors close in ${(left / 1000).toFixed(1)}s</span><div class="cr-bar"><i style="width:${(100 * left) / EV_WAIT}%"></i></div>`; }
+        else if (running) { cls = "ev-big"; html = `<b class="font-mono">${m.toFixed(2)}×</b><span>Floor ${evFloorOf(m)}</span>`; }
+        else { cls = "ev-big snapped"; html = `<b class="font-mono">${ev.point.toFixed(2)}×</b><span>💥 Cable snapped on floor ${evFloorOf(ev.point)}!</span>`; }
+        if (big.className !== cls) big.className = cls;
+        if (big.innerHTML !== html) big.innerHTML = html;
+      }
+      // floor signs on the shaft wall every 10 floors
+      const signs = $("ev-signs");
+      if (signs) {
+        const base = Math.floor(scroll / (EV_FPX * 10)) * 10, out = [];
+        for (let i = -1; i < Math.ceil(H / (EV_FPX * 10)) + 2; i++) {
+          const fl = base + i * 10; if (fl < 10) continue;
+          const y = groundY - (fl - 1) * EV_FPX + scroll;
+          if (y < -40 || y > H + 40) continue;
+          out.push(`<div class="ev-sign" style="transform:translateY(${y.toFixed(1)}px)"><span>${fl}</span></div>`);
+        }
+        const html = out.join(""); if (signs.innerHTML !== html) signs.innerHTML = html;
+      }
+      // riders in the window (people who already jumped are gone)
+      const rd = $("ev-riders");
+      if (rd) {
+        const sinceBoard = ev.phase === "waiting" ? (now - ev.phaseStart) / EV_WAIT : 1;
+        const rows = evRows().filter((r) => !r.cashedAt && (r.me || r.real || r.boardAt === undefined || r.boardAt <= sinceBoard));
+        rows.sort((a, b) => (b.me ? 1e15 : b.real ? 1e14 : b.amount) - (a.me ? 1e15 : a.real ? 1e14 : a.amount));
+        const show = rows.slice(0, 7), extra = rows.length - show.length;
+        const key = show.map((r) => r.name).join("|") + extra + ev.phase;
+        if (rd.dataset.k !== key) {
+          rd.dataset.k = key;
+          rd.innerHTML = show.map((r, i) => `<span class="ev-rider ${r.me ? "me" : ""} ${r.real ? "real" : ""}" style="--i:${i}"><span class="avatar" style="background:${esc(r.color)}">${esc((r.name || "?")[0].toUpperCase())}</span></span>`).join("") + (extra > 0 ? `<span class="ev-more">+${extra}</span>` : "") + (!show.length && ev.phase !== "waiting" ? `<span class="ev-empty">empty</span>` : "");
+        }
+      }
+      // people jumping out
+      const pops = $("ev-pops");
+      if (pops) {
+        const t = performance.now();
+        ev.pops = ev.pops.filter((p) => t - p.t < 2600);
+        ev.pops.forEach((p) => {
+          if (!document.getElementById("evp-" + p.id)) {
+            const d = document.createElement("div");
+            d.id = "evp-" + p.id; d.className = `ev-pop ${p.me ? "me" : ""} ${p.real ? "real" : ""} ${p.side < 0 ? "l" : "r"}`;
+            d.style.top = Math.max(20, carY + 30) + "px";
+            d.innerHTML = `<span class="avatar" style="background:${esc(p.color)}">${esc((p.name || "?")[0].toUpperCase())}</span><div><b>${esc(p.me ? "You" : p.name)}</b> jumped! <em class="font-mono">${p.m.toFixed(2)}× +${fmtShort(Math.floor(p.amount * p.m))}</em></div><i class="ev-chute">🪂</i>`;
+            pops.appendChild(d);
+            setTimeout(() => d.remove(), 2600);
+          }
+        });
+      }
+      const mb = $("ev-main");
+      if (mb && ev.bet && running && !ev.bet.cashedAt) mb.textContent = `🪂 Jump out — ${fmt(Math.floor(ev.bet.amount * m))} VC`;
+    }
+
+    function renderElevator() {
+      if (!evUI.drawing) { evUI.drawing = true; requestAnimationFrame(evDraw); }
+      const net = Math.floor(evUI.wager * (evUI.autoOn ? evUI.auto : 2) - evUI.wager);
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">✦ Aurum Original</span><span style="font-size:12px;color:var(--muted)">Ride with everyone • up to 1,000,000×</span></div>
+          <h1 class="page-title">Elevator Drop</h1>
+          <p class="page-sub">Board the elevator before the doors close. Every floor it climbs raises the multiplier — jump out before the cable snaps! Everyone rides the same elevator. Space = board / jump.</p>
+        </div></div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" id="ev-wager" class="input-dark font-mono" value="${evUI.wager}" min="10" oninput="evUI.wager=Math.max(10,Math.floor(Number(this.value)||10));evUpdate()" />
+                <button class="btn-subtle font-mono" onclick="evUI.wager=Math.max(10,Math.floor(evUI.wager/2));document.getElementById('ev-wager').value=evUI.wager;evUpdate()">½</button>
+                <button class="btn-subtle font-mono" onclick="evUI.wager=Math.min(Math.max(10,state.user.balance),evUI.wager*2,BET_CAP);document.getElementById('ev-wager').value=evUI.wager;evUpdate()">2×</button>
+                <button class="btn-subtle font-mono" onclick="evUI.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));document.getElementById('ev-wager').value=evUI.wager;evUpdate()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">
+                <span>AUTO JUMP OUT AT</span>
+                <label class="toggle-row" style="font-size:11.5px"><input type="checkbox" ${evUI.autoOn ? "checked" : ""} onchange="evUI.autoOn=this.checked;renderCurrentView()"> On</label>
+              </div>
+              <div class="cr-auto">
+                <input type="number" id="ev-auto" class="input-dark font-mono" step="0.01" min="1.01" value="${evUI.auto.toFixed(2)}" ${evUI.autoOn ? "" : "disabled"} oninput="evUI.auto=Math.max(1.01,Number(this.value)||2);var f=document.getElementById('ev-autofl');if(f)f.textContent='floor '+evFloorOf(evUI.auto)" />
+                <button ${evUI.autoOn ? "" : "disabled"} onclick="evUI.auto=Math.max(1.01,Math.round((evUI.auto>2?evUI.auto-1:evUI.auto-0.1)*100)/100);renderCurrentView()">▾</button>
+                <button ${evUI.autoOn ? "" : "disabled"} onclick="evUI.auto=Math.round((evUI.auto>=2?evUI.auto+1:evUI.auto+0.1)*100)/100;renderCurrentView()">▴</button>
+              </div>
+              <div style="font-size:11px;color:var(--dim);margin-top:6px">${evUI.autoOn ? `That's <b id="ev-autofl" style="color:#fff">floor ${evFloorOf(evUI.auto)}</b> • net gain <span class="font-mono" style="color:var(--emerald-light)">+${fmt(Math.max(0, net))} VC</span>` : "You jump out by hand"}</div>
+            </div>
+            <div id="ev-actions">${evActionsHtml()}</div>
+            <div class="pred-note" style="margin:0;line-height:1.5">Pays back about 99% on average. Each 1× is 20 floors. 1 in 100 cables snap right at the lobby.</div>
+          </div>
+          <div>
+            <div class="cr-board">
+              <div class="cr-hist" id="ev-hist">${evHistHtml()}</div>
+              <div class="ev-stage" id="ev-stage">
+                <div class="ev-sky"></div><div class="ev-stars"></div><div class="ev-clouds"></div>
+                <div class="ev-city"></div>
+                <div class="ev-tower l"></div><div class="ev-tower r"></div>
+                <div class="ev-shaft"><div class="ev-rails"></div><div id="ev-signs"></div></div>
+                <div class="ev-ground"><div class="ev-lobby"><span>AURUM TOWER</span></div></div>
+                <div class="ev-cable" id="ev-cable"></div>
+                <div class="ev-car" id="ev-car">
+                  <div class="ev-top"><div class="ev-led font-mono" id="ev-led">L</div><i class="ev-lamp"></i></div>
+                  <div class="ev-cabin"><div class="ev-riders" id="ev-riders"></div><div class="ev-door l"></div><div class="ev-door r"></div></div>
+                  <div class="ev-bottom"></div>
+                </div>
+                <div id="ev-pops"></div>
+                <div class="ev-big wait" id="ev-big"></div>
+                <div class="ev-alarm"></div>
+              </div>
+            </div>
+            <div class="card cr-players" style="padding:12px 6px" id="ev-players">${evPlayersHtml()}</div>
+          </div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "elevator" || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
+      if (e.key === " ") { e.preventDefault(); if (ev.bet && ev.phase === "running" && !ev.bet.cashedAt) evJump(); else evPlace(); }
+    });
+
+    // ---- Menu V2 ----
+    let m2evDraft = null, m2evCurDraft = "";
+    function evTyping() { const a = document.activeElement; return !!(a && (a.id === "m2-ev-at" || a.id === "m2-ev-cur")); }
+    function m2Elev() {
+      const nk = evNextK(), mode = evCtl.always >= 1 ? "always" : evCtl.ov && evCtl.ov[nk] != null ? "next" : "off", at = mode === "always" ? evCtl.always : mode === "next" ? Number(evCtl.ov[nk]) : 0;
+      const real = evReal.k === ev.k ? evReal.list.length : 0;
+      const phaseTxt = ev.phase === "waiting" ? "Boarding — leaves soon" : ev.phase === "running" ? `Going up — floor ${evFloorOf(ev.mult)} (${ev.mult.toFixed(2)}×)` : "Cable snapped";
+      return `<div class="m2-h">Elevator Drop <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">ride #${ev.k} • shared with every player</span></div>
+        <div class="m2-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div><div style="font-size:12.5px;font-weight:700">This ride</div><div class="pred-note" style="margin-top:2px">${phaseTxt}${real ? ` • ${real} other real player${real > 1 ? "s" : ""} on board` : ""}</div></div>
+            <div class="font-mono" style="font-size:20px;font-weight:900;color:${ev.phase === "snapped" ? "#fca5a5" : "#e9d5ff"}">${ev.point.toFixed(2)}×</div>
+          </div>
+          <div class="pred-note">${ev.phase === "snapped" ? `Next ride snaps at <strong style="color:#fff">${evPointOf(evNextK()).toFixed(2)}×</strong> (floor ${evFloorOf(evPointOf(evNextK()))}).` : `The cable snaps at <strong style="color:#fff">${ev.point.toFixed(2)}×</strong> (floor ${evFloorOf(ev.point)}) for everyone.`}</div>
+          ${ev.phase !== "snapped" ? `
+          <div class="m2-row" style="margin-top:8px"><input id="m2-ev-cur" class="input-dark font-mono" placeholder="${ev.phase === "running" ? "above " + ev.mult.toFixed(2) : "e.g. 3.5"}" value="${esc(m2evCurDraft || "")}" oninput="m2evCurDraft=this.value" /><button class="m2-chip pur" style="white-space:nowrap" onclick="m2EvSetNow()">Set this ride</button></div>
+          <div class="m2-row" style="flex-wrap:wrap;margin-top:6px">${[1.5, 2, 5, 10, 50, 100].map((v) => `<button class="m2-chip" ${ev.phase === "running" && v <= ev.mult ? "disabled" : ""} onclick="m2evCurDraft='${v}';m2EvSetNow()">${v}×</button>`).join("")}</div>` : ""}
+          ${ev.phase === "running" ? `<button class="m2-chip bad" style="margin-top:8px;width:100%" onclick="evSnapNow()">✂️ Snap the cable now (for everyone)</button>` : ""}
+        </div>
+        <div class="m2-h">Set the snap point</div>
+        <div class="m2-card">
+          <div class="m2-row"><input id="m2-ev-at" class="input-dark font-mono" placeholder="e.g. 2.5 or 100" value="${esc(m2evDraft !== null ? m2evDraft : at ? String(at) : "")}" oninput="m2evDraft=this.value" /><span style="font-weight:800;color:var(--muted)">×</span></div>
+          <div class="m2-row" style="flex-wrap:wrap;margin-top:6px">${[1, 1.5, 2, 5, 10, 100, 1000].map((v) => `<button class="m2-chip" onclick="m2evDraft='${v}';document.getElementById('m2-ev-at').value='${v}'">${v === 1 ? "1.00 (lobby)" : v + "×"}</button>`).join("")}</div>
+          <div class="m2-row" style="margin-top:8px">
+            <button class="m2-chip ${mode === "next" ? "pur" : ""}" style="flex:1" onclick="m2EvSet('next')">Next ride only</button>
+            <button class="m2-chip ${mode === "always" ? "pur" : ""}" style="flex:1" onclick="m2EvSet('always')">Every ride</button>
+            <button class="m2-chip ${mode === "off" ? "pur" : ""}" style="flex:1" onclick="m2EvSet('off')">Random</button>
+          </div>
+          <div class="pred-note">${mode === "off" ? "The cable snaps at random." : mode === "next" ? `The next ride snaps at <strong style="color:#fff">${at.toFixed(2)}×</strong>, then back to random.` : `Every ride snaps at <strong style="color:#fff">${at.toFixed(2)}×</strong> until you pick Random.`} Every player sees the same ride; nobody is told you changed it.</div>
+        </div>`;
+    }
+    function m2EvSetNow() {
+      if (ev.phase === "snapped") { notify("This ride already ended — set the next one below.", "red"); return; }
+      let v = Number(String(m2evCurDraft || (document.getElementById("m2-ev-cur") || {}).value || "").replace(/[×x, ]/gi, ""));
+      if (!Number.isFinite(v) || v < 1 || v > 1000000) { notify("Type a snap point from 1.00 to 1,000,000.", "red"); return; }
+      v = Math.round(v * 100) / 100;
+      if (ev.phase === "running" && v <= ev.mult + 0.01) { notify(`It's already at ${ev.mult.toFixed(2)}× — pick a higher number, or snap it now.`, "red"); return; }
+      const k = evClock.k;
+      evWriteCtl((c) => { c.ov[k] = v; }).then((ok) => { if (ok) { m2evCurDraft = ""; notify(`This ride snaps at ${v.toFixed(2)}× (floor ${evFloorOf(v)}).`, "emerald"); } renderPredictor(); });
+    }
+    function m2EvSet(mode) {
+      let v = 0;
+      if (mode !== "off") {
+        v = Number(String(m2evDraft !== null ? m2evDraft : document.getElementById("m2-ev-at").value).replace(/[×x, ]/gi, ""));
+        if (!Number.isFinite(v) || v < 1 || v > 1000000) { notify("Type a snap point from 1.00 to 1,000,000.", "red"); return; }
+        v = Math.round(v * 100) / 100;
+      }
+      const nk = evNextK();
+      evWriteCtl((c) => {
+        if (mode === "next") { c.ov[nk] = v; c.always = 0; }
+        else if (mode === "always") { c.always = v; c.alwaysFrom = nk; Object.keys(c.ov).forEach((k) => { if (Number(k) >= nk) delete c.ov[k]; }); }
+        else { c.always = 0; Object.keys(c.ov).forEach((k) => { if (Number(k) >= nk) delete c.ov[k]; }); }
+      }).then(() => { m2evDraft = null; renderPredictor(); });
+    }
+    setInterval(() => { if (admShowing("elevator") && !evTyping()) admRefresh(); }, 500);
 
     // keys for the new games
     window.addEventListener("keydown", (e) => {
