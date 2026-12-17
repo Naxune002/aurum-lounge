@@ -1656,7 +1656,11 @@
     }
     /* ===================== Menu V2 (owner panel) ===================== */
     @media (min-width: 641px) { .pred-win { width: 460px; } }
-    .m2-main { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 0; }
+    .m2-dev { border-color: rgba(34,211,238,.45) !important; background: linear-gradient(135deg, rgba(34,211,238,.1), rgba(217,70,239,.1)) !important; }
+    .m2-dev-art { width: 64px; height: 54px; flex-shrink: 0; }
+    .m2-crow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 12.5px; }
+    .m2-crow span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m2-main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px 0; }
     .m2-main button {
       display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 9px; border-radius: 14px;
       font-size: 12px; font-weight: 800; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.03);
@@ -2342,7 +2346,7 @@
     .orig-ribbon { position: absolute; top: 12px; right: 12px; z-index: 3; padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 900; letter-spacing: .08em; color: #2e1065; background: linear-gradient(90deg, #f0abfc, #fde68a); box-shadow: 0 3px 12px rgba(168,85,247,0.4); }
     @media (max-width: 640px) { .lobby-tabs { width: 100%; } .lobby-tabs button { flex: 1; justify-content: center; } }
     /* ---- Menu V2 new tabs ---- */
-    .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
+    .m2-main { grid-template-columns: repeat(3, 1fr) !important; }
     .m2-main button { font-size: 11px; }
     .m2-inv { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.07); }
     .m2-inv-top { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; }
@@ -9599,13 +9603,14 @@
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
     function renderPredictorGUI() {
-      if (!["live", "players", "events", "fun", "giveaway"].includes(predMain)) predMain = "live";
-      const mains = [["live", "📡", "Live"], ["players", "👥", "Players"], ["events", "🎉", "Events"], ["fun", "🎪", "Fun"], ["giveaway", "🎁", "Giveaway"]];
+      if (!["live", "players", "events", "fun", "giveaway", "mycases"].includes(predMain)) predMain = "live";
+      const mains = [["live", "📡", "Live"], ["players", "👥", "Players"], ["events", "🎉", "Events"], ["fun", "🎪", "Fun"], ["giveaway", "🎁", "Giveaway"], ["mycases", "📦", "Cases"]];
       let body = `<div class="m2-main" style="padding:10px 0 0">${mains.map(([id, e, l]) => `<button class="${predMain === id ? "on" : ""}" onclick="predMain='${id}';renderPredictor()"><span class="e">${e}</span>${l}</button>`).join("")}</div>`;
       if (predMain === "live") body += m2Live();
       else if (predMain === "players") body += m2Players();
       else if (predMain === "fun") body += m2Fun();
       else if (predMain === "giveaway") body += m2Give();
+      else if (predMain === "mycases") body += m2CasesTab();
       else body += m2Events();
       const sc = document.querySelector(".pred-scroll");
       const top = sc ? sc.scrollTop : 0;
@@ -10965,7 +10970,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121711; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121712; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16775,6 +16780,63 @@
       }
       try { await m2PushOps(uid, [{ t: "cases", id, n, from: state.user.username }]); notify(`Sent ${n}× ${CASES[id].name} to ${name}.`, "emerald"); }
       catch (err) { console.warn(err); notify("Couldn't send that — try again.", "red"); }
+    }
+
+    // ---------- 📦 Cases tab in Menu V2: give yourself (or anyone) any case, incl. the Developer Case ----------
+    const m2cs = { id: DEV_ID, n: 1, who: "", pid: DEV_ID, pn: 1, busy: false };
+    function m2GiveSelf(id, n) {
+      if (!CASES[id] || !(n > 0)) return;
+      n = Math.min(1000, Math.floor(n));
+      cinvAdd(id, n); saveState(); playSound("bigwin");
+      notify(`${n}× ${CASES[id].name} added to your inventory`, "emerald");
+      renderPredictor();
+      if (currentView === "cases") renderCurrentView();
+    }
+    async function m2GiveCaseTo() {
+      if (m2cs.busy) return;
+      const name = m2cs.who.trim(), id = m2cs.pid, n = Math.max(1, Math.min(100, Math.floor(m2cs.pn) || 1));
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(name)) { notify("Type the player's username.", "red"); return; }
+      if (!cloud.db) return;
+      m2cs.busy = true; renderPredictor();
+      try {
+        const u = await cloud.db.collection("usernames").doc(name.toLowerCase()).get();
+        if (!u.exists) throw new Error("No player with that username.");
+        const uid = u.data().uid;
+        if (cloud.user && uid === cloud.user.uid) m2GiveSelf(id, n);
+        else { await m2PushOps(uid, [{ t: "cases", id, n, from: state.user.username }]); notify(`Sent ${n}× ${CASES[id].name} to ${name}.`, "emerald"); }
+      } catch (err) { notify(err.message || "Couldn't send that.", "red"); }
+      m2cs.busy = false; renderPredictor();
+    }
+    function m2CasesTab() {
+      const opts = (sel) => [CASES[DEV_ID], ...casesPublic().sort((a, b) => b.price - a.price)].map((c) => `<option value="${c.id}" ${sel === c.id ? "selected" : ""}>${c.dev ? "🧪 " : ""}${esc(c.name)}${c.dev ? " (dev only)" : " — " + fmt(c.price) + " VC"}</option>`).join("");
+      const mine = Object.keys(cinv()).filter((id) => CASES[id] && cinvCount(id) > 0);
+      return `
+        <div class="m2-h">🧪 Developer Case</div>
+        <div class="m2-card m2-dev">
+          <div style="display:flex;align-items:center;gap:10px">${caseArt(CASES[DEV_ID], "m2-dev-art")}<div><b style="font-size:13.5px">Developer Case</b><div class="pred-note" style="margin:2px 0 0">32 neon items, up to 9.9T. Only you can hand these out.</div></div></div>
+          <div class="m2-row" style="margin-top:10px;flex-wrap:wrap">${[1, 5, 10, 50].map((n) => `<button class="m2-chip pur" style="flex:1" onclick="m2GiveSelf('${DEV_ID}',${n})">+${n} to me</button>`).join("")}</div>
+        </div>
+        <div class="m2-h">Give myself any case</div>
+        <div class="m2-card">
+          <select class="input-dark" style="padding:8px 10px;font-size:12.5px" onchange="m2cs.id=this.value">${opts(m2cs.id)}</select>
+          <div class="m2-row" style="margin-top:8px">
+            <input id="m2cs-n" class="input-dark font-mono" style="width:70px" value="${m2cs.n}" inputmode="numeric" oninput="m2cs.n=Math.max(1,Math.floor(Number(this.value)||1))" />
+            ${[1, 10, 100].map((n) => `<button class="m2-chip" onclick="m2cs.n=${n};renderPredictor()">${n}</button>`).join("")}
+            <button class="m2-chip good" style="flex:1" onclick="m2GiveSelf(m2cs.id,m2cs.n)">📦 Give me</button>
+          </div>
+        </div>
+        <div class="m2-h">My unopened cases <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${cinvTotal()} total</span></div>
+        <div class="m2-card">${mine.length ? mine.map((id) => `<div class="m2-crow"><span>${CASES[id].dev ? "🧪" : "📦"} ${esc(CASES[id].name)}</span><b class="font-mono">×${fmt(cinvCount(id))}</b><button class="m2-chip" onclick="navigate('cases');caseOpenOwned('${id}')">Open</button></div>`).join("") : `<div class="pred-note" style="margin:0">None yet — give yourself some above.</div>`}</div>
+        <div class="m2-h">Give a player cases</div>
+        <div class="m2-card">
+          <input class="input-dark" placeholder="Player username" maxlength="20" value="${esc(m2cs.who)}" oninput="m2cs.who=this.value" />
+          <select class="input-dark" style="margin-top:8px;padding:8px 10px;font-size:12.5px" onchange="m2cs.pid=this.value">${opts(m2cs.pid)}</select>
+          <div class="m2-row" style="margin-top:8px">
+            <input class="input-dark font-mono" style="width:70px" value="${m2cs.pn}" inputmode="numeric" oninput="m2cs.pn=Math.max(1,Math.floor(Number(this.value)||1))" />
+            <button class="m2-chip pur" style="flex:1" ${m2cs.busy ? "disabled" : ""} onclick="m2GiveCaseTo()">${m2cs.busy ? "Sending…" : "📦 Send cases"}</button>
+          </div>
+          <div class="pred-note">They get a popup and the cases show up in their inventory.</div>
+        </div>`;
     }
     function m2GiveCaseHtml(uid, jsName) {
       const opts = [CASES[DEV_ID], ...casesPublic().sort((a, b) => b.price - a.price)];
