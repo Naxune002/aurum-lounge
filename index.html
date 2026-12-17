@@ -34,6 +34,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
+    html, body { overflow-x: clip; max-width: 100%; }   /* the page never scrolls sideways */
     body {
       font-family: var(--font-sans);
       background-color: var(--bg);
@@ -140,6 +141,19 @@
     }
 
     .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
+    /* header squeezes itself step by step instead of pushing the page wider (set by headerFit) */
+    .header.hf1 .nav-btn .ico { display: none; }
+    .header.hf1 .nav-btn { padding: 8px 7px; }
+    .header.hf1 .policy-pill, .header.hf1 .brand-sub { display: none; }
+    .header.hf2 #header-username { max-width: 70px !important; }
+    .header.hf2 #header-username .pn-vip { display: none; }
+    .header.hf3 #header-username { display: none; }
+    .header.hf4 .nav { display: none; }
+    .header.hf4 .mobile-nav { display: flex; }
+    .header.hf5 #sound-toggle-btn { display: none; }
+    .header.hf5 .brand-title { display: none; }
+    .header-inner { min-width: 0; }
+
     .header-right > * { flex-shrink: 0; }
     .wallet-pill > div { display: flex; align-items: baseline; }
     .policy-pill {
@@ -3174,6 +3188,21 @@
     window.addEventListener("resize", () => toggleGamesMenu(false));
     window.addEventListener("scroll", () => { const m = document.getElementById("games-menu"); if (m && m.classList.contains("open")) toggleGamesMenu(false); }, { passive: true });
 
+
+    // keep the header inside the screen: step through tighter layouts until nothing sticks out
+    function headerFit() {
+      const h = document.querySelector(".header"), inner = h && h.querySelector(".header-inner"), bal = document.getElementById("header-balance");
+      if (!h || !inner) return;
+      const lv = ["hf1", "hf2", "hf3", "hf4", "hf5"];
+      h.classList.remove(...lv);
+      if (bal) bal.textContent = fmt(state.user.balance);
+      const over = () => inner.scrollWidth > inner.clientWidth + 1 || document.documentElement.scrollWidth > window.innerWidth + 1;
+      for (let i = 0; i < lv.length && over(); i++) {
+        h.classList.add(lv[i]);
+        if (lv[i] === "hf2" && bal && state.user.balance >= 1e6 && typeof fmtShort === "function") bal.textContent = fmtShort(state.user.balance);
+      }
+    }
+    window.addEventListener("resize", () => { clearTimeout(window._hfT); window._hfT = setTimeout(headerFit, 80); });
     function updateHeaderUI() {
       document.getElementById("header-balance").textContent = fmt(state.user.balance);
       if (typeof nameHtml === "function") { const c = myCos(); document.getElementById("header-username").innerHTML = nameHtml(state.user.username, c, { noTitle: true }); document.getElementById("header-avf").className = "avf" + (c.f ? " fr-" + c.f : ""); skinApply(); }
@@ -3188,6 +3217,7 @@
       const showLogin = cloud.enabled && !cloud.user;
       document.getElementById("header-login-btn").style.display = showLogin ? "inline-block" : "none";
       document.querySelector(".header-right").classList.toggle("has-login", showLogin);
+      headerFit();
     }
 
     function openProfileModal() {
@@ -10815,7 +10845,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121709; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121710; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
