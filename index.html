@@ -1758,6 +1758,10 @@
     /* ---- Vault Heist ---- */
     .he-stage { position: relative; aspect-ratio: 1000 / 600; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(251,191,36,0.18); background: #07090d; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
     .he-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .he-layout { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .he-bar { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; padding: 18px !important; align-items: start; }
+    .he-ctl { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    @media (max-width: 760px) { .he-bar { grid-template-columns: 1fr; } }
     .he-escape { padding: 14px; font-size: 15px; }
     .he-escape:disabled { opacity: .45; filter: grayscale(.5); }
     .he-last { font-size: 12.5px; padding: 9px 12px; border-radius: 10px; text-align: center; }
@@ -12254,8 +12258,10 @@
             <p class="page-sub">Break into the bank one floor at a time. Crack a vault to grab the loot and ride the elevator deeper — but one of them is wired to the alarm. Escape with what you've got, or go for The Grand Vault.</p>
           </div>
         </div>
-        <div class="ck-layout">
-          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+        <div class="he-layout">
+          <div class="he-stage"><canvas id="he-canvas" onpointermove="heMove(event)" onpointerdown="heDown(event)" onpointerleave="he.hover=-1"></canvas></div>
+          <div class="card he-bar">
+            <div class="he-ctl">
             <div>
               <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
               <div style="display:flex;gap:6px">
@@ -12271,10 +12277,8 @@
               <div style="font-size:11px;color:var(--dim);margin-top:6px">${R.n} vaults per floor, ${R.a} wired to the alarm • top prize ×${fmt(heMult(he.risk, HE_FLOORS))}</div>
             </div>
             <div id="he-controls" style="display:flex;flex-direction:column;gap:10px">${heControlsHtml()}</div>
+            </div>
             <div class="he-ladder" id="he-ladder">${heLadderHtml()}</div>
-          </div>
-          <div>
-            <div class="he-stage"><canvas id="he-canvas" onpointermove="heMove(event)" onpointerdown="heDown(event)" onpointerleave="he.hover=-1"></canvas></div>
           </div>
         </div>`;
     }
