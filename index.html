@@ -1721,6 +1721,25 @@
       .uno-yourturn { top: 70%; }
       .uno-bet-box { padding: 14px; }
     }
+
+    /* ---- Penny Pusher ---- */
+    .pp-stage { position: relative; aspect-ratio: 1000 / 700; width: 100%; border-radius: 20px; overflow: hidden; background: #0a0610; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: none; }
+    .pp-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .pp-stage canvas.pp-shake { animation: fxShake .12s linear 6; }
+    .pp-vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .pp-val { aspect-ratio: 1.6; border-radius: 50%; border: 0; position: relative; background: radial-gradient(ellipse at 35% 30%, var(--c0), var(--c1) 50%, var(--c2)); box-shadow: 0 4px 0 var(--c3), 0 6px 10px rgba(0,0,0,0.4); transition: transform .12s; }
+    .pp-val span { position: relative; font-weight: 900; font-size: 13px; color: var(--c3); text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+    .pp-val::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); }
+    .pp-val:hover { transform: translateY(-2px); }
+    .pp-val.on { outline: 3px solid #fff; outline-offset: 2px; transform: translateY(-3px); }
+    .pp-val:disabled { opacity: .3; filter: grayscale(.8); }
+    .pp-auto { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pp-auto button { padding: 9px; border-radius: 10px; font-weight: 800; font-size: 12.5px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-strong); color: #e4e4e7; }
+    .pp-auto button.on { background: rgba(168,85,247,0.2); border-color: rgba(232,121,249,0.6); color: #f5d0fe; }
+    .pp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pp-stats div { padding: 9px 10px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pp-stats span { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .pp-stats strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     /* ---- Vault Heist ---- */
     .he-stage { position: relative; aspect-ratio: 1000 / 600; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(251,191,36,0.18); background: #07090d; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
     .he-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -2254,7 +2273,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -2294,6 +2313,9 @@
         let k = 0; while (k < goal && Math.random() < 1 - R.breaks / R.tiles) k++;
         if (k === goal) { const m = glMult(rk, goal); payout = Math.floor(w * m); summary = `Cashed out at ×${m} after ${goal} step${goal > 1 ? "s" : ""} (${R.label})`; }
         else summary = k ? `Fell through on step ${k + 1} (had ×${glMult(rk, k)})` : "Fell through on the first step";
+      } else if (game === "pusher") {
+        const m = Math.round((0.45 + Math.random() * 1.02) * 100) / 100, n = 5 + secureRandomInt(40);
+        payout = Math.floor(w * m); summary = `Dropped ${n} coins, pushed off ${Math.max(0, Math.round(n * m))}`;
       } else if (game === "heist") {
         const rk = ["easy", "medium", "hard", "expert"][secureRandomInt(4)], R = HE_RISK[rk];
         let f = 0; const goal = 1 + secureRandomInt(rk === "expert" ? 3 : 5);
@@ -2499,6 +2521,7 @@
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
+      pusher: '<ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M5 15v2.5c0 1.7 3.1 3 7 3s7-1.3 7-3V15"/><path d="M4 8h16M6 4h12v4H6z"/>',
       heist: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/>',
       uno: '<rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/><path d="M15 8.5v5M12.5 11h5"/>',
       cups: '<path d="M5 20l2.5-13h9L19 20z"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
@@ -2528,6 +2551,7 @@
       { id: "glass", label: "Glass Steps", icon: "🪟" },
       { id: "uno", label: "Color Clash", icon: "🃏" },
       { id: "heist", label: "Vault Heist", icon: "🏦" },
+      { id: "pusher", label: "Penny Pusher", icon: "🪙" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
@@ -2548,10 +2572,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["heist"];
+    const ORIGINAL_VIEWS = ["heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.label}</button>`;
@@ -2713,7 +2737,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { pusher: 11, heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -2722,7 +2746,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { pusher: "Penny Pusher", heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -2887,6 +2911,17 @@
             <rect x="0" y="92" width="190" height="28" fill="#14532d"/>
             ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
             <circle cx="95" cy="84" r="8" fill="#facc15"/>
+          </svg>`
+        },
+        {
+          id: "pusher", orig: true, title: "Penny Pusher", badge: "🪙 Original • Arcade classic",
+          desc: "Drop coins onto the moving shelf and shove the pile off the edge. Your board is saved — come back and keep pushing. Hit ★ BONUS for coin showers.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(192,38,211,0.3), #120a1c 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <path d="M40 30 L150 30 L176 100 L14 100 Z" fill="#2d1b4e" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M40 30 L150 30 L152 44 L38 44 Z" fill="#7c3aed"/><rect x="38" y="44" width="114" height="6" fill="#cbd5e1"/>
+            ${[[60, 62, "#fbbf24"], [92, 60, "#10b981"], [124, 63, "#fbbf24"], [50, 80, "#ef4444"], [80, 82, "#fbbf24"], [112, 80, "#94a3b8"], [142, 82, "#fbbf24"], [96, 96, "#fbbf24"], [66, 97, "#3b82f6"], [128, 97, "#fbbf24"]].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y + 3}" rx="15" ry="7" fill="rgba(0,0,0,.4)"/><ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="${c}" stroke="rgba(255,255,255,.5)"/>`).join("")}
+            <ellipse cx="160" cy="112" rx="13" ry="6" fill="#fbbf24" transform="rotate(30 160 112)"/>
           </svg>`
         },
         {
@@ -4507,7 +4542,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", cases: "Cases", battle: "Battle" };
+    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -4556,7 +4591,7 @@
       setTimeout(() => {
         if (document.visibilityState === "visible" && typeof SEED_RIVALS !== "undefined") {
           const b = SEED_RIVALS[(Math.random() * SEED_RIVALS.length) | 0];
-          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "heist", "heist", "rps"];
+          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "heist", "heist", "pusher", "pusher", "rps"];
           const game = games[(Math.random() * games.length) | 0];
           const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
           const wager = steps[Math.min(steps.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * steps.length))];
@@ -4702,6 +4737,7 @@
       else if (currentView === "glass") root.innerHTML = renderGlass();
       else if (currentView === "uno") root.innerHTML = renderUno();
       else if (currentView === "heist") root.innerHTML = renderHeist();
+      else if (currentView === "pusher") root.innerHTML = renderPusher();
       else root.innerHTML = renderLobby();
       if (typeof admEnsure === "function") admEnsure(focusKeep);
       updateHeaderUI();
@@ -5067,7 +5103,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false, ppBonusAll: false, ppBonusNext: 0, ppNoSide: false };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -7218,7 +7254,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "live", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"]];
 
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
@@ -7293,6 +7329,8 @@
         h += m2Uno();
       } else if (g === "heist") {
         h += m2Heist();
+      } else if (g === "pusher") {
+        h += m2Pusher();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -8249,7 +8287,7 @@
     // win bonuses (called from logRound)
     let evtToastAt = 0;
     function eventBonus(game, wager, payout) {
-      if (game === "cases" || game === "battle") return 0;
+      if (game === "cases" || game === "battle" || game === "pusher") return 0;   // pusher returns your own coins — no event boosts
       let bonus = 0;
       const d = evtActive("double")[0];
       if (d && payout > wager) bonus += Math.floor((payout - wager) * ((d.params.mult || 2) - 1));
@@ -8494,7 +8532,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121604; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121605; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -12251,6 +12289,431 @@
       }
       return h;
     }
+
+    // ---------- Penny Pusher physics (shared by the game and the tuning sim) ----------
+    // Table units: x 0..PP_W across, y 0 (back wall) .. PP_FRONT (front edge). Coins don't roll —
+    // they only move when the pusher or other coins shove them (position-based, like real sliding coins).
+    const PP_W = 600, PP_FRONT = 430, PP_R = 21, PP_SIDE_GAP = 16, PP_SIDE_FROM = 360;
+    const PP_PUSH_MIN = 30, PP_PUSH_MAX = 118, PP_PERIOD = 3.4;
+    function ppPusherY(t) { return PP_PUSH_MIN + (PP_PUSH_MAX - PP_PUSH_MIN) * (0.5 - 0.5 * Math.cos((t / PP_PERIOD) * Math.PI * 2)); }
+    // one physics tick; returns the coins that fell: [{coin, where:"front"|"side"}]
+    function ppStep(B, dt) {
+      B.t += dt;
+      const py = ppPusherY(B.t), C = B.coins, out = [];
+      for (let it = 0; it < 6; it++) {
+        // pusher face shoves coins forward
+        for (const c of C) if (c.y - c.r < py) c.y = py + c.r;
+        // coin-coin overlap: split the correction, but never push a coin back into the pusher
+        for (let i = 0; i < C.length; i++) {
+          const a = C[i];
+          for (let j = i + 1; j < C.length; j++) {
+            const b = C[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r;
+            if (dx > rr || dx < -rr || dy > rr || dy < -rr) continue;
+            const d2 = dx * dx + dy * dy; if (d2 >= rr * rr) continue;
+            const d = Math.sqrt(d2) || 0.01, ov = (rr - d) / 2, nx = d > 0.01 ? dx / d : 0, ny = d > 0.01 ? dy / d : 1;
+            const aLock = a.y - a.r <= py + 0.5, bLock = b.y - b.r <= py + 0.5;
+            const wa = aLock && ny > 0 ? 0 : bLock && ny < 0 ? 1 : 0.5, wb = 1 - wa;
+            a.x -= nx * ov * 2 * wa; a.y -= ny * ov * 2 * wa;
+            b.x += nx * ov * 2 * wb; b.y += ny * ov * 2 * wb;
+          }
+        }
+        // side walls (open near the front corners: the gutters)
+        for (const c of C) {
+          const open = c.y > PP_SIDE_FROM && !B.noSide;
+          if (!open || c.x > PP_SIDE_GAP) c.x = Math.max(open ? PP_SIDE_GAP - c.r * 0.9 : c.r, c.x);
+          if (!open || c.x < PP_W - PP_SIDE_GAP) c.x = Math.min(open ? PP_W - PP_SIDE_GAP + c.r * 0.9 : PP_W - c.r, c.x);
+        }
+      }
+      for (let i = C.length - 1; i >= 0; i--) {
+        const c = C[i];
+        if (c.y > PP_FRONT) { out.push({ coin: c, where: "front" }); C.splice(i, 1); }
+        else if (!B.noSide && c.y > PP_SIDE_FROM && (c.x < PP_SIDE_GAP - c.r * 0.5 || c.x > PP_W - PP_SIDE_GAP + c.r * 0.5)) { out.push({ coin: c, where: "side" }); C.splice(i, 1); }
+      }
+      return out;
+    }
+    // where a dropped coin lands: just in front of the pusher at that moment
+    function ppLand(B, x, coin) {
+      coin.x = Math.max(PP_R + 2, Math.min(PP_W - PP_R - 2, x));
+      coin.y = ppPusherY(B.t) + coin.r + 2 + Math.random() * 18;
+      B.coins.push(coin);
+    }
+    // =========================================================================
+    // 22. PENNY PUSHER — an Aurum Original arcade coin pusher. Your board is saved:
+    //     coins you drop stay on it. Push them off the front edge to win them;
+    //     coins that slip into the side gutters are lost. 1 in 100 drops hits BONUS.
+    // =========================================================================
+    const PP_VALUES = [1, 10, 100, 1000, 10000, 100000, 1000000];
+    const PP_TIER = {
+      1: ["#f1f5f9", "#94a3b8", "#475569", "#1e293b"], 10: ["#fed7aa", "#ea580c", "#9a3412", "#431407"],
+      100: ["#fef3c7", "#fbbf24", "#b45309", "#451a03"], 1000: ["#d1fae5", "#10b981", "#047857", "#022c22"],
+      10000: ["#fee2e2", "#ef4444", "#991b1b", "#450a0a"], 100000: ["#dbeafe", "#3b82f6", "#1e40af", "#172554"],
+      1000000: ["#f5d0fe", "#c026d3", "#701a75", "#2e1065"],
+    };
+    const PP_BONUS = [["shower", 3], ["shower", 5], ["shower", 5], ["shower", 8], ["shower", 10], ["bar", 15]];
+    const pp = { value: 10, auto: false, aimX: 300, drawing: false, B: null, key: null, air: [], fx: [], last: 0, acc: 0, dirty: false, savedAt: 0,
+      batch: { in: 0, out: 0, n: 0, off: 0, at: 0 }, sess: { in: 0, out: 0, n: 0 }, win: [], bonus: null, autoAt: 0, sndAt: 0 };
+    const ppShort = (v) => (v >= 1e6 ? v / 1e6 + "M" : v >= 1e3 ? v / 1e3 + "K" : String(v));
+    function ppKey() { return "aurum_pusher_v1_" + (cloud.user ? cloud.user.uid : "guest"); }
+    function ppFreshBoard() {
+      const B = { t: 0, coins: [] };
+      for (let r = 0; r < 8; r++) for (let k = 0; k < 12; k++) B.coins.push({ x: 40 + k * 44 + (r % 2) * 20 + Math.random() * 4, y: 150 + r * 34 + Math.random() * 4, r: PP_R, v: 10 });   // a fresh machine comes stocked with 10 VC coins
+      for (let i = 0; i < 300; i++) ppStep(B, 1 / 60);
+      return B;
+    }
+    function ppLoad() {
+      const k = ppKey(); if (pp.key === k && pp.B) return;
+      ppSave(true); pp.air = []; pp.bonus = null;
+      pp.key = k; pp.B = null;
+      try { const d = JSON.parse(localStorage.getItem(k) || "null"); if (d && Array.isArray(d.coins)) pp.B = { t: d.t || 0, coins: d.coins.filter((c) => Number.isFinite(c.x) && Number.isFinite(c.y) && c.v > 0).map((c) => ({ x: c.x, y: c.y, r: c.r || PP_R, v: c.v, bar: !!c.bar })) }; } catch (_) {}
+      if (!pp.B) pp.B = ppFreshBoard();
+    }
+    function ppSave(force) {
+      if (!pp.B || !pp.key || (!pp.dirty && !force)) return;
+      // coins still in the air are saved as if they'd landed (the live game isn't touched)
+      const py = ppPusherY(pp.B.t);
+      const all = pp.B.coins.concat(pp.air.map((a) => ({ x: a.x, y: py + (a.bar ? 30 : PP_R) + 4, r: a.bar ? 30 : PP_R, v: a.v, bar: a.bar })));
+      try { localStorage.setItem(pp.key, JSON.stringify({ t: pp.B.t, coins: all.map((c) => ({ x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, r: c.r, v: c.v, bar: c.bar ? 1 : 0 })) })); } catch (_) {}
+      pp.dirty = false; pp.savedAt = performance.now();
+    }
+    function ppFlushBatch() {
+      const b = pp.batch;
+      if (!b.in && !b.out) return;
+      const mult = b.in ? Math.round((b.out / b.in) * 100) / 100 : 0;
+      logRound("pusher", b.in, b.out, mult, `Dropped ${b.n} coin${b.n === 1 ? "" : "s"}, pushed off ${b.off}`);
+      pp.batch = { in: 0, out: 0, n: 0, off: 0, at: 0 };
+    }
+    window.addEventListener("pagehide", () => { ppSave(true); ppFlushBatch(); });
+
+    // ---------- dropping ----------
+    function ppDrop(x, free, opts) {
+      if (!pp.B) return false;
+      const v = opts && opts.v ? opts.v : pp.value;
+      if (!free) {
+        if (v > state.user.balance) { notify("Not enough chips for that coin.", "red"); pp.auto = false; ppUpdateUI(); return false; }
+        state.user.balance -= v; state.user.totalWagered += v;
+        pp.batch.in += v; pp.batch.n++; if (!pp.batch.at) pp.batch.at = performance.now();
+        pp.sess.in += v; pp.sess.n++;
+        updateHeaderUI();
+      }
+      x = Math.max(PP_R + 2, Math.min(PP_W - PP_R - 2, x == null ? pp.aimX : x));
+      let bonus = false;
+      if (!free) {
+        if (admOn() && (pred.ppBonusAll || pred.ppBonusNext > 0)) { bonus = true; if (pred.ppBonusNext > 0) { pred.ppBonusNext--; predSave(); } }
+        else bonus = secureRandomInt(100) === 0;
+      }
+      pp.air.push({ x, v, t0: performance.now(), dur: free ? 520 : 440, bonus, bar: opts && opts.bar });
+      playSound("click");
+      pp.dirty = true;
+      return true;
+    }
+    function ppBonusStart(v) {
+      const roll = PP_BONUS[secureRandomInt(PP_BONUS.length)];
+      pp.bonus = { t0: performance.now(), kind: roll[0], n: roll[1], v, done: false };
+      playSound("spin");
+    }
+    function ppBonusPay() {
+      const b = pp.bonus; if (!b || b.done) return;
+      b.done = true; b.t1 = performance.now();
+      if (b.kind === "bar") { ppDrop(150 + Math.random() * 300, true, { v: b.v * b.n, bar: true }); playSound("bigwin"); }
+      else { for (let k = 0; k < b.n; k++) setTimeout(() => ppDrop(30 + Math.random() * 540, true, { v: b.v }), k * 110); playSound("win"); }
+    }
+    function ppPay(c) {
+      state.user.balance += c.v; state.user.totalWon += c.v;
+      pp.batch.out += c.v; pp.batch.off++; if (!pp.batch.at) pp.batch.at = performance.now();
+      pp.sess.out += c.v;
+      pp.win.push({ v: c.v, t: performance.now() });
+      updateHeaderUI();
+      const now = performance.now();
+      if (now - pp.sndAt > 70) { playSound(c.bar || c.v >= pp.value * 10 ? "bigwin" : "chip"); pp.sndAt = now; }
+    }
+
+    // ---------- perspective: table (x, y) → screen ----------
+    const PPV = { backY: 268, frontY: 606, backW: 520, frontW: 780 };
+    function ppMap(x, y) {
+      const t = y / PP_FRONT, k = (PPV.backW + (PPV.frontW - PPV.backW) * t) / PP_W;
+      return { x: 500 + (x - PP_W / 2) * k, y: PPV.backY + (PPV.frontY - PPV.backY) * t, k };
+    }
+
+    // ---------- drawing ----------
+    function ppDraw() {
+      if (currentView !== "pusher") { pp.drawing = false; ppSave(); ppFlushBatch(); return; }
+      requestAnimationFrame(ppDraw);
+      const cv = document.getElementById("pp-canvas"); if (!cv || !pp.B) return;
+      const now = performance.now();
+      // physics at a fixed 60 Hz
+      const dt = Math.min(0.1, (now - (pp.last || now)) / 1000); pp.last = now; pp.acc += dt;
+      pp.B.noSide = !!(admOn() && pred.ppNoSide);
+      while (pp.acc >= 1 / 60) {
+        pp.acc -= 1 / 60;
+        for (const o of ppStep(pp.B, 1 / 60)) {
+          const p = ppMap(o.coin.x, Math.min(o.coin.y, PP_FRONT));
+          pp.fx.push({ kind: o.where, x: p.x, y: p.y, vx: o.where === "side" ? (o.coin.x < PP_W / 2 ? -1.5 : 1.5) : (Math.random() - 0.5) * 2, vy: 1, k: p.k, coin: o.coin, rot: 0, life: 1 });
+          if (o.where === "front") ppPay(o.coin);
+          pp.dirty = true;
+        }
+      }
+      // coins in the air land
+      for (let i = pp.air.length - 1; i >= 0; i--) {
+        const a = pp.air[i];
+        if (now - a.t0 >= a.dur) {
+          pp.air.splice(i, 1);
+          ppLand(pp.B, a.x, { r: a.bar ? 30 : PP_R, v: a.v, bar: !!a.bar });
+          if (a.bonus) ppBonusStart(a.v);
+        }
+      }
+      if (pp.bonus && !pp.bonus.done && now - pp.bonus.t0 > 1500) ppBonusPay();
+      if (pp.bonus && pp.bonus.done && now - pp.bonus.t1 > 1800) pp.bonus = null;
+      // auto drop
+      if (pp.auto && now - pp.autoAt > 650) { pp.autoAt = now; if (!ppDrop(pp.autoSweep ? 60 + (0.5 + 0.5 * Math.sin(now / 900)) * 480 : pp.aimX)) pp.auto = false; }
+      // log a round every few seconds of play; save the board
+      if (pp.batch.at && now - pp.batch.at > 6000) ppFlushBatch();
+      if (pp.dirty && now - pp.savedAt > 2500) { ppSave(); saveState(); }
+      if (now - (pp.uiAt || 0) > 400) { pp.uiAt = now; ppStatsUpdate(); }
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d"), sc = Math.min(W / 1000, H / 700), ox = (W - 1000 * sc) / 2, oy = (H - 700 * sc) / 2;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#0a0610"; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
+      pp.view = { sc, ox, oy };
+      ppScene(ctx, now);
+    }
+    function ppCoin(ctx, x, y, k, c, alpha) {
+      const T = PP_TIER[c.v] || (c.bar ? PP_TIER[100] : PP_TIER[100]);
+      if (c.bar) {
+        const w = 64 * k, h = 26 * k, d = 10 * k;
+        ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + h * 0.4, w * 0.6, h * 0.5, 0, 0, 7); ctx.fill();
+        const g = ctx.createLinearGradient(x, y - h, x, y + h * 0.4); g.addColorStop(0, "#fff7d6"); g.addColorStop(0.5, "#fbbf24"); g.addColorStop(1, "#92400e");
+        ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + d); ctx.lineTo(x - w / 2, y + d); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w * 0.36, y - h * 0.6); ctx.lineTo(x + w * 0.36, y - h * 0.6); ctx.lineTo(x + w / 2, y); ctx.lineTo(x - w / 2, y); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(120,53,15,0.7)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = `900 ${Math.round(11 * k)}px 'Plus Jakarta Sans', sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#78350f";
+        ctx.fillText(ppShort(c.v), x, y - h * 0.28);
+        ctx.restore(); return;
+      }
+      const rx = c.r * k, ry = c.r * k * 0.52, th = 4.5 * k;
+      ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+      ctx.fillStyle = T[3]; ctx.beginPath(); ctx.ellipse(x, y + th, rx, ry, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = T[2]; ctx.fillRect(x - rx, y, rx * 2, th); ctx.beginPath(); ctx.ellipse(x, y + th, rx, ry, 0, 0, Math.PI); ctx.fill();
+      const g = ctx.createLinearGradient(x - rx, y - ry, x + rx * 0.6, y + ry); g.addColorStop(0, T[0]); g.addColorStop(0.45, T[1]); g.addColorStop(1, T[2]);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = Math.max(0.8, k * 1.2); ctx.beginPath(); ctx.ellipse(x, y, rx * 0.74, ry * 0.74, 0, 0, 7); ctx.stroke();
+      if (rx > 13) { ctx.font = `900 ${Math.round(rx * (c.v >= 1e5 ? 0.42 : 0.55))}px 'Plus Jakarta Sans', sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = T[3]; ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.6); ctx.fillText(ppShort(c.v), 0, 1); ctx.restore(); }
+      ctx.restore();
+    }
+    function ppScene(ctx, now) {
+      const t = now / 1000, B = pp.B, py = ppPusherY(B.t);
+      // ---- cabinet ----
+      const cg = ctx.createLinearGradient(0, 0, 1000, 0); cg.addColorStop(0, "#3b0a17"); cg.addColorStop(0.5, "#6b1022"); cg.addColorStop(1, "#3b0a17");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(40, 10, 920, 690, 34); ctx.fill();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3; ctx.stroke();
+      // chasing bulbs round the frame
+      const bulbs = 46;
+      for (let i = 0; i < bulbs; i++) {
+        const u = i / bulbs, per = 2 * (920 + 690);
+        let d = u * per, bx, by;
+        if (d < 920) { bx = 40 + d; by = 10; } else if ((d -= 920) < 690) { bx = 960; by = 10 + d; } else if ((d -= 690) < 920) { bx = 960 - d; by = 700; } else { d -= 920; bx = 40; by = 700 - d; }
+        const on = (i + Math.floor(t * 8)) % 4 === 0 || (pp.bonus && Math.floor(t * 12) % 2 === i % 2);
+        ctx.fillStyle = on ? "#fde68a" : "#78350f"; if (on) { ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 12; }
+        ctx.beginPath(); ctx.arc(bx, by, 5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      }
+      // marquee
+      const mg = ctx.createLinearGradient(0, 28, 0, 104); mg.addColorStop(0, "#1e0b33"); mg.addColorStop(1, "#0b0614");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.roundRect(250, 28, 500, 76, 20); ctx.fill(); ctx.strokeStyle = "rgba(251,191,36,0.6)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 40px 'Plus Jakarta Sans', Arial Black, sans-serif";
+      const tg = ctx.createLinearGradient(0, 44, 0, 84); tg.addColorStop(0, "#fff7d6"); tg.addColorStop(0.5, "#fbbf24"); tg.addColorStop(1, "#b45309");
+      ctx.fillStyle = "#3b0a17"; ctx.fillText("PENNY PUSHER", 500, 70); ctx.fillStyle = tg; ctx.fillText("PENNY PUSHER", 500, 66);
+      ctx.font = "800 11px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#f0abfc"; ctx.fillText("✦ AN AURUM ORIGINAL ✦", 500, 94);
+      // ---- glass back + bonus pocket ----
+      const top = ppMap(0, -70), bk = ppMap(0, 0);
+      ctx.fillStyle = "#120a1c"; ctx.beginPath(); ctx.moveTo(150, 118); ctx.lineTo(850, 118); ctx.lineTo(500 + PPV.backW / 2 + 40, top.y); ctx.lineTo(500 - PPV.backW / 2 - 40, top.y); ctx.closePath(); ctx.fill();
+      const bon = pp.bonus, bfl = bon ? 0.5 + 0.5 * Math.sin(t * 18) : 0.4 + 0.25 * Math.sin(t * 3);
+      ctx.save(); ctx.translate(500, 158);
+      const pg = ctx.createRadialGradient(0, 0, 4, 0, 0, 70); pg.addColorStop(0, `rgba(232,121,249,${0.55 * bfl})`); pg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, 70, 0, 7); ctx.fill();
+      ctx.fillStyle = "#05030a"; ctx.beginPath(); ctx.roundRect(-74, -22, 148, 44, 12); ctx.fill();
+      ctx.strokeStyle = bon ? "#f0abfc" : "rgba(240,171,252,0.6)"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = "900 20px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = bon ? "#fff" : "#f0abfc";
+      if (bon && !bon.done) { const opts = ["SHOWER ×3", "SHOWER ×5", "SHOWER ×8", "SHOWER ×10", "GOLD BAR"]; ctx.fillText(opts[Math.floor(t * 14) % opts.length], 0, 1); }
+      else if (bon && bon.done) ctx.fillText(bon.kind === "bar" ? `GOLD BAR ×${bon.n}` : `COIN SHOWER ×${bon.n}`, 0, 1);
+      else ctx.fillText("★ BONUS ★", 0, 1);
+      ctx.restore();
+      // side light columns
+      for (const sx of [190, 810]) for (let i = 0; i < 5; i++) { const on = (i + Math.floor(t * 5)) % 5 === 0; ctx.fillStyle = on ? "#f472b6" : "#4a044e"; ctx.beginPath(); ctx.arc(sx, 140 + i * 24, 6, 0, 7); ctx.fill(); }
+      // ---- chute ----
+      const aimS = ppMap(pp.aimX, -70);
+      ctx.fillStyle = "#9ca3af"; ctx.fillRect(500 - PPV.backW / 2 - 20, 206, PPV.backW + 40, 6);
+      ctx.save(); ctx.translate(aimS.x, 206);
+      const chg = ctx.createLinearGradient(-26, 0, 26, 0); chg.addColorStop(0, "#6b7280"); chg.addColorStop(0.5, "#e5e7eb"); chg.addColorStop(1, "#6b7280");
+      ctx.fillStyle = chg; ctx.beginPath(); ctx.roundRect(-26, -26, 52, 34, 8); ctx.fill();
+      ctx.fillStyle = "#111827"; ctx.fillRect(-16, 2, 32, 8);
+      ctx.restore();
+      ppCoin(ctx, aimS.x, 190, 0.62, { r: PP_R, v: pp.value });
+      // aim guide
+      ctx.strokeStyle = "rgba(253,230,138,0.25)"; ctx.setLineDash([5, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(aimS.x, 214); ctx.lineTo(ppMap(pp.aimX, py + 30).x, ppMap(pp.aimX, py + 30).y); ctx.stroke(); ctx.setLineDash([]);
+      // ---- playfield ----
+      const fl = ppMap(0, 0), fr = ppMap(PP_W, 0), bl = ppMap(0, PP_FRONT), br = ppMap(PP_W, PP_FRONT);
+      const pf = ctx.createLinearGradient(0, fl.y, 0, bl.y); pf.addColorStop(0, "#1b1030"); pf.addColorStop(1, "#2d1b4e");
+      ctx.fillStyle = pf; ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(fr.x, fr.y); ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(251,191,36,0.07)"; ctx.lineWidth = 1;
+      for (let gx = 0; gx <= PP_W; gx += 50) { const a = ppMap(gx, 0), b = ppMap(gx, PP_FRONT); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      // side gutters (dark slots near the front corners)
+      if (!B.noSide) for (const side of [0, 1]) {
+        const x0 = side ? PP_W - PP_SIDE_GAP : 0, x1 = side ? PP_W : PP_SIDE_GAP;
+        const a = ppMap(x0, PP_SIDE_FROM), b = ppMap(x1, PP_SIDE_FROM), c2 = ppMap(x1, PP_FRONT), d = ppMap(x0, PP_FRONT);
+        ctx.fillStyle = "#020104"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c2.x, c2.y + 8); ctx.lineTo(d.x, d.y + 8); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(239,68,68,0.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      // side rails
+      for (const side of [0, 1]) {
+        const x = side ? PP_W : 0, a = ppMap(x, -70), b = ppMap(x, B.noSide ? PP_FRONT : PP_SIDE_FROM);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      // ---- pusher block ----
+      const pl = ppMap(0, -70), pr = ppMap(PP_W, -70), pfl = ppMap(0, py), pfr = ppMap(PP_W, py);
+      const pt = ctx.createLinearGradient(0, pl.y, 0, pfl.y); pt.addColorStop(0, "#4c1d95"); pt.addColorStop(1, "#7c3aed");
+      ctx.fillStyle = pt; ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.lineTo(pfr.x, pfr.y); ctx.lineTo(pfl.x, pfl.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.15)"; ctx.lineWidth = 1; for (let s = 1; s < 4; s++) { const a = ppMap(0, -70 + (py + 70) * s / 4), b = ppMap(PP_W, -70 + (py + 70) * s / 4); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      const fh = 22 * pfl.k;
+      const ff = ctx.createLinearGradient(0, pfl.y, 0, pfl.y + fh); ff.addColorStop(0, "#f8fafc"); ff.addColorStop(0.5, "#94a3b8"); ff.addColorStop(1, "#475569");
+      ctx.fillStyle = ff; ctx.fillRect(pfl.x, pfl.y, pfr.x - pfl.x, fh);
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(pfl.x, pfl.y + fh, pfr.x - pfl.x, 5 * pfl.k);
+      // ---- coins on the table, back to front ----
+      const order = [...B.coins].sort((a, b) => a.y - b.y);
+      for (const c of order) { const p = ppMap(c.x, c.y); ppCoin(ctx, p.x, p.y, p.k, c); }
+      // ---- front lip ----
+      const lip = ctx.createLinearGradient(0, bl.y, 0, bl.y + 18); lip.addColorStop(0, "#fde68a"); lip.addColorStop(1, "#92400e");
+      ctx.fillStyle = lip; ctx.beginPath(); ctx.moveTo(bl.x, bl.y + 6); ctx.lineTo(br.x, br.y + 6); ctx.lineTo(br.x + 10, br.y + 20); ctx.lineTo(bl.x - 10, bl.y + 20); ctx.closePath(); ctx.fill();
+      // win tray
+      ctx.fillStyle = "#0b0614"; ctx.beginPath(); ctx.roundRect(200, 640, 600, 46, 14); ctx.fill(); ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.lineWidth = 2; ctx.stroke();
+      pp.win = pp.win.filter((w) => now - w.t < 3500);
+      const recent = pp.win.reduce((a, w) => a + w.v, 0);
+      ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fillText("WIN TRAY", 222, 663);
+      ctx.textAlign = "right"; ctx.font = "800 22px 'JetBrains Mono', monospace"; ctx.fillStyle = recent ? "#6ee7b7" : "rgba(255,255,255,0.35)"; ctx.fillText(recent ? `+${fmt(recent)} VC` : "—", 778, 664);
+      // ---- coins in the air ----
+      for (const a of pp.air) {
+        const p = Math.min(1, (now - a.t0) / a.dur), e = p * p;
+        const from = ppMap(a.x, -70), to = ppMap(a.x, py + PP_R + 10);
+        const x = from.x + (to.x - from.x) * p, y = 196 + (to.y - 196) * e - Math.sin(p * Math.PI) * 18, k = 0.62 + (to.k - 0.62) * p;
+        ppCoin(ctx, x, y, k, { r: a.bar ? 30 : PP_R, v: a.v, bar: a.bar });
+        if (a.bonus && p > 0.3) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(240,171,252,0.4)"; ctx.beginPath(); ctx.arc(x, y, 28 * k, 0, 7); ctx.fill(); ctx.restore(); }
+      }
+      // ---- coins falling off ----
+      pp.fx = pp.fx.filter((f) => f.life > 0 && f.y < 760);
+      for (const f of pp.fx) {
+        if (f.kind === "text") { f.y -= 0.7; f.life -= 0.012; ctx.globalAlpha = Math.max(0, f.life); ctx.font = "900 22px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1; continue; }
+        f.vy += 0.55; f.x += f.vx; f.y += f.vy; f.life -= f.kind === "side" ? 0.03 : 0.012;
+        if (f.kind === "front" && !f.popped && f.y > 630) { f.popped = true; pp.fx.push({ kind: "text", x: f.x, y: 630, text: `+${ppShort(f.coin.v)}`, col: f.coin.bar ? "#fde68a" : "#6ee7b7", life: 1 }); f.life = 0; }
+        ppCoin(ctx, f.x, f.y, f.k, f.coin, f.kind === "side" ? Math.max(0, f.life) * 0.7 : 1);
+      }
+      // gloss on the glass
+      const gl = ctx.createLinearGradient(150, 110, 600, 520); gl.addColorStop(0, "rgba(255,255,255,0.06)"); gl.addColorStop(0.4, "rgba(255,255,255,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.moveTo(150, 118); ctx.lineTo(850, 118); ctx.lineTo(br.x + 20, br.y); ctx.lineTo(bl.x - 20, bl.y); ctx.closePath(); ctx.fill();
+    }
+
+    // ---------- input ----------
+    function ppAimFromEvent(e) {
+      const cv = document.getElementById("pp-canvas"); if (!cv || !pp.view) return null;
+      const b = cv.getBoundingClientRect(), sx = (e.clientX - b.left - pp.view.ox) / pp.view.sc;
+      const k = ppMap(0, -70).k;
+      return Math.max(PP_R + 2, Math.min(PP_W - PP_R - 2, (sx - 500) / k + PP_W / 2));
+    }
+    function ppMove(e) { const x = ppAimFromEvent(e); if (x != null) pp.aimX = x; }
+    function ppDown(e) { const x = ppAimFromEvent(e); if (x != null) { pp.aimX = x; ppDrop(x); } }
+
+    // ---------- page ----------
+    function ppBoardValue() { return pp.B ? pp.B.coins.reduce((a, c) => a + c.v, 0) : 0; }
+    function ppStatsUpdate() {
+      const an = document.getElementById("pp-adm-note"); if (an) an.textContent = `Board: ${pp.B ? pp.B.coins.length : 0} coins worth ${fmt(ppBoardValue())} VC.`;
+      const el = document.getElementById("pp-stats"); if (!el) return;
+      const s = pp.sess, net = s.out - s.in;
+      el.innerHTML = `<div><span>On your board</span><strong class="font-mono">${pp.B ? pp.B.coins.length : 0} coins</strong></div>
+        <div><span>Board value</span><strong class="font-mono" style="color:var(--gold-light)">${fmt(ppBoardValue())} VC</strong></div>
+        <div><span>Dropped</span><strong class="font-mono">${fmt(s.in)}</strong></div>
+        <div><span>Pushed off</span><strong class="font-mono" style="color:#6ee7b7">${fmt(s.out)}</strong></div>
+        <div style="grid-column:1/-1"><span>This session</span><strong class="font-mono" style="color:${net >= 0 ? "#6ee7b7" : "#fca5a5"}">${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))} VC</strong></div>`;
+    }
+    function ppUpdateUI() {
+      const c = document.getElementById("pp-controls"); if (c) c.innerHTML = ppControlsHtml();
+      ppStatsUpdate();
+      if (admShowing("pusher")) admRefresh();
+    }
+    function ppControlsHtml() {
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>COIN VALUE (VC per drop)</span><span class="font-mono">Bal: ${fmt(state.user.balance)}</span></div>
+          <div class="pp-vals">${PP_VALUES.map((v) => { const T = PP_TIER[v]; return `<button class="pp-val ${pp.value === v ? "on" : ""}" ${v > Math.max(state.user.balance, 1) && pp.value !== v ? "disabled" : ""} style="--c0:${T[0]};--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}" onclick="pp.value=${v};playSound('click');ppUpdateUI()"><span>${ppShort(v)}</span></button>`; }).join("")}</div>
+        </div>
+        <button class="btn-gold" style="padding:14px;font-size:15px" onclick="ppDrop()">🪙 Drop a ${fmt(pp.value)} VC coin</button>
+        <div class="pp-auto">
+          <button class="${pp.auto ? "on" : ""}" onclick="pp.auto=!pp.auto;pp.autoSweep=false;ppUpdateUI()">${pp.auto && !pp.autoSweep ? "⏸ Stop" : "▶ Auto-drop here"}</button>
+          <button class="${pp.auto && pp.autoSweep ? "on" : ""}" onclick="pp.auto=!(pp.auto&&pp.autoSweep);pp.autoSweep=true;ppUpdateUI()">${pp.auto && pp.autoSweep ? "⏸ Stop" : "↔ Auto-sweep"}</button>
+        </div>
+        <div style="font-size:11px;color:var(--dim)">Move your mouse over the machine to aim the chute, click to drop • Space drops • A toggles auto</div>`;
+    }
+    function renderPusher() {
+      ppLoad();
+      if (!pp.drawing) { pp.drawing = true; pp.last = 0; requestAnimationFrame(ppDraw); }
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-orig">✦ Aurum Original</span><span style="font-size:12px;color:var(--muted)">Your board is saved between visits</span></div>
+            <h1 class="page-title">Penny Pusher</h1>
+            <p class="page-sub">The arcade classic. Drop coins onto the moving shelf and shove the pile toward the edge — every coin that falls off the front is yours. Watch the side gutters, and hit ★ BONUS for coin showers and gold bars.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+            <div id="pp-controls" style="display:flex;flex-direction:column;gap:12px">${ppControlsHtml()}</div>
+            <div class="pp-stats" id="pp-stats"></div>
+            <details class="uno-rules" open><summary>How it works</summary>
+              <ul>
+                <li>Each drop costs the coin's value. The coin lands just in front of the pusher.</li>
+                <li>The pusher slides back and forth, shoving the pile forward. Coins that fall off the <b>front edge</b> pay their value into your win tray.</li>
+                <li>Coins that slip into the <b>side gutters</b> (the dark slots in the front corners) are lost — aim for the middle.</li>
+                <li>About 1 drop in 100 lights up <b>★ BONUS</b>: a coin shower of 3–10 free coins, or a <b>gold bar</b> worth 15 coins.</li>
+                <li>Coins stay on your board when you leave — come back and keep pushing.</li>
+              </ul>
+            </details>
+          </div>
+          <div><div class="pp-stage"><canvas id="pp-canvas" onpointermove="ppMove(event)" onpointerdown="ppDown(event)"></canvas></div></div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "pusher" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))))) return;
+      if (e.key === " ") { e.preventDefault(); ppDrop(); }
+      else if (e.key.toLowerCase() === "a") { pp.auto = !pp.auto; ppUpdateUI(); }
+      else if (e.key === "ArrowLeft") pp.aimX = Math.max(PP_R + 2, pp.aimX - 25);
+      else if (e.key === "ArrowRight") pp.aimX = Math.min(PP_W - PP_R - 2, pp.aimX + 25);
+    });
+
+    // ---------- admin controls (owner only) ----------
+    function m2Pusher() {
+      return `<div class="m2-h">Penny Pusher</div>
+        <div class="m2-card">
+          ${m2Switch("Every drop hits ★ BONUS", "Coin showers and gold bars on every coin you drop.", pred.ppBonusAll, "pred.ppBonusAll=!!this.checked;predSave();renderPredictor()")}
+          ${m2Switch("Close the side gutters", "Nothing can fall off the sides — every coin ends up in your tray.", pred.ppNoSide, "pred.ppNoSide=!!this.checked;predSave();renderPredictor()")}
+          <div class="m2-row" style="margin-top:10px"><button class="m2-chip pur" style="flex:1" onclick="pred.ppBonusNext=(pred.ppBonusNext||0)+1;predSave();renderPredictor()">★ Bonus on next drop${pred.ppBonusNext ? ` (${pred.ppBonusNext} queued)` : ""}</button></div>
+        </div>
+        <div class="m2-h">Shake the machine</div>
+        <div class="m2-card"><div class="fx-grid">
+          <button class="fx-btn" onclick="ppAdmShove()"><span class="fx-e">👊</span>Shove the table</button>
+          <button class="fx-btn" onclick="ppAdmQuake()"><span class="fx-e">🌋</span>Earthquake</button>
+          <button class="fx-btn" onclick="ppAdmFill()"><span class="fx-e">🪙</span>Rain 25 free coins</button>
+          <button class="fx-btn" onclick="ppAdmBar()"><span class="fx-e">🧈</span>Drop a gold bar</button>
+        </div>
+        <div class="pred-note">Free coins use your selected coin value (${fmt(pp.value)} VC). <span id="pp-adm-note">Board: ${pp.B ? pp.B.coins.length : 0} coins worth ${fmt(ppBoardValue())} VC.</span></div>
+        <button class="m2-chip" style="width:100%;margin-top:8px;padding:9px" onclick="ppAdmReset()">↺ Reset my board to a fresh machine</button></div>`;
+    }
+    function ppAdmShove() { if (!pp.B) return; for (const c of pp.B.coins) c.y += 70 + Math.random() * 20; pp.dirty = true; playSound("mine"); const cv = document.getElementById("pp-canvas"); if (cv) { cv.classList.remove("pp-shake"); void cv.offsetWidth; cv.classList.add("pp-shake"); } }
+    function ppAdmQuake() { if (!pp.B) return; let n = 0; const iv = setInterval(() => { for (const c of pp.B.coins) { c.x += (Math.random() - 0.5) * 18; c.y += Math.random() * 12; } pp.dirty = true; if (++n > 8) clearInterval(iv); }, 70); playSound("spin"); const cv = document.getElementById("pp-canvas"); if (cv) { cv.classList.remove("pp-shake"); void cv.offsetWidth; cv.classList.add("pp-shake"); } }
+    function ppAdmFill() { for (let k = 0; k < 25; k++) setTimeout(() => ppDrop(30 + Math.random() * 540, true, { v: pp.value }), k * 70); }
+    function ppAdmBar() { ppDrop(150 + Math.random() * 300, true, { v: pp.value * 15, bar: true }); }
+    function ppAdmReset() { pp.B = ppFreshBoard(); pp.air = []; pp.dirty = true; ppSave(true); ppUpdateUI(); notify("Board reset.", "gold"); }
 
     window.addEventListener("pagehide", () => { const G = gl.round; if (G && !G.over && G.step > 0 && !G.anim) { glCashout(true); try { cloudSaveNow(); } catch (_) {} } });
 
