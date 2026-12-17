@@ -1590,6 +1590,7 @@
     .uno-idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
     .uno-idle-fan { display: flex; margin-bottom: 18px; }
     .uno-idle-fan .uc { margin-left: -22px; transform-origin: 50% 130%; animation: unoFloat 3s ease-in-out infinite; }
+
     .uno-idle-fan .uc:first-child { margin-left: 0; }
     @keyframes unoFloat { 50% { translate: 0 -8px; } }
     .uno-idle-t { font: 900 38px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,0.4); }
@@ -1622,6 +1623,129 @@
       .uno-picker-g button { width: 100px; height: 60px; }
       .uno-idle-t { font-size: 28px; }
     }
+    /* ---- Color Clash: menu, rules, bet, banners ---- */
+    .uno-wrap { position: relative; }
+    .uno-fxl { position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; border-radius: 24px; }
+    .uno-bar { display: flex !important; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 18px !important; }
+    .uno-bar .uno-live { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+    .uno-bar-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .uno-speed button { padding: 7px 10px; font-size: 12px; }
+    .uno-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; z-index: 4; }
+    .uno-menu { justify-content: center; gap: 12px; }
+    .uno-idle-fan .uc { transform: rotate(var(--r)) translateY(var(--y)); }
+    .uno-logo { display: flex; flex-direction: column; align-items: center; line-height: .9; font-family: 'Plus Jakarta Sans', Arial Black, sans-serif; font-weight: 900; transform: rotate(-4deg); filter: drop-shadow(0 6px 0 rgba(0,0,0,0.35)); }
+    .uno-logo-a { font-size: 22px; letter-spacing: .5em; color: #fde68a; margin-right: -.5em; }
+    .uno-logo-b { font-size: 46px; letter-spacing: .02em; }
+    .uno-logo.big .uno-logo-b { font-size: 64px; }
+    .uno-logo-b i { font-style: normal; color: #fff; -webkit-text-stroke: 2px rgba(0,0,0,0.25); text-shadow: 0 4px 0 var(--c), 0 0 24px color-mix(in srgb, var(--c) 60%, transparent); display: inline-block; animation: unoBob 2.4s ease-in-out infinite; }
+    .uno-logo-b i:nth-child(2) { animation-delay: .12s; } .uno-logo-b i:nth-child(3) { animation-delay: .24s; } .uno-logo-b i:nth-child(4) { animation-delay: .36s; } .uno-logo-b i:nth-child(5) { animation-delay: .48s; }
+    @keyframes unoBob { 50% { transform: translateY(-5px); } }
+    .uno-menu-sub { color: rgba(255,255,255,0.7); font-size: 14px; text-align: center; max-width: 420px; padding: 0 16px; }
+    .uno-menu-btns { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+    .uno-mbtn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 16px; font-weight: 900; font-size: 16px; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 6px 0 rgba(0,0,0,0.35); transition: transform .12s, background .12s; }
+    .uno-mbtn span { font-size: 18px; }
+    .uno-mbtn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.14); }
+    .uno-mbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.35); }
+    .uno-mbtn.play { min-width: 180px; justify-content: center; color: #3b1d00; background: linear-gradient(180deg, #fff1a8, #fbbf24 45%, #d97706); border: 0; box-shadow: 0 6px 0 #92400e, 0 0 30px rgba(251,191,36,0.45); }
+    .uno-menu-foot { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+    .uno-menu-foot b { color: #fde68a; }
+    .uno-rules-page, .uno-bet { padding: 16px 18px; gap: 10px; }
+    .uno-rules-page.over { background: rgba(4,14,18,0.94); backdrop-filter: blur(4px); z-index: 12; animation: fadeIn .2s ease; }
+    .uno-rules-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .uno-rules-title { font-weight: 900; font-size: 19px; }
+    .uno-back { padding: 7px 12px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); font-weight: 700; font-size: 12.5px; color: #e4e4e7; white-space: nowrap; }
+    .uno-back:hover { background: rgba(255,255,255,0.15); }
+    .uno-rules-scroll { flex: 1; width: 100%; overflow-y: auto; padding-right: 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; align-content: start; }
+    .uno-rules-scroll section { padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; color: rgba(255,255,255,0.78); line-height: 1.5; }
+    .uno-rules-scroll h4 { font-weight: 900; font-size: 14px; color: #fff; margin-bottom: 4px; }
+    .uno-rules-scroll b { color: #fff; }
+    .uno-rules-scroll section:nth-child(5) { grid-column: 1 / -1; }
+    .uc.rc { --cw: 40px; box-shadow: 0 3px 8px rgba(0,0,0,0.45); }
+    .uc.rc .uc-corner { display: none; }
+    .uno-rules-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .uno-rules-op { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .uno-rules-ok { font-size: 12px; color: #86efac; font-weight: 700; margin-left: 4px; }
+    .uno-rules-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 6px; }
+    .uno-rules-cards > div { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; column-gap: 10px; align-items: start; }
+    .uno-rules-cards .uc { grid-row: 1 / 3; }
+    .uno-rules-cards span { font-size: 12px; color: rgba(255,255,255,0.68); }
+    .uno-pay { display: flex; gap: 8px; margin-top: 6px; }
+    .uno-pay div { flex: 1; padding: 8px; border-radius: 10px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); display: flex; flex-direction: column; align-items: center; }
+    .uno-pay span { font-size: 11px; color: rgba(255,255,255,0.6); }
+    .uno-pay b { font-size: 18px; color: #fde68a !important; }
+    .uno-bet { justify-content: flex-start; overflow-y: auto; }
+    .uno-menu { overflow-y: auto; }
+    .uno-bet-box { width: 100%; max-width: 460px; margin: auto; padding: 18px; border-radius: 18px; background: rgba(4,14,18,0.72); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; }
+    .uno-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: rgba(255,255,255,0.55); margin-bottom: 7px; }
+    .uno-bet-row { display: flex; gap: 6px; }
+    .uno-bet-row input { flex: 1; min-width: 0; font-size: 16px; }
+    .uno-chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .uno-chip-btn { flex: 1; padding: 7px 0; border-radius: 99px; font-weight: 800; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #fde68a; background: radial-gradient(circle at 50% 30%, rgba(251,191,36,0.22), rgba(251,191,36,0.06)); border: 1.5px dashed rgba(251,191,36,0.45); }
+    .uno-chip-btn.on, .uno-chip-btn:hover { background: rgba(251,191,36,0.3); border-style: solid; }
+    .uno-opp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .uno-opp button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.12); color: #e4e4e7; transition: transform .12s; }
+    .uno-opp button:hover { transform: translateY(-2px); }
+    .uno-opp button.on { border-color: #fbbf24; background: rgba(251,191,36,0.12); box-shadow: 0 0 18px rgba(251,191,36,0.25); }
+    .uno-opp-i { font-size: 16px; letter-spacing: -2px; }
+    .uno-opp b { font-size: 13px; } .uno-opp em { font-style: normal; font-weight: 900; color: #fde68a; font-size: 15px; }
+    .uno-win-line { margin-top: 16px; text-align: center; font-size: 13px; color: rgba(255,255,255,0.7); }
+    .uno-win-line b { color: #6ee7b7; }
+    .uno-deal { margin-top: 10px; padding: 14px; font-size: 16px; }
+    .uno-banner { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); text-align: center; animation-name: unoBanner; animation-timing-function: cubic-bezier(.2,.9,.3,1); animation-fill-mode: both; white-space: nowrap; }
+    .uno-banner-t { font: 900 clamp(44px, 9vw, 86px)/1 'Plus Jakarta Sans', Arial Black, sans-serif; color: #fff; -webkit-text-stroke: 3px var(--cc); text-shadow: 0 6px 0 rgba(0,0,0,0.4), 0 0 40px var(--cc); letter-spacing: .02em; }
+    .uno-banner-s { margin-top: 8px; display: inline-block; padding: 6px 14px; border-radius: 99px; background: rgba(0,0,0,0.65); border: 1px solid var(--cc); font-weight: 800; font-size: 14px; color: #fff; }
+    @keyframes unoBanner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-8deg); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(0.92) rotate(-3deg); } 22% { transform: translate(-50%, -50%) scale(1.04) rotate(-3deg); } 78% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(0.9) rotate(-3deg); } }
+    .uno-yourturn { position: absolute; left: 50%; top: 73%; transform: translateX(-50%); font-weight: 900; font-size: 12px; letter-spacing: .25em; color: #fbbf24; text-shadow: 0 0 12px rgba(251,191,36,0.7); animation: unoBlink 1.4s ease-in-out infinite; z-index: 2; pointer-events: none; }
+    @keyframes unoBlink { 50% { opacity: .35; } }
+    .uno-empty-pile { position: absolute; inset: 0; border-radius: 12px; border: 2px dashed rgba(255,255,255,0.25); }
+    .uno-ch-cards { display: flex; justify-content: center; margin: 4px 0 10px; }
+    .uno-ch-cards .uc { --cw: 60px; }
+    .uno-ch-p { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+    .uno-ch-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 14px; }
+    .uno-ch-btns button { padding: 10px; font-weight: 800; font-size: 14px; line-height: 1.25; }
+    .uno-ch-btns small { font-size: 10.5px; font-weight: 600; opacity: .8; }
+    .uno-ch-yes { border-radius: 12px; border: 0; color: #fff; background: linear-gradient(180deg, #a855f7, #6d28d9); box-shadow: 0 5px 0 #4c1d95; }
+    @media (max-width: 640px) {
+      .uno-logo.big .uno-logo-b { font-size: 46px; } .uno-logo-a { font-size: 16px; }
+      .uno-mbtn { padding: 12px 20px; font-size: 15px; }
+      .uno-rules-scroll { grid-template-columns: 1fr; }
+      .uno-bar .uno-live { grid-template-columns: repeat(2, 1fr); width: 100%; }
+      .uno-yourturn { top: 70%; }
+      .uno-bet-box { padding: 14px; }
+    }
+    /* ---- Vault Heist ---- */
+    .he-stage { position: relative; aspect-ratio: 1000 / 600; width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(251,191,36,0.18); background: #07090d; box-shadow: 0 20px 60px rgba(0,0,0,0.45); touch-action: manipulation; }
+    .he-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .he-escape { padding: 14px; font-size: 15px; }
+    .he-escape:disabled { opacity: .45; filter: grayscale(.5); }
+    .he-last { font-size: 12.5px; padding: 9px 12px; border-radius: 10px; text-align: center; }
+    .he-last.win { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+    .he-last.lose { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
+    .he-ladder { display: flex; flex-direction: column; gap: 4px; }
+    .he-step { display: grid; grid-template-columns: 22px 1fr auto 20px; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid transparent; font-size: 12px; color: var(--dim); transition: all .2s; }
+    .he-fn { font-weight: 900; color: var(--muted); text-align: center; }
+    .he-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .he-m { font-weight: 800; color: #a1a1aa; }
+    .he-step.done { background: rgba(16,185,129,0.1); color: #a7f3d0; } .he-step.done .he-m { color: #6ee7b7; }
+    .he-step.cur { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.55); color: #fff; box-shadow: 0 0 16px rgba(251,191,36,0.2); }
+    .he-step.cur .he-m { color: #fde68a; }
+    .he-step.bust { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fecaca; }
+    .tag-orig { background: linear-gradient(90deg, rgba(168,85,247,0.25), rgba(251,191,36,0.25)); color: #f5d0fe; border: 1px solid rgba(232,121,249,0.4); }
+    /* ---- lobby tabs + originals ---- */
+    .lobby-tabs-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+    .lobby-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .lobby-tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 13px; color: var(--muted); transition: all .15s; }
+    .lobby-tabs button span { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(255,255,255,0.08); }
+    .lobby-tabs button:hover { color: #fff; }
+    .lobby-tabs button.on { background: rgba(245,158,11,0.16); color: var(--gold-light); box-shadow: inset 0 0 0 1px rgba(245,158,11,0.35); }
+    .lobby-tabs button.orig.on { background: linear-gradient(90deg, rgba(168,85,247,0.25), rgba(251,191,36,0.2)); color: #f5d0fe; box-shadow: inset 0 0 0 1px rgba(232,121,249,0.45); }
+    .orig-banner { margin-bottom: 16px; padding: 18px 20px; border-radius: 18px; background: radial-gradient(circle at 15% 0%, rgba(168,85,247,0.35), transparent 55%), radial-gradient(circle at 90% 100%, rgba(251,191,36,0.25), transparent 55%), #0e0b16; border: 1px solid rgba(232,121,249,0.3); }
+    .orig-banner-t { font-weight: 900; letter-spacing: .2em; font-size: 15px; background: linear-gradient(90deg, #f0abfc, #fde68a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .orig-banner-s { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .game-card { position: relative; }
+    .game-card.is-orig { box-shadow: 0 0 0 1px rgba(232,121,249,0.35), 0 10px 30px rgba(168,85,247,0.12); }
+    .orig-ribbon { position: absolute; top: 12px; right: 12px; z-index: 3; padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 900; letter-spacing: .08em; color: #2e1065; background: linear-gradient(90deg, #f0abfc, #fde68a); box-shadow: 0 3px 12px rgba(168,85,247,0.4); }
+    @media (max-width: 640px) { .lobby-tabs { width: 100%; } .lobby-tabs button { flex: 1; justify-content: center; } }
     /* ---- Menu V2 new tabs ---- */
     .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
     .m2-main button { font-size: 11px; }
@@ -2122,7 +2246,7 @@
       const st = bots.stats[bot.id];
       if (st.balance < FAUCET_THRESHOLD) st.balance += FAUCET_AMOUNT; // bots use free reloads too
       const w = botWager(st.balance);
-      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno"];
+      const games = ["mines", "roulette", "blackjack", "slots", "cases", "chicken", "rps", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist"];
       const game = games[secureRandomInt(games.length)];
       let payout = 0, summary = "";
 
@@ -2162,6 +2286,12 @@
         let k = 0; while (k < goal && Math.random() < 1 - R.breaks / R.tiles) k++;
         if (k === goal) { const m = glMult(rk, goal); payout = Math.floor(w * m); summary = `Cashed out at ×${m} after ${goal} step${goal > 1 ? "s" : ""} (${R.label})`; }
         else summary = k ? `Fell through on step ${k + 1} (had ×${glMult(rk, k)})` : "Fell through on the first step";
+      } else if (game === "heist") {
+        const rk = ["easy", "medium", "hard", "expert"][secureRandomInt(4)], R = HE_RISK[rk];
+        let f = 0; const goal = 1 + secureRandomInt(rk === "expert" ? 3 : 5);
+        while (f < goal && secureRandomInt(R.n) >= R.a) f++;
+        if (f >= goal) { payout = Math.floor(w * heMult(rk, f)); summary = `Escaped from floor ${f} (${R.label})`; }
+        else summary = `Tripped the alarm on floor ${f + 1} (${R.label})`;
       } else if (game === "uno") {
         const n = 1 + secureRandomInt(3);
         if (secureRandomInt(n + 1) === 0) { payout = Math.floor(w * UNO_MULT[n]); summary = `Went out first vs ${n} bot${n > 1 ? "s" : ""}`; }
@@ -2361,6 +2491,7 @@
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
+      heist: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/>',
       uno: '<rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/><path d="M15 8.5v5M12.5 11h5"/>',
       cups: '<path d="M5 20l2.5-13h9L19 20z"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
       plinko: '<circle cx="12" cy="4" r="1.4" fill="currentColor"/><circle cx="8.5" cy="9" r="1.4" fill="currentColor"/><circle cx="15.5" cy="9" r="1.4" fill="currentColor"/><circle cx="5" cy="14" r="1.4" fill="currentColor"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/><circle cx="19" cy="14" r="1.4" fill="currentColor"/><path d="M3 19h18"/>',
@@ -2388,13 +2519,14 @@
       { id: "cups", label: "Cup Shuffle", icon: "🥤" },
       { id: "glass", label: "Glass Steps", icon: "🪟" },
       { id: "uno", label: "Color Clash", icon: "🃏" },
+      { id: "heist", label: "Vault Heist", icon: "🏦" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
 
     function navigate(view) {
-      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim) || (typeof cups !== "undefined" && cupsBusy()) || (typeof uno !== "undefined" && uno.anim)))) {
+      if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim) || (typeof cups !== "undefined" && cupsBusy()) || (typeof uno !== "undefined" && uno.anim) || (typeof he !== "undefined" && heBusy())))) {
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
@@ -2408,13 +2540,13 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno"];
-    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist"];
+    const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist" };
     function renderNav() {
       const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
       const inGame = GAME_VIEWS.includes(currentView);
       const desktop = btn(NAV_ITEMS[0]) +
-        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu()">${icon("slots")}${inGame ? (currentView === "uno" ? "Color Clash" : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
+        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu()">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "heist" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         NAV_ITEMS.filter((n) => n.id === "cases" || n.id === "leaderboard").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.map(btn).join("");
@@ -2561,7 +2693,7 @@
       const myUid = cloud.user && cloud.user.uid;
       const real = (cloud.players || []).filter((p) => p.id !== myUid && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p));
       const total = botsOn.length + real.length + 1; // + you
-      const weights = { uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
+      const weights = { heist: 11, uno: 10, glass: 9, cups: 8, plinko: 12, crash: 22, mines: 14, slots: 13, sky: 11, penalty: 10, blackjack: 9, roulette: 8, chicken: 7, cases: 6, rps: 5 };
       const games = Object.entries(weights).map(([g, w], i) => [g, w * (0.75 + h(10 + i) * 0.5)]);
       const sumW = games.reduce((a, [, w]) => a + w, 0);
       let left = total;
@@ -2570,7 +2702,7 @@
     }
     function activeUsersHtml() {
       const a = activeNow();
-      const label = { uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
+      const label = { heist: "Vault Heist", uno: "Color Clash", glass: "Glass Steps", cups: "Cup Shuffle", plinko: "Plinko", crash: "Crash", mines: "Mines", slots: "Slots", sky: "Sky Ace", penalty: "Penalty", blackjack: "Blackjack", roulette: "Roulette", chicken: "Chicken", cases: "Cases", rps: "RPS" };
       return `<section class="active-users">
         <div class="au-left">
           <div class="au-dot"></div>
@@ -2585,6 +2717,9 @@
     }
     setInterval(() => { if (currentView === "lobby") { const el = document.getElementById("active-users"); if (el) el.innerHTML = activeUsersHtml(); } }, 15000);
 
+    let lobbyTab = "all";
+    try { if (localStorage.getItem("aurum_lobby_tab") === "orig") lobbyTab = "orig"; } catch (_) {}
+    function lobbySetTab(t) { lobbyTab = t === "orig" ? "orig" : "all"; try { localStorage.setItem("aurum_lobby_tab", lobbyTab); } catch (_) {} playSound("click"); renderCurrentView(); }
     function renderLobby() {
       const top5 = computeLeaderboard("balance", "all").slice(0, 5);
       const recent = allRounds().slice(0, 6);
@@ -2735,6 +2870,20 @@
           </svg>`
         },
         {
+          id: "heist", orig: true, title: "Vault Heist", badge: "🏦 Original • Up to ×6,364",
+          desc: "Crack one vault per floor of the bank. Loot multiplies your bet, a wired vault trips the alarm. Escape any time — or go for The Grand Vault.",
+          artBg: "radial-gradient(circle at 50% 35%, rgba(251,191,36,0.28), #0b1017 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="40" y="8" width="110" height="104" rx="14" fill="#1f2937" stroke="#4b5563" stroke-width="2"/>
+            <circle cx="95" cy="60" r="44" fill="#9ca3af" stroke="#111827" stroke-width="3"/>
+            <circle cx="95" cy="60" r="38" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+            ${Array.from({ length: 12 }, (_, k) => `<circle cx="${(95 + Math.cos(k * 0.5236) * 41).toFixed(1)}" cy="${(60 + Math.sin(k * 0.5236) * 41).toFixed(1)}" r="2" fill="#e5e7eb"/>`).join("")}
+            ${[0.785, 2.356, 3.927, 5.498].map((a) => `<line x1="${(95 + Math.cos(a) * 12).toFixed(1)}" y1="${(60 + Math.sin(a) * 12).toFixed(1)}" x2="${(95 + Math.cos(a) * 28).toFixed(1)}" y2="${(60 + Math.sin(a) * 28).toFixed(1)}" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round"/><circle cx="${(95 + Math.cos(a) * 28).toFixed(1)}" cy="${(60 + Math.sin(a) * 28).toFixed(1)}" r="4" fill="#fff"/>`).join("")}
+            <circle cx="95" cy="60" r="12" fill="#111827" stroke="#fbbf24" stroke-width="2"/>
+            <g transform="translate(140 78)"><rect x="0" y="10" width="30" height="10" fill="#fbbf24" stroke="#b45309"/><rect x="5" y="0" width="30" height="10" fill="#fde68a" stroke="#b45309"/></g>
+          </svg>`
+        },
+        {
           id: "uno", title: "Color Clash", badge: "🃏 New • Card game",
           desc: "The classic shed-your-hand card game. Out-play 1–3 bots with Skips, Reverses and +4s — go out first to win up to ×3.7.",
           artBg: "radial-gradient(circle at 50% 30%, rgba(29,95,107,0.9), #06141b 75%)",
@@ -2798,14 +2947,22 @@
 
         <div id="active-users">${activeUsersHtml()}</div>
 
-        <div style="margin-bottom:14px">
-          <h2 class="font-display" style="font-size:22px;font-weight:700">Featured Casino Floor</h2>
-          <p style="font-size:12.5px;color:var(--muted)">Cryptographically fair browser RNG across all thirteen games</p>
+        <div class="lobby-tabs-row">
+          <div>
+            <h2 class="font-display" style="font-size:22px;font-weight:700">${lobbyTab === "orig" ? "✦ Aurum Originals" : "Featured Casino Floor"}</h2>
+            <p style="font-size:12.5px;color:var(--muted)">${lobbyTab === "orig" ? "Games designed here at Aurum Lounge — you won't find them at any other casino." : `Cryptographically fair browser RNG across all ${gameCards.length} games`}</p>
+          </div>
+          <div class="lobby-tabs">
+            <button class="${lobbyTab !== "orig" ? "on" : ""}" onclick="lobbySetTab('all')">🎰 All Games <span>${gameCards.length}</span></button>
+            <button class="orig ${lobbyTab === "orig" ? "on" : ""}" onclick="lobbySetTab('orig')">✦ Originals <span>${gameCards.filter((g) => g.orig).length}</span></button>
+          </div>
         </div>
+        ${lobbyTab === "orig" ? `<div class="orig-banner"><div class="orig-banner-t">✦ AURUM ORIGINALS</div><div class="orig-banner-s">Brand-new games invented for this lounge. More are on the way.</div></div>` : ""}
 
         <section class="games-grid">
-          ${gameCards.map(g => `
-            <button class="game-card" onclick="navigate('${g.id}')">
+          ${gameCards.filter((g) => lobbyTab !== "orig" || g.orig).map(g => `
+            <button class="game-card ${g.orig ? "is-orig" : ""}" onclick="navigate('${g.id}')">
+              ${g.orig ? `<span class="orig-ribbon">✦ ORIGINAL</span>` : ""}
               <div class="game-art" style="background:${g.artBg}">
                 <div class="game-art-badge">${g.badge}</div>
                 ${g.svg}
@@ -4330,7 +4487,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", cases: "Cases", battle: "Battle" };
+    const FEED_GAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", cases: "Cases", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -4379,7 +4536,7 @@
       setTimeout(() => {
         if (document.visibilityState === "visible" && typeof SEED_RIVALS !== "undefined") {
           const b = SEED_RIVALS[(Math.random() * SEED_RIVALS.length) | 0];
-          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "rps"];
+          const games = ["crash", "crash", "mines", "slots", "plinko", "plinko", "sky", "penalty", "roulette", "blackjack", "chicken", "cups", "glass", "uno", "uno", "heist", "heist", "rps"];
           const game = games[(Math.random() * games.length) | 0];
           const steps = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
           const wager = steps[Math.min(steps.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * steps.length))];
@@ -4524,6 +4681,7 @@
       else if (currentView === "cups") root.innerHTML = renderCups();
       else if (currentView === "glass") root.innerHTML = renderGlass();
       else if (currentView === "uno") root.innerHTML = renderUno();
+      else if (currentView === "heist") root.innerHTML = renderHeist();
       else root.innerHTML = renderLobby();
       if (typeof admEnsure === "function") admEnsure(focusKeep);
       updateHeaderUI();
@@ -4889,7 +5047,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -7040,7 +7198,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "live", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"]];
 
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
@@ -7113,6 +7271,8 @@
         h += m2Glass();
       } else if (g === "uno") {
         h += m2Uno();
+      } else if (g === "heist") {
+        h += m2Heist();
       } else {
         const opts = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["tie", "Always tie", "🤝"], ["lose", "Always lose", "✖️"]];
         h += `<div class="m2-h">Rock Paper Scissors</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${(pred.rps || "off") === id ? "on" : ""}" onclick="pred.rps='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -8314,7 +8474,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121602; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121604; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -10991,14 +11151,20 @@
         </div>`;
     }
     // =========================================================================
-    // 20. COLOR CLASH — the shed-your-hand card game (UNO rules) against 1–3 bots.
-    //     Match the color, number or symbol. First to empty their hand wins.
+    // 20. COLOR CLASH — the shed-your-hand card game, played by the official UNO rules
+    //     against 1–3 bots. Menu → Bet → Deal. First to empty their hand wins.
     // =========================================================================
     const UNO_COL = { r: { n: "Red", hex: "#e23b3b" }, y: { n: "Yellow", hex: "#f2b705" }, g: { n: "Green", hex: "#1fa356" }, b: { n: "Blue", hex: "#2f6fe0" } };
     const UNO_MULT = { 1: 1.9, 2: 2.8, 3: 3.7 };
     const UNO_SYM = { skip: "⊘", rev: "⇄", d2: "+2", w4: "+4", wild: "★" };
     const UNO_NAME = { skip: "Skip", rev: "Reverse", d2: "Draw Two", w4: "Wild Draw Four", wild: "Wild" };
-    const uno = { wager: 250, bots: 2, g: null, anim: false, seq: 0 };
+    const UNO_SPEEDS = { relaxed: [1.45, "🐢 Relaxed"], normal: [1, "🙂 Normal"], quick: [0.6, "⚡ Quick"] };
+    const uno = { wager: 250, bots: 2, speed: "normal", screen: "menu", rulesOpen: false, g: null, anim: false, seq: 0 };
+    try { const sv = JSON.parse(localStorage.getItem("aurum_uno_v1") || "{}"); if (UNO_SPEEDS[sv.speed]) uno.speed = sv.speed; if ([1, 2, 3].includes(sv.bots)) uno.bots = sv.bots; } catch (_) {}
+    function unoSavePrefs() { try { localStorage.setItem("aurum_uno_v1", JSON.stringify({ speed: uno.speed, bots: uno.bots })); } catch (_) {} }
+    const unoT = (ms) => ms * UNO_SPEEDS[uno.speed][0];
+    const unoSleep = (ms) => new Promise((r) => setTimeout(r, unoT(ms)));
+    const unoAlive = (tok) => !!(uno.g && uno.g.token === tok && !uno.g.over);
 
     function unoBuildDeck() {
       const d = []; let id = 0;
@@ -11010,28 +11176,27 @@
         }
       }
       for (let k = 0; k < 4; k++) { d.push({ id: id++, c: "w", v: "wild" }); d.push({ id: id++, c: "w", v: "w4" }); }
-      for (let i = d.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+      unoShuffle(d);
       return d;
     }
+    function unoShuffle(d) { for (let i = d.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; }
     const unoTop = (g) => g.discard[g.discard.length - 1];
     function unoCanPlay(g, c) { const t = unoTop(g); return c.c === "w" || c.c === g.color || (t.c !== "w" && c.v === t.v); }
     function unoCardLabel(c) { return c.c === "w" ? UNO_NAME[c.v] : `${UNO_COL[c.c].n} ${UNO_NAME[c.v] || c.v}`; }
     function unoRig() { return admOn() ? pred.uno || "off" : "off"; }
+    const unoNextOf = (g, p, k) => { const n = g.players.length; return (((p + g.dir * k) % n) + n) % n; };
+    const unoWho = (g, p) => (p === 0 ? "You" : g.players[p].name);
 
     // take a card off the deck (reshuffling the discards when it runs out); rigging can pick a better/worse card
     function unoTake(g, want) {
       if (!g.deck.length) {
         const top = g.discard.pop();
-        g.deck = g.discard.map((c) => ({ id: c.id, c: c.c, v: c.v }));   // wilds go back blank (their picked color is dropped)
-        for (let i = g.deck.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [g.deck[i], g.deck[j]] = [g.deck[j], g.deck[i]]; }
+        g.deck = unoShuffle(g.discard.map((c) => ({ id: c.id, c: c.c, v: c.v })));   // wilds go back blank
         g.discard = [top];
-        if (g.deck.length) unoSay(g, "🔀 Shuffled the discard pile back into the deck");
+        if (g.deck.length) unoSay(g, "🔀 The draw pile ran out — the discards were shuffled back in");
       }
       if (!g.deck.length) return null;
-      if (want) {
-        const i = g.deck.findIndex(want);
-        if (i >= 0) return g.deck.splice(i, 1)[0];
-      }
+      if (want) { const i = g.deck.findIndex(want); if (i >= 0) return g.deck.splice(i, 1)[0]; }
       return g.deck.pop();
     }
     function unoDrawTo(g, p, n) {
@@ -11052,7 +11217,43 @@
     }
     function unoSay(g, text) { g.msg = text; g.msgAt = Date.now(); }
 
-    function unoStart() {
+    // ---------- animation helpers ----------
+    function unoFly(fromEl, toEl, html, ms) {
+      return new Promise((res) => {
+        ms = unoT(ms);
+        if (!fromEl || !toEl || currentView !== "uno" || document.hidden) { setTimeout(res, Math.min(ms, 120)); return; }
+        const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "uno-fly"; el.innerHTML = html;
+        const w = 76, h = 110;
+        el.style.cssText = `left:${a.left + a.width / 2 - w / 2}px;top:${a.top + a.height / 2 - h / 2}px;transform:scale(${Math.max(0.45, Math.min(1, a.width / w))})`;
+        document.body.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.style.transition = `transform ${ms}ms cubic-bezier(.35,.75,.3,1)`;
+          el.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.max(0.45, Math.min(1.05, b.width / w))}) rotate(${secureRandomInt(30) - 15}deg)`;
+        }));
+        setTimeout(() => { el.remove(); res(); }, ms + 40);
+      });
+    }
+    const unoSeatEl = (p) => (p === 0 ? document.getElementById("uno-hand") : document.getElementById("uno-seat-" + p));
+    async function unoDrawAnim(p, k) {
+      const deck = document.getElementById("uno-deck");
+      for (let i = 0; i < k; i++) { playSound("click"); await unoFly(deck, unoSeatEl(p), unoBackHtml(), k > 2 ? 260 : 380); }
+    }
+    // big "SKIP!" / "+4" banner across the table
+    function unoBanner(text, hex, sub) {
+      const L = document.getElementById("uno-fxl"); if (!L || currentView !== "uno") return;
+      const el = document.createElement("div");
+      el.className = "uno-banner"; el.style.setProperty("--cc", hex || "#fbbf24");
+      el.innerHTML = `<div class="uno-banner-t">${text}</div>${sub ? `<div class="uno-banner-s">${sub}</div>` : ""}`;
+      el.style.animationDuration = unoT(1300) + "ms";
+      L.appendChild(el);
+      setTimeout(() => el.remove(), unoT(1300) + 50);
+    }
+
+    // ---------- menu → bet → deal ----------
+    function unoGo(screen) { if (uno.g && !uno.g.over) return; if (uno.g && uno.g.over) uno.g = null; uno.screen = screen; playSound("click"); unoRender(); }
+    async function unoStart() {
       if (uno.g && !uno.g.over) return;
       const w = Math.floor(Number(uno.wager) || 0);
       if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
@@ -11061,60 +11262,59 @@
       const nb = Math.min(3, Math.max(1, uno.bots | 0));
       const pool = [...SEED_RIVALS].sort(() => Math.random() - 0.5).slice(0, nb);
       const g = {
-        token: ++uno.seq, wager: w, nb, deck: unoBuildDeck(), discard: [], hands: [], dir: 1, turn: 0, color: "r",
+        token: ++uno.seq, wager: w, nb, deck: unoBuildDeck(), discard: [], hands: [], dir: 1, turn: -1, color: "r",
         players: [{ name: state.user.username || "You", color: state.user.avatarColor || "#f59e0b", me: true }].concat(pool.map((b) => ({ name: b.username, color: b.avatarColor || "#71717a" }))),
-        over: false, winner: -1, oneCalled: false, oneCheck: false, catchable: -1, botOne: {}, drawn: null, picking: null, msg: "", msgAt: 0, log: [],
+        over: false, winner: -1, dealing: true, oneCalled: false, oneCheck: false, catchable: -1, botOne: {}, drawn: null, picking: null, challenge: null, msg: "Shuffling and dealing…", msgAt: Date.now(),
       };
       for (let p = 0; p <= nb; p++) g.hands.push([]);
-      // deal 7 each (rigging can stack the deal)
-      const rig = unoRig();
-      for (let k = 0; k < 7; k++) for (let p = 0; p <= nb; p++) {
+      uno.g = g; uno.screen = "game"; uno.rulesOpen = false;
+      renderCurrentView();
+      await unoDeal(g);
+    }
+    async function unoDeal(g) {
+      const tok = g.token, rig = unoRig(), n = g.players.length;
+      await unoSleep(350);
+      // 7 cards each, one at a time, starting with you (the bot on your right deals)
+      for (let k = 0; k < 7; k++) for (let p = 0; p < n; p++) {
+        if (!uno.g || uno.g.token !== tok) return;
         let want = null;
         if (rig === "me") want = p === 0 ? (k < 2 ? (c) => c.v === "w4" : k < 3 ? (c) => c.v === "wild" : k < 5 ? (c) => ["skip", "d2"].includes(c.v) : null) : (c) => c.c !== "w" && !["d2", "skip", "rev"].includes(c.v);
         else if (rig === "them") want = p === 0 ? (c) => c.c !== "w" && /^\d$/.test(c.v) : k < 2 ? (c) => c.c === "w" : null;
+        playSound("click");
+        await unoFly(document.getElementById("uno-deck"), unoSeatEl(p), unoBackHtml(), 150);
+        if (!uno.g || uno.g.token !== tok) return;
         g.hands[p].push(unoTake(g, want));
+        if (p === 0) unoSortHand(g);
+        unoRender();
       }
-      // flip a number card to start
-      let first = unoTake(g, (c) => /^\d$/.test(c.v));
-      first.rot = secureRandomInt(30) - 15;
-      g.discard.push(first); g.color = first.c;
-      unoSortHand(g);
-      uno.g = g;
-      unoSay(g, "Your turn — match the color or number");
+      // flip the first card (a Wild Draw Four goes back in the deck)
+      await unoSleep(300);
+      let first = unoTake(g);
+      while (first.v === "w4") { g.deck.unshift(first); unoShuffle(g.deck); first = unoTake(g); }
+      unoSay(g, "Flipping the first card…"); unoRender();
+      await unoFly(document.getElementById("uno-deck"), document.getElementById("uno-discard"), unoCardHtml(first), 420);
+      if (!uno.g || uno.g.token !== tok) return;
+      first.rot = secureRandomInt(24) - 12;
+      g.discard.push(first); g.color = first.c === "w" ? "r" : first.c; g.dealing = false;
       playSound("chip");
-      renderCurrentView();
-      unoDealAnim();
-    }
-    function unoDealAnim() {
-      const hand = document.getElementById("uno-hand"); if (!hand) return;
-      [...hand.children].forEach((el, i) => { el.style.animation = `unoDeal 0.38s ${i * 0.05}s both cubic-bezier(.2,.9,.3,1.2)`; });
+      // the first card counts, just like the real game
+      if (first.v === "skip") { g.turn = 1; unoSay(g, "First card is a Skip — you're skipped!"); unoBanner("SKIP!", UNO_COL[first.c].hex, "You're skipped"); }
+      else if (first.v === "rev") { g.dir = -1; g.turn = n - 1; unoSay(g, `First card is a Reverse — ${g.players[n - 1].name} (the dealer) goes first`); unoBanner("REVERSE!", UNO_COL[first.c].hex); }
+      else if (first.v === "d2") {
+        unoRender(); unoBanner("+2", UNO_COL[first.c].hex, "You draw 2 and lose your turn");
+        await unoSleep(700); await unoDrawAnim(0, 2); if (!uno.g || uno.g.token !== tok) return;
+        unoDrawTo(g, 0, 2); g.turn = 1; unoSay(g, "First card is a Draw Two — you draw 2 and you're skipped");
+      } else if (first.v === "wild") { g.turn = 0; g.picking = "first"; unoSay(g, "First card is a Wild — you pick the color"); }
+      else { g.turn = 0; unoSay(g, "Your turn — match the color, number or symbol"); }
+      unoAdvance();
     }
 
-    // ---------- animation: a card flies from one element to another ----------
-    function unoFly(fromEl, toEl, html, ms) {
-      return new Promise((res) => {
-        if (!fromEl || !toEl || currentView !== "uno" || document.hidden) { res(); return; }
-        const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-        const el = document.createElement("div");
-        el.className = "uno-fly"; el.innerHTML = html;
-        const w = 76, h = 110;
-        el.style.cssText = `left:${a.left + a.width / 2 - w / 2}px;top:${a.top + a.height / 2 - h / 2}px;transform:scale(${Math.max(0.45, a.width / w)}) rotate(0deg)`;
-        document.body.appendChild(el);
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          el.style.transition = `transform ${ms}ms cubic-bezier(.3,.8,.3,1)`;
-          el.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${Math.max(0.45, Math.min(1.1, b.width / w))}) rotate(${secureRandomInt(40) - 20}deg)`;
-        }));
-        setTimeout(() => { el.remove(); res(); }, ms + 30);
-      });
-    }
-    const unoSeatEl = (p) => (p === 0 ? document.getElementById("uno-hand") : document.getElementById("uno-seat-" + p));
-
-    // ---------- playing a card ----------
+    // ---------- your moves ----------
     async function unoPlayIdx(i) {
       const g = uno.g;
-      if (!g || g.over || g.turn !== 0 || uno.anim || g.picking) return;
+      if (!g || g.over || g.dealing || g.turn !== 0 || uno.anim || g.picking || g.challenge) return;
       const c = g.hands[0][i]; if (!c) return;
-      if (g.drawn != null && c.id !== g.drawn) { notify("You can only play the card you just drew — or pass.", "gold"); return; }
+      if (g.drawn != null && c.id !== g.drawn) { notify("You can only play the card you just drew — or keep it and pass.", "gold"); return; }
       if (!unoCanPlay(g, c)) { playSound("mine"); const el = document.querySelector(`#uno-hand [data-i="${i}"]`); if (el) { el.classList.remove("uno-no"); void el.offsetWidth; el.classList.add("uno-no"); } return; }
       if (c.c === "w") { g.picking = c.id; unoRender(); return; }
       await unoCommit(0, c.id, null);
@@ -11122,81 +11322,32 @@
     function unoPickColor(col) {
       const g = uno.g; if (!g || g.picking == null) return;
       const id = g.picking; g.picking = null;
+      if (id === "first") { g.color = col; unoTop(g).wc = col; playSound("gem"); unoSay(g, `You picked ${UNO_COL[col].n} — your turn`); unoRender(); return; }
       unoCommit(0, id, col);
     }
-    async function unoCommit(p, id, wildColor) {
-      const g = uno.g, tok = g.token;
-      const idx = g.hands[p].findIndex((c) => c.id === id); if (idx < 0) return;
-      const c = g.hands[p][idx];
-      uno.anim = true;
-      const fromEl = p === 0 ? document.querySelector(`#uno-hand [data-id="${id}"]`) : unoSeatEl(p);
-      await unoFly(fromEl, document.getElementById("uno-discard"), unoCardHtml(c), 340);
-      uno.anim = false;
-      if (!uno.g || uno.g.token !== tok || g.over) return;
-      g.hands[p].splice(idx, 1);
-      c.rot = secureRandomInt(36) - 18;
-      if (c.c === "w") c.wc = wildColor || "r";
-      g.discard.push(c);
-      g.color = c.c === "w" ? c.wc : c.c;
-      g.drawn = null;
-      playSound(c.v === "w4" || c.v === "d2" ? "mine" : c.c === "w" ? "gem" : "chip");
-      const who = p === 0 ? "You" : g.players[p].name;
-      let say = `${who} played ${unoCardLabel(c)}${c.c === "w" ? ` → ${UNO_COL[g.color].n}` : ""}`;
-      // ONE! calls
-      if (p === 0) {
-        if (g.hands[0].length === 1) { g.oneCheck = true; if (!g.oneCalled) say += " — say ONE!"; }
-        else g.oneCalled = false;
-      } else if (g.hands[p].length === 1) {
-        if (Math.random() < 0.82) { g.botOne[p] = true; say += ` — ${g.players[p].name}: "ONE!"`; }
-        else { g.catchable = p; say += ` — they forgot to say ONE!`; }
-      } else g.botOne[p] = false;
-      if (!g.hands[p].length) { unoSay(g, say); unoFinish(p); return; }
-      // card effects
-      const n = g.players.length, nextOf = (k) => (((p + g.dir * k) % n) + n) % n;
-      if (c.v === "skip") { say += ` • ${nextOf(1) === 0 ? "you are" : g.players[nextOf(1)].name + " is"} skipped`; g.turn = nextOf(2); }
-      else if (c.v === "rev") { if (n === 2) g.turn = nextOf(2); else { g.dir *= -1; g.turn = (((p + g.dir) % n) + n) % n; } say += " • direction flips"; }
-      else if (c.v === "d2" || c.v === "w4") {
-        const t = nextOf(1), k = c.v === "d2" ? 2 : 4;
-        uno.anim = true; await unoDrawAnim(t, k); uno.anim = false;
-        if (!uno.g || uno.g.token !== tok) return;
-        unoDrawTo(g, t, k);
-        say += ` • ${t === 0 ? "you draw" : g.players[t].name + " draws"} ${k}`;
-        if (t === g.catchable) g.catchable = -1;
-        g.turn = nextOf(2);
-      } else g.turn = nextOf(1);
-      unoSay(g, say);
-      unoAdvance();
-    }
-    async function unoDrawAnim(p, k) {
-      const deck = document.getElementById("uno-deck"), to = unoSeatEl(p);
-      for (let i = 0; i < Math.min(k, 4); i++) { playSound("click"); await unoFly(deck, to, unoBackHtml(), 230); }
-    }
-
-    // ---------- drawing ----------
     async function unoDrawMine() {
       const g = uno.g;
-      if (!g || g.over || g.turn !== 0 || uno.anim || g.picking || g.drawn != null) return;
+      if (!g || g.over || g.dealing || g.turn !== 0 || uno.anim || g.picking || g.challenge || g.drawn != null) return;
       const tok = g.token;
       uno.anim = true; await unoDrawAnim(0, 1); uno.anim = false;
-      if (!uno.g || uno.g.token !== tok) return;
+      if (!unoAlive(tok)) return;
       const got = unoDrawTo(g, 0, 1);
       g.oneCalled = false;
-      if (!got.length) { unoSay(g, "The deck is empty — turn passes"); unoPassTurn(); return; }
+      if (!got.length) { unoSay(g, "The deck is empty — your turn passes"); unoRender(); await unoSleep(900); if (unoAlive(tok)) unoPassTurn(); return; }
       const c = got[0];
-      if (unoCanPlay(g, c)) { g.drawn = c.id; unoSay(g, `You drew ${unoCardLabel(c)} — play it or pass`); unoRender(); }
-      else { unoSay(g, `You drew ${unoCardLabel(c)} — no match, turn passes`); unoRender(); setTimeout(() => { if (uno.g && uno.g.token === tok && g.turn === 0 && !g.over) unoPassTurn(); }, 650); }
+      if (unoCanPlay(g, c)) { g.drawn = c.id; unoSay(g, `You drew ${unoCardLabel(c)} — it fits! Play it, or keep it and pass`); unoRender(); }
+      else { unoSay(g, `You drew ${unoCardLabel(c)} — no match, your turn passes`); unoRender(); await unoSleep(1100); if (unoAlive(tok) && g.turn === 0) unoPassTurn(); }
     }
     function unoPassTurn() {
-      const g = uno.g; if (!g || g.over || g.turn !== 0 || uno.anim) return;
-      g.drawn = null;
-      const n = g.players.length; g.turn = (((g.dir) % n) + n) % n;
+      const g = uno.g; if (!g || g.over || g.turn !== 0 || uno.anim || g.picking) return;
+      g.drawn = null; g.turn = unoNextOf(g, 0, 1);
       unoAdvance();
     }
-
-    // ---------- ONE! / catch ----------
     function unoCallOne() {
-      const g = uno.g; if (!g || g.over) return;
+      const g = uno.g; if (!g || g.over || g.dealing) return;
+      if (g.hands[0].length > 2) return;
       g.oneCalled = true; playSound("gem");
+      unoBanner("ONE!", "#fbbf24", "You called it");
       unoSay(g, `You: "ONE!" 🙌`); unoRender();
     }
     async function unoCatch() {
@@ -11204,10 +11355,94 @@
       const p = g.catchable, tok = g.token;
       if (g.hands[p].length !== 1) { g.catchable = -1; unoRender(); return; }
       g.catchable = -1;
+      unoBanner("CAUGHT!", "#ef4444", `${esc(g.players[p].name)} draws 2`);
       uno.anim = true; await unoDrawAnim(p, 2); uno.anim = false;
-      if (!uno.g || uno.g.token !== tok) return;
+      if (!unoAlive(tok)) return;
       unoDrawTo(g, p, 2);
-      unoSay(g, `🚨 Caught ${g.players[p].name}! They draw 2`); playSound("win"); unoRender();
+      unoSay(g, `🚨 You caught ${g.players[p].name} not saying ONE! — they draw 2`); playSound("win"); unoRender();
+    }
+
+    // ---------- playing a card (anyone) ----------
+    async function unoCommit(p, id, wildColor) {
+      const g = uno.g, tok = g.token;
+      const idx = g.hands[p].findIndex((c) => c.id === id); if (idx < 0) return;
+      const c = g.hands[p][idx], prevColor = g.color;
+      uno.anim = true;
+      const fromEl = p === 0 ? document.querySelector(`#uno-hand [data-id="${id}"]`) : unoSeatEl(p);
+      await unoFly(fromEl, document.getElementById("uno-discard"), unoCardHtml(c), 520);
+      uno.anim = false;
+      if (!unoAlive(tok)) return;
+      g.hands[p].splice(idx, 1);
+      // a Wild Draw Four is only legal when you have no card of the current color
+      const legal4 = c.v !== "w4" || !g.hands[p].some((x) => x.c === prevColor);
+      c.rot = secureRandomInt(36) - 18;
+      if (c.c === "w") c.wc = wildColor || "r";
+      g.discard.push(c);
+      g.color = c.c === "w" ? c.wc : c.c;
+      g.drawn = null;
+      playSound(c.v === "w4" || c.v === "d2" ? "mine" : c.c === "w" ? "gem" : "chip");
+      const who = unoWho(g, p), hex = UNO_COL[g.color].hex;
+      let say = `${who} played ${unoCardLabel(c)}${c.c === "w" ? ` → ${UNO_COL[g.color].n}` : ""}`;
+      // ONE! calls
+      if (p === 0) {
+        if (g.hands[0].length === 1) { g.oneCheck = true; if (!g.oneCalled) say += " — quick, say ONE!"; }
+        else g.oneCalled = false;
+      } else if (g.hands[p].length === 1) {
+        if (Math.random() < 0.8) { g.botOne[p] = true; say += ` — ${g.players[p].name}: "ONE!"`; unoBanner("ONE!", "#fbbf24", esc(g.players[p].name)); }
+        else { g.catchable = p; say += " — they didn't say ONE!"; }
+      } else g.botOne[p] = false;
+      if (!g.hands[p].length) { unoSay(g, say); unoRender(); await unoSleep(500); if (uno.g && uno.g.token === tok) unoFinish(p); return; }
+      unoSay(g, say);
+      unoRender();
+      const t1 = unoNextOf(g, p, 1);
+      if (c.v === "skip") {
+        unoBanner("SKIP!", hex, `${t1 === 0 ? "You're" : esc(g.players[t1].name) + " is"} skipped`);
+        await unoSleep(1000); if (!unoAlive(tok)) return;
+        g.turn = unoNextOf(g, p, 2);
+      } else if (c.v === "rev") {
+        unoBanner("REVERSE!", hex, g.players.length === 2 ? "Works like a Skip with 2 players" : "Play changes direction");
+        await unoSleep(1000); if (!unoAlive(tok)) return;
+        if (g.players.length === 2) g.turn = unoNextOf(g, p, 2);
+        else { g.dir *= -1; g.turn = unoNextOf(g, p, 1); }
+      } else if (c.v === "d2") {
+        unoBanner("+2", hex, `${t1 === 0 ? "You draw" : esc(g.players[t1].name) + " draws"} 2 and lose${t1 === 0 ? "" : "s"} the turn`);
+        await unoSleep(800); if (!unoAlive(tok)) return;
+        uno.anim = true; await unoDrawAnim(t1, 2); uno.anim = false; if (!unoAlive(tok)) return;
+        unoDrawTo(g, t1, 2); if (t1 === g.catchable) g.catchable = -1; g.botOne[t1] = false;
+        unoSay(g, `${unoWho(g, t1)} ${t1 === 0 ? "draw" : "draws"} 2 and ${t1 === 0 ? "are" : "is"} skipped`);
+        g.turn = unoNextOf(g, p, 2);
+      } else if (c.v === "w4") {
+        unoBanner("+4", hex, `Color is now ${UNO_COL[g.color].n}`);
+        await unoSleep(900); if (!unoAlive(tok)) return;
+        if (t1 === 0) { g.challenge = { from: p, legal: legal4, prev: prevColor }; unoSay(g, `${g.players[p].name} played Wild Draw Four — accept or challenge?`); unoRender(); return; }
+        const doubt = Math.random() < (p === 0 && !legal4 ? 0.35 : 0.2);
+        await unoResolveFour(p, t1, doubt, legal4, prevColor);
+        return;
+      } else g.turn = t1;
+      unoAdvance();
+    }
+    // Wild Draw Four challenge: guilty → the player who played it draws 4; innocent → the challenger draws 6
+    async function unoResolveFour(p, t, challenged, legal, prevColor) {
+      const g = uno.g, tok = g.token;
+      if (challenged) {
+        unoSay(g, `${unoWho(g, t)} ${t === 0 ? "challenge" : "challenges"} the +4…`); unoRender();
+        await unoSleep(1100); if (!unoAlive(tok)) return;
+      }
+      let drawer = t, k = 4, skip = true;
+      if (challenged && !legal) { drawer = p; k = 4; skip = false; unoBanner("BLUFF CAUGHT!", "#ef4444", `${p === 0 ? "You had" : esc(g.players[p].name) + " had"} a ${UNO_COL[prevColor].n} card — ${p === 0 ? "you draw" : "they draw"} 4`); }
+      else if (challenged) { k = 6; unoBanner("CHALLENGE FAILED", "#a855f7", `${t === 0 ? "You draw" : esc(g.players[t].name) + " draws"} 6`); }
+      await unoSleep(challenged ? 900 : 200); if (!unoAlive(tok)) return;
+      uno.anim = true; await unoDrawAnim(drawer, k); uno.anim = false; if (!unoAlive(tok)) return;
+      unoDrawTo(g, drawer, k); if (drawer === g.catchable) g.catchable = -1; g.botOne[drawer] = false;
+      if (drawer === 0) g.oneCalled = false;
+      unoSay(g, `${unoWho(g, drawer)} ${drawer === 0 ? "draw" : "draws"} ${k}${skip ? ` and ${drawer === 0 ? "lose" : "loses"} the turn` : ""}`);
+      g.turn = skip ? unoNextOf(g, p, 2) : t;
+      unoAdvance();
+    }
+    function unoAnswerChallenge(yes) {
+      const g = uno.g; if (!g || !g.challenge) return;
+      const ch = g.challenge; g.challenge = null; playSound("click");
+      unoResolveFour(ch.from, 0, yes, ch.legal, ch.prev);
     }
 
     // ---------- turn flow ----------
@@ -11216,48 +11451,51 @@
       unoRender();
       if (g.turn === 0) return;   // waiting for you
       const tok = g.token;
-      setTimeout(() => unoBotMove(tok), 750 + secureRandomInt(500));
+      setTimeout(() => unoBotMove(tok), unoT(1400 + secureRandomInt(900)));
     }
     async function unoBotMove(tok) {
       const g = uno.g;
-      if (!g || g.token !== tok || g.over || g.turn === 0) return;
-      if (uno.anim || g.picking) { setTimeout(() => unoBotMove(tok), 200); return; }
+      if (!unoAlive(tok) || g.turn === 0 || g.dealing) return;
+      if (uno.anim || g.picking || g.challenge) { setTimeout(() => unoBotMove(tok), 250); return; }
       const p = g.turn;
       // a bot catches you if you didn't say ONE!
       if (g.oneCheck) {
         g.oneCheck = false;
         if (!g.oneCalled && g.hands[0].length === 1 && Math.random() < 0.85) {
-          uno.anim = true; await unoDrawAnim(0, 2); uno.anim = false;
-          if (!uno.g || uno.g.token !== tok) return;
+          unoBanner("CAUGHT!", "#ef4444", `${esc(g.players[p].name)} caught you — draw 2`);
+          await unoSleep(600); if (!unoAlive(tok)) return;
+          uno.anim = true; await unoDrawAnim(0, 2); uno.anim = false; if (!unoAlive(tok)) return;
           unoDrawTo(g, 0, 2); playSound("mine");
-          unoSay(g, `🚨 ${g.players[p].name} caught you not saying ONE! — draw 2`); unoRender();
-          await new Promise((r) => setTimeout(r, 700));
-          if (!uno.g || uno.g.token !== tok) return;
+          unoSay(g, `🚨 ${g.players[p].name} caught you not saying ONE! — you draw 2`); unoRender();
+          await unoSleep(900); if (!unoAlive(tok)) return;
         }
       }
       if (g.catchable === p) g.catchable = -1;
-      const hand = g.hands[p];
       let play = unoBotChoose(g, p);
       if (!play) {
-        uno.anim = true; await unoDrawAnim(p, 1); uno.anim = false;
-        if (!uno.g || uno.g.token !== tok) return;
+        unoSay(g, `${g.players[p].name} has no match and draws…`); unoRender();
+        uno.anim = true; await unoDrawAnim(p, 1); uno.anim = false; if (!unoAlive(tok)) return;
         const got = unoDrawTo(g, p, 1);
-        if (got.length && unoCanPlay(g, got[0])) { play = got[0]; unoSay(g, `${g.players[p].name} drew a card…`); unoRender(); await new Promise((r) => setTimeout(r, 450)); if (!uno.g || uno.g.token !== tok) return; }
-        else { unoSay(g, `${g.players[p].name} drew a card and passed`); const n = g.players.length; g.turn = (((p + g.dir) % n) + n) % n; unoAdvance(); return; }
+        unoRender();
+        await unoSleep(600); if (!unoAlive(tok)) return;
+        if (got.length && unoCanPlay(g, got[0]) && (got[0].v !== "w4" || !g.hands[p].some((x) => x !== got[0] && x.c === g.color))) play = got[0];
+        else { unoSay(g, `${g.players[p].name} drew a card and passed`); g.turn = unoNextOf(g, p, 1); unoAdvance(); return; }
       }
       let wc = null;
       if (play.c === "w") {
         const cnt = { r: 0, y: 0, g: 0, b: 0 };
-        hand.forEach((c) => { if (c.c !== "w") cnt[c.c]++; });
+        g.hands[p].forEach((c) => { if (c.c !== "w") cnt[c.c]++; });
         wc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
         if (!cnt[wc]) wc = ["r", "y", "g", "b"][secureRandomInt(4)];
       }
       await unoCommit(p, play.id, wc);
     }
     function unoBotChoose(g, p) {
-      const hand = g.hands[p], ok = hand.filter((c) => unoCanPlay(g, c));
+      const hand = g.hands[p], hasColor = hand.some((c) => c.c === g.color);
+      // bots play a Wild Draw Four legally, but bluff now and then
+      const ok = hand.filter((c) => unoCanPlay(g, c) && (c.v !== "w4" || !hasColor || Math.random() < 0.12));
       if (!ok.length) return null;
-      const n = g.players.length, next = (((p + g.dir) % n) + n) % n, danger = g.hands[next].length <= 2;
+      const next = unoNextOf(g, p, 1), danger = g.hands[next].length <= 2;
       const score = (c) => {
         let s = 0;
         if (c.c === "w") s = hand.length <= 2 ? 40 : -30 + (c.v === "w4" && danger ? 80 : 0);
@@ -11272,7 +11510,8 @@
       return ok.sort((a, b) => score(b) - score(a))[0];
     }
     function unoFinish(p) {
-      const g = uno.g; g.over = true; g.winner = p;
+      const g = uno.g; if (g.over) return;
+      g.over = true; g.winner = p;
       const mult = UNO_MULT[g.nb];
       if (p === 0) {
         const pay = Math.floor(g.wager * mult);
@@ -11286,7 +11525,6 @@
       saveState(); updateHeaderUI();
       renderCurrentView();
     }
-    function unoNewGame() { if (uno.g && !uno.g.over) return; uno.g = null; renderCurrentView(); }
     function unoBusy() { return !!(uno.g && !uno.g.over); }
 
     // ---------- drawing the table ----------
@@ -11302,19 +11540,83 @@
     function unoBackHtml(cls) { return `<div class="uc ucb ${cls || ""}"><span class="ucb-logo"><span>COLOR</span><b>CLASH</b></span></div>`; }
 
     function unoSeats(nb) { return nb === 1 ? ["top"] : nb === 2 ? ["tl", "tr"] : ["left", "top", "right"]; }
+    // ---------- screens ----------
+    function unoLogoHtml(big) { return `<div class="uno-logo ${big ? "big" : ""}"><span class="uno-logo-a">COLOR</span><span class="uno-logo-b">${"CLASH".split("").map((ch, i) => `<i style="--c:${["#e23b3b", "#f2b705", "#1fa356", "#2f6fe0", "#e23b3b"][i]}">${ch}</i>`).join("")}</span></div>`; }
+    function unoMenuHtml() {
+      const fan = [{ c: "r", v: "7" }, { c: "y", v: "skip" }, { c: "w", v: "w4" }, { c: "g", v: "rev" }, { c: "b", v: "d2" }];
+      return `<div class="uno-screen uno-menu">
+        <div class="uno-idle-fan">${fan.map((c, i) => unoCardHtml(c, "", `style="--r:${(i - 2) * 13}deg;--y:${Math.abs(i - 2) * 9}px;animation-delay:${i * 0.15}s"`)).join("")}</div>
+        ${unoLogoHtml(true)}
+        <div class="uno-menu-sub">The classic card game — match it, stack the pressure, and go out first.</div>
+        <div class="uno-menu-btns">
+          <button class="uno-mbtn play" onclick="unoGo('bet')"><span>▶</span>Play</button>
+          <button class="uno-mbtn" onclick="unoGo('rules')"><span>📖</span>How to Play</button>
+        </div>
+        <div class="uno-menu-foot">Win up to <b>×3.7</b> your bet • Space = Play</div>
+      </div>`;
+    }
+    function unoRulesHtml(inGame) {
+      const C = (c, v) => unoCardHtml({ c, v }, "rc");
+      return `<div class="uno-screen uno-rules-page ${inGame ? "over" : ""}">
+        <div class="uno-rules-head">${inGame ? "" : `<button class="uno-back" onclick="unoGo('menu')">← Back</button>`}<div class="uno-rules-title">📖 How to Play</div>${inGame ? `<button class="uno-back" onclick="uno.rulesOpen=false;unoRender()">✕ Close</button>` : `<span style="width:70px"></span>`}</div>
+        <div class="uno-rules-scroll">
+          <section><h4>🎯 The goal</h4><p>Be the first player to get rid of <b>every card</b> in your hand. Beat all the bots to it and you win your bet times the payout below.</p></section>
+          <section><h4>🃏 Setting up</h4><p>Everyone is dealt <b>7 cards</b>. The top card of the deck is flipped to start the discard pile — and it counts! A Skip skips you, a Reverse lets the dealer go first, a Draw Two makes you draw 2, and a Wild lets you pick the color.</p></section>
+          <section><h4>▶ Your turn</h4><p>Play <b>one</b> card that matches the top card by <b>color</b>, <b>number</b> or <b>symbol</b> — or play a Wild. Cards you can play lift up and glow.</p>
+            <div class="uno-rules-row">${C("r", "7")}<span class="uno-rules-op">on</span>${C("r", "2")}<span class="uno-rules-ok">✓ same color</span></div>
+            <div class="uno-rules-row">${C("b", "7")}<span class="uno-rules-op">on</span>${C("r", "7")}<span class="uno-rules-ok">✓ same number</span></div>
+            <div class="uno-rules-row">${C("g", "skip")}<span class="uno-rules-op">on</span>${C("y", "skip")}<span class="uno-rules-ok">✓ same symbol</span></div></section>
+          <section><h4>🫳 Can't play?</h4><p>Tap the <b>draw pile</b> to draw one card. If it can be played you may play it right away — or keep it and <b>pass</b>. If it can't, your turn ends.</p></section>
+          <section><h4>⚡ Action cards</h4>
+            <div class="uno-rules-cards">
+              <div>${C("y", "skip")}<b>Skip</b><span>The next player loses their turn.</span></div>
+              <div>${C("g", "rev")}<b>Reverse</b><span>Play switches direction. With 2 players it works like a Skip.</span></div>
+              <div>${C("b", "d2")}<b>Draw Two</b><span>The next player draws 2 cards and loses their turn.</span></div>
+              <div>${C("w", "wild")}<b>Wild</b><span>Play it on anything, then choose the next color.</span></div>
+              <div>${C("w", "w4")}<b>Wild Draw Four</b><span>Choose the color; the next player draws 4 and loses their turn. Only allowed when you have <b>no card of the current color</b>.</span></div>
+            </div></section>
+          <section><h4>⚖️ Challenging a +4</h4><p>When someone plays a Wild Draw Four on you, you can <b>accept</b> it (draw 4) or <b>challenge</b> it. If they had a card of the old color, they were bluffing and <b>they</b> draw 4 instead. If they played it fairly, you draw <b>6</b>. Bots can challenge you too!</p></section>
+          <section><h4>☝️ Say ONE!</h4><p>When you're about to play your second-to-last card, hit the <b>ONE!</b> button (or press <b>O</b>). If a bot catches you with one card and you didn't say it, you draw <b>2</b>. If a bot forgets, hit <b>Catch!</b> to make them draw 2.</p></section>
+          <section><h4>💰 Payouts</h4><div class="uno-pay">${[1, 2, 3].map((n) => `<div><span>${n} bot${n > 1 ? "s" : ""}</span><b>×${UNO_MULT[n]}</b></div>`).join("")}</div><p style="margin-top:8px">If a bot empties their hand first, you lose your bet. Leaving or reloading the page mid-game forfeits it.</p></section>
+          <section><h4>⌨️ Controls</h4><p><b>Click/tap</b> a glowing card to play it • <b>Space</b> draws a card (or passes after drawing) • <b>O</b> says ONE!</p></section>
+        </div>
+        ${inGame ? "" : `<button class="uno-mbtn play" style="margin:4px auto 0" onclick="unoGo('bet')"><span>▶</span>Play now</button>`}
+      </div>`;
+    }
+    function unoBetHtml() {
+      const bal = Math.min(state.user.balance, BET_CAP);
+      return `<div class="uno-screen uno-bet">
+        <div class="uno-rules-head"><button class="uno-back" onclick="unoGo('menu')">← Menu</button><div class="uno-rules-title">Place your bet</div><span style="width:70px"></span></div>
+        <div class="uno-bet-box">
+          <label class="uno-lbl">BET AMOUNT <span class="font-mono">Balance: ${fmt(state.user.balance)}</span></label>
+          <div class="uno-bet-row">
+            <input id="uno-bet-in" type="number" class="input-dark font-mono" value="${uno.wager}" min="10" oninput="uno.wager=Math.max(0,Math.floor(Number(this.value)||0));unoBetRefresh()" />
+            <button class="btn-subtle font-mono" onclick="uno.wager=Math.max(10,Math.floor(uno.wager/2));unoRender()">½</button>
+            <button class="btn-subtle font-mono" onclick="uno.wager=Math.min(Math.max(10,state.user.balance),uno.wager*2,BET_CAP);unoRender()">2×</button>
+            <button class="btn-subtle font-mono" onclick="uno.wager=Math.max(10,Math.floor(${bal}));unoRender()">Max</button>
+          </div>
+          <div class="uno-chips">${[100, 500, 1000, 5000, 25000, 100000].map((v) => `<button class="uno-chip-btn ${uno.wager === v ? "on" : ""}" onclick="uno.wager=${v};unoRender()">${fmtShort(v)}</button>`).join("")}</div>
+          <label class="uno-lbl" style="margin-top:16px">OPPONENTS</label>
+          <div class="uno-opp">${[1, 2, 3].map((n) => `<button class="${uno.bots === n ? "on" : ""}" onclick="uno.bots=${n};unoSavePrefs();playSound('click');unoRender()"><span class="uno-opp-i">${"🤖".repeat(n)}</span><b>${n} bot${n > 1 ? "s" : ""}</b><em>×${UNO_MULT[n]}</em></button>`).join("")}</div>
+          <label class="uno-lbl" style="margin-top:16px">GAME SPEED</label>
+          <div class="plk-seg">${Object.entries(UNO_SPEEDS).map(([k, v]) => `<button class="${uno.speed === k ? "on" : ""}" onclick="uno.speed='${k}';unoSavePrefs();unoRender()">${v[1]}</button>`).join("")}</div>
+          <div class="uno-win-line" id="uno-win-line">Go out first to win <b class="font-mono">${fmt(Math.floor((uno.wager || 0) * UNO_MULT[uno.bots]))} VC</b></div>
+          <button class="btn-gold uno-deal" onclick="unoStart()">🃏 Deal • ${fmt(uno.wager || 0)} VC</button>
+        </div>
+      </div>`;
+    }
+    function unoBetRefresh() {
+      const l = document.getElementById("uno-win-line"); if (l) l.innerHTML = `Go out first to win <b class="font-mono">${fmt(Math.floor((uno.wager || 0) * UNO_MULT[uno.bots]))} VC</b>`;
+      const d = document.querySelector(".uno-deal"); if (d) d.textContent = `🃏 Deal • ${fmt(uno.wager || 0)} VC`;
+    }
+
+    // ---------- the table ----------
     function unoTableHtml() {
       const g = uno.g;
-      if (!g) {
-        return `<div class="uno-idle">
-          <div class="uno-idle-fan">${[{ c: "r", v: "7" }, { c: "y", v: "skip" }, { c: "w", v: "w4" }, { c: "g", v: "rev" }, { c: "b", v: "d2" }].map((c, i) => unoCardHtml(c, "", `style="transform:rotate(${(i - 2) * 12}deg) translateY(${Math.abs(i - 2) * 8}px)"`)).join("")}</div>
-          <div class="uno-idle-t">COLOR <b>CLASH</b></div>
-          <div class="uno-idle-s">Pick your bet and how many opponents, then deal.</div>
-        </div>`;
-      }
+      if (!g || (g.over && uno.screen !== "game")) return uno.screen === "rules" ? unoRulesHtml(false) : uno.screen === "bet" ? unoBetHtml() : unoMenuHtml();
       const peek = admOn() && pred.unoPeek;
-      const seats = unoSeats(g.nb), myTurn = g.turn === 0 && !g.over;
-      const top = unoTop(g), col = UNO_COL[g.color];
-      // opponents
+      const seats = unoSeats(g.nb), myTurn = g.turn === 0 && !g.over && !g.dealing;
+      const top = g.discard.length ? unoTop(g) : null, col = UNO_COL[g.color];
       let h = g.players.slice(1).map((pl, k) => {
         const p = k + 1, cards = g.hands[p], fan = Math.min(cards.length, 12);
         const turn = g.turn === p && !g.over;
@@ -11326,109 +11628,102 @@
             ${turn ? `<span class="uno-think"><i></i><i></i><i></i></span>` : ""}</div>
         </div>`;
       }).join("");
-      // center: deck + discard
       const pile = g.discard.slice(-4);
       h += `<div class="uno-center">
-        <div class="uno-dir ${g.dir < 0 ? "ccw" : ""}" style="--cc:${col.hex}"><svg viewBox="0 0 200 200"><defs><marker id="unoArr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="currentColor"/></marker></defs>
+        <div class="uno-dir ${g.dir < 0 ? "ccw" : ""}" style="--cc:${top ? col.hex : "#94a3b8"}"><svg viewBox="0 0 200 200"><defs><marker id="unoArr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="currentColor"/></marker></defs>
           <path d="M100 12 A88 88 0 0 1 188 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" marker-end="url(#unoArr)"/><path d="M100 188 A88 88 0 0 1 12 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" marker-end="url(#unoArr)"/></svg></div>
-        <button class="uno-deck ${myTurn && g.drawn == null && !g.picking ? "can" : ""}" id="uno-deck" onclick="unoDrawMine()" title="Draw a card">
+        <button class="uno-deck ${myTurn && g.drawn == null && !g.picking && !g.challenge ? "can" : ""}" id="uno-deck" onclick="unoDrawMine()" title="Draw a card">
           ${unoBackHtml("d3")}${unoBackHtml("d2")}${unoBackHtml("d1")}<span class="uno-deck-n font-mono">${g.deck.length}</span>
         </button>
         <div class="uno-discard" id="uno-discard" style="--cc:${col.hex}">
           ${pile.map((c, i) => unoCardHtml(c, i === pile.length - 1 ? "topc" : "under", `style="transform:rotate(${c.rot || 0}deg)"`)).join("")}
-          <span class="uno-colortag" style="background:${col.hex}">${col.n}</span>
+          ${top ? `<span class="uno-colortag" style="background:${col.hex}">${col.n}</span>` : `<span class="uno-empty-pile"></span>`}
         </div>
       </div>`;
-      // message
       const fresh = Date.now() - g.msgAt < 400;
-      h += `<div class="uno-msg ${fresh ? "fresh" : ""} ${myTurn ? "mine" : ""}">${esc(g.msg || "")}</div>`;
-      // my hand
+      h += `<div class="uno-msg ${fresh ? "fresh" : ""}">${esc(g.msg || "")}</div>`;
+      if (myTurn && !g.picking && !g.challenge) h += `<div class="uno-yourturn">YOUR TURN</div>`;
       const mine = g.hands[0], n = mine.length, ov = n <= 7 ? -10 : -Math.min(54, 10 + (n - 7) * 6);
       h += `<div class="uno-me ${myTurn ? "turn" : ""}">
         <div class="uno-hand" id="uno-hand" style="--ov:${ov}px">${mine.map((c, i) => {
-          const can = myTurn && !g.picking && (g.drawn == null ? unoCanPlay(g, c) : c.id === g.drawn);
+          const can = myTurn && !g.picking && !g.challenge && (g.drawn == null ? unoCanPlay(g, c) : c.id === g.drawn);
           return unoCardHtml(c, `${can ? "play" : myTurn ? "dim" : ""} ${c.id === g.drawn ? "drawn" : ""}`, `data-i="${i}" data-id="${c.id}" onclick="unoPlayIdx(${i})" style="--k:${i - (n - 1) / 2}"`);
         }).join("")}</div>
         <div class="uno-actions">
-          ${myTurn && g.drawn != null ? `<button class="btn-subtle uno-pass" onclick="unoPassTurn()">Pass ➜</button>` : ""}
-          ${(myTurn && n === 2 && mine.some((c) => unoCanPlay(g, c)) && !g.oneCalled) || (g.oneCheck && n === 1 && !g.oneCalled) ? `<button class="uno-one" onclick="unoCallOne()">ONE!</button>` : ""}
+          ${myTurn && g.drawn != null ? `<button class="btn-subtle uno-pass" onclick="unoPassTurn()">Keep it & pass ➜</button>` : ""}
+          ${!g.dealing && !g.over && ((n === 2 && myTurn && mine.some((c) => unoCanPlay(g, c))) || (g.oneCheck && n === 1)) && !g.oneCalled ? `<button class="uno-one" onclick="unoCallOne()">ONE!</button>` : ""}
           ${g.oneCalled && n <= 2 ? `<span class="uno-one-badge me">ONE! ✓</span>` : ""}
           ${g.catchable > 0 && g.hands[g.catchable].length === 1 ? `<button class="uno-catch" onclick="unoCatch()">🚨 Catch ${esc(g.players[g.catchable].name)}!</button>` : ""}
         </div>
       </div>`;
-      // wild color picker
       if (g.picking != null) {
-        h += `<div class="uno-picker"><div class="uno-picker-card"><div class="uno-picker-t">Pick a color</div>
+        h += `<div class="uno-picker"><div class="uno-picker-card"><div class="uno-picker-t">${g.picking === "first" ? "First card is Wild — pick the color" : "Pick a color"}</div>
           <div class="uno-picker-g">${Object.entries(UNO_COL).map(([k, v]) => `<button style="--cc:${v.hex}" onclick="unoPickColor('${k}')">${v.n}</button>`).join("")}</div>
-          <button class="uno-picker-x" onclick="uno.g.picking=null;unoRender()">Cancel</button></div></div>`;
+          ${g.picking === "first" ? "" : `<button class="uno-picker-x" onclick="uno.g.picking=null;unoRender()">Cancel</button>`}</div></div>`;
       }
-      // result
+      if (g.challenge) {
+        const ch = g.challenge, nm = esc(g.players[ch.from].name), pc = UNO_COL[ch.prev];
+        h += `<div class="uno-picker"><div class="uno-picker-card" style="max-width:360px">
+          <div class="uno-picker-t">${nm} played Wild Draw Four!</div>
+          <div class="uno-ch-cards">${unoCardHtml({ c: "w", v: "w4" }, "rc")}</div>
+          <p class="uno-ch-p">A +4 is only allowed if they had <b style="color:${pc.hex}">no ${pc.n} card</b>. Do you think they were bluffing?</p>
+          <div class="uno-ch-btns"><button class="btn-subtle" onclick="unoAnswerChallenge(false)">Accept<br><small>Draw 4</small></button><button class="uno-ch-yes" onclick="unoAnswerChallenge(true)">⚖️ Challenge!<br><small>Bluff → they draw 4 • fair → you draw 6</small></button></div>
+        </div></div>`;
+      }
+      if (uno.rulesOpen) h += unoRulesHtml(true);
       if (g.over) {
         const win = g.winner === 0;
         h += `<div class="uno-result ${win ? "win" : "lose"}"><div class="uno-result-card">
           <div class="uno-result-e">${win ? "🏆" : "🃏"}</div>
           <div class="uno-result-t">${win ? "You went out first!" : `${esc(g.players[g.winner].name)} wins`}</div>
           <div class="uno-result-v font-mono">${win ? `+${fmt(g.payout)} VC (×${UNO_MULT[g.nb]})` : `−${fmt(g.wager)} VC`}</div>
-          <button class="btn-gold" style="margin-top:12px;padding:10px 22px" onclick="unoNewGame()">Play again</button></div></div>`;
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn-subtle" style="padding:10px 16px" onclick="unoGo('menu')">Main menu</button><button class="btn-gold" style="padding:10px 22px" onclick="unoGo('bet')">Play again</button></div></div></div>`;
       }
       return h;
     }
-    function unoCtlHtml() {
-      const lock = unoBusy(), g = uno.g;
-      return `
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
-          <div style="display:flex;gap:6px">
-            <input type="number" class="input-dark font-mono" value="${uno.wager}" min="10" ${lock ? "disabled" : ""} onchange="uno.wager=Math.max(10,Math.floor(Number(this.value)||10));unoCtlUpdate()" />
-            <button class="btn-subtle font-mono" ${lock ? "disabled" : ""} onclick="uno.wager=Math.max(10,Math.floor(uno.wager/2));unoCtlUpdate()">½</button>
-            <button class="btn-subtle font-mono" ${lock ? "disabled" : ""} onclick="uno.wager=Math.min(Math.max(10,state.user.balance),uno.wager*2,BET_CAP);unoCtlUpdate()">2×</button>
-            <button class="btn-subtle font-mono" ${lock ? "disabled" : ""} onclick="uno.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));unoCtlUpdate()">Max</button>
-          </div>
-        </div>
-        <div>
-          <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">OPPONENTS</div>
-          <div class="plk-seg">${[1, 2, 3].map((n) => `<button class="${uno.bots === n ? "on" : ""}" ${lock ? "disabled" : ""} onclick="playSound('click');uno.bots=${n};if(uno.g&&uno.g.over)uno.g=null;renderCurrentView()">${n} bot${n > 1 ? "s" : ""} • ×${UNO_MULT[n]}</button>`).join("")}</div>
-          <div style="font-size:11px;color:var(--dim);margin-top:6px">Empty your hand before every bot does to win <strong style="color:var(--gold-light)">×${UNO_MULT[uno.bots]}</strong> your bet.</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px">${lock ? `<div class="uno-live"><div><span>Pot</span><strong class="font-mono">${fmt(Math.floor(g.wager * UNO_MULT[g.nb]))} VC</strong></div><div><span>Cards left</span><strong class="font-mono">${g.hands[0].length}</strong></div><div><span>Turn</span><strong>${g.turn === 0 ? "You" : esc(g.players[g.turn].name)}</strong></div></div>
-          <div style="font-size:11px;color:var(--dim)">Leaving the page or reloading forfeits this game.</div>`
-          : `<button class="btn-gold" style="padding:14px;font-size:15px" onclick="unoStart()">🃏 Deal • ${fmt(uno.wager)} VC</button><div style="font-size:11px;color:var(--dim)">Space = deal / draw • O = say ONE!</div>`}</div>
-        <details class="uno-rules"><summary>How to play</summary>
-          <ul>
-            <li>Play a card that matches the <b>color</b>, <b>number</b> or <b>symbol</b> on the pile. Wilds go on anything and you pick the next color.</li>
-            <li>Can't play? Tap the deck to draw. If the new card fits you can play it, or pass.</li>
-            <li><b>⊘ Skip</b> skips the next player • <b>⇄ Reverse</b> flips the direction • <b>+2</b> / <b>+4</b> make the next player draw and lose their turn.</li>
-            <li>Down to 2 cards? Hit <b>ONE!</b> before playing — if a bot catches you, you draw 2. Catch a bot that forgets and they draw 2.</li>
-          </ul>
-        </details>`;
+    function unoBarHtml() {
+      const g = uno.g, live = g && !g.over;
+      return `${live ? `<div class="uno-live"><div><span>Bet</span><strong class="font-mono">${fmt(g.wager)}</strong></div><div><span>Win</span><strong class="font-mono" style="color:var(--gold-light)">${fmt(Math.floor(g.wager * UNO_MULT[g.nb]))}</strong></div><div><span>Turn</span><strong>${g.dealing ? "Dealing…" : g.turn === 0 ? "You" : esc(g.players[g.turn] ? g.players[g.turn].name : "")}</strong></div><div><span>Direction</span><strong>${g.dir > 0 ? "↻ Clockwise" : "↺ Counter"}</strong></div></div>` : `<div style="font-size:12.5px;color:var(--muted)">Press <b style="color:#fff">Play</b> on the table to start a game.</div>`}
+        <div class="uno-bar-r">
+          <div class="plk-seg uno-speed">${Object.entries(UNO_SPEEDS).map(([k, v]) => `<button class="${uno.speed === k ? "on" : ""}" onclick="uno.speed='${k}';unoSavePrefs();unoRender()" title="Game speed">${v[1]}</button>`).join("")}</div>
+          <button class="btn-subtle" style="padding:9px 14px;white-space:nowrap" onclick="${live ? "uno.rulesOpen=!uno.rulesOpen;unoRender()" : "unoGo('rules')"}">📖 How to Play</button>
+        </div>`;
     }
-    function unoCtlUpdate() { const el = document.getElementById("uno-ctl"); if (el) el.innerHTML = unoCtlHtml(); }
     function unoRender() {
       if (currentView !== "uno") return;
       const t = document.getElementById("uno-table"); if (!t) return;
+      const sc = t.querySelector(".uno-rules-scroll"), keep = sc ? sc.scrollTop : 0;
+      const a = document.activeElement, focusBet = a && a.id === "uno-bet-in";
       t.innerHTML = unoTableHtml();
-      unoCtlUpdate();
+      const sc2 = t.querySelector(".uno-rules-scroll"); if (sc2) sc2.scrollTop = keep;
+      if (focusBet) { const i = document.getElementById("uno-bet-in"); if (i) { i.focus(); const v = i.value.length; try { i.setSelectionRange(v, v); } catch (_) {} } }
+      const bar = document.getElementById("uno-bar"); if (bar) bar.innerHTML = unoBarHtml();
       if (admShowing("uno")) admRefresh();
     }
+    function unoCtlUpdate() { unoRender(); }
     function renderUno() {
       return `
         <div class="page-head">
           <div>
-            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">108-card deck • 1–3 opponents</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Official rules • 108-card deck • 1–3 opponents</span></div>
             <h1 class="page-title">Color Clash</h1>
             <p class="page-sub">The classic shed-your-hand card game. Match colors and numbers, fire off Skips, Reverses and +4s, and be the first to get rid of every card.</p>
           </div>
         </div>
         <div class="uno-layout">
-          <div class="uno-table" id="uno-table">${unoTableHtml()}</div>
-          <div class="card uno-ctl" style="padding:18px" id="uno-ctl">${unoCtlHtml()}</div>
+          <div class="uno-wrap"><div class="uno-table" id="uno-table">${unoTableHtml()}</div><div class="uno-fxl" id="uno-fxl"></div></div>
+          <div class="card uno-bar" id="uno-bar">${unoBarHtml()}</div>
         </div>`;
     }
     window.addEventListener("keydown", (e) => {
       if (currentView !== "uno" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))))) return;
-      const g = uno.g;
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!g || g.over) { if (g) unoNewGame(); else unoStart(); } else if (g.drawn != null) unoPassTurn(); else unoDrawMine(); }
-      else if (e.key.toLowerCase() === "o" && g && !g.over) unoCallOne();
+      const g = uno.g, live = g && !g.over;
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        if (!live) { if (uno.screen === "bet") unoStart(); else unoGo("bet"); }
+        else if (g.drawn != null) unoPassTurn(); else unoDrawMine();
+      } else if (e.key.toLowerCase() === "o" && live) unoCallOne();
+      else if (e.key === "Escape" && uno.rulesOpen) { uno.rulesOpen = false; unoRender(); }
     });
 
     // ---------- admin controls (owner only, in the game's side panel) ----------
@@ -11457,23 +11752,485 @@
       return h + `</div>`;
     }
     function unoAdmGive(v) {
-      const g = uno.g; if (!g || g.over) return;
+      const g = uno.g; if (!g || g.over || g.dealing) return;
       let c = unoTake(g, (x) => x.v === v); if (!c) { c = { id: 1000 + secureRandomInt(1e6), c: "w", v }; }
       g.hands[0].push(c); unoSortHand(g); g.oneCalled = false; playSound("gem"); unoRender();
     }
     async function unoAdmBotsDraw() {
-      const g = uno.g; if (!g || g.over || uno.anim) return;
+      const g = uno.g; if (!g || g.over || uno.anim || g.dealing) return;
       for (let p = 1; p < g.players.length; p++) { unoDrawTo(g, p, 2); g.botOne[p] = false; if (g.catchable === p) g.catchable = -1; }
       unoSay(g, "😈 Every bot drew 2 cards"); playSound("mine"); unoRender();
     }
     function unoAdmDump() {
-      const g = uno.g; if (!g || g.over || g.hands[0].length <= 1) return;
+      const g = uno.g; if (!g || g.over || g.dealing || g.hands[0].length <= 1) return;
       const h = g.hands[0];
       let worst = h.findIndex((c) => !unoCanPlay(g, c) && c.c !== "w"); if (worst < 0) worst = h.findIndex((c) => c.c !== "w"); if (worst < 0) return;
       g.deck.unshift(h.splice(worst, 1)[0]); playSound("click"); unoRender();
     }
-    function unoAdmColor(k) { const g = uno.g; if (!g || g.over) return; g.color = k; const t = unoTop(g); if (t.c === "w") t.wc = k; unoRender(); }
-    function unoAdmWin() { const g = uno.g; if (!g || g.over || uno.anim) return; g.hands[0] = []; unoSay(g, "You went out!"); unoFinish(0); }
+    function unoAdmColor(k) { const g = uno.g; if (!g || g.over || g.dealing) return; g.color = k; const t = unoTop(g); if (t.c === "w") t.wc = k; unoRender(); }
+    function unoAdmWin() { const g = uno.g; if (!g || g.over || uno.anim || g.dealing) return; g.hands[0] = []; unoSay(g, "You went out!"); unoFinish(0); }
+
+
+    // =========================================================================
+    // 21. VAULT HEIST — an Aurum Original. Crack one vault on each floor of the bank.
+    //     Loot multiplies your bet; a rigged vault trips the alarm. Escape any time.
+    // =========================================================================
+    const HE_RISK = {
+      easy: { n: 4, a: 1, label: "Easy" }, medium: { n: 3, a: 1, label: "Medium" },
+      hard: { n: 2, a: 1, label: "Hard" }, expert: { n: 3, a: 2, label: "Expert" },
+    };
+    const HE_FLOORS = 8;
+    const HE_NAMES = ["Teller Safes", "Deposit Boxes", "Gold Reserve", "Diamond Room", "Bearer Bonds", "Art Vault", "Crown Jewels", "The Grand Vault"];
+    const HE_LET = ["A", "B", "C", "D"];
+    function heMult(risk, k) { if (k <= 0) return 1; const R = HE_RISK[risk]; return Math.floor(0.97 * Math.pow(R.n / (R.n - R.a), k) * 100) / 100; }
+    const he = { wager: 100, risk: "easy", round: null, hover: -1, drawing: false, fx: [], seq: 0 };
+
+    function heNewDoors(n) { return Array.from({ length: n }, () => ({ st: "closed", t0: 0 })); }
+    function heStart() {
+      if (he.round && !he.round.over) return;
+      const w = Math.floor(Number(he.wager) || 0);
+      if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
+      if (w > state.user.balance) { notify("Insufficient virtual chips.", "red"); return; }
+      state.user.balance -= w; state.user.totalWagered += w; saveState(); updateHeaderUI();
+      const R = HE_RISK[he.risk];
+      const alarms = [];
+      for (let f = 0; f < HE_FLOORS; f++) {
+        const row = Array(R.n).fill(false); let k = 0;
+        while (k < R.a) { const i = secureRandomInt(R.n); if (!row[i]) { row[i] = true; k++; } }
+        alarms.push(row);
+      }
+      he.round = { token: ++he.seq, wager: w, risk: he.risk, n: R.n, a: R.a, floor: 0, alarms, doors: heNewDoors(R.n), busy: false, over: false, won: false, payout: 0, mult: 1, transT0: 0, endT0: 0, shown: 0, startT0: performance.now() };
+      he.fx = [];
+      playSound("chip");
+      heUpdateUI();
+    }
+    function heRigged(r, i) {
+      if (!admOn()) return;
+      const mode = pred.heist || "off", L = r.alarms[r.floor];
+      let want = null;
+      if (mode === "safe") want = false;
+      else if (mode === "alarm") want = true;
+      else if (mode === "stop") want = r.floor + 1 >= Math.max(1, Number(pred.heistStop) || 3);
+      if (want === null || L[i] === want) return;
+      const j = L.findIndex((v, k) => k !== i && v === want);
+      if (j >= 0) { L[j] = L[i]; L[i] = want; }
+    }
+    function hePick(i) {
+      const r = he.round;
+      if (!r || r.over || r.busy || i < 0 || i >= r.n || r.doors[i].st !== "closed") return;
+      heRigged(r, i);
+      const tok = r.token, alarm = r.alarms[r.floor][i];
+      r.busy = true; r.pick = i;
+      r.doors[i] = { st: "crack", t0: performance.now(), kind: alarm ? "alarm" : "loot" };
+      heUpdateUI();
+      [0, 260, 520, 760].forEach((d) => setTimeout(() => { if (he.round && he.round.token === tok) playSound("click"); }, d));
+      setTimeout(() => {
+        if (!he.round || he.round.token !== tok) return;
+        r.doors[i].st = "open"; r.doors[i].t0 = performance.now();
+        playSound(alarm ? "mine" : "gem");
+        setTimeout(() => { if (he.round && he.round.token === tok) (alarm ? heBust() : heLoot(i)); }, alarm ? 380 : 520);
+      }, 980);
+    }
+    function heLoot(i) {
+      const r = he.round, tok = r.token;
+      r.floor++; r.mult = heMult(r.risk, r.floor);
+      heBurst(heDoorX(r, i), 300, 26, "gold");
+      heFloat(heDoorX(r, i), 210, `×${r.mult}`, "#fde68a");
+      heUpdateUI();
+      if (r.floor >= HE_FLOORS) { setTimeout(() => { if (he.round && he.round.token === tok) heEscape(true); }, 500); return; }
+      // ride the elevator down to the next floor
+      setTimeout(() => {
+        if (!he.round || he.round.token !== tok || r.over) return;
+        r.transT0 = performance.now(); playSound("spin");
+        setTimeout(() => { if (he.round && he.round.token === tok && !r.over) { r.doors = heNewDoors(r.n); r.shown = r.floor; heUpdateUI(); } }, 480);
+        setTimeout(() => { if (he.round && he.round.token === tok && !r.over) { r.busy = false; r.transT0 = 0; heUpdateUI(); } }, 980);
+      }, 750);
+    }
+    function heRevealRest(r) {
+      const now = performance.now();
+      r.doors.forEach((d, k) => { if (d.st === "closed") r.doors[k] = { st: "open", t0: now + 260 + k * 140, kind: r.alarms[r.floor] && r.alarms[r.floor][k] ? "alarm" : "loot", ghost: true }; });
+    }
+    function heBust() {
+      const r = he.round; if (r.over) return;
+      r.over = true; r.won = false; r.busy = false; r.endT0 = performance.now();
+      heRevealRest(r);
+      logRound("heist", r.wager, 0, 0, `Tripped the alarm on floor ${r.floor + 1} (${HE_RISK[r.risk].label})`);
+      saveState(); updateHeaderUI(); heUpdateUI();
+    }
+    function heEscape(all) {
+      const r = he.round;
+      if (!r || r.over || (r.busy && !all) || r.floor < 1) return;
+      r.over = true; r.won = true; r.busy = false; r.endT0 = performance.now();
+      const pay = Math.floor(r.wager * r.mult);
+      r.payout = pay;
+      state.user.balance += pay; state.user.totalWon += pay;
+      logRound("heist", r.wager, pay, r.mult, all ? `Cleaned out The Grand Vault (${HE_RISK[r.risk].label})` : `Escaped from floor ${r.floor} (${HE_RISK[r.risk].label})`);
+      saveState(); updateHeaderUI();
+      if (!all) heRevealRest(r);
+      playSound("bigwin"); if (r.mult >= 5 || all) confettiBurst(2200);
+      heBurst(500, 300, 60, "gold");
+      heUpdateUI();
+    }
+    function heRandom() { const r = he.round; if (!r || r.over || r.busy) return; const c = r.doors.map((d, i) => (d.st === "closed" ? i : -1)).filter((i) => i >= 0); if (c.length) hePick(c[secureRandomInt(c.length)]); }
+    function heBusy() { return !!(he.round && !he.round.over && he.round.busy); }
+    window.addEventListener("pagehide", () => { const r = he.round; if (r && !r.over && r.floor >= 1 && !r.busy) heEscape(false); });
+
+    // ---------- geometry ----------
+    function heGeom(n) { return n === 4 ? { R: 80, gap: 226 } : n === 3 ? { R: 98, gap: 280 } : { R: 112, gap: 330 }; }
+    function heDoorX(r, i) { const G = heGeom(r.n); return 500 + (i - (r.n - 1) / 2) * G.gap; }
+    const HE_DOOR_Y = 318;
+
+    // ---------- particles ----------
+    function heBurst(x, y, n, kind) {
+      for (let k = 0; k < n; k++) {
+        const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 6;
+        he.fx.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4, life: 1, kind: Math.random() < 0.55 ? "coin" : "bill", rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
+      }
+    }
+    function heFloat(x, y, text, col) { he.fx.push({ x, y, vx: 0, vy: -0.8, life: 1, kind: "text", text, col }); }
+
+    // ---------- drawing ----------
+    function heDraw() {
+      if (currentView !== "heist") { he.drawing = false; return; }
+      requestAnimationFrame(heDraw);
+      const cv = document.getElementById("he-canvas"); if (!cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const ctx = cv.getContext("2d"), sc = Math.min(W / 1000, H / 600), ox = (W - 1000 * sc) / 2, oy = (H - 600 * sc) / 2;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#07090d"; ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
+      he.view = { sc, ox, oy };
+      const now = performance.now(), t = now / 1000, r = he.round;
+      heRoom(ctx, t, r, now);
+      if (r) {
+        const G = heGeom(r.n), peek = admOn() && pred.heistPeek && !r.over;
+        r.doors.forEach((d, i) => heVault(ctx, heDoorX(r, i), HE_DOOR_Y, G.R, d, i, now, he.hover === i && !r.busy && !r.over && d.st === "closed", peek && r.alarms[r.floor] && r.alarms[r.floor][i]));
+      } else {
+        const G = heGeom(HE_RISK[he.risk].n);
+        for (let i = 0; i < HE_RISK[he.risk].n; i++) heVault(ctx, 500 + (i - (HE_RISK[he.risk].n - 1) / 2) * G.gap, HE_DOOR_Y, G.R, { st: "closed" }, i, now, false, false);
+      }
+      heHud(ctx, t, r, now);
+      // particles
+      he.fx = he.fx.filter((p) => p.life > 0);
+      for (const p of he.fx) {
+        p.x += p.vx; p.y += p.vy; p.life -= p.kind === "text" ? 0.012 : 0.014;
+        if (p.kind !== "text") { p.vy += 0.28; p.vx *= 0.99; p.rot += p.vr; }
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6)); ctx.translate(p.x, p.y);
+        if (p.kind === "text") { ctx.font = "900 38px 'Plus Jakarta Sans', Arial Black, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.col; ctx.fillText(p.text, 0, 0); }
+        else if (p.kind === "coin") { ctx.rotate(p.rot); ctx.scale(Math.abs(Math.cos(p.rot * 2)) * 0.8 + 0.2, 1); const g = ctx.createLinearGradient(-8, -8, 8, 8); g.addColorStop(0, "#fef3c7"); g.addColorStop(0.5, "#f59e0b"); g.addColorStop(1, "#92400e"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 7); ctx.fill(); }
+        else { ctx.rotate(p.rot); ctx.fillStyle = "#16a34a"; ctx.fillRect(-11, -6, 22, 12); ctx.fillStyle = "#bbf7d0"; ctx.fillRect(-9, -4, 18, 8); ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(0, 0, 3, 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+    }
+    function heRoom(ctx, t, r, now) {
+      const bust = r && r.over && !r.won, esc = r && r.over && r.won;
+      // back wall: riveted steel panels
+      const wg = ctx.createLinearGradient(0, 0, 0, 470); wg.addColorStop(0, "#0b1017"); wg.addColorStop(1, "#1a222d");
+      ctx.fillStyle = wg; ctx.fillRect(-400, -200, 1800, 670);
+      for (let x = -400; x < 1400; x += 125) for (let y = 70; y < 470; y += 100) {
+        ctx.fillStyle = "rgba(255,255,255,0.025)"; ctx.fillRect(x + 4, y + 4, 117, 92);
+        ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 2; ctx.strokeRect(x + 4, y + 4, 117, 92);
+        ctx.fillStyle = "rgba(148,163,184,0.18)"; for (const [rx, ry] of [[10, 10], [115, 10], [10, 90], [115, 90]]) { ctx.beginPath(); ctx.arc(x + rx, y + ry, 2.2, 0, 7); ctx.fill(); }
+      }
+      // gold trim + ceiling
+      ctx.fillStyle = "#06080c"; ctx.fillRect(-400, -200, 1800, 262);
+      const tg = ctx.createLinearGradient(0, 58, 0, 70); tg.addColorStop(0, "#fde68a"); tg.addColorStop(1, "#92400e");
+      ctx.fillStyle = tg; ctx.fillRect(-400, 60, 1800, 8);
+      // floor with reflections
+      const fg = ctx.createLinearGradient(0, 470, 0, 600); fg.addColorStop(0, "#151b24"); fg.addColorStop(1, "#05070a");
+      ctx.fillStyle = fg; ctx.fillRect(-400, 470, 1800, 400);
+      ctx.fillStyle = "#b45309"; ctx.fillRect(-400, 468, 1800, 3);
+      ctx.strokeStyle = "rgba(148,163,184,0.06)"; ctx.lineWidth = 1;
+      for (let i = -12; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(500 + i * 60, 471); ctx.lineTo(500 + i * 190, 700); ctx.stroke(); }
+      // ceiling spot lights
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const n = r ? r.n : HE_RISK[he.risk].n;
+      for (let i = 0; i < n; i++) {
+        const x = r ? heDoorX(r, i) : 500 + (i - (n - 1) / 2) * heGeom(n).gap;
+        const lg = ctx.createLinearGradient(0, 70, 0, 470); lg.addColorStop(0, bust ? "rgba(239,68,68,0.20)" : "rgba(253,230,138,0.16)"); lg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - 18, 70); ctx.lineTo(x + 18, 70); ctx.lineTo(x + 150, 480); ctx.lineTo(x - 150, 480); ctx.closePath(); ctx.fill();
+        const pool = ctx.createRadialGradient(x, 500, 0, x, 500, 150); pool.addColorStop(0, bust ? "rgba(239,68,68,0.12)" : "rgba(253,230,138,0.1)"); pool.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(x, 500 / 0.25, 150, 0, 7); ctx.fill(); ctx.restore();
+      }
+      ctx.restore();
+      for (let i = 0; i < n; i++) { const x = r ? heDoorX(r, i) : 500 + (i - (n - 1) / 2) * heGeom(n).gap; ctx.fillStyle = "#1f2937"; ctx.fillRect(x - 22, 62, 44, 10); ctx.fillStyle = bust ? "#fca5a5" : "#fef3c7"; ctx.fillRect(x - 16, 70, 32, 3); }
+      // security camera sweeping
+      const cx = 950, cy = 88, ang = 2.1 + Math.sin(t * 0.7) * 0.5;
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.save(); ctx.rotate(ang); ctx.globalCompositeOperation = "lighter";
+      const cg = ctx.createLinearGradient(0, 0, 420, 0); cg.addColorStop(0, bust ? "rgba(239,68,68,0.2)" : "rgba(239,68,68,0.08)"); cg.addColorStop(1, "rgba(239,68,68,0)");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(420, -70); ctx.lineTo(420, 70); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "#374151"; ctx.fillRect(-4, -30, 8, 24);
+      ctx.save(); ctx.rotate(ang); ctx.fillStyle = "#d1d5db"; ctx.beginPath(); ctx.roundRect(-10, -12, 46, 24, 6); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(36, 0, 8, 0, 7); ctx.fill();
+      ctx.fillStyle = Math.sin(t * 6) > 0 ? "#ef4444" : "#7f1d1d"; ctx.beginPath(); ctx.arc(4, -4, 3, 0, 7); ctx.fill(); ctx.restore();
+      ctx.restore();
+      // laser tripwires near the floor
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (let k = 0; k < 3; k++) {
+        const y = 520 + k * 22, a = bust ? 0.75 : 0.18 + 0.1 * Math.sin(t * 3 + k);
+        ctx.strokeStyle = `rgba(239,68,68,${a})`; ctx.lineWidth = bust ? 2.5 : 1.5; ctx.shadowColor = "#ef4444"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.moveTo(-400, y + Math.sin(k) * 6); ctx.lineTo(1400, y - Math.sin(k) * 6); ctx.stroke();
+      }
+      ctx.restore();
+      // dust in the light
+      ctx.fillStyle = "rgba(253,230,138,0.35)";
+      for (let i = 0; i < 26; i++) { const x = ((i * 137.3 + t * (6 + (i % 5) * 3)) % 1100) - 50, y = 90 + ((i * 59.7 + t * (4 + (i % 3))) % 380); ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 2 + i); ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.5, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    function heVault(ctx, cx, cy, R, d, i, now, hover, peekAlarm) {
+      const F = R + 22;
+      // frame set into the wall
+      ctx.save();
+      if (hover) { ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 30; }
+      const fr = ctx.createLinearGradient(cx - F, cy - F, cx + F, cy + F); fr.addColorStop(0, "#4b5563"); fr.addColorStop(0.5, "#1f2937"); fr.addColorStop(1, "#374151");
+      ctx.fillStyle = fr; ctx.beginPath(); ctx.roundRect(cx - F, cy - F, F * 2, F * 2, 18); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = hover ? "#fbbf24" : "rgba(0,0,0,0.6)"; ctx.lineWidth = hover ? 3 : 2; ctx.beginPath(); ctx.roundRect(cx - F, cy - F, F * 2, F * 2, 18); ctx.stroke();
+      ctx.fillStyle = "rgba(203,213,225,0.35)"; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.beginPath(); ctx.arc(cx + sx * (F - 11), cy + sy * (F - 11), 4, 0, 7); ctx.fill(); }
+      // plaque
+      ctx.fillStyle = "#0b0f15"; ctx.beginPath(); ctx.roundRect(cx - 40, cy - F - 34, 80, 24, 6); ctx.fill();
+      ctx.strokeStyle = peekAlarm ? "#ef4444" : "rgba(251,191,36,0.6)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = "800 13px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fde68a";
+      ctx.fillText(`VAULT ${HE_LET[i]}`, cx, cy - F - 22);
+      if (peekAlarm) { ctx.fillStyle = Math.sin(now / 150) > 0 ? "#ef4444" : "#7f1d1d"; ctx.beginPath(); ctx.arc(cx + 50, cy - F - 22, 5, 0, 7); ctx.fill(); }
+      // interior (visible once the door starts to swing)
+      const open = d.st === "open" && now >= d.t0, s = open ? Math.min(1, (now - d.t0) / 620) : 0, e = 1 - Math.pow(1 - s, 3);
+      if (open) heInside(ctx, cx, cy, R * 0.94, d.kind, now - d.t0, d.ghost);
+      else { ctx.fillStyle = "#05070a"; ctx.beginPath(); ctx.arc(cx, cy, R * 0.96, 0, 7); ctx.fill(); }
+      // the door itself (swings open on its left hinge)
+      const th = e * 1.95, cs = Math.cos(th);
+      ctx.save();
+      ctx.translate(cx - R + R * cs + (1 - cs) * 0, cy);
+      if (open) { ctx.translate(0, 0); }
+      const sx = Math.abs(cs) < 0.02 ? 0.02 : cs;
+      ctx.scale(sx, 1);
+      if (hover) ctx.scale(1.02, 1.02);
+      if (open && e > 0.1) { ctx.globalAlpha = d.ghost ? 0.85 : 1; }
+      heDoorFace(ctx, R, d, now, sx < 0);
+      ctx.restore();
+      // hinges
+      ctx.fillStyle = "#6b7280"; for (const hy of [-R * 0.55, R * 0.55]) { ctx.beginPath(); ctx.roundRect(cx - R - 12, cy + hy - 14, 14, 28, 4); ctx.fill(); }
+      // hint
+      if (hover) { ctx.font = "900 14px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fde68a"; ctx.fillText("CRACK IT", cx, cy + F + 22); }
+    }
+    function heDoorFace(ctx, R, d, now, back) {
+      // steel disc
+      const g = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
+      if (back) { g.addColorStop(0, "#4b5563"); g.addColorStop(1, "#111827"); }
+      else { g.addColorStop(0, "#e5e7eb"); g.addColorStop(0.45, "#9ca3af"); g.addColorStop(0.85, "#4b5563"); g.addColorStop(1, "#1f2937"); }
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 3; ctx.stroke();
+      if (back) { ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 7); ctx.stroke(); return; }
+      // grooves + locking bolts round the rim
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * 0.86, 0, 7); ctx.stroke();
+      ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.arc(0, 0, R * 0.83, 0, 7); ctx.stroke();
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; ctx.fillStyle = "#d1d5db"; ctx.beginPath(); ctx.arc(Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92, R * 0.035, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.arc(Math.cos(a) * R * 0.92 + 1, Math.sin(a) * R * 0.92 + 1, R * 0.02, 0, 7); ctx.fill(); }
+      // crack timing: dial spins left-right-left, then the wheel turns
+      const ct = d.st === "crack" ? (now - d.t0) / 980 : d.st === "open" ? 1 : 0;
+      const dialA = ct <= 0 ? 0 : ct < 0.25 ? -ct * 4 * 4.2 : ct < 0.5 ? -4.2 + (ct - 0.25) * 4 * 6.5 : ct < 0.7 ? 2.3 - (ct - 0.5) * 5 * 3 : -0.7;
+      const wheelA = ct < 0.7 ? 0 : Math.min(1, (ct - 0.7) / 0.3) * 1.6;
+      // spoke wheel
+      ctx.save(); ctx.rotate(wheelA);
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2 + Math.PI / 4, x = Math.cos(a) * R * 0.62, y = Math.sin(a) * R * 0.62;
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = R * 0.07; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.27, Math.sin(a) * R * 0.27); ctx.lineTo(x, y); ctx.stroke();
+        ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 1.2; ctx.stroke();
+        const kg = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, R * 0.09); kg.addColorStop(0, "#fff"); kg.addColorStop(1, "#6b7280");
+        ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(x, y, R * 0.085, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+      // combination dial
+      const dg = ctx.createRadialGradient(-R * 0.08, -R * 0.08, 1, 0, 0, R * 0.28); dg.addColorStop(0, "#374151"); dg.addColorStop(1, "#0b0f15");
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, 0, R * 0.27, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.rotate(dialA);
+      for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2, l = k % 5 ? 0.04 : 0.08; ctx.strokeStyle = k % 10 ? "rgba(255,255,255,0.5)" : "#fde68a"; ctx.lineWidth = k % 5 ? 1 : 1.8; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.25, Math.sin(a) * R * 0.25); ctx.lineTo(Math.cos(a) * R * (0.25 - l), Math.sin(a) * R * (0.25 - l)); ctx.stroke(); }
+      ctx.fillStyle = "#9ca3af"; ctx.beginPath(); ctx.arc(0, 0, R * 0.09, 0, 7); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.moveTo(0, -R * 0.3); ctx.lineTo(-R * 0.035, -R * 0.36); ctx.lineTo(R * 0.035, -R * 0.36); ctx.closePath(); ctx.fill();
+      // gloss
+      const gl2 = ctx.createLinearGradient(-R, -R, R * 0.4, R * 0.4); gl2.addColorStop(0, "rgba(255,255,255,0.28)"); gl2.addColorStop(0.5, "rgba(255,255,255,0)");
+      ctx.fillStyle = gl2; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+    }
+    function heInside(ctx, cx, cy, R, kind, age, ghost) {
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+      if (kind === "alarm") {
+        const fl = 0.55 + 0.45 * Math.sin(age / 90);
+        const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, R); g.addColorStop(0, `rgba(239,68,68,${0.65 * fl})`); g.addColorStop(1, "#1a0505");
+        ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(248,113,113,0.9)"; ctx.lineWidth = 2; ctx.shadowColor = "#ef4444"; ctx.shadowBlur = 12;
+        for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(cx - R, cy + k * R * 0.28 - R * 0.3); ctx.lineTo(cx + R, cy + k * R * 0.28 + R * 0.3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - R, cy + k * R * 0.28 + R * 0.3); ctx.lineTo(cx + R, cy + k * R * 0.28 - R * 0.3); ctx.stroke(); }
+        ctx.restore();
+        ctx.font = `900 ${Math.round(R * 0.62)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🚨", cx, cy);
+      } else {
+        const g = ctx.createRadialGradient(cx, cy - R * 0.2, 4, cx, cy, R); g.addColorStop(0, ghost ? "rgba(253,230,138,0.35)" : "rgba(253,230,138,0.7)"); g.addColorStop(1, "#1c1204");
+        ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        // shelves of gold bars and cash
+        const bw = R * 0.36, bh = R * 0.15;
+        const bar = (x, y) => { const bg = ctx.createLinearGradient(x, y, x, y + bh); bg.addColorStop(0, "#fef3c7"); bg.addColorStop(0.45, "#fbbf24"); bg.addColorStop(1, "#b45309"); ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(x + bw * 0.12, y); ctx.lineTo(x + bw * 0.88, y); ctx.lineTo(x + bw, y + bh); ctx.lineTo(x, y + bh); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(120,53,15,0.6)"; ctx.lineWidth = 1; ctx.stroke(); };
+        const base = cy + R * 0.42;
+        for (let k = 0; k < 4; k++) bar(cx - bw * 2 + k * bw, base);
+        for (let k = 0; k < 3; k++) bar(cx - bw * 1.5 + k * bw, base - bh);
+        for (let k = 0; k < 2; k++) bar(cx - bw + k * bw, base - bh * 2);
+        bar(cx - bw * 0.5, base - bh * 3);
+        for (const sx of [-1, 1]) { const x = cx + sx * R * 0.55 - R * 0.14, y = cy - R * 0.25; for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? "#15803d" : "#16a34a"; ctx.fillRect(x, y + k * 7, R * 0.28, 6); ctx.fillStyle = "#bbf7d0"; ctx.fillRect(x + R * 0.11, y + k * 7, R * 0.06, 6); } }
+        if (!ghost) { ctx.globalCompositeOperation = "lighter"; for (let k = 0; k < 5; k++) { const a = age / 400 + k * 1.3, x = cx + Math.cos(a * 1.3) * R * 0.5, y = cy + Math.sin(a) * R * 0.4; ctx.fillStyle = `rgba(255,255,255,${0.4 + 0.4 * Math.sin(age / 120 + k)})`; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill(); } }
+      }
+      ctx.restore();
+      if (ghost) { ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); }
+    }
+    function heHud(ctx, t, r, now) {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const floor = r ? Math.min(r.over ? r.floor : r.shown, HE_FLOORS - 1) : 0;
+      // floor sign
+      ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.beginPath(); ctx.roundRect(330, 12, 340, 40, 12); ctx.fill();
+      ctx.strokeStyle = "rgba(251,191,36,0.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = "900 17px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fde68a";
+      ctx.fillText(r ? (r.over && r.won && r.floor >= HE_FLOORS ? "THE GRAND VAULT — CLEARED" : `FLOOR ${floor + 1} / ${HE_FLOORS} — ${HE_NAMES[floor].toUpperCase()}`) : "VAULT HEIST", 500, 32);
+      if (r && !r.over) {
+        ctx.font = "800 14px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fillText(r.transT0 ? "Riding the elevator down…" : r.busy ? (r.floor > r.shown ? "💰 Loot grabbed!" : "Cracking…") : `Pick a vault — loot pays ×${heMult(r.risk, r.floor + 1)}`, 500, 455);
+      } else if (!r) {
+        ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.7)";
+        ctx.fillText("Place your bet and start the heist", 500, 455);
+      }
+      // elevator ride between floors
+      if (r && r.transT0) {
+        const p = Math.min(1, (now - r.transT0) / 980), c = p < 0.5 ? p / 0.5 : (1 - p) / 0.5, e = 1 - Math.pow(1 - Math.min(1, c * 1.15), 3);
+        const half = 520 * e;
+        for (const side of [-1, 1]) {
+          const x0 = side < 0 ? -20 : 1020 - half, pg = ctx.createLinearGradient(x0, 0, x0 + half, 0); pg.addColorStop(0, "#374151"); pg.addColorStop(0.5, "#6b7280"); pg.addColorStop(1, "#1f2937");
+          ctx.fillStyle = pg; ctx.fillRect(x0, -50, half, 700);
+          ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 3; ctx.strokeRect(x0, -50, half, 700);
+        }
+        if (c > 0.85) {
+          ctx.font = "900 46px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fde68a"; ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 20;
+          ctx.fillText(`FLOOR ${Math.min(r.floor + 1, HE_FLOORS)}`, 500, 280); ctx.shadowBlur = 0;
+          ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(HE_NAMES[Math.min(r.floor, HE_FLOORS - 1)], 500, 322);
+        }
+      }
+      // alarm: flashing beacons + bars slamming down
+      if (r && r.over && !r.won) {
+        const a = (now - r.endT0) / 1000, fl = 0.5 + 0.5 * Math.sin(a * 12);
+        ctx.fillStyle = `rgba(220,38,38,${0.12 + 0.14 * fl})`; ctx.fillRect(-400, -200, 1800, 1000);
+        for (const bx of [60, 940]) { const bg = ctx.createRadialGradient(bx, 30, 0, bx, 30, 140); bg.addColorStop(0, `rgba(248,113,113,${0.7 * fl})`); bg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, 30, 140, 0, 7); ctx.fill(); ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(bx, 26, 12, 0, 7); ctx.fill(); }
+        const drop = Math.min(1, Math.max(0, (a - 0.5) / 0.35)), by = -620 + 640 * (1 - Math.pow(1 - drop, 3)) + (drop >= 1 ? Math.sin(Math.min(1, (a - 0.85) * 3) * Math.PI) * 6 * Math.max(0, 1 - (a - 0.85) * 3) : 0);
+        for (let x = -380; x < 1400; x += 58) { const bg = ctx.createLinearGradient(x, 0, x + 14, 0); bg.addColorStop(0, "#1f2937"); bg.addColorStop(0.5, "#9ca3af"); bg.addColorStop(1, "#111827"); ctx.fillStyle = bg; ctx.fillRect(x, by, 14, 620); }
+        if (drop >= 1) heCard(ctx, "🚨 ALARM TRIPPED", `You lost ${fmt(r.wager)} VC on floor ${r.floor + 1}`, "#ef4444");
+      }
+      if (r && r.over && r.won && now - r.endT0 > 300) {
+        const done = r.floor >= HE_FLOORS;
+        heCard(ctx, done ? "👑 GRAND VAULT CLEANED OUT" : "💰 CLEAN GETAWAY", `+${fmt(r.payout)} VC  (×${r.mult})`, "#34d399");
+      }
+    }
+    function heCard(ctx, title, sub, col) {
+      ctx.save();
+      ctx.fillStyle = "rgba(5,8,12,0.88)"; ctx.beginPath(); ctx.roundRect(290, 470, 420, 96, 18); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 26px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(title, 500, 503);
+      ctx.font = "800 18px 'JetBrains Mono', monospace"; ctx.fillStyle = col; ctx.fillText(sub, 500, 538);
+      ctx.restore();
+    }
+    // ---------- input ----------
+    function heHit(e) {
+      const cv = document.getElementById("he-canvas"), r = he.round; if (!cv || !he.view) return -1;
+      const b = cv.getBoundingClientRect(), x = (e.clientX - b.left - he.view.ox) / he.view.sc, y = (e.clientY - b.top - he.view.oy) / he.view.sc;
+      const n = r ? r.n : HE_RISK[he.risk].n, G = heGeom(n);
+      for (let i = 0; i < n; i++) { const cx = 500 + (i - (n - 1) / 2) * G.gap; if (Math.abs(x - cx) <= G.R + 22 && Math.abs(y - HE_DOOR_Y) <= G.R + 22) return i; }
+      return -1;
+    }
+    function heMove(e) { const i = heHit(e); he.hover = i; const cv = document.getElementById("he-canvas"); if (cv) cv.style.cursor = i >= 0 && he.round && !he.round.over && !he.round.busy ? "pointer" : "default"; }
+    function heDown(e) { const i = heHit(e); if (i >= 0) hePick(i); }
+
+    // ---------- page ----------
+    function heControlsHtml() {
+      const r = he.round, live = r && !r.over;
+      if (!live) return `<button class="btn-gold" style="padding:14px;font-size:15px" onclick="heStart()">🔓 Start the Heist • ${fmt(he.wager)} VC</button>
+        ${r && r.over ? `<div class="he-last ${r.won ? "win" : "lose"}">${r.won ? `Escaped with <b>+${fmt(r.payout)} VC</b> (×${r.mult})` : `Alarm tripped on floor ${r.floor + 1} — <b>−${fmt(r.wager)} VC</b>`}</div>` : ""}`;
+      const pay = Math.floor(r.wager * r.mult);
+      return `<button class="btn-gold he-escape" ${r.floor < 1 || r.busy ? "disabled" : ""} onclick="heEscape(false)">${r.floor < 1 ? "🔒 Crack a vault first" : `🚐 Escape with ${fmt(pay)} VC (×${r.mult})`}</button>
+        <button class="btn-subtle" style="padding:11px" ${r.busy ? "disabled" : ""} onclick="heRandom()">🎲 Pick a random vault</button>
+        <div style="font-size:11px;color:var(--dim)">Click a vault, or press ${r.n === 2 ? "1–2" : `1–${r.n}`} • C escapes • R picks at random</div>`;
+    }
+    function heLadderHtml() {
+      const r = he.round, risk = r ? r.risk : he.risk;
+      let h = "";
+      for (let f = HE_FLOORS; f >= 1; f--) {
+        const done = r && r.floor >= f, cur = r && !r.over && r.floor + 1 === f, bust = r && r.over && !r.won && r.floor + 1 === f;
+        h += `<div class="he-step ${done ? "done" : ""} ${cur ? "cur" : ""} ${bust ? "bust" : ""}"><span class="he-fn">${f}</span><span class="he-name">${HE_NAMES[f - 1]}</span><span class="he-m font-mono">×${fmt(heMult(risk, f))}</span><span class="he-ic">${done ? "💰" : bust ? "🚨" : cur ? "▶" : ""}</span></div>`;
+      }
+      return h;
+    }
+    function heUpdateUI() {
+      if (currentView !== "heist") return;
+      const c = document.getElementById("he-controls"); if (c) c.innerHTML = heControlsHtml();
+      const l = document.getElementById("he-ladder"); if (l) l.innerHTML = heLadderHtml();
+      const lock = !!(he.round && !he.round.over);
+      document.querySelectorAll(".he-lock").forEach((el) => { el.disabled = lock; });
+      if (admShowing("heist")) admRefresh();
+    }
+    function renderHeist() {
+      if (!he.drawing) { he.drawing = true; requestAnimationFrame(heDraw); }
+      const lock = !!(he.round && !he.round.over), R = HE_RISK[he.risk];
+      return `
+        <div class="page-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-orig">✦ Aurum Original</span><span style="font-size:12px;color:var(--muted)">${HE_FLOORS} floors to The Grand Vault</span></div>
+            <h1 class="page-title">Vault Heist</h1>
+            <p class="page-sub">Break into the bank one floor at a time. Crack a vault to grab the loot and ride the elevator deeper — but one of them is wired to the alarm. Escape with what you've got, or go for The Grand Vault.</p>
+          </div>
+        </div>
+        <div class="ck-layout">
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600"><span>BET AMOUNT (VC)</span><span class="font-mono">Max: ${fmt(Math.min(state.user.balance, BET_CAP))}</span></div>
+              <div style="display:flex;gap:6px">
+                <input type="number" class="input-dark font-mono he-lock" value="${he.wager}" min="10" ${lock ? "disabled" : ""} onchange="he.wager=Math.max(10,Math.floor(Number(this.value)||10));heUpdateUI()" />
+                <button class="btn-subtle font-mono he-lock" ${lock ? "disabled" : ""} onclick="he.wager=Math.max(10,Math.floor(he.wager/2));renderCurrentView()">½</button>
+                <button class="btn-subtle font-mono he-lock" ${lock ? "disabled" : ""} onclick="he.wager=Math.min(Math.max(10,state.user.balance),he.wager*2,BET_CAP);renderCurrentView()">2×</button>
+                <button class="btn-subtle font-mono he-lock" ${lock ? "disabled" : ""} onclick="he.wager=Math.max(10,Math.min(Math.floor(state.user.balance),BET_CAP));renderCurrentView()">Max</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600">SECURITY LEVEL</div>
+              <div class="plk-seg">${Object.entries(HE_RISK).map(([id, x]) => `<button class="he-lock ${he.risk === id ? "on" : ""}" ${lock ? "disabled" : ""} onclick="playSound('click');he.risk='${id}';if(he.round&&he.round.over)he.round=null;renderCurrentView()">${x.label}</button>`).join("")}</div>
+              <div style="font-size:11px;color:var(--dim);margin-top:6px">${R.n} vaults per floor, ${R.a} wired to the alarm • top prize ×${fmt(heMult(he.risk, HE_FLOORS))}</div>
+            </div>
+            <div id="he-controls" style="display:flex;flex-direction:column;gap:10px">${heControlsHtml()}</div>
+            <div class="he-ladder" id="he-ladder">${heLadderHtml()}</div>
+          </div>
+          <div>
+            <div class="he-stage"><canvas id="he-canvas" onpointermove="heMove(event)" onpointerdown="heDown(event)" onpointerleave="he.hover=-1"></canvas></div>
+          </div>
+        </div>`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (currentView !== "heist" || e.repeat || (e.target && (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest("#pred-win, #adm-panel, .modal-backdrop, #sys-overlay"))))) return;
+      const r = he.round, live = r && !r.over, k = e.key.toLowerCase();
+      if (e.key === " ") { e.preventDefault(); if (!live) heStart(); }
+      else if (live && /^[1-4]$/.test(k)) hePick(Number(k) - 1);
+      else if (live && k === "c") heEscape(false);
+      else if (live && k === "r") heRandom();
+    });
+
+    // ---------- admin controls (owner only) ----------
+    function m2Heist() {
+      const mode = pred.heist || "off", r = he.round && !he.round.over ? he.round : null;
+      const opts = [["off", "Random", "🎲"], ["safe", "Always crack it", "💰"], ["alarm", "Trip the alarm", "🚨"], ["stop", "Alarm on floor…", "🛑"]];
+      let h = `<div class="m2-h">Vault Heist</div>
+        <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.heist='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+          ${mode === "stop" ? `<div class="m2-row" style="margin-top:8px"><span class="pred-note" style="margin:0;white-space:nowrap">Alarm on floor</span><input class="input-dark font-mono" id="m2-heist-stop" type="number" min="1" max="${HE_FLOORS}" value="${Number(pred.heistStop) || 3}" onchange="pred.heistStop=Math.max(1,Math.min(${HE_FLOORS},Math.floor(Number(this.value)||3)));predSave();renderPredictor()" /></div>` : ""}
+          <div class="pred-note">${mode === "safe" ? "Every vault you pick has loot — go all the way." : mode === "alarm" ? "The very next vault you pick trips the alarm." : mode === "stop" ? `Floors before ${Number(pred.heistStop) || 3} always pay; the vault you pick on floor ${Number(pred.heistStop) || 3} trips the alarm.` : "Fair — the alarms are wherever the shuffle put them."}</div>
+          ${m2Switch("Show the alarmed vaults", "A blinking red light marks them on the plaque.", pred.heistPeek, "pred.heistPeek=!!this.checked;predSave();renderPredictor()")}
+        </div>`;
+      if (r) {
+        const L = r.alarms[Math.min(r.floor, HE_FLOORS - 1)];
+        h += `<div class="m2-h">This floor (${Math.min(r.floor + 1, HE_FLOORS)})</div><div class="m2-card"><div class="m2-row">${L.map((a, i) => `<span class="m2-chip" style="flex:1;text-align:center;${a ? "border-color:#ef4444;color:#fca5a5" : "border-color:#34d399;color:#6ee7b7"}">${HE_LET[i]} ${a ? "🚨" : "💰"}</span>`).join("")}</div>
+          <div class="pred-note">Next floors: ${r.alarms.slice(r.floor + 1).map((row, k) => `${r.floor + 2 + k}:${row.map((a, i) => (a ? HE_LET[i] : "")).join("")}`).join(" • ") || "—"} (letters = alarms)</div></div>`;
+      }
+      return h;
+    }
 
     window.addEventListener("pagehide", () => { const G = gl.round; if (G && !G.over && G.step > 0 && !G.anim) { glCashout(true); try { cloudSaveNow(); } catch (_) {} } });
 
