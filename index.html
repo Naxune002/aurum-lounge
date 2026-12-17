@@ -1228,6 +1228,167 @@
     @media (max-width: 720px) { .vp-paytable { grid-template-columns: 1fr 1fr; } .vp-controls { grid-template-columns: 1fr; } .vp-cards { gap: 6px; } }
     @media (max-width: 460px) { .vp-paytable { grid-template-columns: 1fr; } }
 
+    /* ===== name styles ===== */
+    .pn { font-weight: inherit; }
+    .ns-mint { color: #34d399; } .ns-sky { color: #38bdf8; } .ns-rose { color: #fb7185; } .ns-lilac { color: #c084fc; }
+    .ns-tangerine { color: #fb923c; } .ns-lemon { color: #fde047; } .ns-crimson { color: #ef4444; } .ns-ice { color: #a5f3fc; }
+    .ns-sunset, .ns-ocean, .ns-toxic, .ns-royal, .ns-rosegold, .ns-prism, .ns-rainbow, .ns-fire, .ns-frost, .ns-goldshine, .ns-galaxy, .ns-vip { -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .ns-sunset { background-image: linear-gradient(90deg, #fb923c, #f43f5e); }
+    .ns-ocean { background-image: linear-gradient(90deg, #22d3ee, #3b82f6); }
+    .ns-toxic { background-image: linear-gradient(90deg, #bef264, #16a34a); }
+    .ns-royal { background-image: linear-gradient(90deg, #a855f7, #facc15); }
+    .ns-rosegold { background-image: linear-gradient(90deg, #fecdd3, #fb7185 40%, #fde68a); }
+    .ns-prism { background-image: linear-gradient(90deg, #f472b6, #fde047, #34d399, #38bdf8, #a78bfa); }
+    .ns-glow { color: #fde68a; text-shadow: 0 0 6px rgba(250, 204, 21, .9); animation: nsGlow 1.4s ease-in-out infinite alternate; }
+    @keyframes nsGlow { to { text-shadow: 0 0 14px rgba(250, 204, 21, 1), 0 0 24px rgba(250, 204, 21, .6); } }
+    .ns-rainbow { background-image: linear-gradient(90deg, #ef4444, #f97316, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444); background-size: 200% 100%; animation: nsSlide 2.2s linear infinite; }
+    @keyframes nsSlide { to { background-position: -200% 0; } }
+    .ns-fire { background-image: linear-gradient(0deg, #dc2626, #f97316 40%, #fde047 70%, #dc2626); background-size: 100% 200%; animation: nsFire 1s linear infinite; filter: drop-shadow(0 0 4px rgba(249, 115, 22, .8)); }
+    @keyframes nsFire { to { background-position: 0 -200%; } }
+    .ns-frost { background-image: linear-gradient(90deg, #e0f2fe, #38bdf8, #ffffff, #7dd3fc, #e0f2fe); background-size: 200% 100%; animation: nsSlide 3s linear infinite; filter: drop-shadow(0 0 4px rgba(125, 211, 252, .8)); }
+    .ns-goldshine { background-image: linear-gradient(110deg, #a16207 20%, #fde047 40%, #ffffff 50%, #fde047 60%, #a16207 80%); background-size: 250% 100%; animation: nsSlide 2.4s linear infinite; filter: drop-shadow(0 0 3px rgba(250, 204, 21, .6)); }
+    .ns-glitch { color: #fff; text-shadow: 2px 0 #f0f, -2px 0 #0ff; animation: nsGlitch 1.2s steps(2) infinite; }
+    @keyframes nsGlitch { 0%, 100% { text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 25% { text-shadow: -2px 1px #f0f, 2px -1px #0ff; } 50% { text-shadow: 1px -1px #f0f, -1px 1px #0ff; } 75% { text-shadow: -1px 0 #f0f, 3px 0 #0ff; } }
+    .ns-galaxy { background-image: linear-gradient(90deg, #818cf8, #f0abfc, #22d3ee, #c084fc, #818cf8); background-size: 200% 100%; animation: nsSlide 3.5s linear infinite; filter: drop-shadow(0 0 5px rgba(167, 139, 250, .9)); }
+    .ns-vip { background-image: linear-gradient(110deg, #94a3b8 20%, #ffffff 45%, #e2e8f0 55%, #94a3b8 80%); background-size: 250% 100%; animation: nsSlide 2.8s linear infinite; filter: drop-shadow(0 0 3px rgba(226, 232, 240, .7)); }
+    .pn-vip { display: inline-flex; align-items: center; margin-left: 5px; padding: 0 5px; height: 15px; border-radius: 4px; font: 900 9px/15px var(--font-sans, sans-serif); letter-spacing: .06em; color: #0f172a; background: linear-gradient(110deg, #cbd5e1, #ffffff 50%, #cbd5e1); vertical-align: middle; }
+    .pn-title { display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; padding: 0 6px; height: 16px; border-radius: 99px; font-size: 10px; font-weight: 800; color: var(--tc); background: color-mix(in srgb, var(--tc) 15%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent); vertical-align: middle; white-space: nowrap; }
+    /* ===== avatar frames ===== */
+    .avf { position: relative; display: inline-flex; flex-shrink: 0; border-radius: 50%; }
+    .avf > .avatar { position: relative; z-index: 1; }
+    .avf::before, .avf::after { pointer-events: none; }
+    .fr-silver > .avatar { box-shadow: 0 0 0 2px #e5e7eb, 0 0 0 3.5px #6b7280; }
+    .fr-gold > .avatar { box-shadow: 0 0 0 2px #facc15, 0 0 0 3.5px #a16207, 0 0 8px rgba(250, 204, 21, .5); }
+    .fr-neon > .avatar { box-shadow: 0 0 0 2px #22d3ee, 0 0 10px #22d3ee, 0 0 16px rgba(240, 171, 252, .8); }
+    .fr-ruby > .avatar { box-shadow: 0 0 0 2px #fb7185, 0 0 0 4px #9f1239, 0 0 10px rgba(244, 63, 94, .6); }
+    .fr-fire::before, .fr-ice::before, .fr-rainbow::before, .fr-galaxy::before, .fr-diamond::before, .fr-vip::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; z-index: 0; animation: frSpin 2.4s linear infinite; }
+    .fr-fire::before { background: conic-gradient(#dc2626, #f97316, #fde047, #f97316, #dc2626); filter: drop-shadow(0 0 4px #f97316); }
+    .fr-ice::before { background: conic-gradient(#e0f2fe, #38bdf8, #ffffff, #7dd3fc, #e0f2fe); filter: drop-shadow(0 0 4px #7dd3fc); }
+    .fr-rainbow::before { background: conic-gradient(#ef4444, #f97316, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444); }
+    .fr-galaxy::before { background: conic-gradient(#312e81, #a78bfa, #f0abfc, #22d3ee, #312e81); filter: drop-shadow(0 0 6px #a78bfa); animation-duration: 4s; }
+    .fr-diamond::before { background: conic-gradient(#ffffff, #a5f3fc, #ffffff, #e0e7ff, #ffffff, #bae6fd, #ffffff); filter: drop-shadow(0 0 5px #fff); animation-duration: 3s; }
+    .fr-vip::before { background: conic-gradient(#94a3b8, #ffffff, #cbd5e1, #ffffff, #94a3b8); filter: drop-shadow(0 0 4px #fff); }
+    @keyframes frSpin { to { transform: rotate(360deg); } }
+    .fr-halo::after, .fr-horns::after, .fr-crown::after, .fr-vip::after { position: absolute; left: 50%; top: calc(var(--av, 28px) * -0.42); transform: translateX(-50%); font-size: calc(var(--av, 28px) * 0.5); line-height: 1; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+    .fr-halo::after { content: "😇"; content: ""; width: calc(var(--av, 28px) * .8); height: calc(var(--av, 28px) * .22); border-radius: 50%; border: 2px solid #fef08a; box-shadow: 0 0 8px #fde047; top: calc(var(--av, 28px) * -0.22); }
+    .fr-halo > .avatar { box-shadow: 0 0 0 2px #fef9c3, 0 0 10px rgba(254, 240, 138, .7); }
+    .fr-horns::after { content: "😈"; top: auto; bottom: calc(var(--av, 28px) * -0.18); left: auto; right: calc(var(--av, 28px) * -0.2); transform: none; font-size: calc(var(--av, 28px) * 0.45); }
+    .fr-horns > .avatar { box-shadow: 0 0 0 2px #dc2626, 0 0 10px rgba(220, 38, 38, .6); }
+    .fr-crown::after, .fr-vip::after { content: "👑"; transform: translateX(-50%) rotate(-12deg); }
+    .fr-crown > .avatar { box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250, 204, 21, .7); }
+    /* ===== shop page ===== */
+    .sh-me { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); }
+    .sh-me-n { font-weight: 800; font-size: 15px; } .sh-me-b { font-size: 12px; color: var(--gold-light); margin-top: 3px; }
+    .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+    .sh-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 12px 12px; border-radius: 16px; border: 1px solid var(--border); background: linear-gradient(180deg, #161a26, #10131c); transition: transform .15s, border-color .15s; }
+    .sh-item:hover { transform: translateY(-2px); border-color: rgba(245, 158, 11, .4); }
+    .sh-item.on { border-color: rgba(52, 211, 153, .7); box-shadow: 0 0 0 1px rgba(52, 211, 153, .4), 0 10px 26px rgba(16, 185, 129, .15); }
+    .sh-item.vip { background: linear-gradient(180deg, #1e2433, #111520); border-color: rgba(226, 232, 240, .25); }
+    .sh-own, .sh-vipt { position: absolute; top: 8px; right: 8px; font-size: 9.5px; font-weight: 900; letter-spacing: .05em; padding: 2px 7px; border-radius: 99px; }
+    .sh-own { background: rgba(52, 211, 153, .18); color: #6ee7b7; } .sh-vipt { background: linear-gradient(110deg, #cbd5e1, #fff, #cbd5e1); color: #0f172a; }
+    .sh-prev { height: 70px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: rgba(0, 0, 0, .3); padding: 0 8px; overflow: hidden; }
+    .sh-prev-n { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .sh-cb { width: 38px; height: 54px; border-radius: 6px; border: 2px solid; box-shadow: 0 6px 12px rgba(0,0,0,.5); }
+    .sh-ball { width: 26px; height: 26px; border-radius: 50%; animation: shBounce 1.2s ease-in-out infinite; }
+    @keyframes shBounce { 50% { transform: translateY(-10px); } }
+    .sh-pegs { letter-spacing: 6px; color: #c7cfe8; font-size: 18px; }
+    .sh-prev.mines { gap: 5px; }
+    .sh-tile { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: linear-gradient(180deg, #1e293b, #0f172a); border: 1px solid rgba(255,255,255,.08); }
+    .sh-tile.boom { background: linear-gradient(180deg, #7f1d1d, #450a0a); }
+    .sh-name { font-weight: 800; font-size: 13.5px; text-align: center; }
+    .sh-btn { width: 100%; padding: 9px 10px !important; font-size: 12.5px !important; }
+    .sh-btn .coin-s { width: 14px; height: 14px; }
+    /* VIP */
+    .vip-hero { display: flex; align-items: center; gap: 16px; padding: 22px; border-radius: 20px; margin-bottom: 14px; background: linear-gradient(110deg, #1e293b, #334155 45%, #1e293b); border: 1px solid rgba(226, 232, 240, .25); position: relative; overflow: hidden; }
+    .vip-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.12) 50%, transparent 70%); background-size: 250% 100%; animation: nsSlide 3.5s linear infinite; pointer-events: none; }
+    .vip-hero.on { border-color: rgba(250, 204, 21, .5); background: linear-gradient(110deg, #3b2a05, #713f12 45%, #3b2a05); }
+    .vip-crown { font-size: 54px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); animation: shBounce 2.4s ease-in-out infinite; }
+    .vip-ht b { display: block; font: 900 26px/1.1 var(--font-display); } .vip-ht span { font-size: 13.5px; color: #e2e8f0; }
+    .vip-claims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .vip-claim { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+    .vip-claim b { display: block; font-size: 14px; } .vip-claim span { font-size: 12px; color: var(--muted); }
+    .vip-perks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .vip-perk { display: flex; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+    .vip-perk > span { font-size: 26px; } .vip-perk b { font-size: 13.5px; } .vip-perk p { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .vip-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .vip-plan { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 14px 16px; border-radius: 18px; border: 1px solid var(--border); background: linear-gradient(180deg, #1a1f2d, #10131c); text-align: center; }
+    .vip-plan.best { border-color: rgba(250, 204, 21, .6); box-shadow: 0 0 30px rgba(250, 204, 21, .12); }
+    .vip-plan > b { font: 800 18px var(--font-display); } .vip-plan > span { font-size: 11.5px; color: var(--muted); }
+    .vip-price { font-size: 20px; font-weight: 900; color: var(--gold-light); display: inline-flex; align-items: center; gap: 6px; } .vip-price .coin-s { width: 18px; height: 18px; }
+    .vip-plan .btn-gold { width: 100%; margin-top: 6px; padding: 11px; }
+    .vip-best { position: absolute; top: -10px; padding: 3px 10px; border-radius: 99px; font-size: 10px; font-weight: 900; color: #422006; background: linear-gradient(90deg, #fde047, #f59e0b); }
+    /* gifts */
+    .gift-wrap { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; }
+    .gift-form, .gift-items { padding: 18px; }
+    .gift-sum { margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.3); font-size: 13px; }
+    .gift-log > div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 12.5px; }
+    .gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 10px; max-height: 520px; overflow-y: auto; padding-right: 2px; }
+    .gift-cell { position: relative; cursor: pointer; border-radius: 14px; transition: transform .12s; }
+    .gift-cell:hover { transform: translateY(-2px); }
+    .gift-cell .it-tile { padding: 8px 6px; }
+    .gift-cell .it-art { height: 46px; } .gift-cell .it-emoji { font-size: 32px; }
+    .gift-cell .it-name1, .gift-cell .it-name2 { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gift-cell.sel .it-tile { box-shadow: 0 0 0 2px #fbbf24, 0 0 18px rgba(251, 191, 36, .35); }
+    .gift-cell.sel::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #422006; background: #fbbf24; z-index: 3; }
+    .lb-gift { margin-left: 6px; padding: 2px 7px; border-radius: 8px; font-size: 12px; background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .3); }
+    .lb-gift:hover { background: rgba(245, 158, 11, .25); }
+    /* upgrader */
+    .upg-top { display: grid; grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+    .upg-side { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .upg-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+    .upg-h span { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .upg-slot { flex: 1; min-height: 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; align-content: center; padding: 10px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px dashed rgba(255,255,255,.1); }
+    .upg-slot .it-art { height: 46px; } .upg-slot .it-emoji { font-size: 32px; }
+    .upg-slot.rolling .it-tile { animation: mrgOrb .5s ease-in-out infinite alternate; }
+    .upg-slot.won { border-color: rgba(52,211,153,.7); background: rgba(16,185,129,.1); }
+    .upg-slot.lost .it-tile { filter: grayscale(1) brightness(.5); }
+    .upg-empty { grid-column: 1 / -1; text-align: center; color: var(--dim); font-size: 13px; }
+    .upg-quick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .upg-quick .preset-btn { padding: 7px 2px; font-size: 11px; }
+    .upg-mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .upg-dial { position: relative; width: 240px; height: 240px; }
+    .upg-dial svg { width: 100%; height: 100%; display: block; }
+    .upg-dial.win svg { filter: drop-shadow(0 0 16px rgba(52, 211, 153, .6)); } .upg-dial.lose svg { filter: drop-shadow(0 0 16px rgba(239, 68, 68, .45)); }
+    .upg-needle { position: absolute; inset: 0; transition: transform 4s cubic-bezier(.12, .7, .1, 1); }
+    .upg-needle span { position: absolute; left: 50%; top: 4px; width: 0; height: 0; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 24px solid #fde047; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+    .upg-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+    .upg-center b { font-size: 28px; font-weight: 900; } .upg-center span { font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+    .upg-dial.win .upg-center span { color: var(--emerald-light); } .upg-dial.lose .upg-center span { color: var(--red-light); }
+    .upg-mult { font-size: 13px; color: var(--muted); } .upg-mult b { color: #fff; font-size: 16px; }
+    .upg-go { width: 100%; padding: 14px; }
+    .upg-res { width: 100%; text-align: center; font-size: 12.5px; padding: 9px; border-radius: 10px; }
+    .upg-res.w { background: rgba(16, 185, 129, .15); color: #6ee7b7; } .upg-res.l { background: rgba(239, 68, 68, .12); color: #fca5a5; }
+    .upg-note { margin: 12px 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+    .upg-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .upg-list { padding: 14px; }
+    .upg-ch { margin-top: 4px; font-size: 11px; font-weight: 800; color: #6ee7b7; }
+    /* merger */
+    .mrg-rars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mrg-rar { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); border-bottom: 3px solid var(--rc); transition: transform .15s; }
+    .mrg-rar:hover { transform: translateY(-2px); } .mrg-rar.on { background: color-mix(in srgb, var(--rc) 15%, var(--surface)); box-shadow: 0 0 0 1px var(--rc); }
+    .mrg-rar b { font-size: 13px; color: var(--rc); } .mrg-rar span { font-size: 11px; color: var(--muted); } .mrg-rar em { font-style: normal; font-size: 10px; color: var(--dim); }
+    .mrg-top { display: grid; grid-template-columns: minmax(0, 1fr) 210px 240px; gap: 16px; align-items: center; padding: 18px; }
+    .mrg-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .mrg-slot { aspect-ratio: 1; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.3); border: 1px dashed rgba(255,255,255,.12); }
+    .mrg-slot.full { border: 1px solid var(--rc); background: color-mix(in srgb, var(--rc) 10%, rgba(0,0,0,.3)); }
+    .mrg-slot .mrg-art { width: 80%; display: flex; align-items: center; justify-content: center; } .mrg-slot .it-svg { width: 100%; } .mrg-slot .it-emoji { font-size: 26px; }
+    .mrg-n { color: var(--dim); font-weight: 800; font-size: 13px; }
+    .mrg-slot.melt .mrg-art { animation: mrgMelt 2.4s ease-in forwards; animation-delay: calc(var(--i) * 70ms); }
+    @keyframes mrgMelt { 40% { transform: scale(1.1); filter: brightness(1.6); } 100% { transform: translate(calc(220px - var(--i) * 10px), 0) scale(.1); opacity: 0; filter: brightness(3); } }
+    .mrg-core { height: 210px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 22%, transparent), transparent 70%); }
+    .mrg-core b { font-size: 13px; color: var(--rc); letter-spacing: .06em; text-transform: uppercase; }
+    .mrg-q { width: 92px; height: 92px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font: 900 46px var(--font-display); color: var(--rc); border: 2px dashed var(--rc); animation: shBounce 2.4s ease-in-out infinite; }
+    .mrg-orb { width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, var(--rc) 45%, transparent 70%); box-shadow: 0 0 40px var(--rc), 0 0 80px var(--rc); animation: mrgOrb .5s ease-in-out infinite alternate; }
+    @keyframes mrgOrb { to { transform: scale(1.18); filter: brightness(1.4); } }
+    .mrg-out { width: 170px; animation: popIn .5s ease-out; }
+    .mrg-info { display: flex; flex-direction: column; gap: 8px; }
+    .mrg-stat { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); } .mrg-stat b { color: #fff; }
+    @media (max-width: 1040px) {
+      .upg-top { grid-template-columns: 1fr; } .upg-mid { order: -1; } .upg-lists { grid-template-columns: 1fr; }
+      .mrg-top { grid-template-columns: 1fr; } .mrg-core { height: 170px; } .mrg-rars { grid-template-columns: repeat(4, 1fr); }
+      .gift-wrap { grid-template-columns: 1fr; } .vip-plans { grid-template-columns: 1fr; } .vip-claims { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) { .sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .sh-prev-n { font-size: 12px; } .mrg-rars { grid-template-columns: repeat(3, 1fr); } .mrg-slots { grid-template-columns: repeat(5, 1fr); gap: 4px; } }
     .ck-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; }
     .ck-layout > * { min-width: 0; }
     .ck-diff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -2171,7 +2332,7 @@
         <button class="login-pill" id="header-login-btn" style="display:none" onclick="openAuthModal('login')">Log In</button>
 
         <button class="profile-btn" onclick="openProfileModal()">
-          <span class="avatar" id="header-avatar" style="background:#F59E0B">P</span>
+          <span class="avf" id="header-avf" style="--av:26px"><span class="avatar" id="header-avatar" style="background:#F59E0B">P</span></span>
           <span id="header-username" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Player</span>
         </button>
       </div>
@@ -2769,6 +2930,7 @@
 
     function logRound(game, wager, payout, multiplier, summary) {
       const u = state.user;
+      if (typeof vipOnBet === "function") vipOnBet(wager);
       const bonus = typeof eventBonus === "function" ? eventBonus(game, wager, payout) : 0;
       if (bonus > 0) { u.balance += bonus; u.totalWon += bonus; }
       u.gamesPlayed += 1;
@@ -2792,24 +2954,24 @@
     }
 
     function canClaimFaucet() {
-      return state.user.balance < FAUCET_THRESHOLD && Date.now() - (state.user.lastFaucetAt || 0) >= FAUCET_COOLDOWN_MS;
+      return state.user.balance < faucetMin() && Date.now() - (state.user.lastFaucetAt || 0) >= faucetCd();
     }
 
     function claimFaucet() {
-      if (state.user.balance >= FAUCET_THRESHOLD) {
-        notify("Free reload unlocks when your balance is under 2,500 VC.", "red");
+      if (state.user.balance >= faucetMin()) {
+        notify(`Free reload unlocks when your balance is under ${fmt(faucetMin())} VC.`, "red");
         return;
       }
       const elapsed = Date.now() - (state.user.lastFaucetAt || 0);
-      if (elapsed < FAUCET_COOLDOWN_MS) {
-        notify("Please wait " + Math.ceil((FAUCET_COOLDOWN_MS - elapsed) / 1000) + "s before next reload.", "red");
+      if (elapsed < faucetCd()) {
+        notify("Please wait " + Math.ceil((faucetCd() - elapsed) / 1000) + "s before next reload.", "red");
         return;
       }
-      state.user.balance += FAUCET_AMOUNT;
+      state.user.balance += faucetAmt();
       state.user.lastFaucetAt = Date.now();
       saveState();
       playSound("win");
-      notify("+5,000 VC free play-money reload added!", "emerald");
+      notify(`+${fmt(faucetAmt())} VC free play-money reload added!${vipActive() ? " 👑 VIP" : ""}`, "emerald");
       updateProfileModalUI();
       if (currentView === "lobby" || currentView === "leaderboard") renderCurrentView();
     }
@@ -2850,6 +3012,7 @@
       vpoker: '<rect x="2.5" y="6" width="5.5" height="12" rx="1.2"/><rect x="9.25" y="6" width="5.5" height="12" rx="1.2"/><rect x="16" y="6" width="5.5" height="12" rx="1.2"/><path d="M5.25 10.5v3M12 10.5v3M18.75 10.5v3"/>',
       penalty: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.6M14 13.5l2.8 3.9M10 13.5l-2.8 3.9M8.8 9.8L4.2 8.2"/>',
       sky: '<path d="M2.5 13.5l7-1.5 5-7.5h2.5l-2.5 7.5 5.5-1 1.6-2.2h1.7l-.9 3.6.9 3.6h-1.7L20 14l-5.5-1 2.5 7.5h-2.5l-5-7.5-7-1.5z" fill="currentColor" stroke="none"/>',
+      shop: '<path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
       lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none" opacity=".25"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     };
     function icon(name, extra) {
@@ -2880,6 +3043,7 @@
       { id: "heist", label: "Vault Heist", icon: "🏦" },
       { id: "pusher", label: "Penny Pusher", icon: "🪙" },
       { id: "cases", label: "Cases", icon: "▣" },
+      { id: "shop", label: "Shop", icon: "🛍️" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
     ];
     let currentView = "lobby";
@@ -2914,7 +3078,7 @@
         `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "vpoker" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         `<button class="nav-btn ${inSlots ? "active" : ""}" onclick="navigate('slotlist')">${icon("slots")}Slots</button>` +
         `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
-        NAV_ITEMS.filter((n) => n.id === "cases" || n.id === "leaderboard").map(btn).join("");
+        NAV_ITEMS.filter((n) => n.id === "cases" || n.id === "shop" || n.id === "leaderboard").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.map(btn).join("");
     }
@@ -2943,7 +3107,8 @@
 
     function updateHeaderUI() {
       document.getElementById("header-balance").textContent = fmt(state.user.balance);
-      document.getElementById("header-username").textContent = state.user.username;
+      if (typeof nameHtml === "function") { const c = myCos(); document.getElementById("header-username").innerHTML = nameHtml(state.user.username, c, { noTitle: true }); document.getElementById("header-avf").className = "avf" + (c.f ? " fr-" + c.f : ""); skinApply(); }
+      else document.getElementById("header-username").textContent = state.user.username;
       const av = document.getElementById("header-avatar");
       av.textContent = (state.user.username[0] || "P").toUpperCase();
       av.style.background = state.user.avatarColor;
@@ -2973,15 +3138,15 @@
       document.getElementById("stat-best").textContent = fmt(state.user.biggestWin);
       const btn = document.getElementById("modal-faucet-btn");
       const desc = document.getElementById("faucet-desc");
-      if (state.user.balance >= FAUCET_THRESHOLD) {
+      if (state.user.balance >= faucetMin()) {
         btn.disabled = true;
-        desc.textContent = "Available anytime your balance dips under 2,500 VC.";
+        desc.textContent = `Available anytime your balance dips under ${fmt(faucetMin())} VC.`;
       } else if (canClaimFaucet()) {
         btn.disabled = false;
-        desc.textContent = "Ready! Claim +5,000 free play-money chips now.";
+        desc.textContent = `Ready! Claim +${fmt(faucetAmt())} free play-money chips now.`;
       } else {
         btn.disabled = true;
-        desc.textContent = "Cooldown active (5 minutes between reloads).";
+        desc.textContent = `Cooldown active (${vipActive() ? "2" : "5"} minutes between reloads).`;
       }
     }
     async function saveCustomUsername(e) {
@@ -3023,6 +3188,7 @@
           ...p,
           netProfit: p.totalWon - p.totalWagered,
           isMe: p.id === "me",
+          cos: p.id === "me" ? myCos() : p.isBot ? botCos(p.id) : p.cos,
         }));
       } else {
         const cutoff = Date.now() - (period === "24h" ? 86400000 : 7 * 86400000);
@@ -3039,6 +3205,7 @@
             biggestWin,
             gamesPlayed: pr.length,
             isMe: p.id === "me",
+            cos: p.id === "me" ? myCos() : p.isBot ? botCos(p.id) : p.cos,
           };
         });
       }
@@ -3589,9 +3756,10 @@
         const isBoom = s && s.outcome === "mine" && s.hitTile === i;
         let cls = "mine-tile";
         let inner = `<span style="width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.09)"></span>`;
-        if (isGem) { cls += " gem anim-tile"; inner = "💎"; }
+        const SK = skinMines();
+        if (isGem) { cls += " gem anim-tile"; inner = SK.gem; }
         else if (isBoom) { cls += " boom anim-tile"; inner = "💥"; }
-        else if (isMine) { cls += " revealed-mine"; inner = "💣"; }
+        else if (isMine) { cls += " revealed-mine"; inner = SK.mine; }
         tilesHtml += `<button class="${cls}" ${!g || isGem ? "disabled" : ""} onclick="minesReveal(${i})">${inner}</button>`;
       }
 
@@ -5497,7 +5665,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
+    const FEED_GAMES = { upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -5512,7 +5680,7 @@
       const win = r.payout > r.wager, push = r.payout === r.wager && r.payout > 0;
       const mult = r.wager ? r.payout / r.wager : 0;
       return `<div class="lf-row ${fresh ? "lf-new" : ""} ${r.me ? "lf-me" : ""}" data-fid="${r.fid}">
-        <span class="lf-player"><span class="avatar" style="width:24px;height:24px;font-size:10px;flex-shrink:0;background:${esc(r.avatarColor || "#71717a")}">${esc(String(r.username || "?")[0].toUpperCase())}</span><span style="min-width:0;display:flex;flex-direction:column"><span class="lf-name">${esc(r.username)}${r.me ? " <em>(you)</em>" : ""}</span><span class="lf-game">${esc(FEED_GAMES[r.game] || r.game)}</span></span></span>
+        <span class="lf-player">${avHtml(r.username, r.avatarColor, r.me ? myCos() : r.bot || String(r.userId || "").startsWith("bot") ? botCos(r.userId) : r.cos, 24)}<span style="min-width:0;display:flex;flex-direction:column"><span class="lf-name">${nameHtml(r.username, r.me ? myCos() : r.bot || String(r.userId || "").startsWith("bot") ? botCos(r.userId) : r.cos, { noTitle: true })}${r.me ? " <em>(you)</em>" : ""}</span><span class="lf-game">${esc(FEED_GAMES[r.game] || r.game)}</span></span></span>
         <span class="lf-bet font-mono">${fmt(r.wager)}</span>
         <span class="lf-mult font-mono ${win ? "w" : push ? "" : "l"}">${mult ? mult.toFixed(2) + "×" : "0.00×"}</span>
         <span class="lf-pay font-mono ${win ? "w" : push ? "" : "l"}">${win ? "+" + fmt(r.payout - r.wager) : push ? "±0" : "−" + fmt(r.wager - r.payout)}</span>
@@ -5621,9 +5789,9 @@
                   <span style="font-size:18px">${c1 ? "♛" : "🏆"}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
-                  <span class="avatar" style="width:42px;height:42px;font-size:16px;background:${p.avatarColor}">${esc(p.username[0].toUpperCase())}</span>
+                  ${avHtml(p.username, p.avatarColor, p.cos, 42)}
                   <div>
-                    <div class="font-display" style="font-weight:700;font-size:16px">${esc(p.username)}${p.isMe?' <span style="color:var(--gold);font-size:12px">(You)</span>':''}</div>
+                    <div class="font-display" style="font-weight:700;font-size:16px">${nameHtml(p.username, p.cos)}${p.isMe?' <span style="color:var(--gold);font-size:12px">(You)</span>':''}</div>
                     <div style="font-size:12px;color:var(--muted)">${fmt(p.gamesPlayed)} rounds played</div>
                   </div>
                 </div>
@@ -5649,9 +5817,9 @@
                       <td class="font-mono" style="font-weight:700;color:var(--muted)">#${e.rank}</td>
                       <td>
                         <div style="display:flex;align-items:center;gap:9px">
-                          <span class="avatar" style="background:${e.avatarColor}">${esc(e.username[0].toUpperCase())}</span>
-                          <strong>${esc(e.username)}</strong>
-                          ${e.isMe ? `<span class="tag tag-gold" style="font-size:9px">You</span>` : ""}
+                          ${avHtml(e.username, e.avatarColor, e.cos, 26)}
+                          <strong>${nameHtml(e.username, e.cos)}</strong>
+                          ${e.isMe ? `<span class="tag tag-gold" style="font-size:9px">You</span>` : !e.isBot && cloud.user && e.id !== cloud.user.uid ? `<button class="lb-gift" title="Send ${esc(e.username)} a gift" onclick="giftTo('${esc(e.username)}')">🎁</button>` : ""}
                         </div>
                       </td>
                       <td class="text-right font-mono" style="font-weight:700;color:var(--gold-light)">${fmt(e.balance)}</td>
@@ -5694,6 +5862,7 @@
       else if (currentView === "heist") root.innerHTML = renderHeist();
       else if (currentView === "pusher") root.innerHTML = renderPusher();
       else if (currentView === "slotlist") root.innerHTML = renderSlotList();
+      else if (currentView === "shop") root.innerHTML = renderShop();
       else if (currentView === "dice") root.innerHTML = renderDice();
       else if (currentView === "limbo") root.innerHTML = renderLimbo();
       else if (currentView === "hilo") root.innerHTML = renderHilo();
@@ -5726,7 +5895,7 @@
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
     // =========================================================================
-    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden"];
+    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop"];
     const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "banned", "hidden"];
     let authMode = "login";
     let idRevealed = false;
@@ -5788,7 +5957,7 @@
       (state.rounds || []).forEach((r) => { if (r.userId === "me") { r.username = state.user.username; r.avatarColor = state.user.avatarColor; } });
       idRevealed = false;
       predCheckOwner();
-      if (typeof grantsListen === "function") setTimeout(() => { grantsListen(); checkBanned(); evtApply(); }, 0);
+      if (typeof grantsListen === "function") setTimeout(() => { grantsListen(); checkBanned(); evtApply(); if (typeof giftsListen === "function") giftsListen(); if (typeof skinApply === "function") skinApply(); }, 0);
       if (typeof casesCloudSync === "function") setTimeout(casesCloudSync, 0);
       if (typeof crSyncClock === "function") setTimeout(crSyncClock, 1500);
       saveState();
@@ -5854,13 +6023,16 @@
       const uid = cloud.user.uid;
       const batch = cloud.db.batch();
       batch.set(cloud.db.collection("users").doc(uid), pick(state.user, PROFILE_FIELDS), { merge: true });
-      batch.set(cloud.db.collection("leaderboard").doc(uid), { ...pick(state.user, PUBLIC_FIELDS), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      const withCos = !cloud.noCos && typeof myCos === "function";
+      batch.set(cloud.db.collection("leaderboard").doc(uid), { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       // public copy of the inventory so other players can pick items when trading
       batch.set(cloud.db.collection("inventories").doc(uid), {
         username: state.user.username, avatarColor: state.user.avatarColor,
         items: (state.user.inventory || []).slice(0, 400).map((e) => ({ u: e.u, i: e.i })), updatedAt: Date.now(),
       });
       return batch.commit().catch((err) => {
+        // the site's rules may not allow cosmetics on the leaderboard yet — save without them instead of failing
+        if (withCos && /permission/i.test(String(err && (err.code || err.message)))) { cloud.noCos = true; return cloudSaveNow(); }
         console.warn("Save failed:", err);
         if (!cloud.saveWarned) { cloud.saveWarned = true; notify("Couldn't save to your account — will retry.", "red"); }
         cloudScheduleSave();
@@ -5872,7 +6044,7 @@
       cloud.lastLbFetch = Date.now();
       try {
         const snap = await cloud.db.collection("leaderboard").orderBy("balance", "desc").limit(50).get();
-        cloud.players = snap.docs.map((d) => ({ id: d.id, isBot: false, ...pick(d.data(), PUBLIC_FIELDS) }))
+        cloud.players = snap.docs.map((d) => ({ id: d.id, isBot: false, ...pick(d.data(), PUBLIC_FIELDS), cos: d.data().cos || null }))
           .filter((p) => typeof p.username === "string" && p.username);
         if (currentView === "lobby" || currentView === "leaderboard") renderCurrentView();
       } catch (err) { console.warn("Leaderboard fetch failed:", err); }
@@ -5883,6 +6055,7 @@
       cloud.profile = null;
       predCheckOwner();
       if (typeof grantsStop === "function") { grantsStop(); checkBanned(); setTimeout(evtApply, 0); }
+      if (typeof giftsStop === "function") giftsStop();
       if (typeof mk !== "undefined") { mk.real = []; mk.mine = []; tr.incoming = []; tr.outgoing = []; csUI.trade = null; csUI.listModal = null; csUI.invSel.clear(); }
       state = loadState(); // back to this browser's guest save
       renderCurrentView();
@@ -6064,7 +6237,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false, ppBonusAll: false, ppBonusNext: 0, ppNoSide: false, dice: "off", diceVal: 50, limbo: "off", limboVal: 2, hilo: "off", wheel: "off", vp: "off", vpDraw: "off" };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false, ppBonusAll: false, ppBonusNext: 0, ppNoSide: false, dice: "off", diceVal: 50, limbo: "off", limboVal: 2, hilo: "off", wheel: "off", vp: "off", vpDraw: "off", upg: "off", mrg: "off" };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -7935,7 +8108,7 @@
       mkFilter: "all", mkSort: "new", listModal: null,
       trade: null, // { partner: {uid,name,bot}, theirItems:[], offer:Set, request:Set, loading }
     };
-    function casesBusy() { return !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase !== "done"); }
+    function casesBusy() { return !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase !== "done") || (typeof upg !== "undefined" && upg.spinning) || (typeof mrg !== "undefined" && mrg.anim); }
     function csGo(tab) {
       if (casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
       csUI.tab = tab;
@@ -8021,7 +8194,7 @@
 
     // ---- page ----
     function renderCases() {
-      const tabs = [["cases", "Cases"], ["battles", "Battles"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
+      const tabs = [["cases", "Cases"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
       const incoming = trIncomingCount();
       const head = `
         <div class="page-head">
@@ -8035,6 +8208,8 @@
       let body = "";
       if (csUI.tab === "cases") body = csUI.openCase ? renderOpenCase() : renderCaseList();
       else if (csUI.tab === "battles") body = renderBattles();
+      else if (csUI.tab === "upgrader") body = renderUpgrader();
+      else if (csUI.tab === "merger") body = renderMerger();
       else if (csUI.tab === "inventory") body = renderInventory();
       else if (csUI.tab === "market") body = renderMarket();
       else body = renderTrades();
@@ -9599,6 +9774,7 @@
       const opts = [["off", "Random", "🎲"], ["best", "Best item", "🏆"], ["celestial", "Celestial", "🌌"], ["mythic", "Mythic", "💠"], ["gold", "Gold", "🟡"], ["legendary", "Legendary", "🔴"], ["epic", "Epic", "🩷"], ["rare", "Rare", "🟣"], ["common", "Common", "⚪"]];
       const c = CASES[m2c.caseId];
       const sel = m2c.sel && ITEMS[m2c.sel];
+      if (csUI.tab === "upgrader" || csUI.tab === "merger") return m2UpgMrg();
       return `
         <div class="m2-h">Your pulls land on</div>
         <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${pred.cases === id ? "on" : ""}" onclick="pred.cases='${id}';predSave();renderPredictor()"><span style="font-size:15px;display:inline-flex;width:20px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
@@ -10557,7 +10733,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121706; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121707; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -12367,8 +12543,9 @@
           }
         }
         const g = ctx.createRadialGradient(x - ballR * 0.35, y - ballR * 0.4, ballR * 0.1, x, y, ballR);
-        g.addColorStop(0, "#fff1f2"); g.addColorStop(0.35, "#fb7185"); g.addColorStop(1, "#be123c");
-        ctx.shadowColor = "rgba(244,63,94,0.7)"; ctx.shadowBlur = 10;
+        const SB = skinBall();
+        g.addColorStop(0, SB.c[0]); g.addColorStop(0.35, SB.c[1]); g.addColorStop(1, SB.c[2]);
+        ctx.shadowColor = `rgba(${SB.g},0.7)`; ctx.shadowBlur = 10;
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, ballR, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
       }
       // recent results
@@ -15742,6 +15919,517 @@
       for (let i = 0; i < 5; i++) if (!keep.includes(i)) h[i] = d.shift();
       const k = vpEval(h), m = vpMult(k);
       return [Math.floor(w * m), k ? `${VP_PAY.find((p) => p[0] === k)[1]} (${m}×)` : "No paying hand"];
+    }
+
+    // =========================================================================
+    // SHOP — profile cosmetics, game skins, VIP pass, gifts (+ helpers used everywhere)
+    // state.user.shop = { own:[ids], eq:{style,frame,title,cardback,ball,mines}, vipUntil, vipChestAt, rake, log:[] }
+    // The public part (cos = {s,f,t,vu}) is saved to the leaderboard so other players see it.
+    // =========================================================================
+    const SHOP_CATS = {
+      style: { name: "Name Styles", icon: "✍️", desc: "Change how your name looks on the leaderboard, live bets and your profile." },
+      frame: { name: "Avatar Frames", icon: "🖼️", desc: "A ring around your avatar everywhere it shows." },
+      title: { name: "Titles", icon: "🏷️", desc: "A badge next to your name." },
+      cardback: { name: "Card Backs", icon: "🂠", desc: "The back of every card in Blackjack, Video Poker, Hi-Lo and Color Clash." },
+      ball: { name: "Plinko Balls", icon: "🔴", desc: "The ball you drop in Plinko." },
+      mines: { name: "Mines Sets", icon: "💣", desc: "Swap the gems and mines in Mines." },
+    };
+    // [id, name, price, extra]   (vip: true = free for VIP members only)
+    const SHOP_ITEMS = {
+      style: [
+        ["mint", "Mint", 5000], ["sky", "Sky", 5000], ["rose", "Rose", 10000], ["lilac", "Lilac", 10000], ["tangerine", "Tangerine", 25000], ["lemon", "Lemon", 25000], ["crimson", "Crimson", 50000], ["ice", "Ice", 50000],
+        ["sunset", "Sunset Fade", 250000], ["ocean", "Ocean Fade", 250000], ["toxic", "Toxic Fade", 500000], ["royal", "Royal Fade", 1000000], ["rosegold", "Rose Gold", 2500000], ["prism", "Prism", 5000000],
+        ["glow", "Golden Glow ✨", 10000000], ["rainbow", "Rainbow Wave ✨", 25000000], ["fire", "On Fire ✨", 50000000], ["frost", "Frostbite ✨", 50000000], ["goldshine", "Liquid Gold ✨", 100000000], ["glitch", "Glitch ✨", 250000000], ["galaxy", "Galaxy ✨", 500000000],
+        ["vip", "Platinum (VIP) ✨", 0, { vip: true }],
+      ],
+      frame: [
+        ["silver", "Silver Ring", 20000], ["gold", "Gold Ring", 100000], ["neon", "Neon", 500000], ["ruby", "Ruby", 1000000], ["fire", "Fire Ring ✨", 2500000], ["ice", "Ice Ring ✨", 2500000],
+        ["rainbow", "Rainbow Spin ✨", 10000000], ["halo", "Halo 😇", 25000000], ["horns", "Devil Horns 😈", 25000000], ["diamond", "Diamond ✨", 50000000], ["crown", "Royal Crown 👑", 100000000], ["galaxy", "Galaxy Orbit ✨", 250000000],
+        ["vip", "VIP Diamond Crown ✨", 0, { vip: true }],
+      ],
+      title: [
+        ["rookie", "Rookie", 1000, { e: "🐣", c: "#94a3b8" }], ["grinder", "Grinder", 10000, { e: "⚙️", c: "#a3a3a3" }], ["lucky", "Lucky", 25000, { e: "🍀", c: "#4ade80" }], ["shark", "Card Shark", 100000, { e: "🦈", c: "#38bdf8" }],
+        ["risk", "Risk Taker", 250000, { e: "🎲", c: "#fb7185" }], ["caseking", "Case King", 1000000, { e: "📦", c: "#fbbf24" }], ["highroller", "High Roller", 5000000, { e: "🎩", c: "#c084fc" }], ["whale", "Whale", 25000000, { e: "🐋", c: "#22d3ee" }],
+        ["jackpot", "Jackpot Hunter", 50000000, { e: "🎰", c: "#f472b6" }], ["legend", "Legend", 250000000, { e: "🏆", c: "#fde047" }], ["billionaire", "Billionaire", 1000000000, { e: "💰", c: "#facc15" }], ["house", "The House", 2500000000, { e: "🏛️", c: "#f5f3ff" }],
+        ["vip", "VIP", 0, { vip: true, e: "👑", c: "#e2e8f0" }],
+      ],
+      cardback: [
+        ["royal", "Royal Red", 50000, { bg: "repeating-linear-gradient(45deg,#991b1b 0 6px,#7f1d1d 6px 12px)", bd: "#fde68a" }],
+        ["navy", "Navy Classic", 50000, { bg: "repeating-linear-gradient(45deg,#1e3a8a 0 6px,#172554 6px 12px)", bd: "#ffffff" }],
+        ["emerald", "Emerald Felt", 250000, { bg: "radial-gradient(circle at 50% 40%,#10b981,#064e3b 75%)", bd: "#a7f3d0" }],
+        ["carbon", "Carbon Fiber", 1000000, { bg: "repeating-linear-gradient(45deg,#18181b 0 4px,#27272a 4px 8px),#18181b", bd: "#94a3b8" }],
+        ["neon", "Neon Grid", 5000000, { bg: "repeating-linear-gradient(0deg,rgba(34,211,238,.4) 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,rgba(240,171,252,.4) 0 1px,transparent 1px 10px),#0b0620", bd: "#22d3ee" }],
+        ["dragon", "Dragon Scale", 10000000, { bg: "radial-gradient(circle at 50% 100%,transparent 6px,#b91c1c 7px) 0 0/14px 10px,#450a0a", bd: "#fbbf24" }],
+        ["gold", "Solid Gold", 50000000, { bg: "linear-gradient(135deg,#fde68a,#ca8a04 40%,#fef3c7 55%,#a16207)", bd: "#fff7cc" }],
+        ["galaxy", "Galaxy", 100000000, { bg: "radial-gradient(circle at 30% 30%,rgba(167,139,250,.9),transparent 40%),radial-gradient(circle at 70% 70%,rgba(240,171,252,.8),transparent 40%),radial-gradient(1px 1px at 20% 60%,#fff,transparent),radial-gradient(1px 1px at 80% 20%,#fff,transparent),#1e1b4b", bd: "#c4b5fd" }],
+        ["vip", "VIP Platinum", 0, { vip: true, bg: "repeating-linear-gradient(45deg,#e2e8f0 0 5px,#94a3b8 5px 10px)", bd: "#ffffff" }],
+      ],
+      ball: [
+        ["gold", "Gold", 50000, { c: ["#fffbe6", "#facc15", "#a16207"], g: "250,204,21" }], ["ice", "Ice", 50000, { c: ["#f0f9ff", "#38bdf8", "#0369a1"], g: "56,189,248" }],
+        ["emerald", "Emerald", 250000, { c: ["#ecfdf5", "#34d399", "#047857"], g: "52,211,153" }], ["plasma", "Plasma", 1000000, { c: ["#faf5ff", "#c084fc", "#6b21a8"], g: "192,132,252" }],
+        ["fire", "Fireball", 5000000, { c: ["#fff7cc", "#fb923c", "#b91c1c"], g: "249,115,22" }], ["void", "Black Hole", 25000000, { c: ["#a78bfa", "#1e1b4b", "#000000"], g: "139,92,246" }],
+        ["diamond", "Diamond", 100000000, { c: ["#ffffff", "#e0f2fe", "#7dd3fc"], g: "255,255,255" }],
+        ["vip", "VIP Platinum", 0, { vip: true, c: ["#ffffff", "#cbd5e1", "#475569"], g: "226,232,240" }],
+      ],
+      mines: [
+        ["lucky", "Lucky", 25000, { gem: "🍀", mine: "💀" }], ["treasure", "Treasure", 100000, { gem: "🪙", mine: "🏴‍☠️" }], ["candy", "Candy", 250000, { gem: "🍬", mine: "🌶️" }],
+        ["space", "Space", 1000000, { gem: "⭐", mine: "☄️" }], ["fruit", "Fruit", 2500000, { gem: "🍒", mine: "🐛" }], ["ice", "Ice & Fire", 10000000, { gem: "🧊", mine: "🔥" }],
+        ["spooky", "Spooky", 25000000, { gem: "🎃", mine: "👻" }], ["royal", "Royal", 100000000, { gem: "👑", mine: "🗡️" }],
+        ["vip", "VIP Diamonds", 0, { vip: true, gem: "💠", mine: "🧨" }],
+      ],
+    };
+    const shopItem = (cat, id) => (SHOP_ITEMS[cat] || []).find((x) => x[0] === id);
+    function shopS() {
+      const u = state.user;
+      if (!u.shop || typeof u.shop !== "object") u.shop = {};
+      const s = u.shop;
+      if (!Array.isArray(s.own)) s.own = [];
+      if (!s.eq || typeof s.eq !== "object") s.eq = {};
+      if (!Array.isArray(s.log)) s.log = [];
+      if (typeof s.rake !== "number") s.rake = 0;
+      return s;
+    }
+    const vipActive = (cos) => ((cos ? cos.vu : shopS().vipUntil) || 0) > Date.now();
+    const shopOwns = (cat, id) => shopS().own.includes(cat + ":" + id);
+    // equipped id if it is still usable (VIP items stop working when the pass runs out)
+    function shopEq(cat) {
+      const id = shopS().eq[cat], it = id && shopItem(cat, id);
+      if (!it) return "";
+      if (it[3] && it[3].vip && !vipActive()) return "";
+      return id;
+    }
+    function myCos() { return { s: shopEq("style"), f: shopEq("frame"), t: shopEq("title"), vu: shopS().vipUntil || 0 }; }
+    // some house players wear cosmetics too (fixed per bot)
+    function botCos(id) {
+      let h = 7; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const pickc = (cat, chance, k) => { const l = SHOP_ITEMS[cat].filter((x) => !(x[3] && x[3].vip)); return ((h >>> k) % 100) < chance ? l[(h >>> (k + 3)) % l.length][0] : ""; };
+      return { s: pickc("style", 45, 1), f: pickc("frame", 30, 5), t: pickc("title", 40, 9), vu: (h % 9 === 0) ? 4102444800000 : 0 };
+    }
+    function cosClean(c) {
+      if (!c || typeof c !== "object") return { s: "", f: "", t: "", vu: 0 };
+      const ok = (cat, id) => (typeof id === "string" && shopItem(cat, id) ? id : "");
+      const vu = typeof c.vu === "number" ? c.vu : 0, vip = vu > Date.now();
+      const keep = (cat, id) => { const it = shopItem(cat, id); return it && it[3] && it[3].vip && !vip ? "" : id; };
+      return { s: keep("style", ok("style", c.s)), f: keep("frame", ok("frame", c.f)), t: keep("title", ok("title", c.t)), vu };
+    }
+    // a player's name with their style, VIP badge and title
+    function nameHtml(name, cos, opts) {
+      const c = cosClean(cos), o = opts || {};
+      const t = c.t && shopItem("title", c.t);
+      return `<span class="pn ${c.s ? "ns-" + c.s : ""}">${esc(name)}</span>${vipActive(c) && !o.noVip ? `<span class="pn-vip" title="VIP member">VIP</span>` : ""}${t && !o.noTitle ? `<span class="pn-title" style="--tc:${t[3].c}">${t[3].e} ${esc(t[1])}</span>` : ""}`;
+    }
+    function avHtml(name, color, cos, px) {
+      const c = cosClean(cos), p = px || 28;
+      return `<span class="avf ${c.f ? "fr-" + c.f : ""}" style="--av:${p}px"><span class="avatar" style="width:${p}px;height:${p}px;font-size:${Math.round(p * 0.42)}px;background:${esc(color || "#71717a")}">${esc(String(name || "?")[0].toUpperCase())}</span></span>`;
+    }
+
+    // ---- game skins ----
+    function skinBall() { const it = shopItem("ball", shopEq("ball")); return it ? it[3] : { c: ["#fff1f2", "#fb7185", "#be123c"], g: "244,63,94" }; }
+    function skinMines() { const it = shopItem("mines", shopEq("mines")); return it ? it[3] : { gem: "💎", mine: "💣" }; }
+    function skinApply() {
+      let el = document.getElementById("skin-css");
+      if (!el) { el = document.createElement("style"); el.id = "skin-css"; document.head.appendChild(el); }
+      const it = shopItem("cardback", shopEq("cardback"));
+      el.textContent = it ? `.playing-card.back,.vp-card.back,.hl-card.back,.uc.ucb{background:${it[3].bg} !important;border-color:${it[3].bd} !important}.playing-card.back-inner{background:rgba(0,0,0,.18) !important;border-color:${it[3].bd} !important;color:${it[3].bd} !important}` : "";
+    }
+
+    // ---- buying / equipping ----
+    const shopPrice = (it) => (it[3] && it[3].vip ? 0 : vipActive() ? Math.floor(it[2] * 0.9) : it[2]);
+    function shopBuy(cat, id) {
+      const it = shopItem(cat, id); if (!it) return;
+      if (it[3] && it[3].vip) { if (!vipActive()) { notify("That one is for VIP members — get a VIP pass first.", "gold"); shop.tab = "vip"; renderCurrentView(); return; } shopEquip(cat, id); return; }
+      if (shopOwns(cat, id)) { shopEquip(cat, id); return; }
+      const price = shopPrice(it);
+      if (price > state.user.balance) { notify(`You need ${fmt(price)} VC for ${it[1]}.`, "red"); return; }
+      state.user.balance -= price;
+      shopS().own.push(cat + ":" + id);
+      playSound("bigwin");
+      notify(`Bought ${it[1]}${vipActive() ? " (VIP 10% off)" : ""} — it's on!`, "emerald");
+      shopEquip(cat, id, true);
+    }
+    function shopEquip(cat, id, quiet) {
+      const s = shopS();
+      s.eq[cat] = s.eq[cat] === id && !quiet ? "" : id;
+      if (!quiet) playSound("click");
+      skinApply(); saveState(); updateHeaderUI(); renderCurrentView();
+    }
+
+    // ---- VIP ----
+    const VIP_PLANS = [["week", "7 days", 7, 1000000], ["month", "30 days", 30, 3500000], ["season", "90 days", 90, 9000000]];
+    const VIP_CHEST = [[25000, 40], [50000, 25], [100000, 18], [250000, 10], [500000, 5], [1000000, 2]];
+    const VIP_CHEST_MS = 20 * 3600 * 1000;
+    function vipBuy(planId) {
+      const p = VIP_PLANS.find((x) => x[0] === planId); if (!p) return;
+      if (p[3] > state.user.balance) { notify(`You need ${fmt(p[3])} VC for VIP ${p[1]}.`, "red"); return; }
+      const s = shopS(), from = Math.max(Date.now(), s.vipUntil || 0);
+      state.user.balance -= p[3];
+      s.vipUntil = from + p[2] * 86400000;
+      playSound("bigwin"); if (typeof confettiBurst === "function") confettiBurst(1800);
+      sysPopup("👑", "Welcome to VIP!", `Your VIP pass runs until <strong>${new Date(s.vipUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</strong>. Bigger reloads, a daily VIP chest, 1% rakeback, 10% off the shop and VIP-only cosmetics are all unlocked.`);
+      saveState(); updateHeaderUI(); renderCurrentView();
+    }
+    function vipChest() {
+      const s = shopS();
+      if (!vipActive()) return;
+      const left = (s.vipChestAt || 0) + VIP_CHEST_MS - Date.now();
+      if (left > 0) { notify(`Your next VIP chest opens in ${Math.ceil(left / 3600000)}h.`, "gold"); return; }
+      let r = secureRandomInt(100), win = VIP_CHEST[0][0];
+      for (const [v, w] of VIP_CHEST) { if (r < w) { win = v; break; } r -= w; }
+      s.vipChestAt = Date.now();
+      state.user.balance += win; state.user.totalWon += win;
+      playSound(win >= 250000 ? "bigwin" : "win"); if (win >= 250000 && typeof confettiBurst === "function") confettiBurst(1600);
+      sysPopup("🎁", "VIP chest opened!", `You got <strong style="color:var(--gold-light)">+${fmt(win)} VC</strong>. Come back in 20 hours for the next one.`);
+      saveState(); updateHeaderUI(); renderCurrentView();
+    }
+    function vipRakeClaim() {
+      const s = shopS(), v = Math.floor(s.rake || 0);
+      if (v < 1) { notify("No rakeback yet — play some games first.", "gold"); return; }
+      s.rake = 0; state.user.balance += v; state.user.totalWon += v;
+      playSound("win"); notify(`+${fmt(v)} VC rakeback claimed!`, "emerald");
+      saveState(); updateHeaderUI(); renderCurrentView();
+    }
+    // called from logRound: VIPs earn 1% of every bet back
+    function vipOnBet(wager) { if (vipActive() && wager > 0) shopS().rake = (shopS().rake || 0) + wager * 0.01; }
+    const faucetAmt = () => (vipActive() ? 50000 : FAUCET_AMOUNT);
+    const faucetMin = () => (vipActive() ? 25000 : FAUCET_THRESHOLD);
+    const faucetCd = () => (vipActive() ? 2 * 60 * 1000 : FAUCET_COOLDOWN_MS);
+
+    // ---- gifts (real players only) ----
+    // gifts/{id} = { from, fromName, fromColor, to, toName, amount, items:[itemId], msg, at }
+    const gift = { to: "", amount: "", msg: "", sel: new Set(), busy: false, unsub: null, q: "" };
+    function shopLog(e) { const s = shopS(); s.log.unshift({ ...e, at: Date.now() }); if (s.log.length > 25) s.log.length = 25; }
+    async function giftSend() {
+      if (gift.busy) return;
+      if (!cloud.user || !cloud.db) { notify("Log in to send gifts to other players.", "red"); return; }
+      const name = gift.to.trim(), amount = gift.amount ? Math.floor(parseAmount(gift.amount)) : 0;
+      const items = inv().filter((e) => gift.sel.has(e.u) && ITEMS[e.i]);
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(name)) { notify("Type the player's username.", "red"); return; }
+      if (!(amount >= 0) || isNaN(amount)) { notify("That amount doesn't look right.", "red"); return; }
+      if (!amount && !items.length) { notify("Add some VC or pick items to send.", "red"); return; }
+      if (amount && amount < 100) { notify("Gifts start at 100 VC.", "red"); return; }
+      if (amount > state.user.balance) { notify("You don't have that much VC.", "red"); return; }
+      if (items.length > 50) { notify("You can send up to 50 items at once.", "red"); return; }
+      gift.busy = true; renderCurrentView();
+      try {
+        const u = await cloud.db.collection("usernames").doc(name.toLowerCase()).get();
+        if (!u.exists) throw new Error("No player with that username.");
+        const to = u.data().uid;
+        if (to === cloud.user.uid) throw new Error("You can't send a gift to yourself.");
+        // take it from this account first, then post the gift
+        state.user.balance -= amount;
+        invRemove(items.map((e) => e.u));
+        try {
+          await cloud.db.collection("gifts").add({ from: cloud.user.uid, fromName: state.user.username, fromColor: state.user.avatarColor, to, toName: name, amount, items: items.map((e) => e.i), msg: gift.msg.trim().slice(0, 140), at: Date.now() });
+        } catch (err) {
+          state.user.balance += amount; items.forEach((e) => inv().unshift(e));
+          throw new Error(/permission/i.test(String(err && (err.code || err.message))) ? "Gifts aren't switched on yet (the site's Firebase rules need updating)." : "Couldn't send the gift — try again.");
+        }
+        shopLog({ dir: "out", name, amount, n: items.length });
+        playSound("chip");
+        sysPopup("🎁", "Gift sent!", `<strong>${esc(name)}</strong> gets ${amount ? `<strong style="color:var(--gold-light)">${fmt(amount)} VC</strong>` : ""}${amount && items.length ? " and " : ""}${items.length ? `<strong>${items.length} item${items.length > 1 ? "s" : ""}</strong>` : ""} the next time they're online.`);
+        gift.amount = ""; gift.msg = ""; gift.sel.clear();
+        saveState(); cloudSaveNow && cloudSaveNow();
+      } catch (err) { notify(err.message || "Couldn't send the gift.", "red"); }
+      gift.busy = false; updateHeaderUI(); renderCurrentView();
+    }
+    function giftsListen() {
+      giftsStop();
+      if (!cloud.user || !cloud.db) return;
+      const q = cloud.db.collection("gifts").where("to", "==", cloud.user.uid);
+      if (typeof q.onSnapshot !== "function") return;
+      gift.unsub = q.onSnapshot(async (snap) => {
+        for (const d of snap.docs) {
+          const g = d.data();
+          try { await d.ref.delete(); } catch (_) { continue; }   // delete first so it can never be applied twice
+          const amount = typeof g.amount === "number" && g.amount > 0 && g.amount <= 1e12 ? Math.floor(g.amount) : 0;
+          const ids = (Array.isArray(g.items) ? g.items : []).filter((i) => ITEMS[i]).slice(0, 50);
+          if (!amount && !ids.length) continue;
+          state.user.balance += amount;
+          ids.forEach((i) => invAdd(i));
+          shopLog({ dir: "in", name: String(g.fromName || "A player").slice(0, 20), amount, n: ids.length });
+          playSound("bigwin");
+          sysPopup("🎁", `Gift from ${esc(String(g.fromName || "a player").slice(0, 20))}!`,
+            `${amount ? `<strong style="color:var(--gold-light);font-size:18px">+${fmt(amount)} VC</strong>` : ""}${ids.length ? `<div style="margin-top:6px">${ids.length} item${ids.length > 1 ? "s" : ""}: ${esc(itemFullName(ITEMS[ids[0]]))}${ids.length > 1 ? " and more" : ""}</div>` : ""}${g.msg ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);font-style:italic">“${esc(String(g.msg).slice(0, 140))}”</div>` : ""}`);
+          saveState(); updateHeaderUI(); renderCurrentView();
+        }
+      }, (err) => console.warn("Gifts listener:", err));
+    }
+    function giftsStop() { if (gift.unsub) { try { gift.unsub(); } catch (_) {} gift.unsub = null; } }
+    function giftTo(name) { gift.to = name; shop.tab = "gifts"; navigate("shop"); }
+
+    // ---- the Shop page ----
+    const shop = { tab: "profile", cat: "style" };
+    const SHOP_TABS = [["profile", "✨", "Profile"], ["skins", "🎨", "Game Skins"], ["vip", "👑", "VIP Pass"], ["gifts", "🎁", "Gifts"]];
+    function shopPreview(cat, id) {
+      const me = { ...myCos() }, name = state.user.username;
+      if (cat === "style") me.s = id; else if (cat === "frame") me.f = id; else if (cat === "title") me.t = id;
+      if (id === "vip") me.vu = Math.max(me.vu, Date.now() + 1e9);
+      if (cat === "style" || cat === "frame" || cat === "title") return `<div class="sh-prev">${avHtml(name, state.user.avatarColor, me, 34)}<span class="sh-prev-n">${nameHtml(name, me, { noTitle: cat !== "title" })}</span></div>`;
+      const it = shopItem(cat, id);
+      if (cat === "cardback") return `<div class="sh-prev cards"><div class="sh-cb" style="background:${it[3].bg};border-color:${it[3].bd}"></div><div class="sh-cb" style="background:${it[3].bg};border-color:${it[3].bd};transform:rotate(8deg) translate(-14px,4px)"></div></div>`;
+      if (cat === "ball") return `<div class="sh-prev"><span class="sh-ball" style="background:radial-gradient(circle at 35% 30%,${it[3].c[0]},${it[3].c[1]} 45%,${it[3].c[2]});box-shadow:0 0 18px rgba(${it[3].g},.7)"></span><span class="sh-pegs">${"•".repeat(5)}</span></div>`;
+      return `<div class="sh-prev mines">${[it[3].gem, it[3].gem, it[3].mine, it[3].gem].map((e, i) => `<span class="sh-tile ${i === 2 ? "boom" : ""}">${e}</span>`).join("")}</div>`;
+    }
+    function shopCardHtml(cat, it) {
+      const [id, name] = it, vipOnly = it[3] && it[3].vip, own = vipOnly ? vipActive() : shopOwns(cat, id), on = shopEq(cat) === id, price = shopPrice(it);
+      return `<div class="sh-item ${on ? "on" : ""} ${vipOnly ? "vip" : ""}">
+        ${vipOnly ? `<span class="sh-vipt">👑 VIP</span>` : own ? `<span class="sh-own">Owned</span>` : ""}
+        ${shopPreview(cat, id)}
+        <div class="sh-name">${esc(name)}</div>
+        <button class="${on ? "btn-subtle" : own ? "btn-emerald" : "btn-gold"} sh-btn" onclick="shopBuy('${cat}','${id}')">${on ? "Unequip" : own ? "Equip" : vipOnly ? "VIP only" : `${coinSvg()} ${fmtShort ? fmtShort(price) : fmt(price)}`}</button>
+      </div>`;
+    }
+    function renderShop() {
+      const s = shopS(), vip = vipActive(), cos = myCos();
+      const head = `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">Shop</span><span style="font-size:12px;color:var(--muted)">Spend your VC on looks, skins, VIP and gifts${vip ? " • <strong style='color:#e2e8f0'>VIP 10% off</strong>" : ""}</span></div>
+          <h1 class="page-title">Aurum Shop</h1>
+          <p class="page-sub">Everything here is cosmetic or a perk — it's all play money.</p>
+        </div>
+        <div class="sh-me">${avHtml(state.user.username, state.user.avatarColor, cos, 46)}<div><div class="sh-me-n">${nameHtml(state.user.username, cos)}</div><div class="sh-me-b font-mono">${fmt(state.user.balance)} VC</div></div></div></div>
+        <div class="cs-tabs">${SHOP_TABS.map(([id, e, l]) => `<button class="cs-tab ${shop.tab === id ? "active" : ""}" onclick="shop.tab='${id}';renderCurrentView()">${e} ${l}</button>`).join("")}</div>`;
+      let body = "";
+      if (shop.tab === "profile" || shop.tab === "skins") {
+        const cats = shop.tab === "profile" ? ["style", "frame", "title"] : ["cardback", "ball", "mines"];
+        if (!cats.includes(shop.cat)) shop.cat = cats[0];
+        const C = SHOP_CATS[shop.cat];
+        body = `<div class="case-cats">${cats.map((c) => `<button class="case-cat ${shop.cat === c ? "on" : ""}" onclick="shop.cat='${c}';renderCurrentView()"><span class="cc-i">${SHOP_CATS[c].icon}</span><span class="cc-n">${SHOP_CATS[c].name}</span><span class="cc-c">${SHOP_ITEMS[c].filter((x) => shopOwns(c, x[0])).length}/${SHOP_ITEMS[c].filter((x) => !(x[3] && x[3].vip)).length}</span></button>`).join("")}</div>
+          <div class="case-banner"><span class="cb-i">${C.icon}</span><div><b>${C.name}</b><span>${C.desc}${shopEq(shop.cat) ? ` Tap your equipped one again to take it off.` : ""}</span></div></div>
+          <div class="sh-grid">${SHOP_ITEMS[shop.cat].map((it) => shopCardHtml(shop.cat, it)).join("")}</div>`;
+      } else if (shop.tab === "vip") {
+        const left = (s.vipChestAt || 0) + VIP_CHEST_MS - Date.now();
+        const perks = [["💸", "Bigger free reloads", "50,000 VC whenever you're under 25,000 — every 2 minutes (normally 5,000 every 5 minutes)."], ["🎁", "Daily VIP chest", "Free VC every 20 hours — up to 1,000,000."], ["🔁", "1% rakeback", "1% of every bet you place comes back to you. Claim it any time."], ["🏷️", "10% off the shop", "Every cosmetic and skin costs less."], ["👑", "VIP badge + VIP cosmetics", "A VIP badge next to your name, plus Platinum name style, VIP crown frame, VIP title, card back, Plinko ball and Mines set."]];
+        body = `<div class="vip-hero ${vip ? "on" : ""}">
+            <div class="vip-crown">👑</div>
+            <div class="vip-ht"><b>${vip ? "You're VIP" : "Aurum VIP Pass"}</b><span>${vip ? `Active until ${new Date(s.vipUntil).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} — buy more time below to extend it.` : "Unlock perks that pay for themselves."}</span></div>
+          </div>
+          ${vip ? `<div class="vip-claims">
+            <div class="vip-claim"><div><b>🎁 Daily VIP chest</b><span>${left > 0 ? `Opens in ${Math.floor(left / 3600000)}h ${Math.ceil((left % 3600000) / 60000)}m` : "Ready to open!"}</span></div><button class="btn-gold" ${left > 0 ? "disabled" : ""} onclick="vipChest()">${left > 0 ? "Not yet" : "Open chest"}</button></div>
+            <div class="vip-claim"><div><b>🔁 Rakeback</b><span class="font-mono" style="color:var(--emerald-light)">${fmt(Math.floor(s.rake || 0))} VC ready</span></div><button class="btn-emerald" ${(s.rake || 0) < 1 ? "disabled" : ""} onclick="vipRakeClaim()">Claim</button></div>
+          </div>` : ""}
+          <div class="vip-perks">${perks.map(([e, t, d]) => `<div class="vip-perk"><span>${e}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+          <div class="vip-plans">${VIP_PLANS.map(([id, l, d, p], i) => `<div class="vip-plan ${i === 1 ? "best" : ""}">${i === 1 ? `<span class="vip-best">BEST VALUE</span>` : ""}<b>${l}</b><div class="vip-price font-mono">${coinSvg()} ${fmt(p)}</div><span>${fmt(Math.round(p / d))} VC a day</span><button class="btn-gold" onclick="vipBuy('${id}')">${vip ? "Add " + l : "Get VIP"}</button></div>`).join("")}</div>`;
+      } else {
+        // gifts
+        const sel = inv().filter((e) => gift.sel.has(e.u));
+        const amt = gift.amount ? Math.floor(parseAmount(gift.amount)) || 0 : 0;
+        const q = gift.q.trim().toLowerCase();
+        const list = inv().filter((e) => ITEMS[e.i] && (!q || itemFullName(ITEMS[e.i]).toLowerCase().includes(q))).sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 120);
+        body = !cloud.user ? `<div class="card" style="padding:28px;text-align:center"><div style="font-size:44px">🎁</div><b style="font-size:17px">Log in to send gifts</b><p style="color:var(--muted);font-size:13px;margin:6px 0 14px">Gifts go to real players' accounts, so you need one too.</p><button class="btn-gold" onclick="openAuthModal('login')">Log in</button></div>`
+          : `<div class="gift-wrap">
+            <div class="card gift-form">
+              <div class="cl-lbl"><span>SEND TO (USERNAME)</span></div>
+              <input id="gift-to" class="input-dark" placeholder="e.g. Bobby" maxlength="20" value="${esc(gift.to)}" oninput="gift.to=this.value" />
+              <div class="cl-lbl" style="margin-top:12px"><span>VC AMOUNT</span><span class="font-mono">You have ${fmt(state.user.balance)}</span></div>
+              <input id="gift-amt" class="input-dark font-mono" placeholder="0, 5000, 2.5m" value="${esc(gift.amount)}" oninput="gift.amount=this.value;clearTimeout(window._ga);window._ga=setTimeout(()=>{const k=document.getElementById('gift-sum');if(k)k.innerHTML=giftSumHtml()},200)" />
+              <div style="display:flex;gap:5px;margin-top:6px">${[1000, 10000, 100000, 1000000].map((v) => `<button class="preset-btn" style="flex:1" onclick="gift.amount='${v}';renderCurrentView()">${fmtShort ? fmtShort(v) : fmt(v)}</button>`).join("")}</div>
+              <div class="cl-lbl" style="margin-top:12px"><span>MESSAGE (OPTIONAL)</span></div>
+              <input id="gift-msg" class="input-dark" maxlength="140" placeholder="Good luck!" value="${esc(gift.msg)}" oninput="gift.msg=this.value" />
+              <div id="gift-sum" class="gift-sum">${giftSumHtml()}</div>
+              <button class="btn-gold" style="width:100%;padding:14px;margin-top:10px" ${gift.busy ? "disabled" : ""} onclick="giftSend()">${gift.busy ? "Sending…" : "🎁 Send gift"}</button>
+              <div class="pred-note" style="margin:10px 0 0">Gifts can't be undone. They arrive the next time the player is online.</div>
+              ${s.log.length ? `<div class="cl-lbl" style="margin-top:16px"><span>RECENT GIFTS</span></div><div class="gift-log">${s.log.slice(0, 8).map((l) => `<div><span>${l.dir === "in" ? "⬇️ From" : "⬆️ To"} <b>${esc(l.name)}</b></span><span class="font-mono" style="color:${l.dir === "in" ? "var(--emerald-light)" : "var(--muted)"}">${l.amount ? fmt(l.amount) + " VC" : ""}${l.amount && l.n ? " + " : ""}${l.n ? l.n + " item" + (l.n > 1 ? "s" : "") : ""}</span></div>`).join("")}</div>` : ""}
+            </div>
+            <div class="card gift-items">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><b>Add items <span style="color:var(--muted);font-weight:600;font-size:12px">${sel.length} picked • ${fmt(invValue(sel))} VC</span></b>${sel.length ? `<button class="btn-subtle" style="padding:6px 10px;font-size:12px" onclick="gift.sel.clear();renderCurrentView()">Clear</button>` : ""}</div>
+              <input class="input-dark" placeholder="Search your items…" value="${esc(gift.q)}" oninput="gift.q=this.value;clearTimeout(window._gq);window._gq=setTimeout(()=>{renderCurrentView();const i=document.querySelector('.gift-items input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
+              <div class="gift-grid">${list.length ? list.map((e) => `<div class="gift-cell ${gift.sel.has(e.u) ? "sel" : ""}" onclick="gift.sel.has('${e.u}')?gift.sel.delete('${e.u}'):gift.sel.add('${e.u}');renderCurrentView()">${itemTile(ITEMS[e.i], { noPill: true })}</div>`).join("") : `<div class="pred-note" style="grid-column:1/-1">${inv().length ? "No items match." : "Your inventory is empty — open some cases first."}</div>`}</div>
+            </div>
+          </div>`;
+      }
+      return head + body;
+    }
+    function giftSumHtml() {
+      const sel = inv().filter((e) => gift.sel.has(e.u)), amt = gift.amount ? Math.floor(parseAmount(gift.amount)) || 0 : 0;
+      if (!amt && !sel.length) return `<span style="color:var(--dim)">Nothing added yet.</span>`;
+      return `Sending <b style="color:var(--gold-light)">${fmt(amt)} VC</b>${sel.length ? ` + <b>${sel.length} item${sel.length > 1 ? "s" : ""}</b> (${fmt(invValue(sel))} VC)` : ""}${gift.to.trim() ? ` to <b>${esc(gift.to.trim())}</b>` : ""}`;
+    }
+    // =========================================================================
+    // ITEM UPGRADER — bet items on a pricier target; the chance is how much you put in vs what you want
+    // ITEM MERGER — melt 10 items of one rarity into 1 item of the next rarity (from the same cases)
+    // =========================================================================
+    const UPG_EDGE = 0.9, UPG_MAX = 0.8, UPG_MAXSEL = 6;
+    const upg = { sel: new Set(), target: null, q: "", tq: "", spinning: false, rot: 0, last: null };
+    const upgInVal = () => invValue(inv().filter((e) => upg.sel.has(e.u)));
+    function upgChance() { const t = upg.target && ITEMS[upg.target]; const v = upgInVal(); return t && v ? Math.min(UPG_MAX, (v / t.value) * UPG_EDGE) : 0; }
+    function upgPickMult(m) {
+      const v = upgInVal(); if (!v) { notify("Pick your items first.", "gold"); return; }
+      const want = v * m; let best = null;
+      for (const it of Object.values(ITEMS)) if (it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
+      if (best) { upg.target = best.id; upg.last = null; playSound("click"); renderCurrentView(); }
+    }
+    function upgToggle(u) {
+      if (upg.spinning) return;
+      if (upg.sel.has(u)) upg.sel.delete(u);
+      else { if (upg.sel.size >= UPG_MAXSEL) { notify(`Up to ${UPG_MAXSEL} items at once.`, "gold"); return; } upg.sel.add(u); }
+      if (upg.target && ITEMS[upg.target].value <= upgInVal()) upg.target = null;
+      upg.last = null; renderCurrentView();
+    }
+    function upgGo() {
+      if (upg.spinning) return;
+      const items = inv().filter((e) => upg.sel.has(e.u)), t = upg.target && ITEMS[upg.target];
+      if (!items.length || !t) { notify("Pick your items and a target first.", "gold"); return; }
+      const ch = upgChance();
+      let roll = CL_RAND();
+      if (admOn() && pred.upg === "win") roll = CL_RAND() * ch * 0.95;
+      else if (admOn() && pred.upg === "lose") roll = ch + CL_RAND() * (1 - ch) * 0.98 + 0.01;
+      const win = roll < ch;
+      invRemove(items.map((e) => e.u));
+      upg.sel.clear();
+      upg.spinning = true; upg.last = null;
+      upg.rot = Math.ceil(upg.rot / 360) * 360 + 360 * 5 + roll * 360;
+      upg.pending = { win, roll, ch, t: t.id, inVal: invValue(items), items: items.map((e) => e.i) };
+      saveState(); playSound("spin"); renderCurrentView();
+      setTimeout(() => {
+        const p = upg.pending; upg.spinning = false;
+        if (p.win) { invAdd(p.t); playSound("bigwin"); if (typeof confettiBurst === "function" && p.ch < 0.3) confettiBurst(1600); }
+        else playSound("mine");
+        upg.last = p;
+        if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "upgrader", wager: p.inVal, payout: p.win ? ITEMS[p.t].value : 0, multiplier: p.win ? ITEMS[p.t].value / p.inVal : 0, summary: `${p.win ? "Upgraded to" : "Missed"} ${itemFullName(ITEMS[p.t])} (${(p.ch * 100).toFixed(1)}%)`, ts: Date.now(), me: true });
+        saveState();
+        if (currentView === "cases" && csUI.tab === "upgrader") renderCurrentView();
+      }, 4200);
+    }
+    function upgDial(ch) {
+      const R = 92, C = 2 * Math.PI * R, pct = Math.max(0, Math.min(1, ch));
+      const L = upg.last, state2 = upg.spinning ? "" : L ? (L.win ? "win" : "lose") : "";
+      return `<div class="upg-dial ${state2}">
+        <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/>
+          <circle cx="110" cy="110" r="${R}" fill="none" stroke="url(#upgG)" stroke-width="16" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)" stroke-linecap="butt"/>
+          <defs><linearGradient id="upgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+          ${[...Array(60)].map((_, i) => `<line x1="110" y1="${110 - R - 12}" x2="110" y2="${110 - R - (i % 5 ? 15 : 19)}" stroke="rgba(255,255,255,.25)" stroke-width="1.2" transform="rotate(${i * 6} 110 110)"/>`).join("")}
+        </svg>
+        <div class="upg-needle" style="transform:rotate(${upg.rot}deg)"><span></span></div>
+        <div class="upg-center"><b class="font-mono">${(pct * 100).toFixed(2)}%</b><span>${upg.spinning ? "Rolling…" : L ? (L.win ? "UPGRADED!" : "Missed") : "chance"}</span></div>
+      </div>`;
+    }
+    function renderUpgrader() {
+      const sel = inv().filter((e) => upg.sel.has(e.u)), t = upg.target && ITEMS[upg.target];
+      const P = upg.spinning ? upg.pending : !sel.length && upg.last ? upg.last : null;   // show the bet while it rolls (and its result after)
+      const v = P ? P.inVal : invValue(sel), ch = P ? P.ch : upgChance(), tShow = P ? ITEMS[P.t] : t;
+      const q = upg.q.trim().toLowerCase(), tq = upg.tq.trim().toLowerCase();
+      const mine = inv().filter((e) => ITEMS[e.i] && (!q || itemFullName(ITEMS[e.i]).toLowerCase().includes(q))).sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 120);
+      const vSel = invValue(sel);
+      const targets = vSel ? Object.values(ITEMS).filter((it) => it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
+      const L = upg.last;
+      return `
+        <div class="upg-top">
+          <div class="upg-side card"><div class="upg-h">Your items <span class="font-mono">${fmt(v)} VC</span></div>
+            <div class="upg-slot ${P ? (upg.spinning ? "rolling" : P.win ? "won" : "lost") : ""}">${P ? P.items.map((id) => itemTile(ITEMS[id], { noPill: true })).join("") : sel.length ? sel.map((e) => itemTile(ITEMS[e.i], { noPill: true })).join("") : `<div class="upg-empty">Pick up to ${UPG_MAXSEL} items below</div>`}</div></div>
+          <div class="upg-mid">${upgDial(ch)}
+            <div class="upg-mult">${tShow && v ? `<b class="font-mono">${(tShow.value / v).toFixed(2)}×</b> value` : "&nbsp;"}</div>
+            <button class="btn-gold upg-go" ${!t || !sel.length || upg.spinning ? "disabled" : ""} onclick="upgGo()">${upg.spinning ? "Rolling…" : "⬆ Upgrade"}</button>
+            ${L && !upg.spinning ? `<div class="upg-res ${L.win ? "w" : "l"}">${L.win ? `You got <b>${esc(itemFullName(ITEMS[L.t]))}</b> (${fmt(ITEMS[L.t].value)} VC)!` : `The needle landed outside the green — your items are gone.`}</div>` : ""}
+          </div>
+          <div class="upg-side card"><div class="upg-h">Target <span class="font-mono">${tShow ? fmt(tShow.value) + " VC" : ""}</span></div>
+            <div class="upg-slot ${P && !upg.spinning ? (P.win ? "won" : "lost") : ""}">${tShow ? itemTile(tShow, { glow: true }) : `<div class="upg-empty">${vSel ? "Pick a target on the right, or tap a multiplier" : "Pick your items first"}</div>`}</div>
+            <div class="upg-quick">${[1.5, 2, 3, 5, 10, 25, 100].map((m) => `<button class="preset-btn" ${!vSel || upg.spinning ? "disabled" : ""} onclick="upgPickMult(${m})">${m}×</button>`).join("")}</div></div>
+        </div>
+        <div class="upg-note">Chance = what you put in ÷ what you want × 90%, up to 80%. Win and your items turn into the target; miss and they're gone.</div>
+        <div class="upg-lists">
+          <div class="card upg-list"><div class="upg-h">Your inventory <span>${inv().length} items</span></div>
+            <input class="input-dark" placeholder="Search your items…" value="${esc(upg.q)}" oninput="upg.q=this.value;clearTimeout(window._uq);window._uq=setTimeout(()=>{renderCurrentView();const i=document.getElementById('upg-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" id="upg-q" />
+            <div class="gift-grid">${mine.length ? mine.map((e) => `<div class="gift-cell ${upg.sel.has(e.u) ? "sel" : ""}" onclick="upgToggle('${e.u}')">${itemTile(ITEMS[e.i], { noPill: true })}</div>`).join("") : `<div class="pred-note" style="grid-column:1/-1">${inv().length ? "No items match." : "Open some cases to get items."}</div>`}</div></div>
+          <div class="card upg-list"><div class="upg-h">Pick a target <span>${vSel ? "cheapest first" : ""}</span></div>
+            <input class="input-dark" placeholder="Search all items…" value="${esc(upg.tq)}" oninput="upg.tq=this.value;clearTimeout(window._utq);window._utq=setTimeout(()=>{renderCurrentView();const i=document.getElementById('upg-tq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" id="upg-tq" />
+            <div class="gift-grid">${targets.length ? targets.map((it) => `<div class="gift-cell ${upg.target === it.id ? "sel" : ""}" onclick="if(!upg.spinning){upg.target='${it.id}';upg.last=null;renderCurrentView()}">${itemTile(it, { noPill: true, extra: `<div class="upg-ch font-mono">${(Math.min(UPG_MAX, vSel / it.value * UPG_EDGE) * 100).toFixed(1)}%</div>` })}</div>`).join("") : `<div class="pred-note" style="grid-column:1/-1">${vSel ? "Nothing matches." : "Targets show up once you pick items."}</div>`}</div></div>
+        </div>`;
+    }
+
+    // ---------- merger ----------
+    const MERGE_N = 10;
+    const mrg = { rar: "common", sel: new Set(), anim: false, last: null };
+    const mrgNext = (r) => RAR_ORDER[RAR_ORDER.indexOf(r) + 1];
+    // where each input item can turn into: the next rarity from its own case (or similar cases if it has none)
+    function mrgPool(itemIds) {
+      const nx = mrgNext(mrg.rar), odds = {};
+      for (const id of itemIds) {
+        const it = ITEMS[id], c = CASES[it.caseId];
+        let pool = c ? c.items.filter((x) => x.rarity === nx) : [];
+        if (!pool.length) {
+          const all = Object.values(CASES).filter((k) => k.items.some((x) => x.rarity === nx)).sort((a, b) => Math.abs(Math.log(a.price / (c ? c.price : 1))) - Math.abs(Math.log(b.price / (c ? c.price : 1))));
+          pool = all.length ? all[0].items.filter((x) => x.rarity === nx) : [];
+        }
+        pool.forEach((x) => { odds[x.id] = (odds[x.id] || 0) + 1 / pool.length / itemIds.length; });
+      }
+      return Object.entries(odds).map(([id, p]) => ({ it: ITEMS[id], p })).sort((a, b) => b.it.value - a.it.value);
+    }
+    function mrgAuto() {
+      if (mrg.anim) return;
+      mrg.sel = new Set(inv().filter((e) => ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar).sort((a, b) => ITEMS[a.i].value - ITEMS[b.i].value).slice(0, MERGE_N).map((e) => e.u));
+      mrg.last = null; renderCurrentView();
+    }
+    function mrgToggle(u) {
+      if (mrg.anim) return;
+      if (mrg.sel.has(u)) mrg.sel.delete(u); else if (mrg.sel.size < MERGE_N) mrg.sel.add(u); else { notify(`A merge takes exactly ${MERGE_N} items.`, "gold"); return; }
+      mrg.last = null; renderCurrentView();
+    }
+    function mrgGo() {
+      if (mrg.anim) return;
+      const items = inv().filter((e) => mrg.sel.has(e.u) && ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar);
+      if (items.length !== MERGE_N || !mrgNext(mrg.rar)) { notify(`Pick ${MERGE_N} ${RARITIES[mrg.rar].label} items.`, "gold"); return; }
+      const pool = mrgPool(items.map((e) => e.i));
+      if (!pool.length) { notify("Nothing to merge into from these cases.", "red"); return; }
+      let out;
+      if (admOn() && pred.mrg === "best") out = pool[0].it;
+      else if (admOn() && pred.mrg === "worst") out = pool[pool.length - 1].it;
+      else { let r = CL_RAND(); out = pool[pool.length - 1].it; for (const x of pool) { if (r < x.p) { out = x.it; break; } r -= x.p; } }
+      const inVal = invValue(items);
+      invRemove(items.map((e) => e.u));
+      mrg.sel.clear(); mrg.anim = true; mrg.last = null;
+      mrg.melting = items.map((e) => e.i);
+      saveState(); playSound("spin"); renderCurrentView();
+      setTimeout(() => {
+        const e = invAdd(out.id);
+        mrg.anim = false; mrg.melting = null;
+        mrg.last = { id: out.id, inVal, u: e.u };
+        playSound(out.value > inVal ? "bigwin" : "win");
+        if (RAR_ORDER.indexOf(out.rarity) >= 5 && typeof confettiBurst === "function") confettiBurst(2000);
+        if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "merger", wager: inVal, payout: out.value, multiplier: out.value / inVal, summary: `Merged ${MERGE_N} ${RARITIES[RAR_ORDER[RAR_ORDER.indexOf(out.rarity) - 1]].label} into ${itemFullName(out)}`, ts: Date.now(), me: true });
+        saveState();
+        if (currentView === "cases" && csUI.tab === "merger") renderCurrentView();
+      }, 2600);
+    }
+    function renderMerger() {
+      const counts = {}; inv().forEach((e) => { const it = ITEMS[e.i]; if (it) counts[it.rarity] = (counts[it.rarity] || 0) + 1; });
+      const rars = RAR_ORDER.slice(0, -1);
+      if (!rars.includes(mrg.rar)) mrg.rar = "common";
+      const nx = mrgNext(mrg.rar);
+      const mine = inv().filter((e) => ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar).sort((a, b) => ITEMS[a.i].value - ITEMS[b.i].value);
+      const sel = mine.filter((e) => mrg.sel.has(e.u)), inVal = invValue(sel);
+      const pool = sel.length ? mrgPool(sel.map((e) => e.i)) : [];
+      const ev = pool.reduce((s, x) => s + x.it.value * x.p, 0);
+      const L = mrg.last;
+      return `
+        <div class="mrg-rars">${rars.map((r) => `<button class="mrg-rar ${mrg.rar === r ? "on" : ""}" style="--rc:${RARITIES[r].color}" onclick="if(!mrg.anim){mrg.rar='${r}';mrg.sel.clear();mrg.last=null;renderCurrentView()}"><b>${RARITIES[r].label}</b><span>${counts[r] || 0} owned</span><em>→ ${RARITIES[mrgNext(r)].label}</em></button>`).join("")}</div>
+        <div class="mrg-top card">
+          <div class="mrg-slots">${[...Array(MERGE_N)].map((_, i) => { const e = sel[i], id = mrg.anim && mrg.melting ? mrg.melting[i] : e && e.i; return `<div class="mrg-slot ${id ? "full" : ""} ${mrg.anim ? "melt" : ""}" style="--i:${i};--rc:${RARITIES[mrg.rar].color}">${id ? `<span class="mrg-art">${itemArt(ITEMS[id])}</span>` : `<span class="mrg-n">${i + 1}</span>`}</div>`; }).join("")}</div>
+          <div class="mrg-core ${mrg.anim ? "on" : L ? "done" : ""}" style="--rc:${RARITIES[nx].color}">
+            ${mrg.anim ? `<div class="mrg-orb"></div><b>Merging…</b>` : L ? `<div class="mrg-out">${itemTile(ITEMS[L.id], { glow: true })}</div>` : `<div class="mrg-q">?</div><b>${RARITIES[nx].label}</b>`}
+          </div>
+          <div class="mrg-info">
+            <div class="mrg-stat"><span>Putting in</span><b class="font-mono">${sel.length}/${MERGE_N} • ${fmt(inVal)} VC</b></div>
+            <div class="mrg-stat"><span>Average result</span><b class="font-mono" style="color:${ev >= inVal ? "var(--emerald-light)" : "var(--gold-light)"}">${pool.length ? fmt(Math.round(ev)) + " VC" : "—"}</b></div>
+            <div class="mrg-stat"><span>Best possible</span><b class="font-mono">${pool.length ? fmt(pool[0].it.value) + " VC" : "—"}</b></div>
+            <button class="btn-subtle" style="width:100%" ${mrg.anim || mine.length < MERGE_N ? "disabled" : ""} onclick="mrgAuto()">Auto-fill cheapest ${MERGE_N}</button>
+            <button class="btn-gold" style="width:100%;padding:14px" ${sel.length !== MERGE_N || mrg.anim ? "disabled" : ""} onclick="mrgGo()">${mrg.anim ? "Merging…" : `🔥 Merge ${MERGE_N} → 1 ${RARITIES[nx].label}`}</button>
+            ${L && !mrg.anim ? `<div class="upg-res ${ITEMS[L.id].value >= L.inVal ? "w" : "l"}">You got <b>${esc(itemFullName(ITEMS[L.id]))}</b> — ${fmt(ITEMS[L.id].value)} VC from ${fmt(L.inVal)} VC of items.</div>` : ""}
+          </div>
+        </div>
+        <div class="upg-note">The merger melts <b>${MERGE_N} items of the same rarity</b> into <b>1 item of the next rarity</b>, picked from the cases your items came from. It takes a lot of items — good for turning piles of cheap pulls into something rarer.</div>
+        <div class="upg-lists">
+          <div class="card upg-list"><div class="upg-h">${RARITIES[mrg.rar].label} items you own <span>${mine.length}</span></div>
+            <div class="gift-grid">${mine.length ? mine.slice(0, 200).map((e) => `<div class="gift-cell ${mrg.sel.has(e.u) ? "sel" : ""}" onclick="mrgToggle('${e.u}')">${itemTile(ITEMS[e.i], { noPill: true })}</div>`).join("") : `<div class="pred-note" style="grid-column:1/-1">You don't have any ${RARITIES[mrg.rar].label} items.</div>`}</div></div>
+          <div class="card upg-list"><div class="upg-h">Possible results <span>${pool.length ? pool.length + " items" : ""}</span></div>
+            <div class="gift-grid">${pool.length ? pool.slice(0, 60).map((x) => `<div class="gift-cell">${itemTile(x.it, { noPill: true, extra: `<div class="upg-ch font-mono">${(x.p * 100).toFixed(x.p < 0.01 ? 2 : 1)}%</div>` })}</div>`).join("") : `<div class="pred-note" style="grid-column:1/-1">Pick items to see what they can merge into.</div>`}</div></div>
+        </div>`;
+    }
+    function m2UpgMrg() {
+      const o1 = [["off", "Random", "🎲"], ["win", "Always win", "🏆"], ["lose", "Always miss", "✖️"]], o2 = [["off", "Random", "🎲"], ["best", "Best result", "🏆"], ["worst", "Worst result", "✖️"]];
+      return `<div class="m2-h">Item Upgrader</div><div class="m2-card"><div class="pred-opts">${o1.map(([id, l, e]) => `<button class="pred-opt ${(pred.upg || "off") === id ? "on" : ""}" onclick="pred.upg='${id}';predSave();renderPredictor()"><span style="font-size:15px;display:inline-flex;width:20px;justify-content:center">${e}</span>${l}</button>`).join("")}</div></div>
+        <div class="m2-h">Item Merger</div><div class="m2-card"><div class="pred-opts">${o2.map(([id, l, e]) => `<button class="pred-opt ${(pred.mrg || "off") === id ? "on" : ""}" onclick="pred.mrg='${id}';predSave();renderPredictor()"><span style="font-size:15px;display:inline-flex;width:20px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+          <div class="pred-note">Only your account. Stays on until you pick Random.</div></div>`;
     }
 
     // Boot
