@@ -8675,6 +8675,10 @@
     }
     function crNextK() { return cr.phase === "waiting" ? crClock.k : crClock.k + 1; }
     async function crWriteCtl(mut) {
+      if (cloud.enabled && cloud.db && cloud.user && crSt.clock !== "server") {
+        await crSyncClock();
+        if (crSt.clock !== "server") { notify("Crash clock is still syncing with the server — try again in a few seconds.", "red"); return false; }
+      }
       // re-anchor on the current round so the schedule stays short, keep overrides for this round and later
       const c = { seed: crCtl.seed, k0: crClock.k, t0: crClock.S, ov: {}, always: crCtl.always || 0, alwaysFrom: crCtl.alwaysFrom || 0 };
       for (const [k, v] of Object.entries(crCtl.ov || {})) if (Number(k) >= crClock.k) c.ov[k] = v;
@@ -8751,10 +8755,16 @@
       cr.mult = cr.point;
       cr.crashedT = crTimeFor(cr.point);
       cr.phase = "crashed";
+      cr.revivable = true;   // the owner may raise this round's crash point a moment later (network delay)
       cr.hist.unshift(cr.point); if (cr.hist.length > 30) cr.hist.length = 30;
-      if (cr.bet && !cr.bet.cashedAt) { logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`); if (currentView === "crash") playSound("mine"); }
-      crSettleBots();
+      if (cr.bet && !cr.bet.cashedAt && currentView === "crash") playSound("mine");
       crUpdate();
+    }
+    // the round is truly over (the next one started): book a lost bet and settle the bots
+    function crFinalize() {
+      if (cr.bet && !cr.bet.cashedAt) logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`);
+      crSettleBots();
+      cr.revivable = false;
     }
 
     function crTick() {
@@ -8766,6 +8776,7 @@
           cr.point = idx >= 0 && idx < crClock.hist.length ? crClock.hist[idx] : crPointOf(cr.k);
           crOnCrash();
         }
+        if (cr.k != null) crFinalize();
         const first = cr.k == null;
         cr.k = crClock.k;
         cr.bet = first ? null : cr.queued; cr.queued = null;
@@ -8782,6 +8793,7 @@
         cr.mult = 1;
       } else if (now < endAt) {
         if (cr.phase === "waiting") { cr.phase = "running"; if (currentView === "crash") playSound("spin"); crUpdate(); }
+        else if (cr.phase === "crashed" && cr.revivable) { cr.phase = "running"; if (cr.hist.length) cr.hist.shift(); crUpdate(); }
         if (cr.phase !== "running") return;
         const m = crMultAt(now - runAt);
         cr.mult = m;
