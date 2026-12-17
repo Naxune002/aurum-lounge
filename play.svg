@@ -42,19 +42,32 @@
     return Promise.race([api, timeout]);
   }
 
-  function grab(url) {
-    return fetch(url, { cache: 'no-store' }).then(function (r) {
+  function grab(url, ms) {
+    // give each source a time limit, and only accept something that is really the casino page
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 15000);
+    return fetch(url, ctl ? { cache: 'no-store', signal: ctl.signal } : { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
-    });
+    }).then(function (t) {
+      clearTimeout(timer);
+      if (t.length < 1000 || t.indexOf('<html') < 0) throw new Error('not the page');
+      return t;
+    }, function (e) { clearTimeout(timer); throw e; });
   }
-  getVersion().then(function (v) {
-    // exact commit = always the newest upload. If GitHub's API was unavailable, use GitHub's raw file
-    // (at most ~5 min old) instead of jsDelivr's branch cache (can be hours old), then jsDelivr as a last resort.
-    if (v !== BRANCH) return grab(CDN + v + '/index.html');
-    return grab('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/index.html?t=' + Date.now())
-      .catch(function () { return grab(CDN + BRANCH + '/index.html'); });
-  }).then(function (text) {
+  // try each source in turn: the exact newest commit, GitHub's raw file (≈5 min old at most),
+  // then jsDelivr's branch copy — so a just-uploaded commit jsDelivr hasn't fetched yet can't break the page
+  function load(v) {
+    var tries = [];
+    if (v !== BRANCH) tries.push(function () { return grab(CDN + v + '/index.html', 12000); });
+    tries.push(function () { return grab('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/index.html?t=' + Date.now(), 12000); });
+    tries.push(function () { return grab(CDN + BRANCH + '/index.html', 15000); });
+    if (v !== BRANCH) tries.push(function () { return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { return grab(CDN + v + '/index.html', 15000); }); });
+    var p = Promise.reject();
+    tries.forEach(function (t) { p = p.catch(t); });
+    return p;
+  }
+  getVersion().then(load).then(function (text) {
     var frame = el('iframe', 'position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:' + BG);
     frame.setAttribute('allow', 'autoplay; clipboard-write');
     frame.srcdoc = text;
@@ -90,7 +103,12 @@
     window.addEventListener('resize', fit);
     window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
   }).catch(function () {
-    msg.textContent = 'Couldn’t load the casino. Check your connection and refresh.';
+    msg.textContent = '';
+    var box = el('div', 'display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:20px');
+    box.appendChild(el('div', '', 'Couldn’t load the casino. Check your connection and try again.'));
+    var b = el('button', 'padding:10px 22px;border-radius:10px;border:0;font-weight:800;font-size:14px;color:#1c1103;background:linear-gradient(180deg,#fff1a8,#fbbf24 50%,#d97706);cursor:pointer', 'Try again');
+    b.onclick = function () { location.reload(); };
+    box.appendChild(b); msg.appendChild(box);
   });
 })();
 ]]></script>
