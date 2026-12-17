@@ -2794,6 +2794,99 @@
       .cf-btns { grid-column: 1 / -1; } .cf-btns button { flex: 1; justify-content: center; }
       .cf-row.done { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .cf-row.done .cf-amt { grid-column: 1 / -1; text-align: center; }
     }
+    /* ===== Shop 2: pets, trophies, boosts, crates, banners ===== */
+    .pet { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-left: 4px; position: relative; }
+    .pet i { font-style: normal; font-size: 17px; line-height: 1; display: inline-block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+    .pet[style*="--pg"] i { filter: drop-shadow(0 0 6px var(--pg)) drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+    .pet.a-bounce i { animation: petBounce 1.1s ease-in-out infinite; }
+    .pet.a-hop i { animation: petHop 1.6s ease-in-out infinite; }
+    .pet.a-waddle i { animation: petWaddle 1.2s ease-in-out infinite; }
+    .pet.a-float i { animation: petFloat 2.6s ease-in-out infinite; }
+    .pet.a-swim i { animation: petSwim 3s ease-in-out infinite; }
+    @keyframes petBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes petHop { 0%, 60%, 100% { transform: translateY(0) scale(1, 1); } 70% { transform: translateY(1px) scale(1.15, .85); } 80% { transform: translateY(-6px) scale(.92, 1.1); } 90% { transform: translateY(0) scale(1.08, .94); } }
+    @keyframes petWaddle { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+    @keyframes petFloat { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+    @keyframes petSwim { 0%, 100% { transform: translateX(-3px) scaleX(1); } 49% { transform: translateX(3px) scaleX(1); } 50% { transform: translateX(3px) scaleX(-1); } 99% { transform: translateX(-3px) scaleX(-1); } }
+    .pet.big { flex-direction: column; gap: 4px; margin: 0; }
+    .pet.big i { font-size: 64px; }
+    .pet.big em { font-style: normal; font: 800 12px var(--font-display); padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.15); color: #fff; white-space: nowrap; }
+    .sh-prev .pet i { font-size: 40px; }
+    .pf-av .pet.big { position: absolute; right: -54px; bottom: -6px; z-index: 3; }
+    .pf-av .pet.big i { font-size: 44px; }
+    .pf-av .pet.big em { font-size: 10.5px; padding: 2px 8px; }
+    .pf-id .pf-who { padding-left: 0; }
+    .pf-hero .pf-id.has-pet .pf-who { margin-left: 46px; }
+    .pet-home { display: flex; align-items: center; gap: 20px; padding: 18px; border-radius: 18px; margin-bottom: 16px; background: radial-gradient(circle at 15% 50%, rgba(250,204,21,.12), transparent 50%), var(--surface); border: 1px solid var(--border); flex-wrap: wrap; }
+    .pet-stage { width: 120px; height: 110px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: radial-gradient(circle at 50% 80%, rgba(255,255,255,.08), transparent 60%); }
+    .pet-none { font-size: 56px; opacity: .5; }
+    .pet-info { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
+    .pet-info b { font: 800 20px var(--font-display); }
+    .pet-info > span { color: var(--muted); font-size: 13px; }
+    .pet-name { display: flex; gap: 6px; margin-top: 4px; max-width: 380px; }
+    .pet-name input { flex: 1; min-width: 0; padding: 9px 12px; }
+    .pet-name .btn-gold { padding: 9px 14px; font-size: 13px; }
+
+    .tro-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+    .tro { position: relative; display: flex; flex-direction: column; align-items: center; padding: 14px 8px 10px; border-radius: 16px; background: radial-gradient(circle at 50% 30%, rgba(250,204,21,.14), transparent 60%), rgba(0,0,0,.25); border: 1px solid rgba(250,204,21,.22); text-align: center; }
+    .tro-e { font-size: 46px; line-height: 1; z-index: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); animation: troSpin 4s ease-in-out infinite; animation-delay: calc(var(--d, 0s) * -1); }
+    @keyframes troSpin { 0%, 100% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-4px) rotateY(20deg); } }
+    .tro-p { width: 64px; height: 12px; margin-top: 2px; border-radius: 50%; background: radial-gradient(ellipse, #fde68a 0, #a16207 60%, transparent 70%); box-shadow: 0 0 18px rgba(250,204,21,.5); }
+    .tro b { font-size: 12.5px; margin-top: 8px; }
+    .tro em { font-style: normal; font-size: 11px; color: var(--gold-light); font-weight: 800; }
+    .tro.mini { background: none; border: 0; padding: 0; }
+    .tro.mini .tro-e { font-size: 40px; }
+    .tro-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 16px; margin-bottom: 14px; background: linear-gradient(90deg, rgba(250,204,21,.12), var(--surface) 60%); border: 1px solid rgba(250,204,21,.3); }
+    .tro-top b { display: block; font: 800 16px var(--font-display); }
+    .tro-top span { font-size: 12.5px; color: var(--muted); }
+    .tro-top .btn-subtle { padding: 9px 14px; font-size: 13px; }
+
+    .bst-active { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .bst-on { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.4); }
+    .bst-on > span { font-size: 24px; }
+    .bst-on b { display: block; font-size: 13px; }
+    .bst-on em { font-style: normal; font-size: 11.5px; color: #6ee7b7; font-weight: 700; }
+    .bst-grid, .crate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .bst, .crate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 14px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+    .bst.t-shield { background: radial-gradient(circle at 50% 0%, rgba(56,189,248,.16), transparent 60%), var(--surface); }
+    .bst.t-luck { background: radial-gradient(circle at 50% 0%, rgba(74,222,128,.16), transparent 60%), var(--surface); }
+    .bst.t-coupon { background: radial-gradient(circle at 50% 0%, rgba(244,114,182,.16), transparent 60%), var(--surface); }
+    .bst.t-reload { background: radial-gradient(circle at 50% 0%, rgba(250,204,21,.16), transparent 60%), var(--surface); }
+    .bst-e { font-size: 42px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
+    .bst-n { font: 800 16px var(--font-display); }
+    .bst p, .crate p { font-size: 12.5px; color: var(--muted); line-height: 1.4; flex: 1; }
+    .bst .sh-btn, .crate .sh-btn { width: 100%; }
+    .crate-box { position: relative; width: 92px; height: 84px; margin: 4px 0 6px; animation: crateWob 2.4s ease-in-out infinite; }
+    @keyframes crateWob { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
+    .crate-lid { position: absolute; left: -4px; right: -4px; top: 0; height: 22px; border-radius: 6px; background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 80%, #fff), var(--cc)); box-shadow: 0 4px 0 rgba(0,0,0,.25); z-index: 1; }
+    .crate-body { position: absolute; left: 0; right: 0; top: 18px; bottom: 0; border-radius: 0 0 8px 8px; background: linear-gradient(180deg, var(--cc), color-mix(in srgb, var(--cc) 55%, #000)); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 3px rgba(255,255,255,.15), 0 10px 24px rgba(0,0,0,.5); }
+    .crate-body::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 14px; margin-left: -7px; background: rgba(255,255,255,.22); }
+    .crate-body span { position: relative; font: 900 30px var(--font-display); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+    .crate-got { display: flex; justify-content: center; }
+    .crate-got .sh-prev { width: 180px; min-height: 90px; }
+    .boost-fly { position: fixed; z-index: 9999; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,.92); color: #fff; font: 800 12.5px var(--font-mono); pointer-events: none; animation: boostFly 1.6s ease-out forwards; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+    @keyframes boostFly { 0% { opacity: 0; transform: translate(-50%, -6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 26px) scale(.95); } }
+    .sh-coin { width: 44px; height: 44px; font-size: 20px; margin: 0 3px; box-shadow: inset 0 0 0 3px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.45); }
+    .pm-face { position: absolute; left: 0; right: 0; top: 62%; text-align: center; font-size: 30px; transform: scale(calc(1 / var(--s) * .7 + .3)); pointer-events: none; }
+
+    /* shop-only profile banners */
+    .bn-lava { --bnbg: linear-gradient(120deg, #1c0500, #7f1d1d, #ea580c, #facc15, #dc2626, #450a0a, #1c0500); }
+    .bn-matrix { --bnbg: repeating-linear-gradient(90deg, transparent 0 13px, rgba(34,197,94,.28) 13px 14px), linear-gradient(180deg, #03230f, #000); }
+    .bn-sakura { --bnbg: linear-gradient(135deg, #fff1f2, #f9a8d4 35%, #db2777 70%, #4c0519); }
+    .bn-storm { --bnbg: radial-gradient(ellipse at 30% 0%, #475569, transparent 60%), linear-gradient(160deg, #020617, #1e293b 55%, #0f172a); }
+    .bn-vault { --bnbg: repeating-linear-gradient(115deg, #78350f 0 22px, #b45309 22px 40px, #fde68a 40px 44px, #ca8a04 44px 64px); }
+    .bn-cosmos { --bnbg: radial-gradient(circle at 25% 40%, rgba(168,85,247,.75), transparent 35%), radial-gradient(circle at 72% 62%, rgba(34,211,238,.6), transparent 34%), radial-gradient(circle at 55% 20%, rgba(244,114,182,.5), transparent 25%), #050314; }
+    .pf-hero.bn-lava .pf-banner, .pf-bn.bn-lava, .pf-hero.bn-vault .pf-banner, .pf-bn.bn-vault { background-size: 300% 300%; animation: pfFlow 10s ease infinite; }
+    .pf-hero.bn-matrix .pf-bfx::before, .pf-bn.bn-matrix::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#4ade80 1.2px, transparent 1.8px); background-size: 14px 14px; opacity: .7; animation: pfRain 1.6s linear infinite; mask-image: none; -webkit-mask-image: none; }
+    @keyframes pfRain { to { background-position: 0 28px; } }
+    .pf-hero.bn-sakura .pf-bfx::before, .pf-bn.bn-sakura::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(ellipse 5px 3.5px at 50% 50%, #fff1f2 60%, transparent 72%), radial-gradient(ellipse 4px 3px at 50% 50%, #fbcfe8 60%, transparent 72%); background-size: 48px 40px, 66px 54px; background-position: 0 0, 20px 14px; opacity: .95; animation: pfPetal 7s linear infinite; mask-image: none; -webkit-mask-image: none; }
+    @keyframes pfPetal { to { background-position: 48px 80px, 86px 122px; } }
+    .pf-hero.bn-storm .pf-banner::before, .pf-bn.bn-storm::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(112deg, transparent 52%, rgba(224,242,254,.95) 53%, transparent 54.5%), linear-gradient(80deg, transparent 70%, rgba(224,242,254,.6) 70.6%, transparent 71.5%), rgba(191,219,254,.12); animation: pfFlash 4.5s infinite; }
+    @keyframes pfFlash { 0%, 86%, 100% { opacity: 0; } 88% { opacity: 1; } 90% { opacity: .15; } 92% { opacity: .9; } 95% { opacity: 0; } }
+    .pf-hero.bn-cosmos .pf-bfx::before, .pf-bn.bn-cosmos::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#c4b5fd 1px, transparent 1.4px); background-size: 38px 31px, 57px 47px; background-position: 0 0, 13px 19px; opacity: .9; animation: pfTwinkle 3s ease-in-out infinite alternate; mask-image: none; -webkit-mask-image: none; }
+    @keyframes pfTwinkle { from { opacity: .35; } to { opacity: 1; } }
+    .pf-bn { position: relative; overflow: hidden; }
+    .pf-bn span { position: relative; z-index: 2; }
   </style>
 </head>
 <body>
@@ -3435,6 +3528,7 @@
       if (typeof vipOnBet === "function") vipOnBet(wager);
       const bonus = typeof eventBonus === "function" ? eventBonus(game, wager, payout) : 0;
       if (bonus > 0) { u.balance += bonus; u.totalWon += bonus; }
+      if (typeof boostOnRound === "function") summary = (summary || "") + boostOnRound(game, wager, payout);
       u.gamesPlayed += 1;
       if (payout > u.biggestWin) u.biggestWin = payout;
       state.rounds.unshift({
@@ -3469,11 +3563,13 @@
         notify("Please wait " + Math.ceil((faucetCd() - elapsed) / 1000) + "s before next reload.", "red");
         return;
       }
-      state.user.balance += faucetAmt();
+      const fa = faucetAmt() * (typeof boostLeft === "function" && boostLeft("reload") > 0 ? 2 : 1);
+      if (fa > faucetAmt()) boostUse("reload");
+      state.user.balance += fa;
       state.user.lastFaucetAt = Date.now();
       saveState();
       playSound("win");
-      notify(`+${fmt(faucetAmt())} VC free play-money reload added!${vipActive() ? " 👑 VIP" : ""}`, "emerald");
+      notify(`+${fmt(fa)} VC free play-money reload added!${fa > faucetAmt() ? " 💸 Double!" : ""}${vipActive() ? " 👑 VIP" : ""}`, "emerald");
       updateProfileModalUI();
       if (currentView === "lobby" || currentView === "leaderboard") renderCurrentView();
     }
@@ -3638,7 +3734,7 @@
     window.addEventListener("resize", () => { clearTimeout(window._hfT); window._hfT = setTimeout(headerFit, 80); });
     function updateHeaderUI() {
       document.getElementById("header-balance").textContent = fmt(state.user.balance - (typeof scHiddenAmt === "function" ? scHiddenAmt() : 0));
-      if (typeof nameHtml === "function") { const c = myCos(); document.getElementById("header-username").innerHTML = nameHtml(state.user.username, c, { noTitle: true }); document.getElementById("header-avf").className = "avf" + (c.f ? " fr-" + c.f : ""); skinApply(); }
+      if (typeof nameHtml === "function") { const c = myCos(); document.getElementById("header-username").innerHTML = nameHtml(state.user.username, c, { noTitle: true }) + (typeof petNow === "function" ? petHtml(petNow()) : ""); document.getElementById("header-avf").className = "avf" + (c.f ? " fr-" + c.f : ""); skinApply(); }
       else document.getElementById("header-username").textContent = state.user.username;
       const av = document.getElementById("header-avatar");
       av.textContent = (state.user.username[0] || "P").toUpperCase();
@@ -8992,7 +9088,7 @@
             ${owned ? `<button class="btn-gold" onclick="caseOpenOwned('${c.id}')">📦 Open yours (${fmt(owned)})</button>` : `<span class="own-chip">🧪 Can't be bought — only given out by the owner</span>`}` : `
             ${owned ? `<button class="own-chip own-go" onclick="caseOpenOwned('${c.id}')">📦 You own <b class="font-mono">${fmt(owned)}</b> — open in inventory →</button>` : ""}
             <div style="display:flex;gap:5px">${[1, 2, 3, 5, 10].map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" onclick="csUI.qty=${q};renderCurrentView()">${q}×</button>`).join("")}</div>
-            <button class="btn-gold" onclick="caseBuy()">${freeCaseFor(c.id) && csUI.qty === 1 ? "🎁 Claim FREE case" : `Buy ${csUI.qty > 1 ? csUI.qty + "× " : ""}for ${fmt(c.price * csUI.qty)} VC`}</button>`}
+            <button class="btn-gold" onclick="caseBuy()">${freeCaseFor(c.id) && csUI.qty === 1 ? "🎁 Claim FREE case" : `Buy ${csUI.qty > 1 ? csUI.qty + "× " : ""}for ${fmt(c.price * csUI.qty - (typeof couponFor === "function" ? couponFor(c.price * csUI.qty)[0] : 0))} VC${typeof couponFor === "function" && couponFor(c.price * csUI.qty)[0] ? " 🎟️" : ""}`}</button>`}
           </div>
         </div>
         ${!invMode && csUI.bought && csUI.bought.id === c.id && Date.now() - csUI.bought.at < 15000 ? `<div class="bought-bar">✅ ${csUI.bought.n > 1 ? csUI.bought.n + "× " : ""}${esc(c.name)} added to your inventory. <button class="btn-gold" onclick="caseOpenOwned('${c.id}')">Open it now →</button></div>` : ""}
@@ -11447,7 +11543,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121716; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121717; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -11787,7 +11883,7 @@
           </div>`;
         }).join("")}${mine === cr.queued && cr.queued ? "" : ""}`;
     }
-    function fmtShort(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : fmt(n); }
+    function fmtShort(n) { return n >= 1e12 ? +(n / 1e12).toFixed(1) + "T" : n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : fmt(n); }
 
     // ---- the chart ----
     function crDraw() {
@@ -16769,6 +16865,7 @@
       if (!el) { el = document.createElement("style"); el.id = "skin-css"; document.head.appendChild(el); }
       const it = shopItem("cardback", shopEq("cardback"));
       el.textContent = it ? `.playing-card.back,.vp-card.back,.hl-card.back,.uc.ucb{background:${it[3].bg} !important;border-color:${it[3].bd} !important}.playing-card.back-inner{background:rgba(0,0,0,.18) !important;border-color:${it[3].bd} !important;color:${it[3].bd} !important}` : "";
+      if (typeof skinApply2 === "function") skinApply2();
     }
 
     // ---- buying / equipping ----
@@ -16776,16 +16873,18 @@
     function shopBuy(cat, id) {
       const it = shopItem(cat, id); if (!it) return;
       if (it[3] && it[3].vip) { if (!vipActive()) { notify("That one is for VIP members — get a VIP pass first.", "gold"); shop.tab = "vip"; renderCurrentView(); return; } shopEquip(cat, id); return; }
-      if (shopOwns(cat, id)) { shopEquip(cat, id); return; }
+      if (shopOwns(cat, id)) { if (cat !== "trophy") shopEquip(cat, id); return; }
       const price = shopPrice(it);
       if (price > state.user.balance) { notify(`You need ${fmt(price)} VC for ${it[1]}.`, "red"); return; }
       state.user.balance -= price;
       shopS().own.push(cat + ":" + id);
       playSound("bigwin");
-      notify(`Bought ${it[1]}${vipActive() ? " (VIP 10% off)" : ""} — it's on!`, "emerald");
+      notify(`Bought ${it[1]}${vipActive() ? " (VIP 10% off)" : ""}${cat === "trophy" ? " — it's in your Trophy Room!" : " — it's on!"}`, "emerald");
+      if (cat === "trophy") { if (typeof confettiBurst === "function") confettiBurst(1400); saveState(); updateHeaderUI(); renderCurrentView(); return; }
       shopEquip(cat, id, true);
     }
     function shopEquip(cat, id, quiet) {
+      if (cat === "banner") { const p = profS(); p.bn = p.bn === id && !quiet ? "gold" : id; if (!quiet) playSound("click"); saveState(); renderCurrentView(); return; }
       const s = shopS();
       s.eq[cat] = s.eq[cat] === id && !quiet ? "" : id;
       if (!quiet) playSound("click");
@@ -16897,8 +16996,10 @@
 
     // ---- the Shop page ----
     const shop = { tab: "profile", cat: "style" };
-    const SHOP_TABS = [["profile", "✨", "Profile"], ["skins", "🎨", "Game Skins"], ["vip", "👑", "VIP Pass"], ["gifts", "🎁", "Gifts"]];
+    const SHOP_TABS = [["profile", "✨", "Profile"], ["skins", "🎨", "Game Skins"], ["pets", "🐾", "Pets"], ["trophies", "🏆", "Trophy Room"], ["boosts", "⚡", "Boosts & Crates"], ["vip", "👑", "VIP Pass"], ["gifts", "🎁", "Gifts"]];
+    const SHOP_TAB_CATS = { profile: ["style", "frame", "title", "banner"], skins: ["cardback", "ball", "mines", "coin", "balloon", "dart"], pets: ["pet"], trophies: ["trophy"] };
     function shopPreview(cat, id) {
+      if (["banner", "pet", "trophy", "coin", "balloon", "dart"].includes(cat)) return shopPreview2(cat, id);
       const me = { ...myCos() }, name = state.user.username;
       if (cat === "style") me.s = id; else if (cat === "frame") me.f = id; else if (cat === "title") me.t = id;
       if (id === "vip") me.vu = Math.max(me.vu, Date.now() + 1e9);
@@ -16909,12 +17010,12 @@
       return `<div class="sh-prev mines">${[it[3].gem, it[3].gem, it[3].mine, it[3].gem].map((e, i) => `<span class="sh-tile ${i === 2 ? "boom" : ""}">${e}</span>`).join("")}</div>`;
     }
     function shopCardHtml(cat, it) {
-      const [id, name] = it, vipOnly = it[3] && it[3].vip, own = vipOnly ? vipActive() : shopOwns(cat, id), on = shopEq(cat) === id, price = shopPrice(it);
+      const [id, name] = it, vipOnly = it[3] && it[3].vip, own = vipOnly ? vipActive() : shopOwns(cat, id), on = cat === "banner" ? profS().bn === id : cat === "trophy" ? false : shopEq(cat) === id, price = shopPrice(it);
       return `<div class="sh-item ${on ? "on" : ""} ${vipOnly ? "vip" : ""}">
         ${vipOnly ? `<span class="sh-vipt">👑 VIP</span>` : own ? `<span class="sh-own">Owned</span>` : ""}
         ${shopPreview(cat, id)}
         <div class="sh-name">${esc(name)}</div>
-        <button class="${on ? "btn-subtle" : own ? "btn-emerald" : "btn-gold"} sh-btn" onclick="shopBuy('${cat}','${id}')">${on ? "Unequip" : own ? "Equip" : vipOnly ? "VIP only" : `${coinSvg()} ${fmtShort ? fmtShort(price) : fmt(price)}`}</button>
+        <button class="${on ? "btn-subtle" : own ? "btn-emerald" : "btn-gold"} sh-btn" onclick="shopBuy('${cat}','${id}')">${on ? (cat === "banner" ? "On your profile" : "Unequip") : own ? (cat === "trophy" ? "🏆 Owned" : cat === "banner" ? "Use" : "Equip") : vipOnly ? "VIP only" : `${coinSvg()} ${fmtShort ? fmtShort(price) : fmt(price)}`}</button>
       </div>`;
     }
     function renderShop() {
@@ -16928,13 +17029,15 @@
         <div class="sh-me">${avHtml(state.user.username, state.user.avatarColor, cos, 46)}<div><div class="sh-me-n">${nameHtml(state.user.username, cos)}</div><div class="sh-me-b font-mono">${fmt(state.user.balance)} VC</div></div></div></div>
         <div class="cs-tabs">${SHOP_TABS.map(([id, e, l]) => `<button class="cs-tab ${shop.tab === id ? "active" : ""}" onclick="shop.tab='${id}';renderCurrentView()">${e} ${l}</button>`).join("")}</div>`;
       let body = "";
-      if (shop.tab === "profile" || shop.tab === "skins") {
-        const cats = shop.tab === "profile" ? ["style", "frame", "title"] : ["cardback", "ball", "mines"];
+      if (SHOP_TAB_CATS[shop.tab]) {
+        const cats = SHOP_TAB_CATS[shop.tab];
         if (!cats.includes(shop.cat)) shop.cat = cats[0];
         const C = SHOP_CATS[shop.cat];
-        body = `<div class="case-cats">${cats.map((c) => `<button class="case-cat ${shop.cat === c ? "on" : ""}" onclick="shop.cat='${c}';renderCurrentView()"><span class="cc-i">${SHOP_CATS[c].icon}</span><span class="cc-n">${SHOP_CATS[c].name}</span><span class="cc-c">${SHOP_ITEMS[c].filter((x) => shopOwns(c, x[0])).length}/${SHOP_ITEMS[c].filter((x) => !(x[3] && x[3].vip)).length}</span></button>`).join("")}</div>
+        body = (shop.tab === "pets" ? shopPetsTop() : shop.tab === "trophies" ? shopTrophiesTop() : "") + `<div class="case-cats" ${cats.length < 2 ? 'style="display:none"' : ""}>${cats.map((c) => `<button class="case-cat ${shop.cat === c ? "on" : ""}" onclick="shop.cat='${c}';renderCurrentView()"><span class="cc-i">${SHOP_CATS[c].icon}</span><span class="cc-n">${SHOP_CATS[c].name}</span><span class="cc-c">${SHOP_ITEMS[c].filter((x) => shopOwns(c, x[0])).length}/${SHOP_ITEMS[c].filter((x) => !(x[3] && x[3].vip)).length}</span></button>`).join("")}</div>
           <div class="case-banner"><span class="cb-i">${C.icon}</span><div><b>${C.name}</b><span>${C.desc}${shopEq(shop.cat) ? ` Tap your equipped one again to take it off.` : ""}</span></div></div>
           <div class="sh-grid">${SHOP_ITEMS[shop.cat].map((it) => shopCardHtml(shop.cat, it)).join("")}</div>`;
+      } else if (shop.tab === "boosts") {
+        body = shopBoostsHtml();
       } else if (shop.tab === "vip") {
         const left = (s.vipChestAt || 0) + VIP_CHEST_MS - Date.now();
         const perks = [["💸", "Bigger free reloads", "50,000 VC whenever you're under 25,000 — every 2 minutes (normally 5,000 every 5 minutes)."], ["🎁", "Daily VIP chest", "Free VC every 20 hours — up to 1,000,000."], ["🔁", "1% rakeback", "1% of every bet you place comes back to you. Claim it any time."], ["🏷️", "10% off the shop", "Every cosmetic and skin costs less."], ["👑", "VIP badge + VIP cosmetics", "A VIP badge next to your name, plus Platinum name style, VIP crown frame, VIP title, card back, Plinko ball and Mines set."]];
@@ -17256,15 +17359,17 @@
       if (!c || c.hidden || casesBusy()) return;
       const n = csUI.qty;
       const free = n === 1 && typeof freeCaseFor === "function" ? freeCaseFor(c.id) : null;
-      const cost = free ? 0 : c.price * n;
+      let cost = free ? 0 : c.price * n;
+      const cpOff = typeof couponFor === "function" ? couponFor(cost)[0] : 0; cost -= cpOff;
       if (cost > state.user.balance) { notify("Not enough chips for that.", "red"); return; }
       if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); csUI.freeCase = null; setTimeout(evtRenderBar, 0); }
       state.user.balance -= cost;
       state.user.totalWagered += cost;
       cinvAdd(c.id, n);
+      if (cpOff) boostUse("coupon");
       saveState(); playSound("chip");
       csUI.bought = { id: c.id, n, at: Date.now() };
-      notify(`${n > 1 ? n + "× " : ""}${c.name} added to your inventory${free ? " (free!)" : ""}`, "emerald");
+      notify(`${n > 1 ? n + "× " : ""}${c.name} added to your inventory${free ? " (free!)" : ""}${cpOff ? ` (🎟️ coupon saved ${fmt(cpOff)} VC)` : ""}`, "emerald");
       updateHeaderUI(); renderCurrentView();
     }
     // open a case you own (from the inventory)
@@ -17406,6 +17511,8 @@
         bio: p.bio.slice(0, 160), bn: p.bn, joined: p.joined, fav: pfFavGame(),
         show: p.show.map((u) => pub(byU.get(u))), top: top.map(pub),
         n: list.length, v: invValue(list), rc,
+        pet: typeof petNow === "function" && petNow() ? { id: petNow().id, n: petNow().n } : null,
+        tro: typeof troOwned === "function" ? troOwned().map((t) => t[0]) : [],
       };
     }
 
@@ -17520,6 +17627,10 @@
       else if (d.rounds >= 1000) b.push(["🎖️", "Veteran", "1,000+ rounds played", "rnd"]);
       else if (d.rounds >= 100) b.push(["🎟️", "Regular", "100+ rounds played", "rnd"]);
       if (d.n >= 500) b.push(["📦", "Collector", "500+ items", "col"]);
+      const trIds = d.me ? troOwned().map((t) => t[0]) : Array.isArray(d.prof && d.prof.tro) ? d.prof.tro : [];
+      const trW = SHOP_ITEMS.trophy.filter((t) => trIds.includes(t[0])).reduce((a, t) => a + t[2], 0);
+      if (trW >= 1e9) b.push(["🏝️", "Tycoon", "Owns 1B+ VC of trophies", "rich"]);
+      if (d.me ? petNow() : petFromPub(d.prof && d.prof.pet)) b.push(["🐾", "Pet Owner", "Has a pet", "og"]);
       const j = d.prof && d.prof.joined; if (j && Date.now() - j > 30 * 86400000) b.push(["🕰️", "OG", "Member for 30+ days", "og"]);
       return b;
     }
@@ -17598,8 +17709,8 @@
           <div class="pf-banner"><div class="pf-bfx"></div><i class="pf-shine"></i>
             ${d.banned ? `<span class="pf-flag bad">⛔ Banned</span>` : d.hidden ? `<span class="pf-flag">🙈 Hidden</span>` : ""}
           </div>
-          <div class="pf-id">
-            <div class="pf-av">${avHtml(d.name, d.color, d.cos, 108)}<span class="pf-dot ${d.online ? "on" : ""}" title="${d.online ? "Online" : "Offline"}"></span></div>
+          <div class="pf-id ${(d.me ? petNow() : petFromPub(prof.pet)) ? "has-pet" : ""}">
+            <div class="pf-av">${avHtml(d.name, d.color, d.cos, 108)}${petHtml(d.me ? petNow() : petFromPub(prof.pet), true)}<span class="pf-dot ${d.online ? "on" : ""}" title="${d.online ? "Online" : "Offline"}"></span></div>
             <div class="pf-who">
               <div class="pf-name font-display">${nameHtml(d.name, d.cos)}${d.me ? ` <span class="tag tag-gold" style="font-size:10px;vertical-align:middle">You</span>` : ""}</div>
               <div class="pf-meta">
@@ -17616,7 +17727,7 @@
           </div>
           ${draft ? `<div class="pf-editbar">
             <div class="pf-elabel">Banner</div>
-            <div class="pf-bns">${PF_BANNERS.map((b) => { const lock = b[2] && !vipActive(); return `<button class="pf-bn bn-${b[0]} ${draft.bn === b[0] ? "on" : ""} ${lock ? "lock" : ""}" onclick="pfSetBanner('${b[0]}')" title="${b[1]}${b[2] ? " (VIP)" : ""}"><span>${lock ? "🔒 " : ""}${b[1]}${b[2] && !lock ? " 💎" : ""}</span></button>`; }).join("")}</div>
+            <div class="pf-bns">${PF_BANNERS.map((b) => { const lock = pfBnLocked(b); return `<button class="pf-bn bn-${b[0]} ${draft.bn === b[0] ? "on" : ""} ${lock ? "lock" : ""}" onclick="pfSetBanner('${b[0]}')" title="${b[1]}${b[2] === "shop" ? " (Shop)" : b[2] ? " (VIP)" : ""}"><span>${lock ? (b[2] === "shop" ? "🛒 " : "🔒 ") : ""}${b[1]}${b[2] === 1 && !lock ? " 💎" : ""}</span></button>`; }).join("")}</div>
             <div class="pf-elabel">Showcase <em>— click items in your collection below to pin up to 6 (${draft.show.length}/6)</em></div>
           </div>` : ""}
         </section>
@@ -17639,6 +17750,7 @@
           ${showcase.length ? `<div class="pf-show">${showcase.map((e) => pfTile(e, d, { big: true })).join("")}</div>` : `<div class="pf-note">${d.me ? "Open some cases and your best items will show up here." : "No items yet."}</div>`}
         </section>
 
+        ${troHtml(d.me ? troOwned().map((t) => t[0]) : Array.isArray(prof.tro) ? prof.tro.filter((x) => typeof x === "string") : [])}
         ${rTotal ? `<section class="pf-card">
           <div class="pf-h"><h2 class="font-display">🎨 Collection</h2><span class="pf-sub">${fmt(d.n)} items · ${fmt(d.v)} VC</span></div>
           <div class="pf-rbar">${rBar}</div>
@@ -17672,7 +17784,7 @@
     }
     function pfSetBanner(id) {
       const b = pfBanner(id);
-      if (b[2] && !vipActive()) { notify("That banner is for VIP members.", "gold"); return; }
+      if (pfBnLocked(b)) { notify(b[2] === "shop" ? "Get that banner in the Shop first (Shop → Profile → Profile Banners)." : "That banner is for VIP members.", "gold"); return; }
       pf.draft.bn = b[0]; playSound("click"); renderCurrentView();
     }
     function pfPin(u) {
@@ -17793,7 +17905,7 @@
       const popped = !r && L && L.pop;
       const ladder = [];
       for (let i = Math.max(1, n - 1); ladder.length < 6 && i <= max; i++) ladder.push(i);
-      const shards = popped ? [...Array(12)].map((_, i) => { const a = (i / 12) * Math.PI * 2; return `<i style="--dx:${Math.round(Math.cos(a) * 160)}px;--dy:${Math.round(Math.sin(a) * 140)}px;--r:${i * 47}deg;background:${i % 2 ? D.c1 : D.c2}"></i>`; }).join("") : "";
+      const shards = popped ? [...Array(12)].map((_, i) => { const a = (i / 12) * Math.PI * 2; return `<i style="--dx:${Math.round(Math.cos(a) * 160)}px;--dy:${Math.round(Math.sin(a) * 140)}px;--r:${i * 47}deg;background:${i % 2 ? (skinBalloon() || D).c1 : (skinBalloon() || D).c2}"></i>`; }).join("") : "";
       return `
         <div class="page-head"><div>
           <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">99% RTP • up to ${fmt(pmMult("expert", pmMax("expert")))}×</span></div>
@@ -17822,7 +17934,7 @@
           </div>
           <div class="cl-arena pm-arena ${popped ? "popped" : L && !r ? "cashed" : ""}">
             <div class="pm-ladder">${ladder.map((i) => `<div class="pm-step ${i === n ? "cur" : i < n ? "done" : ""}"><span>${i}</span><b class="font-mono">${clFix(pmMult(dk, i))}×</b></div>`).join("")}</div>
-            <div class="pm-stage" id="pm-stage" style="--c1:${D.c1};--c2:${D.c2};--s:${popped ? 1 : scale}">
+            <div class="pm-stage" id="pm-stage" style="--c1:${(skinBalloon() || D).c1};--c2:${(skinBalloon() || D).c2};--s:${popped ? 1 : scale}">
               ${popped ? `<div class="pm-burst">${shards}<div class="pm-boom">💥 POP!</div></div>` : `
               <div class="pm-balloon ${r ? "live" : ""}">
                 <svg viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="pmg" cx="34%" cy="28%" r="78%"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".2" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--c2)"/></radialGradient></defs>
@@ -17830,7 +17942,7 @@
                   <path d="M53 133 L67 133 L63 143 L57 143Z" style="fill:var(--c2)"/>
                   <ellipse cx="36" cy="36" rx="11" ry="21" fill="#fff" opacity=".38" transform="rotate(-28 36 36)"/>
                 </svg>
-                <div class="pm-mult font-mono">${clFix(cur)}×</div>
+                <div class="pm-mult font-mono">${clFix(cur)}×</div>${skinBalloon() && skinBalloon().f ? `<div class="pm-face">${skinBalloon().f}</div>` : ""}
               </div>`}
               <div class="pm-string"></div>
               <div class="pm-pump"><div class="pm-handle"><i></i></div><div class="pm-rod"></div><div class="pm-body"><span>AURUM</span></div><div class="pm-foot"></div></div>
@@ -17949,9 +18061,10 @@
       return s + `</svg>`;
     }
     function dtDartHtml(d) {
+      const ds = skinDart();
       const left = 50 + (d.x * 128 / 340) * 100, top = 50 + (d.y * 128 / 340) * 100;
       return `<div class="dt-dart ${d.fresh ? "fly" : ""}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%">
-        <svg viewBox="0 0 60 60" width="60" height="60"><path d="M2 58 L14 46" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/><path d="M14 46 L36 24" stroke="#b91c1c" stroke-width="6" stroke-linecap="round"/><path d="M20 40 L30 30" stroke="#fde68a" stroke-width="6.4"/><path d="M36 24 L46 14" stroke="#52525b" stroke-width="3"/><path d="M44 16 L58 4 L52 20 Z M44 16 L40 2 L56 6 Z" fill="#facc15" stroke="#a16207" stroke-width="1"/></svg>
+        <svg viewBox="0 0 60 60" width="60" height="60"><path d="M2 58 L14 46" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/><path d="M14 46 L36 24" stroke="${ds.sh}" stroke-width="6" stroke-linecap="round"/><path d="M20 40 L30 30" stroke="#fde68a" stroke-width="6.4"/><path d="M36 24 L46 14" stroke="#52525b" stroke-width="3"/><path d="M44 16 L58 4 L52 20 Z M44 16 L40 2 L56 6 Z" fill="${ds.fl}" stroke="${ds.fs}" stroke-width="1"/></svg>
       </div>`;
     }
     function renderDarts() {
@@ -18510,7 +18623,7 @@
     }
 
     // ---- drawing ----
-    const cfFace = (s, cls) => `<span class="cf-face ${s === "h" ? "h" : "t"} ${cls || ""}">${s === "h" ? "👑" : "★"}</span>`;
+    const cfFace = (s, cls) => { const k = typeof skinCoin === "function" ? skinCoin() : null; return `<span class="cf-face ${s === "h" ? "h" : "t"} ${cls || ""}">${s === "h" ? (k ? k.he : "👑") : (k ? k.te : "★")}</span>`; };
     function cfStageHtml() {
       const A = cf.anim;
       if (!A) return `<div class="cf-stage idle" id="cf-stage"><div class="cf-coin"><div class="cf-c3d" style="--end:0deg">${cfFace("h", "front")}${cfFace("t", "back")}</div></div><div class="cf-idle">Pick a side and flip — or join someone's flip below</div></div>`;
@@ -18586,6 +18699,218 @@
       const opts = [["off", "Fair 50/50", "🎲"], ["win", "I always win", "🏆"], ["lose", "I always lose", "✖️"]];
       return `<div class="m2-h">Coinflip</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.flip='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
         <div class="pred-note">Works when you join a flip, flip vs the house, or have the house join yours. Flips other players join are decided on their side.</div></div>`;
+    }
+
+    // =========================================================================
+    // SHOP 2 — pets, trophy room, boosts & crates, more game skins, premium profile banners
+    // =========================================================================
+    Object.assign(SHOP_CATS, {
+      banner: { name: "Profile Banners", icon: "🌄", desc: "Animated banners for the top of your profile page. Buying one puts it on right away — switch any time in Edit profile." },
+      pet: { name: "Pets", icon: "🐾", desc: "A buddy that rides next to your name in the header and hangs out on your profile page." },
+      trophy: { name: "Trophy Room", icon: "🏆", desc: "Big-money collectibles. Everything you own is shown off in the Trophy Room on your profile." },
+      coin: { name: "Coins", icon: "🪙", desc: "The coin you see in Coinflip Duels." },
+      balloon: { name: "Balloons", icon: "🎈", desc: "Your balloon in Pump." },
+      dart: { name: "Darts", icon: "🎯", desc: "Your darts in Darts." },
+    });
+    Object.assign(SHOP_ITEMS, {
+      banner: [["lava", "Lava Flow", 5000000], ["matrix", "Matrix", 10000000], ["sakura", "Cherry Blossom", 10000000], ["storm", "Thunderstorm", 25000000], ["vault", "Gold Vault", 50000000], ["cosmos", "Cosmos", 100000000]],
+      pet: [
+        ["puppy", "Puppy", 50000, { e: "🐶", a: "bounce" }], ["kitten", "Kitten", 50000, { e: "🐱", a: "bounce" }], ["frog", "Froggy", 100000, { e: "🐸", a: "hop" }], ["chick", "Chick", 100000, { e: "🐥", a: "hop" }],
+        ["penguin", "Penguin", 250000, { e: "🐧", a: "waddle" }], ["fox", "Fox", 500000, { e: "🦊", a: "bounce" }], ["panda", "Panda", 1000000, { e: "🐼", a: "waddle" }], ["owl", "Owl", 2500000, { e: "🦉", a: "float" }],
+        ["octo", "Octopus", 5000000, { e: "🐙", a: "float" }], ["shark", "Shark", 10000000, { e: "🦈", a: "swim" }], ["ghost", "Ghost", 15000000, { e: "👻", a: "float", g: "#e2e8f0" }], ["robot", "Robo Buddy", 25000000, { e: "🤖", a: "float", g: "#22d3ee" }],
+        ["unicorn", "Unicorn", 50000000, { e: "🦄", a: "float", g: "#f0abfc" }], ["alien", "Alien", 100000000, { e: "👾", a: "float", g: "#a78bfa" }], ["dragon", "Dragon", 250000000, { e: "🐉", a: "float", g: "#4ade80" }], ["eagle", "Golden Eagle", 1000000000, { e: "🦅", a: "float", g: "#facc15" }],
+        ["vip", "VIP Lion", 0, { vip: true, e: "🦁", a: "bounce", g: "#e2e8f0" }],
+      ],
+      trophy: [
+        ["watch", "Gold Watch", 1000000, { e: "⌚" }], ["shades", "Designer Shades", 2500000, { e: "🕶️" }], ["guitar", "Gold Guitar", 5000000, { e: "🎸" }], ["car", "Sports Car", 25000000, { e: "🏎️" }],
+        ["horse", "Racehorse", 50000000, { e: "🐎" }], ["yacht", "Mega Yacht", 250000000, { e: "🛥️" }], ["mansion", "Mansion", 500000000, { e: "🏰" }], ["jet", "Private Jet", 1000000000, { e: "🛩️" }],
+        ["island", "Private Island", 10000000000, { e: "🏝️" }], ["rocket", "Rocket", 50000000000, { e: "🚀" }], ["moon", "The Moon", 250000000000, { e: "🌕" }], ["planet", "A Whole Planet", 1000000000000, { e: "🪐" }],
+        ["galaxy", "The Galaxy", 100000000000000, { e: "🌌" }],
+      ],
+      coin: [
+        ["emerald", "Emerald", 100000, { h: ["#d1fae5", "#10b981", "#065f46"], t: ["#f8fafc", "#94a3b8", "#334155"], he: "🍀", te: "💲" }],
+        ["ruby", "Ruby", 500000, { h: ["#ffe4e6", "#e11d48", "#881337"], t: ["#f8fafc", "#94a3b8", "#334155"], he: "❤️", te: "♠️" }],
+        ["obsidian", "Obsidian", 2500000, { h: ["#c4b5fd", "#4338ca", "#1e1b4b"], t: ["#e5e7eb", "#3f3f46", "#09090b"], he: "🌙", te: "☀️" }],
+        ["crypto", "Crypto", 10000000, { h: ["#ffedd5", "#f97316", "#9a3412"], t: ["#dbeafe", "#3b82f6", "#1e3a8a"], he: "₿", te: "Ξ" }],
+        ["diamond", "Diamond", 100000000, { h: ["#ffffff", "#bae6fd", "#0284c7"], t: ["#ffffff", "#f5d0fe", "#a21caf"], he: "💎", te: "✨" }],
+        ["vip", "VIP Platinum", 0, { vip: true, h: ["#ffffff", "#e2e8f0", "#64748b"], t: ["#ffffff", "#cbd5e1", "#334155"], he: "👑", te: "💠" }],
+      ],
+      balloon: [
+        ["gold", "Gold", 100000, { c1: "#fef08a", c2: "#a16207" }], ["mint", "Mint", 100000, { c1: "#a7f3d0", c2: "#047857" }], ["smiley", "Smiley", 500000, { c1: "#fde047", c2: "#ca8a04", f: "😄" }],
+        ["alien", "Alien", 2500000, { c1: "#bef264", c2: "#3f6212", f: "👽" }], ["galaxy", "Galaxy", 10000000, { c1: "#c4b5fd", c2: "#1e1b4b", f: "✨" }], ["chrome", "Chrome", 50000000, { c1: "#ffffff", c2: "#3f3f46", f: "😎" }],
+        ["vip", "VIP Platinum", 0, { vip: true, c1: "#f8fafc", c2: "#64748b", f: "👑" }],
+      ],
+      dart: [
+        ["ice", "Ice", 100000, { sh: "#1d4ed8", fl: "#bae6fd", fs: "#0369a1" }], ["toxic", "Toxic", 500000, { sh: "#166534", fl: "#a3e635", fs: "#3f6212" }], ["pink", "Bubblegum", 1000000, { sh: "#be185d", fl: "#f9a8d4", fs: "#9d174d" }],
+        ["stealth", "Stealth", 5000000, { sh: "#18181b", fl: "#52525b", fs: "#000000" }], ["gold", "Solid Gold", 50000000, { sh: "#ca8a04", fl: "#fde047", fs: "#a16207" }],
+        ["vip", "VIP Platinum", 0, { vip: true, sh: "#64748b", fl: "#f8fafc", fs: "#94a3b8" }],
+      ],
+    });
+    PF_BANNERS.push(["lava", "Lava Flow", "shop"], ["matrix", "Matrix", "shop"], ["sakura", "Cherry Blossom", "shop"], ["storm", "Thunderstorm", "shop"], ["vault", "Gold Vault", "shop"], ["cosmos", "Cosmos", "shop"]);
+    function pfBnLocked(b) { return b[2] === "shop" ? !shopOwns("banner", b[0]) : b[2] ? !vipActive() : false; }
+
+    // ---- skins for the new games ----
+    function skinCoin() { const it = shopItem("coin", shopEq("coin")); return it ? it[3] : null; }
+    function skinBalloon() { const it = shopItem("balloon", shopEq("balloon")); return it ? it[3] : null; }
+    function skinDart() { const it = shopItem("dart", shopEq("dart")); return it ? it[3] : { sh: "#b91c1c", fl: "#facc15", fs: "#a16207" }; }
+    function skinApply2() {
+      let el = document.getElementById("skin-css2");
+      if (!el) { el = document.createElement("style"); el.id = "skin-css2"; document.head.appendChild(el); }
+      const c = skinCoin(), g = (a) => `radial-gradient(circle at 35% 30%,${a[0]},${a[1]} 38%,${a[2]} 100%)`;
+      el.textContent = c ? `.cf-face.h{background:${g(c.h)} !important;color:${c.h[2]} !important}.cf-face.t{background:${g(c.t)} !important;color:${c.t[2]} !important}` : "";
+    }
+
+    // ---- pets ----
+    function petNow() { const it = shopItem("pet", shopEq("pet")); return it ? { id: it[0], e: it[3].e, a: it[3].a || "bounce", g: it[3].g || "", n: (shopS().petName || it[1]).slice(0, 16) } : null; }
+    function petHtml(p, big) {
+      if (!p) return "";
+      return `<span class="pet a-${p.a} ${big ? "big" : ""}" style="${p.g ? `--pg:${p.g}` : ""}" title="${esc(p.n)}"><i>${p.e}</i>${big ? `<em>${esc(p.n)}</em>` : ""}</span>`;
+    }
+    function petRename(v) {
+      const s = shopS(); s.petName = String(v || "").replace(/[<>]/g, "").trim().slice(0, 16);
+      saveState(); updateHeaderUI(); notify(s.petName ? `Your pet is now called ${s.petName}!` : "Pet name reset.", "emerald"); renderCurrentView();
+    }
+    // a pet from someone else's public profile
+    function petFromPub(x) {
+      if (!x || typeof x !== "object") return null;
+      const it = shopItem("pet", x.id); if (!it) return null;
+      return { id: it[0], e: it[3].e, a: it[3].a || "bounce", g: it[3].g || "", n: String(x.n || it[1]).replace(/[<>]/g, "").slice(0, 16) };
+    }
+    const troOwned = () => SHOP_ITEMS.trophy.filter((t) => shopOwns("trophy", t[0]));
+    function troHtml(ids) {
+      const list = SHOP_ITEMS.trophy.filter((t) => ids.includes(t[0]));
+      if (!list.length) return "";
+      const worth = list.reduce((a, t) => a + t[2], 0);
+      return `<section class="pf-card tro-room">
+        <div class="pf-h"><h2 class="font-display">🏆 Trophy Room</h2><span class="pf-sub">${list.length} of ${SHOP_ITEMS.trophy.length} • worth ${fmt(worth)} VC</span></div>
+        <div class="tro-shelf">${list.map((t, i) => `<div class="tro" style="--d:${(i * 0.35) % 3}s" title="${esc(t[1])} — ${fmt(t[2])} VC"><span class="tro-e">${t[3].e}</span><span class="tro-p"></span><b>${esc(t[1])}</b><em class="font-mono">${fmtShort(t[2])}</em></div>`).join("")}</div>
+      </section>`;
+    }
+
+    // ---- boosts (consumables that actually do something) ----
+    // [id, name, type, price, {n: charges, cap, pct}, emoji, description]
+    const BOOSTS = [
+      ["shield_s", "Loss Shield", "shield", 50000, { n: 10, cap: 10000 }, "🛡️", "Your next 10 losing bets give you 25% of the loss back (up to 10K each)."],
+      ["shield_m", "Loss Shield+", "shield", 1000000, { n: 25, cap: 250000 }, "🛡️", "Next 25 losing bets: 25% back, up to 250K each."],
+      ["shield_l", "Titan Shield", "shield", 25000000, { n: 50, cap: 5000000 }, "🛡️", "Next 50 losing bets: 25% back, up to 5M each."],
+      ["luck_s", "Lucky Charm", "luck", 100000, { n: 10, cap: 20000 }, "🍀", "Your next 10 wins pay 10% extra profit (up to 20K each)."],
+      ["luck_m", "Lucky Charm+", "luck", 2000000, { n: 25, cap: 500000 }, "🍀", "Next 25 wins: +10% profit, up to 500K each."],
+      ["luck_l", "Four-Leaf Legend", "luck", 50000000, { n: 50, cap: 10000000 }, "🍀", "Next 50 wins: +10% profit, up to 10M each."],
+      ["coupon_s", "Case Coupon", "coupon", 250000, { n: 3, pct: 20, cap: 1000000 }, "🎟️", "20% off your next 3 case purchases (saves up to 1M each)."],
+      ["coupon_l", "Coupon Book", "coupon", 5000000, { n: 10, pct: 25, cap: 25000000 }, "📒", "25% off your next 10 case purchases (saves up to 25M each)."],
+      ["reload", "Double Reload", "reload", 25000, { n: 5 }, "💸", "Your next 5 free reloads give double."],
+    ];
+    const BOOST_TYPES = { shield: ["🛡️", "Loss Shield"], luck: ["🍀", "Lucky Charm"], coupon: ["🎟️", "Case Coupons"], reload: ["💸", "Double Reload"] };
+    function boostS() { const s = shopS(); if (!s.boost || typeof s.boost !== "object") s.boost = {}; for (const t in BOOST_TYPES) if (!Array.isArray(s.boost[t])) s.boost[t] = []; return s.boost; }
+    const boostPeek = (t) => boostS()[t].find((p) => p.n > 0) || null;
+    const boostLeft = (t) => boostS()[t].reduce((a, p) => a + (p.n > 0 ? p.n : 0), 0);
+    function boostUse(t) { const q = boostS()[t], p = q.find((x) => x.n > 0); if (p) p.n--; boostS()[t] = q.filter((x) => x.n > 0); }
+    function boostBuy(id) {
+      const b = BOOSTS.find((x) => x[0] === id); if (!b) return;
+      const price = vipActive() ? Math.floor(b[3] * 0.9) : b[3];
+      if (price > state.user.balance) { notify(`You need ${fmt(price)} VC for ${b[1]}.`, "red"); return; }
+      state.user.balance -= price;
+      boostS()[b[2]].push({ id: b[0], ...b[4] });
+      playSound("chip");
+      notify(`${b[5]} ${b[1]} added — ${boostLeft(b[2])} charge${boostLeft(b[2]) > 1 ? "s" : ""} ready.`, "emerald");
+      saveState(); updateHeaderUI(); renderCurrentView();
+    }
+    // called from logRound for every bet
+    function boostOnRound(game, wager, payout) {
+      if (game === "merger" || game === "upgrader" || !(wager > 0)) return "";
+      const u = state.user;
+      if (payout < wager) {
+        const p = boostPeek("shield"); if (!p) return "";
+        const r = Math.min(p.cap, Math.floor((wager - payout) * 0.25)); if (r < 1) return "";
+        boostUse("shield"); u.balance += r; u.totalWon += r; boostFlash("🛡️", r);
+        return ` • 🛡️ +${fmt(r)} back`;
+      }
+      if (payout > wager) {
+        const p = boostPeek("luck"); if (!p) return "";
+        const r = Math.min(p.cap, Math.floor((payout - wager) * 0.1)); if (r < 1) return "";
+        boostUse("luck"); u.balance += r; u.totalWon += r; boostFlash("🍀", r);
+        return ` • 🍀 +${fmt(r)} lucky bonus`;
+      }
+      return "";
+    }
+    function boostFlash(e, v) {
+      const w = document.getElementById("header-balance"); if (!w) return;
+      const r = w.getBoundingClientRect(), d = document.createElement("div");
+      d.className = "boost-fly"; d.textContent = `${e} +${fmtShort(v)}`;
+      d.style.left = Math.round(r.left + r.width / 2) + "px"; d.style.top = Math.round(r.bottom + 4) + "px";
+      document.body.appendChild(d); setTimeout(() => d.remove(), 1600);
+      setTimeout(updateHeaderUI, 0);
+    }
+    // case coupons: returns [discount, pack] for a purchase of `cost`
+    function couponFor(cost) { const p = boostPeek("coupon"); return p && cost > 0 ? [Math.min(p.cap, Math.floor((cost * p.pct) / 100)), p] : [0, null]; }
+
+    // ---- mystery crates: a random cosmetic you don't own yet ----
+    const CRATES = [["bronze", "Bronze Crate", 1000000, 20000, 2500000, "#b45309"], ["silver", "Silver Crate", 10000000, 250000, 25000000, "#94a3b8"], ["gold", "Gold Crate", 100000000, 2500000, 250000000, "#facc15"]];
+    const CRATE_CATS = ["style", "frame", "title", "cardback", "ball", "mines", "coin", "balloon", "dart", "pet", "banner"];
+    function cratePool(c) { const out = []; CRATE_CATS.forEach((cat) => SHOP_ITEMS[cat].forEach((it) => { if (!(it[3] && it[3].vip) && it[2] >= c[3] && it[2] <= c[4] && !shopOwns(cat, it[0])) out.push([cat, it]); })); return out; }
+    function crateOpen(id) {
+      const c = CRATES.find((x) => x[0] === id); if (!c) return;
+      const pool = cratePool(c);
+      if (!pool.length) { notify("You already own everything this crate can give!", "gold"); return; }
+      if (c[2] > state.user.balance) { notify(`You need ${fmt(c[2])} VC for a ${c[1]}.`, "red"); return; }
+      state.user.balance -= c[2];
+      // cheaper things are more common; the priciest ones are rare
+      const wts = pool.map(([, it]) => 1 / Math.sqrt(it[2])), tot = wts.reduce((a, b) => a + b, 0);
+      let u = CL_RAND() * tot, pick = pool[0];
+      for (let i = 0; i < pool.length; i++) { u -= wts[i]; if (u < 0) { pick = pool[i]; break; } }
+      const [cat, it] = pick;
+      shopS().own.push(cat + ":" + it[0]);
+      if (cat === "banner") profS().bn = it[0]; else shopS().eq[cat] = it[0];
+      skinApply(); saveState(); updateHeaderUI();
+      const big = it[2] >= c[2];
+      playSound(big ? "bigwin" : "win"); if (big && typeof confettiBurst === "function") confettiBurst(1400);
+      sysPopup("🎁", `${c[1]}: ${esc(it[1])}!`, `<div class="crate-got">${shopPreview(cat, it[0])}</div><div style="margin-top:8px">${SHOP_CATS[cat].icon} ${SHOP_CATS[cat].name} • worth <strong style="color:var(--gold-light)">${fmt(it[2])} VC</strong> in the shop${big ? " — <strong style='color:#4ade80'>more than you paid!</strong>" : ""}</div><div style="margin-top:4px;color:var(--muted);font-size:12px">It's equipped now. Change it anytime in the Shop.</div>`);
+      renderCurrentView();
+    }
+
+    // ---- extra shop previews ----
+    function shopPreview2(cat, id) {
+      const it = shopItem(cat, id); if (!it) return "";
+      const x = it[3] || {};
+      if (cat === "banner") return `<div class="sh-prev"><div class="pf-bn bn-${id}" style="width:100%;height:54px"><span></span></div></div>`;
+      if (cat === "pet") return `<div class="sh-prev">${petHtml({ e: x.e, a: x.a || "bounce", g: x.g || "", n: it[1] }, false)}</div>`;
+      if (cat === "trophy") return `<div class="sh-prev"><div class="tro mini"><span class="tro-e">${x.e}</span><span class="tro-p"></span></div></div>`;
+      if (cat === "coin") { const g = (a) => `background:radial-gradient(circle at 35% 30%,${a[0]},${a[1]} 38%,${a[2]} 100%);color:${a[2]}`; return `<div class="sh-prev"><span class="cf-face sh-coin" style="${g(x.h)}">${x.he}</span><span class="cf-face sh-coin" style="${g(x.t)}">${x.te}</span></div>`; }
+      if (cat === "balloon") return `<div class="sh-prev"><svg viewBox="0 0 120 150" width="46" height="58"><defs><radialGradient id="shb-${id}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="${x.c1}"/><stop offset="1" stop-color="${x.c2}"/></radialGradient></defs><path d="M60 4 C98 4 116 36 116 66 C116 100 88 128 64 134 L56 134 C32 128 4 100 4 66 C4 36 22 4 60 4Z" fill="url(#shb-${id})"/><path d="M53 133 L67 133 L63 143 L57 143Z" fill="${x.c2}"/>${x.f ? `<text x="60" y="84" font-size="40" text-anchor="middle">${x.f}</text>` : ""}</svg></div>`;
+      if (cat === "dart") return `<div class="sh-prev"><svg viewBox="0 0 60 60" width="54" height="54"><path d="M2 58 L14 46" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/><path d="M14 46 L36 24" stroke="${x.sh}" stroke-width="6" stroke-linecap="round"/><path d="M20 40 L30 30" stroke="#fde68a" stroke-width="6.4"/><path d="M36 24 L46 14" stroke="#52525b" stroke-width="3"/><path d="M44 16 L58 4 L52 20 Z M44 16 L40 2 L56 6 Z" fill="${x.fl}" stroke="${x.fs}" stroke-width="1"/></svg></div>`;
+      return "";
+    }
+
+    // ---- tabs that aren't a plain item grid ----
+    function shopBoostsHtml() {
+      const vip = vipActive();
+      const active = Object.keys(BOOST_TYPES).map((t) => [t, boostLeft(t)]).filter(([, n]) => n > 0);
+      return `
+        <div class="case-banner"><span class="cb-i">⚡</span><div><b>Boosts</b><span>One-time power-ups. They kick in by themselves — no need to turn them on. Buying more stacks the charges.</span></div></div>
+        ${active.length ? `<div class="bst-active">${active.map(([t, n]) => { const p = boostPeek(t); return `<div class="bst-on"><span>${BOOST_TYPES[t][0]}</span><div><b>${BOOST_TYPES[t][1]}</b><em>${n} charge${n > 1 ? "s" : ""} left${p && p.cap ? ` • up to ${fmtShort(p.cap)} each` : ""}${p && p.pct ? ` • ${p.pct}% off` : ""}</em></div></div>`; }).join("")}</div>` : ""}
+        <div class="bst-grid">${BOOSTS.map((b) => { const price = vip ? Math.floor(b[3] * 0.9) : b[3]; return `<div class="bst t-${b[2]}">
+          <div class="bst-e">${b[5]}</div><div class="bst-n">${esc(b[1])}</div><p>${esc(b[6])}</p>
+          <button class="btn-gold sh-btn" onclick="boostBuy('${b[0]}')">${coinSvg()} ${fmtShort(price)}</button></div>`; }).join("")}</div>
+        <div class="case-banner" style="margin-top:22px"><span class="cb-i">🎁</span><div><b>Mystery Crates</b><span>A random cosmetic you don't own yet — name styles, frames, titles, skins, pets or banners. Sometimes it's worth way more than the crate.</span></div></div>
+        <div class="crate-grid">${CRATES.map((c) => { const n = cratePool(c).length; return `<div class="crate" style="--cc:${c[5]}">
+          <div class="crate-box"><div class="crate-lid"></div><div class="crate-body"><span>?</span></div></div>
+          <div class="bst-n">${c[1]}</div><p>Items worth ${fmtShort(c[3])} – ${fmtShort(c[4])} VC<br><span style="color:var(--dim)">${n} left to find</span></p>
+          <button class="btn-gold sh-btn" ${n ? "" : "disabled"} onclick="crateOpen('${c[0]}')">${n ? `${coinSvg()} ${fmtShort(c[2])}` : "All found!"}</button></div>`; }).join("")}</div>`;
+    }
+    function shopPetsTop() {
+      const p = petNow();
+      return `<div class="pet-home">
+        <div class="pet-stage">${p ? petHtml(p, true) : `<span class="pet-none">🥚</span>`}</div>
+        <div class="pet-info">
+          <b>${p ? esc(p.n) : "No pet yet"}</b>
+          <span>${p ? "Rides next to your name in the header and sits on your profile page." : "Pick a buddy below — they follow you everywhere."}</span>
+          ${p ? `<form class="pet-name" onsubmit="event.preventDefault();petRename(this.n.value)"><input name="n" class="input-dark" maxlength="16" placeholder="Give your pet a name…" value="${esc(shopS().petName || "")}" /><button class="btn-gold" type="submit">Rename</button></form>` : ""}
+        </div>
+      </div>`;
+    }
+    function shopTrophiesTop() {
+      const own = troOwned(), worth = own.reduce((a, t) => a + t[2], 0);
+      return `<div class="tro-top"><div><b>${own.length} / ${SHOP_ITEMS.trophy.length} collected</b><span>Worth ${fmt(worth)} VC • shown in the Trophy Room on your profile</span></div><button class="btn-subtle" onclick="openPlayer('me')">👤 See my Trophy Room</button></div>`;
     }
 
     // keys for the new games
