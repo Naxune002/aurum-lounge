@@ -1158,6 +1158,14 @@
     .nav-dd-item:hover { background: rgba(255,255,255,0.06); }
     .nav-dd-item.active { background: rgba(245,158,11,0.15); color: var(--gold-light); }
     .nav-dd-item .ico { width: 16px; height: 16px; }
+    .nav-orig .nav-orig-star { color: #f0abfc; font-size: 14px; text-shadow: 0 0 10px rgba(232,121,249,0.7); }
+    .nav-orig.active { background: linear-gradient(90deg, rgba(168,85,247,0.22), rgba(251,191,36,0.16)) !important; color: #f5d0fe !important; border-color: rgba(232,121,249,0.45) !important; }
+    .nav-orig-m { color: #f5d0fe; }
+    .nav-dd-menu.orig { grid-template-columns: 1fr; width: 240px; border-color: rgba(232,121,249,0.35); background: radial-gradient(circle at 0% 0%, rgba(168,85,247,0.22), transparent 60%), #12101a; }
+    .nav-dd-head { padding: 6px 10px 4px; font-size: 11px; font-weight: 900; letter-spacing: .18em; background: linear-gradient(90deg, #f0abfc, #fde68a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nav-dd-menu.orig .nav-dd-item.active { background: rgba(168,85,247,0.2); color: #f5d0fe; }
+    .nav-dd-all { font-size: 11.5px !important; color: var(--muted) !important; justify-content: center; border-top: 1px solid rgba(255,255,255,0.06); border-radius: 0 0 10px 10px !important; margin-top: 2px; }
+
     .nav-caret { font-size: 9px; opacity: 0.7; margin-left: 2px; }
     @media (max-width: 1040px) { .ck-layout { grid-template-columns: 1fr; } .ck-layout > :last-child { order: -1; } }
     @media (max-width: 640px) {
@@ -2542,22 +2550,34 @@
 
     const GAME_VIEWS = ["mines", "roulette", "blackjack", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist"];
     const GAME_NAMES = { mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist" };
+    // Aurum Originals get their own menu next to Games
+    const ORIGINAL_VIEWS = ["heist"];
+    const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     function renderNav() {
-      const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${n.label}</button>`;
-      const inGame = GAME_VIEWS.includes(currentView);
+      const btn = (n) => `<button class="nav-btn ${currentView === n.id ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${n.id}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.label}</button>`;
+      const inGame = GAME_VIEWS.includes(currentView) && !isOriginal(currentView), inOrig = isOriginal(currentView);
       const desktop = btn(NAV_ITEMS[0]) +
-        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu()">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "heist" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
+        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
+        `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
         NAV_ITEMS.filter((n) => n.id === "cases" || n.id === "leaderboard").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.map(btn).join("");
     }
     // The games menu lives at the page level so the header's blur effect can't hide it
-    function toggleGamesMenu(force) {
+    let navMenuWhich = "games";
+    function toggleGamesMenu(force, which) {
       const m = document.getElementById("games-menu");
-      const open = force !== undefined ? force : !m.classList.contains("open");
+      which = which || navMenuWhich;
+      const open = force !== undefined ? force : !(m.classList.contains("open") && navMenuWhich === which);
       if (!open) { m.classList.remove("open"); return; }
-      const r = document.getElementById("nav-dd-btn").getBoundingClientRect();
-      m.innerHTML = GAME_VIEWS.map((id) => `<button class="nav-dd-item ${currentView === id ? "active" : ""}" onclick="toggleGamesMenu(false);navigate('${id}')">${icon(id)}${GAME_NAMES[id]}</button>`).join("");
+      navMenuWhich = which;
+      const orig = which === "orig";
+      const r = document.getElementById(orig ? "nav-orig-btn" : "nav-dd-btn").getBoundingClientRect();
+      m.classList.toggle("orig", orig);
+      m.innerHTML = orig
+        ? `<div class="nav-dd-head">✦ AURUM ORIGINALS</div>` + ORIGINAL_VIEWS.map((id) => `<button class="nav-dd-item ${currentView === id ? "active" : ""}" onclick="toggleGamesMenu(false);navigate('${id}')">${icon(id)}${GAME_NAMES[id]}</button>`).join("") +
+          `<button class="nav-dd-item nav-dd-all" onclick="toggleGamesMenu(false);lobbyTab='orig';try{localStorage.setItem('aurum_lobby_tab','orig')}catch(_){};navigate('lobby')">More coming soon • View all →</button>`
+        : GAME_VIEWS.filter((id) => !isOriginal(id)).map((id) => `<button class="nav-dd-item ${currentView === id ? "active" : ""}" onclick="toggleGamesMenu(false);navigate('${id}')">${icon(id)}${GAME_NAMES[id]}</button>`).join("");
       m.style.top = Math.round(r.bottom + 8) + "px";
       m.style.left = Math.round(Math.min(window.innerWidth - 310, Math.max(8, r.left + r.width / 2 - 150))) + "px";
       m.classList.add("open");
@@ -2950,17 +2970,17 @@
         <div class="lobby-tabs-row">
           <div>
             <h2 class="font-display" style="font-size:22px;font-weight:700">${lobbyTab === "orig" ? "✦ Aurum Originals" : "Featured Casino Floor"}</h2>
-            <p style="font-size:12.5px;color:var(--muted)">${lobbyTab === "orig" ? "Games designed here at Aurum Lounge — you won't find them at any other casino." : `Cryptographically fair browser RNG across all ${gameCards.length} games`}</p>
+            <p style="font-size:12.5px;color:var(--muted)">${lobbyTab === "orig" ? "Games designed here at Aurum Lounge — you won't find them at any other casino." : `Cryptographically fair browser RNG across all ${gameCards.filter((g) => !g.orig).length} casino games`}</p>
           </div>
           <div class="lobby-tabs">
-            <button class="${lobbyTab !== "orig" ? "on" : ""}" onclick="lobbySetTab('all')">🎰 All Games <span>${gameCards.length}</span></button>
+            <button class="${lobbyTab !== "orig" ? "on" : ""}" onclick="lobbySetTab('all')">🎰 Casino Games <span>${gameCards.filter((g) => !g.orig).length}</span></button>
             <button class="orig ${lobbyTab === "orig" ? "on" : ""}" onclick="lobbySetTab('orig')">✦ Originals <span>${gameCards.filter((g) => g.orig).length}</span></button>
           </div>
         </div>
         ${lobbyTab === "orig" ? `<div class="orig-banner"><div class="orig-banner-t">✦ AURUM ORIGINALS</div><div class="orig-banner-s">Brand-new games invented for this lounge. More are on the way.</div></div>` : ""}
 
         <section class="games-grid">
-          ${gameCards.filter((g) => lobbyTab !== "orig" || g.orig).map(g => `
+          ${gameCards.filter((g) => (lobbyTab === "orig") === !!g.orig).map(g => `
             <button class="game-card ${g.orig ? "is-orig" : ""}" onclick="navigate('${g.id}')">
               ${g.orig ? `<span class="orig-ribbon">✦ ORIGINAL</span>` : ""}
               <div class="game-art" style="background:${g.artBg}">
