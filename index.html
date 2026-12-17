@@ -808,6 +808,53 @@
     .case-price { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); font-family: var(--font-mono); font-weight: 800; font-size: 14px; color: var(--gold-light); }
     .case-price .coin-s { width: 16px; height: 16px; }
     .coin-s { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; }
+    /* ---- case categories + detailed cards ---- */
+    .case-cats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 8px; scrollbar-width: thin; }
+    .case-cat { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 700; font-size: 13px; transition: border-color .15s, background .15s, color .15s, transform .15s; }
+    .case-cat:hover { color: #fff; transform: translateY(-1px); }
+    .case-cat .cc-i { font-size: 18px; }
+    .case-cat .cc-c { font-family: var(--font-mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.07); }
+    .case-cat.on { color: var(--gold-light); border-color: rgba(245,158,11,.55); background: linear-gradient(180deg, rgba(245,158,11,.18), rgba(245,158,11,.05)); }
+    .case-cat.on .cc-c { background: rgba(245,158,11,.25); }
+    .case-banner { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(90deg, rgba(245,158,11,.14), transparent 70%), var(--surface); }
+    .case-banner .cb-i { font-size: 30px; } .case-banner b { display: block; font-family: var(--font-display); font-size: 17px; } .case-banner span { font-size: 12.5px; color: var(--muted); }
+    .case-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-bottom: 16px; }
+    .case-tools select { width: auto; }
+    .case-sec { margin-bottom: 26px; }
+    .case-sec-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .case-sec-h .cs-i { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: rgba(255,255,255,.05); border: 1px solid var(--border); }
+    .case-sec-h b { display: block; font-family: var(--font-display); font-size: 18px; } .case-sec-h span { font-size: 12px; color: var(--muted); }
+    .case-sec-h .btn-subtle { margin-left: auto; padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+    .case-card { overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 14px 14px 14px;
+      background: radial-gradient(ellipse at 50% 28%, var(--cc, rgba(245,158,11,0.18)), transparent 62%), linear-gradient(180deg, #161a26, #10131c); }
+    .case-card::after { content: ""; position: absolute; top: -40%; left: -60%; width: 40%; height: 180%; transform: rotate(20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); transition: left .6s; pointer-events: none; }
+    .case-card:hover::after { left: 130%; }
+    .case-cat-tag { align-self: flex-start; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.06); }
+    .case-stage { position: relative; width: 100%; display: flex; justify-content: center; margin: 4px 0 6px; }
+    .case-spot { position: absolute; left: 50%; bottom: 6px; width: 70%; height: 46px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, var(--cb), transparent 70%); opacity: .28; filter: blur(6px); }
+    .case-card .case-art { position: relative; width: 150px; height: 125px; margin: 0; filter: drop-shadow(0 14px 16px rgba(0,0,0,.55)); animation: caseIdle 5s ease-in-out infinite; }
+    .case-card:nth-child(3n+1) .case-art { animation-delay: -1.6s; } .case-card:nth-child(3n+2) .case-art { animation-delay: -3.3s; }
+    @keyframes caseIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .case-card:hover .case-art { animation: caseHover .9s ease-in-out infinite alternate; }
+    @keyframes caseHover { from { transform: translateY(-4px) rotate(-2deg) scale(1.05); } to { transform: translateY(-7px) rotate(2deg) scale(1.07); } }
+    .case-best { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.32); border: 1px solid color-mix(in srgb, var(--rc) 30%, transparent); text-align: left; }
+    .case-best .cb-art { width: 38px; height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .case-best .cb-art .it-svg { width: 38px; } .case-best .cb-art .it-emoji { font-size: 20px; }
+    .case-best .cb-t { min-width: 0; font-size: 9.5px; color: var(--dim); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .case-best .cb-t b { display: block; font-size: 11.5px; color: var(--rc); text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .case-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 10px; }
+    .case-foot .case-price { margin-top: 0; }
+    .case-count { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .open-head .open-case-art { width: 86px; height: 72px; flex-shrink: 0; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+    .picker-case .case-best { display: none; }
+    @media (max-width: 640px) {
+      .case-tools { grid-template-columns: 1fr 1fr; } .case-tools input { grid-column: 1 / -1; }
+      .case-card .case-art { width: 112px; height: 94px; }
+      .case-best { padding: 5px 6px; } .case-best .cb-art { display: none; }
+      .case-foot { flex-direction: column; gap: 6px; }
+      .case-sec-h .btn-subtle { display: none; }
+    }
+
     .coin-s svg { width: 100%; height: 100%; display: block; }
 
     /* item tiles */
@@ -6454,6 +6501,310 @@
         ["The Big Score", "", "emoji", "mythic", "💸"],
         ["Vault 99 Master Key", "One of One", "emoji", "celestial", "🗝️"],
       ]},
+      // ---------------- added Dec 2026: more cases for every category ----------------
+      { id: "starterpack", name: "Starter Pack", price: 10, theme: "Mixed", cat: "starter", icon: "🎒", colors: ["#93c5fd", "#1d4ed8"], items: [
+        ["Rubber Duck", "", "emoji", "common", "🦆"],
+        ["P-9", "Tutorial", "pistol", "common", ["#cbd5e1", "#475569"]],
+        ["Juice Box", "", "emoji", "common", "🧃"],
+        ["SMG", "Training Day", "smg", "uncommon", ["#93c5fd", "#1e3a8a"]],
+        ["Backpack", "First Day", "emoji", "uncommon", "🎒"],
+        ["Rifle", "Rookie Blue", "rifle", "rare", ["#60a5fa", "#312e81"]],
+        ["Hoverboard", "", "emoji", "epic", "🛹", 200],
+        ["Talon", "Fresh Start", "knife", "legendary", ["#bfdbfe", "#2563eb"]],
+        ["Golden Ticket", "", "emoji", "gold", "🎟️"],
+        ["Mega Starter", "Founder's Edition", "emoji", "mythic", "🌟"],
+      ]},
+      { id: "candy", name: "Candy Jar", price: 75, theme: "Mixed", cat: "starter", icon: "🍭", colors: ["#f9a8d4", "#be185d"], items: [
+        ["Gumdrop", "", "emoji", "common", "🍬"],
+        ["Lollipop", "", "emoji", "common", "🍭"],
+        ["P-9", "Bubblegum", "pistol", "common", ["#fbcfe8", "#db2777"]],
+        ["Cupcake", "", "emoji", "uncommon", "🧁"],
+        ["SMG", "Cotton Candy", "smg", "uncommon", ["#f0abfc", "#7dd3fc"]],
+        ["Donut", "Rainbow Sprinkle", "emoji", "rare", "🍩"],
+        ["Rifle", "Sour Apple", "rifle", "epic", ["#bef264", "#be185d"]],
+        ["Butterfly Knife", "Candy Cane", "knife", "legendary", ["#ffffff", "#dc2626"]],
+        ["Chocolate Bar", "Gold Wrapper", "emoji", "gold", "🍫"],
+        ["Candy Castle", "", "emoji", "mythic", "🏰", 300],
+      ]},
+      { id: "toybox", name: "Toy Box", price: 200, theme: "Mixed", cat: "starter", icon: "🧸", colors: ["#fde047", "#ea580c"], items: [
+        ["Yo-Yo", "", "emoji", "common", "🪀"],
+        ["Kite", "", "emoji", "common", "🪁"],
+        ["Water Pistol", "Splash", "pistol", "common", ["#67e8f9", "#f97316"]],
+        ["Teddy Bear", "", "emoji", "uncommon", "🧸"],
+        ["Nerf SMG", "Foam Fury", "smg", "uncommon", ["#fb923c", "#2563eb"]],
+        ["RC Car", "", "emoji", "rare", "🚗"],
+        ["Robot", "Mk II", "emoji", "epic", "🤖"],
+        ["Karambit", "Lego Brick", "knife", "legendary", ["#facc15", "#dc2626"]],
+        ["Golden Trophy Toy", "", "emoji", "gold", "🏆"],
+        ["Toy Rocket", "Collector's", "emoji", "mythic", "🚀"],
+      ]},
+      { id: "recon", name: "Recon Kit", price: 300, theme: "Weapons", cat: "weapons", icon: "🔭", colors: ["#a3a380", "#3f3f2e"], items: [
+        ["P-9", "Field Grey", "pistol", "common", ["#a8a29e", "#44403c"]],
+        ["SMG", "Olive Drab", "smg", "common", ["#a3a380", "#3f3f2e"]],
+        ["Pistol", "Scout", "pistol", "common", ["#d6d3d1", "#57534e"]],
+        ["AR-7", "Woodland", "rifle", "uncommon", ["#65a30d", "#3f2a14"]],
+        ["Binoculars", "", "emoji", "uncommon", "🔭"],
+        ["Sniper", "Ghillie", "sniper", "rare", ["#84cc16", "#1a2e05"]],
+        ["Rifle", "Night Vision", "rifle", "epic", ["#4ade80", "#052e16"]],
+        ["Bayonet", "Pathfinder", "knife", "legendary", ["#e7e5e4", "#3f3f2e"]],
+        ["Gold Compass", "", "emoji", "gold", "🧭"],
+        ["Satellite Uplink", "", "emoji", "mythic", "🛰️"],
+      ]},
+      { id: "desert", name: "Desert Storm", price: 3000, theme: "Weapons", cat: "weapons", icon: "🏜️", colors: ["#fcd34d", "#92400e"], items: [
+        ["P-9", "Sandblast", "pistol", "common", ["#fde68a", "#a16207"]],
+        ["SMG", "Dune", "smg", "common", ["#fcd34d", "#78350f"]],
+        ["Pistol", "Mirage", "pistol", "common", ["#fef3c7", "#b45309"]],
+        ["AR-7", "Sirocco", "rifle", "uncommon", ["#fb923c", "#78350f"]],
+        ["Sniper", "Sun Bleached", "sniper", "uncommon", ["#fef9c3", "#a16207"]],
+        ["Rifle", "Scorpion", "rifle", "rare", ["#f59e0b", "#1c1917"]],
+        ["Sniper", "Oasis", "sniper", "epic", ["#5eead4", "#92400e"]],
+        ["Karambit", "Sandviper", "knife", "legendary", ["#fde047", "#7c2d12"]],
+        ["Golden Scarab", "", "emoji", "gold", "🪲", 30],
+        ["Desert Eagle", "Sultan", "pistol", "mythic", ["#fef08a", "#0ea5e9"]],
+      ]},
+      { id: "ghost", name: "Ghost Protocol", price: 20000, theme: "Weapons", cat: "weapons", icon: "🥷", colors: ["#94a3b8", "#020617"], items: [
+        ["P-9", "Shadow", "pistol", "common", ["#475569", "#020617"]],
+        ["SMG", "Silent", "smg", "common", ["#64748b", "#0f172a"]],
+        ["Pistol", "Suppressed", "pistol", "common", ["#334155", "#020617"]],
+        ["AR-7", "Blackout", "rifle", "uncommon", ["#1e293b", "#000000"]],
+        ["Rifle", "Cipher", "rifle", "uncommon", ["#22d3ee", "#020617"]],
+        ["Sniper", "Wraith", "sniper", "rare", ["#c7d2fe", "#020617"]],
+        ["SMG", "Spectre", "smg", "epic", ["#a5b4fc", "#1e1b4b"]],
+        ["Butterfly Knife", "Assassin", "knife", "legendary", ["#e2e8f0", "#020617"]],
+        ["Gold Dossier", "Top Secret", "emoji", "gold", "📁", 20],
+        ["Ninja", "Phantom Blade", "emoji", "mythic", "🥷"],
+      ]},
+      { id: "warlord", name: "Warlord's Armory", price: 500000, theme: "Weapons", cat: "weapons", icon: "⚔️", colors: ["#f87171", "#1c1917"], items: [
+        ["P-9", "Iron Fist", "pistol", "common", ["#a8a29e", "#1c1917"]],
+        ["SMG", "Warpath", "smg", "common", ["#78716c", "#450a0a"]],
+        ["Pistol", "Bloodline", "pistol", "common", ["#b91c1c", "#1c1917"]],
+        ["AR-7", "Conqueror", "rifle", "uncommon", ["#dc2626", "#1c1917"]],
+        ["Sniper", "Siege", "sniper", "uncommon", ["#f87171", "#292524"]],
+        ["Rifle", "Battle Scarred", "rifle", "rare", ["#fca5a5", "#450a0a"]],
+        ["Sniper", "Warlord", "sniper", "epic", ["#fde047", "#7f1d1d"]],
+        ["Dagger", "Kingslayer", "knife", "legendary", ["#fef2f2", "#991b1b"]],
+        ["War Crown", "", "emoji", "gold", "👑", 330],
+        ["Crossed Swords", "Of Conquest", "emoji", "mythic", "⚔️"],
+      ]},
+      { id: "thunder", name: "Thunderstrike", price: 1200, theme: "Weapons", cat: "elements", icon: "⚡", colors: ["#fde047", "#4338ca"], items: [
+        ["P-9", "Static", "pistol", "common", ["#c7d2fe", "#3730a3"]],
+        ["SMG", "Charged", "smg", "common", ["#a5b4fc", "#312e81"]],
+        ["Pistol", "Spark", "pistol", "common", ["#fef08a", "#4338ca"]],
+        ["AR-7", "Voltage", "rifle", "uncommon", ["#fde047", "#1e1b4b"]],
+        ["Storm Cloud", "", "emoji", "uncommon", "🌩️"],
+        ["Sniper", "Lightning Rod", "sniper", "rare", ["#fef9c3", "#6366f1"]],
+        ["Rifle", "Thunderclap", "rifle", "epic", ["#facc15", "#312e81"]],
+        ["Talon", "Bolt", "knife", "legendary", ["#ffffff", "#4f46e5"]],
+        ["Golden Lightning", "", "emoji", "gold", "⚡"],
+        ["Tornado", "Category 5", "emoji", "mythic", "🌪️"],
+      ]},
+      { id: "bedrock", name: "Bedrock", price: 8000, theme: "Weapons", cat: "elements", icon: "⛰️", colors: ["#d6a77a", "#44403c"], items: [
+        ["P-9", "Granite", "pistol", "common", ["#a8a29e", "#292524"]],
+        ["SMG", "Basalt", "smg", "common", ["#57534e", "#0c0a09"]],
+        ["Pistol", "Clay", "pistol", "common", ["#d6a77a", "#78350f"]],
+        ["Rock", "Pet Rock", "emoji", "uncommon", "🪨"],
+        ["AR-7", "Marble", "rifle", "uncommon", ["#f5f5f4", "#78716c"]],
+        ["Sniper", "Quartz", "sniper", "rare", ["#fbcfe8", "#57534e"]],
+        ["Rifle", "Obsidian", "rifle", "epic", ["#a78bfa", "#0c0a09"]],
+        ["Bayonet", "Fault Line", "knife", "legendary", ["#fdba74", "#292524"]],
+        ["Gold Nugget", "", "emoji", "gold", "🪙", 20],
+        ["Mountain Heart", "Tectonic", "emoji", "mythic", "⛰️"],
+      ]},
+      { id: "tsunami", name: "Tsunami", price: 60000, theme: "Weapons", cat: "elements", icon: "🌊", colors: ["#67e8f9", "#1e3a8a"], items: [
+        ["P-9", "Riptide", "pistol", "common", ["#7dd3fc", "#1e3a8a"]],
+        ["SMG", "Undertow", "smg", "common", ["#38bdf8", "#172554"]],
+        ["Pistol", "Spray", "pistol", "common", ["#e0f2fe", "#0369a1"]],
+        ["AR-7", "Breaker", "rifle", "uncommon", ["#22d3ee", "#1e3a8a"]],
+        ["Sniper", "Deep Blue", "sniper", "uncommon", ["#2563eb", "#020617"]],
+        ["Rifle", "Swell", "rifle", "rare", ["#a5f3fc", "#0e7490"]],
+        ["Sniper", "Maelstrom", "sniper", "epic", ["#67e8f9", "#4c1d95"]],
+        ["Karambit", "Tidecaller", "knife", "legendary", ["#ecfeff", "#0891b2"]],
+        ["Golden Trident", "", "emoji", "gold", "🔱"],
+        ["Giant Wave", "Hundred-Year", "emoji", "mythic", "🌊"],
+      ]},
+      { id: "eclipse", name: "Eclipse", price: 2000000, theme: "Weapons", cat: "elements", icon: "🌑", colors: ["#fbbf24", "#0c0a09"], items: [
+        ["P-9", "Umbra", "pistol", "common", ["#44403c", "#0c0a09"]],
+        ["SMG", "Penumbra", "smg", "common", ["#78716c", "#0c0a09"]],
+        ["Pistol", "Dusk", "pistol", "common", ["#a8a29e", "#1c1917"]],
+        ["AR-7", "Corona", "rifle", "uncommon", ["#fbbf24", "#0c0a09"]],
+        ["Sniper", "Totality", "sniper", "uncommon", ["#fde68a", "#000000"]],
+        ["Rifle", "Diamond Ring", "rifle", "rare", ["#ffffff", "#1c1917"]],
+        ["Sniper", "Solar Wind", "sniper", "epic", ["#fb923c", "#000000"]],
+        ["Butterfly Knife", "Blood Moon", "knife", "legendary", ["#ef4444", "#0c0a09"]],
+        ["Golden Sun", "", "emoji", "gold", "🌞"],
+        ["Black Sun", "Total Eclipse", "emoji", "mythic", "🌑"],
+      ]},
+      { id: "jeweler", name: "Jeweler's Box", price: 3500, theme: "Luxury", cat: "luxury", icon: "💍", colors: ["#fbcfe8", "#831843"], items: [
+        ["Pearl", "", "emoji", "common", "🦪"],
+        ["Ribbon", "Silk", "emoji", "common", "🎀"],
+        ["Pistol", "Rose Quartz", "pistol", "common", ["#fbcfe8", "#9d174d"]],
+        ["Ring", "Silver Band", "emoji", "uncommon", "💍", 180],
+        ["Watch", "Classic", "emoji", "uncommon", "⌚"],
+        ["Necklace", "Ruby", "emoji", "rare", "📿", 320],
+        ["Tiara", "", "emoji", "epic", "👑", 300],
+        ["Dagger", "Jewel Encrusted", "knife", "legendary", ["#f9a8d4", "#fef08a"]],
+        ["Gold Ring", "24K", "emoji", "gold", "💍"],
+        ["Hope Diamond", "", "emoji", "mythic", "💎", 200],
+      ]},
+      { id: "monaco", name: "Monaco Nights", price: 120000, theme: "Luxury", cat: "luxury", icon: "🛥️", colors: ["#f5d0fe", "#1e3a8a"], items: [
+        ["Champagne", "", "emoji", "common", "🍾"],
+        ["Casino Chip", "", "emoji", "common", "🪙", 200],
+        ["Sunglasses", "Riviera", "emoji", "common", "🕶️"],
+        ["Pistol", "Grand Prix", "pistol", "uncommon", ["#ef4444", "#ffffff"]],
+        ["Tuxedo", "", "emoji", "uncommon", "🤵"],
+        ["Speedboat", "", "emoji", "rare", "🚤"],
+        ["Race Car", "Formula", "emoji", "epic", "🏎️"],
+        ["Karambit", "High Society", "knife", "legendary", ["#f5d0fe", "#1e3a8a"]],
+        ["Golden Yacht", "", "emoji", "gold", "🛥️"],
+        ["Harbor Palace", "", "emoji", "mythic", "🏯"],
+      ]},
+      { id: "penthouse", name: "Penthouse", price: 3000000, theme: "Luxury", cat: "luxury", icon: "🏙️", colors: ["#e2e8f0", "#0f172a"], items: [
+        ["Keycard", "Penthouse", "emoji", "common", "💳"],
+        ["Wine", "Vintage", "emoji", "common", "🍷"],
+        ["Pistol", "Skyline", "pistol", "common", ["#e2e8f0", "#0f172a"]],
+        ["Sofa", "Designer", "emoji", "uncommon", "🛋️"],
+        ["Art", "Original", "emoji", "uncommon", "🖼️"],
+        ["Sports Car", "Rooftop", "emoji", "rare", "🏎️", 170],
+        ["Helicopter", "Pad Ready", "emoji", "epic", "🚁"],
+        ["Butterfly Knife", "Platinum Card", "knife", "legendary", ["#ffffff", "#334155"]],
+        ["Golden Elevator", "", "emoji", "gold", "🛗"],
+        ["Skyscraper", "Top Floor", "emoji", "mythic", "🏙️"],
+      ]},
+      { id: "pirate", name: "Pirate's Cove", price: 500, theme: "Mixed", cat: "adventure", icon: "🏴‍☠️", colors: ["#d97706", "#3b1f0b"], items: [
+        ["Rum Bottle", "", "emoji", "common", "🍾", 30],
+        ["Pistol", "Flintlock", "pistol", "common", ["#a16207", "#292524"]],
+        ["Rope", "", "emoji", "common", "🪢"],
+        ["Parrot", "", "emoji", "uncommon", "🦜"],
+        ["Rifle", "Musket", "rifle", "uncommon", ["#92400e", "#1c1917"]],
+        ["Treasure Map", "", "emoji", "rare", "🗺️"],
+        ["Pirate Ship", "", "emoji", "epic", "⛵"],
+        ["Dagger", "Cutlass", "knife", "legendary", ["#e5e7eb", "#78350f"]],
+        ["Doubloon", "", "emoji", "gold", "🪙"],
+        ["Jolly Roger", "Captain's Flag", "emoji", "mythic", "🏴‍☠️"],
+      ]},
+      { id: "viking", name: "Viking Raid", price: 12000, theme: "Mixed", cat: "adventure", icon: "🪓", colors: ["#93c5fd", "#7c2d12"], items: [
+        ["Horn", "Mead", "emoji", "common", "📯"],
+        ["Shield", "Round", "emoji", "common", "🛡️"],
+        ["Pistol", "Frost Rune", "pistol", "common", ["#bfdbfe", "#7c2d12"]],
+        ["Axe", "Bearded", "emoji", "uncommon", "🪓"],
+        ["Rifle", "Longship", "rifle", "uncommon", ["#93c5fd", "#451a03"]],
+        ["Helmet", "Jarl", "emoji", "rare", "⛑️", 180],
+        ["Longship", "", "emoji", "epic", "⛵", 160],
+        ["Talon", "Fenrir", "knife", "legendary", ["#e0f2fe", "#1e3a8a"]],
+        ["Golden Mjolnir", "", "emoji", "gold", "🔨"],
+        ["Valhalla Wolf", "", "emoji", "mythic", "🐺"],
+      ]},
+      { id: "wildwest", name: "Wild West", price: 40000, theme: "Mixed", cat: "adventure", icon: "🤠", colors: ["#fdba74", "#7c2d12"], items: [
+        ["Cactus", "", "emoji", "common", "🌵"],
+        ["Pistol", "Six Shooter", "pistol", "common", ["#d6d3d1", "#78350f"]],
+        ["Horseshoe", "", "emoji", "common", "🧲", 30],
+        ["Cowboy Hat", "", "emoji", "uncommon", "🤠"],
+        ["Rifle", "Lever Action", "rifle", "uncommon", ["#b45309", "#292524"]],
+        ["Horse", "Mustang", "emoji", "rare", "🐎"],
+        ["Train", "Gold Rush", "emoji", "epic", "🚂"],
+        ["Bayonet", "Outlaw", "knife", "legendary", ["#fed7aa", "#7c2d12"]],
+        ["Sheriff Star", "Solid Gold", "emoji", "gold", "⭐"],
+        ["Wanted Poster", "Legend", "emoji", "mythic", "📜"],
+      ]},
+      { id: "atlantis", name: "Lost Atlantis", price: 300000, theme: "Mixed", cat: "adventure", icon: "🔱", colors: ["#5eead4", "#134e4a"], items: [
+        ["Seashell", "", "emoji", "common", "🐚"],
+        ["Coral", "", "emoji", "common", "🪸"],
+        ["Pistol", "Barnacle", "pistol", "common", ["#5eead4", "#134e4a"]],
+        ["Jellyfish", "", "emoji", "uncommon", "🪼"],
+        ["Rifle", "Sunken", "rifle", "uncommon", ["#2dd4bf", "#042f2e"]],
+        ["Sea Turtle", "Ancient", "emoji", "rare", "🐢"],
+        ["Sniper", "Leviathan", "sniper", "epic", ["#99f6e4", "#1e1b4b"]],
+        ["Karambit", "Poseidon", "knife", "legendary", ["#ccfbf1", "#0f766e"]],
+        ["Golden Trident", "Of the King", "emoji", "gold", "🔱"],
+        ["Atlantis Temple", "", "emoji", "mythic", "🏛️", 140],
+      ]},
+      { id: "lunar", name: "Lunar Lander", price: 800, theme: "Mixed", cat: "cosmic", icon: "🌙", colors: ["#e5e7eb", "#4b5563"], items: [
+        ["Moon Rock", "", "emoji", "common", "🪨", 200],
+        ["Pistol", "Regolith", "pistol", "common", ["#e5e7eb", "#4b5563"]],
+        ["Space Food", "", "emoji", "common", "🥫"],
+        ["Telescope", "", "emoji", "uncommon", "🔭"],
+        ["SMG", "Low Gravity", "smg", "uncommon", ["#d1d5db", "#1e3a8a"]],
+        ["Astronaut", "", "emoji", "rare", "🧑‍🚀"],
+        ["Rifle", "Crater", "rifle", "epic", ["#f3f4f6", "#111827"]],
+        ["Talon", "Moonbeam", "knife", "legendary", ["#ffffff", "#6b7280"]],
+        ["Golden Moon", "", "emoji", "gold", "🌕"],
+        ["Lunar Module", "Eagle", "emoji", "mythic", "🛸", 200],
+      ]},
+      { id: "area51", name: "Area 51", price: 25000, theme: "Mixed", cat: "cosmic", icon: "👽", colors: ["#86efac", "#14532d"], items: [
+        ["Tinfoil Hat", "", "emoji", "common", "🎩", 80],
+        ["Pistol", "Abduction", "pistol", "common", ["#86efac", "#14532d"]],
+        ["Radar", "", "emoji", "common", "📡"],
+        ["Alien Plush", "", "emoji", "uncommon", "👾"],
+        ["SMG", "Ray Gun", "smg", "uncommon", ["#4ade80", "#4c1d95"]],
+        ["UFO", "", "emoji", "rare", "🛸"],
+        ["Rifle", "Probe", "rifle", "epic", ["#bbf7d0", "#052e16"]],
+        ["Karambit", "Xeno", "knife", "legendary", ["#86efac", "#3b0764"]],
+        ["Golden Alien", "", "emoji", "gold", "👽", 40],
+        ["Mothership", "Classified", "emoji", "mythic", "🛸", 260],
+      ]},
+      { id: "nebula", name: "Nebula Drift", price: 200000, theme: "Mixed", cat: "cosmic", icon: "🌠", colors: ["#f0abfc", "#3b0764"], items: [
+        ["Stardust", "", "emoji", "common", "✨"],
+        ["Pistol", "Stellar", "pistol", "common", ["#f0abfc", "#3b0764"]],
+        ["Comet", "", "emoji", "common", "☄️"],
+        ["SMG", "Cosmic Dust", "smg", "uncommon", ["#e879f9", "#1e1b4b"]],
+        ["Shooting Star", "", "emoji", "uncommon", "🌠"],
+        ["Rifle", "Pulsar", "rifle", "rare", ["#c4b5fd", "#701a75"]],
+        ["Sniper", "Quasar", "sniper", "epic", ["#a5f3fc", "#581c87"]],
+        ["Butterfly Knife", "Starlight", "knife", "legendary", ["#fdf4ff", "#7e22ce"]],
+        ["Golden Ringed Planet", "", "emoji", "gold", "🪐", 30],
+        ["Spiral Galaxy", "", "emoji", "mythic", "🌌"],
+      ]},
+      { id: "blackhole", name: "Black Hole", price: 20000000, theme: "Mixed", cat: "cosmic", icon: "🕳️", colors: ["#a78bfa", "#000000"], items: [
+        ["Space Debris", "", "emoji", "common", "🛰️"],
+        ["Pistol", "Event Horizon", "pistol", "common", ["#a78bfa", "#000000"]],
+        ["SMG", "Singularity", "smg", "common", ["#6d28d9", "#000000"]],
+        ["Rifle", "Gravity Well", "rifle", "uncommon", ["#8b5cf6", "#000000"]],
+        ["Orbit", "", "emoji", "uncommon", "💫"],
+        ["Sniper", "Spaghettified", "sniper", "rare", ["#f0abfc", "#000000"]],
+        ["Rifle", "Accretion Disk", "rifle", "epic", ["#fb923c", "#000000"]],
+        ["Karambit", "Hawking", "knife", "legendary", ["#ede9fe", "#000000"]],
+        ["Golden Void", "", "emoji", "gold", "🌀", 220],
+        ["Wormhole", "", "emoji", "mythic", "🌀"],
+        ["The Singularity", "One of One", "emoji", "celestial", "🕳️"],
+      ]},
+      { id: "jackpot", name: "Jackpot Vault", price: 30000000, theme: "Luxury", cat: "highroller", icon: "🎰", colors: ["#fde047", "#b91c1c"], items: [
+        ["Casino Chip", "Red", "emoji", "common", "🔴"],
+        ["Dice", "Loaded", "emoji", "common", "🎲"],
+        ["Pistol", "Lucky 7", "pistol", "common", ["#fde047", "#b91c1c"]],
+        ["Cards", "Royal Flush", "emoji", "uncommon", "🃏"],
+        ["Rifle", "Double Down", "rifle", "uncommon", ["#ef4444", "#fde047"]],
+        ["Slot Machine", "", "emoji", "rare", "🎰"],
+        ["Money Bag", "Jackpot", "emoji", "epic", "💰"],
+        ["Butterfly Knife", "Pit Boss", "knife", "legendary", ["#fef08a", "#991b1b"]],
+        ["Golden Dice", "", "emoji", "gold", "🎲", 40],
+        ["Diamond Jackpot", "", "emoji", "mythic", "💎"],
+        ["The House", "Always Wins", "emoji", "celestial", "🏛️", 40],
+      ]},
+      { id: "casino", name: "Casino Royale", price: 8000000, theme: "Luxury", cat: "highroller", icon: "♠️", colors: ["#e5e7eb", "#7f1d1d"], items: [
+        ["Playing Card", "", "emoji", "common", "🂡"],
+        ["Cocktail", "Shaken", "emoji", "common", "🍸"],
+        ["Pistol", "Double-O", "pistol", "common", ["#e5e7eb", "#111827"]],
+        ["Tuxedo", "Black Tie", "emoji", "uncommon", "🤵"],
+        ["SMG", "Baccarat", "smg", "uncommon", ["#ef4444", "#111827"]],
+        ["Roulette", "", "emoji", "rare", "🎡"],
+        ["Sports Car", "Aston", "emoji", "epic", "🚗", 180],
+        ["Dagger", "License to Kill", "knife", "legendary", ["#ffffff", "#7f1d1d"]],
+        ["Golden Gun", "", "pistol", "gold", ["#fef08a", "#a16207"]],
+        ["Ace of Spades", "Diamond", "emoji", "mythic", "♠️"],
+      ]},
+      { id: "titan", name: "Titan's Fortune", price: 250000000, theme: "Luxury", cat: "highroller", icon: "🏛️", colors: ["#fff7ed", "#9a3412"], items: [
+        ["Marble Column", "", "emoji", "common", "🏛️"],
+        ["Laurel", "", "emoji", "common", "🌿"],
+        ["Pistol", "Olympian", "pistol", "common", ["#fff7ed", "#9a3412"]],
+        ["Amphora", "", "emoji", "uncommon", "🏺"],
+        ["Rifle", "Prometheus", "rifle", "uncommon", ["#fb923c", "#431407"]],
+        ["Chariot", "Golden", "emoji", "rare", "🛞"],
+        ["Sniper", "Zeus' Bolt", "sniper", "epic", ["#fde047", "#1e3a8a"]],
+        ["Karambit", "Titanomachy", "knife", "legendary", ["#ffffff", "#c2410c"]],
+        ["Golden Fleece", "", "emoji", "gold", "🐑", 40],
+        ["Pegasus", "", "emoji", "mythic", "🦄", 180],
+        ["Crown of Olympus", "One of One", "emoji", "celestial", "👑", 330],
+      ]},
     ];
 
     // ---- extra items for every rarity in every case (generated the same way every time, appended
@@ -6582,21 +6933,196 @@
       return `<svg class="it-svg" viewBox="0 0 100 40" aria-hidden="true"><defs>${grad}${sheen}</defs>${body}</svg>`;
     }
 
+    // ---- case categories (every case belongs to one; the category decides what the case looks like) ----
+    const CASE_CATS = [
+      { id: "starter",    name: "Starter",     icon: "🎁", style: "box",       desc: "Cheap boxes to get your collection going." },
+      { id: "weapons",    name: "Arsenal",     icon: "🔫", style: "crate",     desc: "Military hard cases packed with skins and knives." },
+      { id: "elements",   name: "Elemental",   icon: "🔥", style: "canister",  desc: "Sealed canisters charged with fire, ice, storms and more." },
+      { id: "luxury",     name: "Luxury",      icon: "💎", style: "briefcase", desc: "Leather and gold briefcases full of the finer things." },
+      { id: "adventure",  name: "Adventure",   icon: "🗺️", style: "chest",     desc: "Treasure chests from oceans, jungles, tombs and legends." },
+      { id: "cosmic",     name: "Cosmic",      icon: "🪐", style: "capsule",   desc: "Sci-fi pods with loot from across the galaxy." },
+      { id: "highroller", name: "High Roller", icon: "👑", style: "vault",     desc: "Bank-grade safes. The biggest prices and the rarest pulls." },
+    ];
+    const CASE_CAT_OF = {
+      penny: "starter", rookie: "starter", clover: "starter", arcade: "starter", snack: "starter", retro: "starter",
+      neon: "weapons", midnight: "weapons", streetkings: "weapons", camo: "weapons", apex: "weapons", platinum: "weapons", blackice: "weapons",
+      inferno: "elements", frostbite: "elements", toxic: "elements", solarflare: "elements",
+      goldvault: "luxury", treasury: "luxury", diamonddistrict: "luxury", billionaire: "luxury", sovereign: "luxury", empire: "luxury", midas: "luxury",
+      ocean: "adventure", samurai: "adventure", jungle: "adventure", pharaoh: "adventure", tokyo: "adventure", kraken: "adventure", dragon: "adventure",
+      galaxy: "cosmic", cosmic: "cosmic", infinity: "cosmic",
+      highroller: "highroller", aurumcrown: "highroller", phantom: "highroller", vault99: "highroller",
+    };
+    const CASE_ICON_OF = {
+      penny: "🪙", rookie: "🎯", clover: "🍀", arcade: "🕹️", snack: "🍔", retro: "📼",
+      neon: "⚡", midnight: "🌙", streetkings: "👊", camo: "🪖", apex: "🦅", platinum: "💠", blackice: "🧊",
+      inferno: "🔥", frostbite: "❄️", toxic: "☢️", solarflare: "☀️",
+      goldvault: "🏦", treasury: "🏛️", diamonddistrict: "💎", billionaire: "🏙️", sovereign: "💰", empire: "🏰", midas: "🌟",
+      ocean: "🌊", samurai: "⛩️", jungle: "🐯", pharaoh: "🏺", tokyo: "🗼", kraken: "🐙", dragon: "🐉",
+      galaxy: "🌌", cosmic: "🪐", infinity: "♾️",
+      highroller: "🎰", aurumcrown: "👑", phantom: "👻", vault99: "🗝️",
+    };
+    const caseCat = (c) => CASE_CATS.find((k) => k.id === (c.cat || CASE_CAT_OF[c.id])) || CASE_CATS[0];
+    const caseIcon = (c) => c.icon || CASE_ICON_OF[c.id] || caseCat(c).icon;
+    // short serial printed on the cases ("AUR-07K")
+    function caseCode(c) { let h = 7; for (const ch of c.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return "AUR-" + String(h % 100).padStart(2, "0") + "ABCDEFGHJKLMNPRSTUVWXYZ"[(h >>> 8) % 23]; }
+
+    // detailed case art, drawn in a 120x100 box
     function caseArt(c, cls) {
-      const g = "cg" + ++artSeq;
-      const [c1, c2] = c.colors;
-      return `<svg class="${cls || "case-art"}" viewBox="0 0 120 100" aria-hidden="true"><defs>
-        <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
-        <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient></defs>
-        <path d="M12 40 L60 56 L60 96 L12 80 Z" fill="url(#${g})"/>
-        <path d="M108 40 L60 56 L60 96 L108 80 Z" fill="url(#${g}d)"/>
-        <path d="M12 40 L60 56 L108 40" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
-        <path d="M8 32 L60 14 L112 32 L60 50 Z" fill="url(#${g})" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>
-        <path d="M8 32 L8 38 L60 56 L112 38 L112 32 L60 50 Z" fill="rgba(0,0,0,.35)"/>
-        <path d="M22 45 L22 84 M98 45 L98 84" stroke="rgba(0,0,0,.35)" stroke-width="4"/>
-        <rect x="52" y="58" width="16" height="18" rx="3" fill="#fcd34d" stroke="#92400e" stroke-width="1.5"/>
-        <circle cx="60" cy="66" r="2.6" fill="#78350f"/><rect x="59" y="66" width="2" height="6" fill="#78350f"/>
-      </svg>`;
+      const g = "cg" + ++artSeq, [c1, c2] = c.colors, cat = caseCat(c), ic = caseIcon(c), small = cls === "mini-case";
+      const defs = `
+        <linearGradient id="${g}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+        <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient>
+        <linearGradient id="${g}t" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+        <linearGradient id="${g}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".45" stop-color="#94a3b8"/><stop offset=".55" stop-color="#64748b"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+        <linearGradient id="${g}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7cc"/><stop offset=".4" stop-color="#facc15"/><stop offset=".6" stop-color="#ca8a04"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+        <linearGradient id="${g}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="${g}e" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+        <radialGradient id="${g}w" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+        <pattern id="${g}z" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#facc15"/><rect x="4" width="4" height="8" fill="#111"/></pattern>`;
+      const shadow = `<ellipse cx="60" cy="93" rx="48" ry="5.5" fill="#000" opacity=".45"/>`;
+      // emblem: a badge with the case's icon
+      const badge = (x, y, r, ring) => `<circle cx="${x}" cy="${y}" r="${r + 2}" fill="rgba(0,0,0,.45)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${g}e)" stroke="${ring || `url(#${g}g)`}" stroke-width="2"/>
+        <circle cx="${x}" cy="${y}" r="${r}" fill="url(#${g}h)"/>${small ? "" : `<text x="${x}" y="${y + r * 0.36}" font-size="${r * 1.05}" text-anchor="middle">${ic}</text>`}`;
+      const rivet = (x, y) => `<circle cx="${x}" cy="${y}" r="1.3" fill="url(#${g}m)" stroke="rgba(0,0,0,.5)" stroke-width=".4"/>`;
+      const code = small ? "" : `<text x="21" y="84" font-size="4.6" font-family="ui-monospace,Menlo,monospace" font-weight="800" fill="rgba(255,255,255,.55)" letter-spacing=".6">${caseCode(c)}</text>`;
+      let body = "";
+      const st = cat.style;
+      if (st === "crate") {
+        // military hard case: ribbed shell, steel corner guards, latches, carry handle
+        body = `
+          <path d="M14 40 L36 26 L106 26 L84 40 Z" fill="url(#${g}t)" opacity=".9"/>
+          <path d="M14 40 L36 26 L106 26 L84 40 Z" fill="${c2}" opacity=".45"/>
+          <path d="M84 40 L106 26 L106 74 L84 88 Z" fill="url(#${g}s)"/>
+          <rect x="14" y="40" width="70" height="48" rx="3" fill="url(#${g}f)"/>
+          ${[49, 70].map((y) => `<rect x="14" y="${y}" width="70" height="2.2" fill="rgba(0,0,0,.35)"/><rect x="14" y="${y + 2.2}" width="70" height="1" fill="rgba(255,255,255,.18)"/>`).join("")}
+          ${[38, 48, 58].map((y) => `<path d="M90 ${y + 2} L104 ${y - 7}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>`).join("")}
+          <path d="M14 40 L84 40" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+          <path d="M14 43 L14 40 L20 40 M78 40 L84 40 L84 46 M14 82 L14 88 L20 88 M78 88 L84 88 L84 82" fill="none" stroke="url(#${g}m)" stroke-width="3.2" stroke-linecap="square"/>
+          <path d="M100 26 L106 26 L106 32 M106 68 L106 74 L101 77" fill="none" stroke="url(#${g}m)" stroke-width="2.6"/>
+          ${[[24, 37], [66, 37]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="11" rx="1.5" fill="url(#${g}m)" stroke="rgba(0,0,0,.55)" stroke-width=".6"/><rect x="${x + 2.5}" y="${y + 6}" width="4" height="2" rx=".6" fill="#1f2937"/>`).join("")}
+          <path d="M48 31 Q50 25.5 60 25.5 Q70 25.5 72 31" fill="none" stroke="#111827" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M48 31 Q50 25.5 60 25.5 Q70 25.5 72 31" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1" stroke-linecap="round"/>
+          ${rivet(17, 43)}${rivet(81, 43)}${rivet(17, 85)}${rivet(81, 85)}
+          ${badge(49, 63, 10)}
+          ${code}`;
+      } else if (st === "briefcase") {
+        // leather briefcase: stitched panel, gold corners, combination locks, handle
+        body = `
+          <path d="M44 30 Q44 19 60 19 Q76 19 76 30" fill="none" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
+          <path d="M44 30 Q44 19 60 19 Q76 19 76 30" fill="none" stroke="url(#${g}g)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+          <rect x="41" y="28" width="6" height="6" rx="1" fill="url(#${g}g)"/><rect x="73" y="28" width="6" height="6" rx="1" fill="url(#${g}g)"/>
+          <path d="M12 38 L24 31 L108 31 L96 38 Z" fill="url(#${g}t)" opacity=".85"/><path d="M12 38 L24 31 L108 31 L96 38 Z" fill="${c2}" opacity=".5"/>
+          <path d="M96 38 L108 31 L108 80 L96 88 Z" fill="url(#${g}s)"/>
+          <rect x="12" y="38" width="84" height="50" rx="5" fill="url(#${g}f)"/>
+          <rect x="12" y="38" width="84" height="50" rx="5" fill="url(#${g}h)" opacity=".6"/>
+          <rect x="16" y="42" width="76" height="42" rx="3.5" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8" stroke-dasharray="2 1.6"/>
+          <path d="M12 52 L96 52" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><path d="M12 53.2 L96 53.2" stroke="rgba(255,255,255,.18)" stroke-width=".6"/>
+          ${[[12, 38, "M12 46 L12 38 L20 38"], [96, 38, "M88 38 L96 38 L96 46"], [12, 88, "M12 80 L12 88 L20 88"], [96, 88, "M88 88 L96 88 L96 80"]].map(([, , d]) => `<path d="${d}" fill="none" stroke="url(#${g}g)" stroke-width="3.6" stroke-linejoin="round"/>`).join("")}
+          ${[22, 74].map((x) => `<rect x="${x}" y="46" width="13" height="9" rx="1.6" fill="url(#${g}g)" stroke="#713f12" stroke-width=".6"/>${[0, 1, 2].map((k) => `<rect x="${x + 1.6 + k * 3.4}" y="48.4" width="2.6" height="4.2" rx=".5" fill="#1c1917"/><text x="${x + 2.9 + k * 3.4}" y="51.8" font-size="3" text-anchor="middle" fill="#fde68a" font-family="monospace">${(caseCode(c).charCodeAt(4 + (k % 2)) + k) % 10}</text>`).join("")}`).join("")}
+          <ellipse cx="54" cy="70" rx="15" ry="11.5" fill="url(#${g}g)" stroke="#713f12" stroke-width=".8"/>
+          <ellipse cx="54" cy="70" rx="12" ry="8.8" fill="${c2}" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>
+          ${small ? "" : `<text x="54" y="74" font-size="10" text-anchor="middle">${ic}</text>`}`;
+      } else if (st === "chest") {
+        // treasure chest: wooden planks, arched lid, iron bands, big lock plate
+        body = `
+          <path d="M84 50 L104 37 L104 76 L84 88 Z" fill="url(#${g}s)"/>
+          ${[44, 56, 68].map((y) => `<path d="M85 ${y + 8} L103 ${y - 4}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>`).join("")}
+          <rect x="14" y="50" width="70" height="38" fill="url(#${g}f)"/>
+          ${[59, 68, 77].map((y) => `<path d="M14 ${y} L84 ${y}" stroke="rgba(0,0,0,.4)" stroke-width="1"/><path d="M14 ${y + 1} L84 ${y + 1}" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>`).join("")}
+          <path d="M14 40 Q14 24 49 24 Q84 24 84 40 L104 27 Q104 11 69 11 Q34 11 34 27 Z" fill="url(#${g}t)"/>
+          <path d="M14 40 Q14 24 49 24 Q84 24 84 40 L104 27 Q104 11 69 11 Q34 11 34 27 Z" fill="${c2}" opacity=".35"/>
+          ${[0.3, 0.55, 0.8].map((t) => `<path d="M${14 + 70 * t} ${t < .5 ? 40 - 16 * (1 - Math.pow(1 - 2 * t, 2)) : 40 - 16 * (1 - Math.pow(2 * t - 1, 2))} l20 -13" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>`).join("")}
+          <path d="M84 50 L84 40 L104 27 L104 37 Z" fill="url(#${g}s)"/>
+          <path d="M14 50 L14 40 Q14 24 49 24 Q84 24 84 40 L84 50 Z" fill="url(#${g}f)"/>
+          <path d="M14 40 Q14 24 49 24 Q84 24 84 40" fill="none" stroke="url(#${g}h)" stroke-width="2"/>
+          ${[34, 42].map((y) => `<path d="M15 ${y + 6} Q30 ${y - 4} 49 ${y - 5} Q68 ${y - 4} 83 ${y + 6}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".9"/>`).join("")}
+          <rect x="13" y="48" width="72" height="4" fill="url(#${g}g)" stroke="#713f12" stroke-width=".5"/>
+          <path d="M84 48 L104 35 L104 39 L84 52 Z" fill="#a16207"/>
+          ${[24, 74].map((x) => { const top = (xx) => 40 - 16 * (1 - Math.pow((xx - 49) / 35, 2)); return `<path d="M${x - 3} 88 L${x - 3} ${top(x - 3)} Q${x} ${top(x) - 0.6} ${x + 3} ${top(x + 3)} L${x + 3} 88 Z" fill="url(#${g}g)" stroke="#713f12" stroke-width=".5"/>${[36, 56, 70, 82].map((y) => rivet(x, y)).join("")}`; }).join("")}
+          <path d="M40 46 L58 46 L58 62 Q58 70 49 73 Q40 70 40 62 Z" fill="url(#${g}g)" stroke="#713f12" stroke-width=".8"/>
+          <path d="M43 49 L55 49 L55 61 Q55 67 49 69.4 Q43 67 43 61 Z" fill="#422006"/>
+          ${small ? "" : `<text x="49" y="62.5" font-size="10.5" text-anchor="middle">${ic}</text>`}
+          ${[16, 82].map((x) => `${rivet(x, 54)}${rivet(x, 84)}`).join("")}`;
+      } else if (st === "capsule") {
+        // sci-fi pod: rounded hull, glass dome with a glowing core, neon strips, landing feet
+        body = `
+          <path d="M26 82 L18 90 M94 82 L102 90" stroke="url(#${g}m)" stroke-width="3" stroke-linecap="round"/>
+          <rect x="8" y="30" width="104" height="56" rx="26" fill="url(#${g}f)"/>
+          <rect x="8" y="30" width="104" height="56" rx="26" fill="url(#${g}h)" opacity=".7"/>
+          <path d="M14 70 Q60 92 106 70" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5"/>
+          <rect x="12" y="34" width="96" height="48" rx="22" fill="none" stroke="rgba(255,255,255,.25)" stroke-width=".8"/>
+          <path d="M22 44 L38 44 M82 44 L98 44 M22 74 L36 74 M84 74 L98 74" stroke="${c1}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M22 44 L38 44 M82 44 L98 44 M22 74 L36 74 M84 74 L98 74" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".8"/>
+          ${[0, 1, 2, 3].map((k) => `<rect x="${20 + k * 4}" y="54" width="2" height="8" rx="1" fill="rgba(0,0,0,.45)"/><rect x="${92 + k * 4 - 6}" y="54" width="2" height="8" rx="1" fill="rgba(0,0,0,.45)"/>`).join("")}
+          <circle cx="60" cy="58" r="21" fill="#0b1020" stroke="url(#${g}m)" stroke-width="3"/>
+          <circle cx="60" cy="58" r="18" fill="url(#${g}w)" opacity=".85"/>
+          ${[[50, 50], [70, 47], [66, 68], [52, 66], [61, 45]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="#fff"/>`).join("")}
+          <path d="M47 48 Q53 42 62 42" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+          ${small ? "" : `<text x="60" y="64" font-size="15" text-anchor="middle">${ic}</text>`}
+          <circle cx="20" cy="58" r="2.2" fill="#22c55e"/><circle cx="100" cy="58" r="2.2" fill="#ef4444"/>
+          <rect x="52" y="24" width="16" height="7" rx="2" fill="url(#${g}m)"/><path d="M60 24 L60 15" stroke="url(#${g}m)" stroke-width="1.6"/><circle cx="60" cy="14" r="2" fill="${c1}"/>`;
+      } else if (st === "canister") {
+        // hazard canister: steel caps, hazard band, glowing window
+        body = `
+          <path d="M30 26 L30 84 Q60 94 90 84 L90 26 Z" fill="url(#${g}f)"/>
+          <path d="M30 26 L30 84 Q60 94 90 84 L90 26 Z" fill="url(#${g}h)" opacity=".5"/>
+          <path d="M74 26 L74 89 Q84 87 90 84 L90 26 Z" fill="#000" opacity=".3"/>
+          <path d="M30 26 L36 26 L36 87 Q32 86 30 84 Z" fill="#fff" opacity=".12"/>
+          <path d="M28 76 L28 84 Q60 95 92 84 L92 76 Q60 86 28 76 Z" fill="url(#${g}m)"/>
+          <path d="M30 62 L30 68 Q60 77 90 68 L90 62 Q60 71 30 62 Z" fill="url(#${g}z)" opacity=".95"/>
+          <path d="M30 62 Q60 71 90 62 M30 68 Q60 77 90 68" fill="none" stroke="rgba(0,0,0,.5)" stroke-width=".6"/>
+          <rect x="46" y="34" width="28" height="24" rx="5" fill="#0b1020" stroke="url(#${g}m)" stroke-width="2"/>
+          <rect x="48.5" y="36.5" width="23" height="19" rx="3.4" fill="url(#${g}w)" opacity=".9"/>
+          ${[[52, 52, 1.4], [57, 47, 1], [66, 50, 1.6], [69, 41, 1]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".7"/>`).join("")}
+          ${small ? "" : `<text x="60" y="51" font-size="12" text-anchor="middle">${ic}</text>`}
+          <ellipse cx="60" cy="26" rx="31" ry="8.5" fill="url(#${g}m)"/>
+          <ellipse cx="60" cy="26" rx="26" ry="6.5" fill="url(#${g}t)" opacity=".6"/><ellipse cx="60" cy="26" rx="26" ry="6.5" fill="${c2}" opacity=".45"/>
+          <rect x="45" y="16" width="9" height="9" rx="1.6" fill="url(#${g}m)" stroke="rgba(0,0,0,.4)" stroke-width=".5"/><rect x="66" y="18" width="8" height="7" rx="1.5" fill="#ef4444" stroke="rgba(0,0,0,.4)" stroke-width=".5"/>
+          <path d="M49.5 16 L49.5 12 M70 18 L70 14" stroke="url(#${g}m)" stroke-width="2"/>
+          ${rivet(33, 80)}${rivet(87, 80)}${rivet(60, 89)}
+          ${small ? "" : `<text x="60" y="84" font-size="4.4" font-family="ui-monospace,Menlo,monospace" font-weight="800" fill="#111827" text-anchor="middle" letter-spacing=".5">${caseCode(c)}</text>`}`;
+      } else if (st === "vault") {
+        // bank safe: steel body, bevelled door, hinges, combination dial, spoke handle
+        body = `
+          <path d="M12 38 L32 25 L108 25 L88 38 Z" fill="url(#${g}m)"/><path d="M12 38 L32 25 L108 25 L88 38 Z" fill="${c2}" opacity=".35"/>
+          <path d="M88 38 L108 25 L108 76 L88 89 Z" fill="url(#${g}s)"/>
+          <path d="M88 38 L108 25 L108 76 L88 89 Z" fill="#000" opacity=".25"/>
+          <rect x="12" y="38" width="76" height="51" rx="3" fill="url(#${g}f)"/>
+          <rect x="12" y="38" width="76" height="51" rx="3" fill="url(#${g}h)" opacity=".5"/>
+          <rect x="17" y="42" width="66" height="43" rx="3" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.25)" stroke-width=".8"/>
+          <rect x="19.5" y="44.5" width="61" height="38" rx="2.4" fill="url(#${g}f)" stroke="url(#${g}g)" stroke-width="1.4"/>
+          ${[49, 76].map((y) => `<rect x="13.5" y="${y - 4}" width="4" height="9" rx="1.4" fill="url(#${g}m)" stroke="rgba(0,0,0,.5)" stroke-width=".5"/>`).join("")}
+          <circle cx="44" cy="63.5" r="12.5" fill="url(#${g}m)" stroke="rgba(0,0,0,.5)" stroke-width=".7"/>
+          <circle cx="44" cy="63.5" r="9.6" fill="#1f2937" stroke="url(#${g}g)" stroke-width="1.2"/>
+          ${[...Array(16).keys()].map((k) => { const a = (k / 16) * Math.PI * 2; return `<path d="M${44 + Math.cos(a) * 10.6} ${63.5 + Math.sin(a) * 10.6} L${44 + Math.cos(a) * (k % 4 ? 11.6 : 12.4)} ${63.5 + Math.sin(a) * (k % 4 ? 11.6 : 12.4)}" stroke="#111827" stroke-width=".6"/>`; }).join("")}
+          ${small ? "" : `<text x="44" y="67.4" font-size="10.5" text-anchor="middle">${ic}</text>`}
+          <g transform="translate(70 63.5)"><circle r="3" fill="url(#${g}g)"/>${[0, 120, 240].map((d) => `<g transform="rotate(${d - 90})"><rect x="0" y="-1" width="10" height="2" rx="1" fill="url(#${g}m)"/><circle cx="10.5" cy="0" r="2" fill="url(#${g}g)"/></g>`).join("")}</g>
+          <rect x="34" y="47" width="32" height="5" rx="1.2" fill="url(#${g}g)"/>
+          ${small ? "" : `<text x="50" y="50.9" font-size="3.6" font-family="ui-monospace,Menlo,monospace" font-weight="900" text-anchor="middle" fill="#422006" letter-spacing=".4">${caseCode(c)}</text>`}
+          ${[[22, 79], [78, 79], [78, 48]].map(([x, y]) => rivet(x, y)).join("")}
+          <rect x="16" y="89" width="8" height="3" fill="#111827"/><rect x="76" y="89" width="8" height="3" fill="#111827"/>`;
+      } else {
+        // starter gift box: lid with overhang, ribbon and a bow, gift tag
+        body = `
+          <path d="M84 46 L102 34 L102 76 L84 88 Z" fill="url(#${g}s)"/>
+          <rect x="16" y="46" width="68" height="42" fill="url(#${g}f)"/>
+          <rect x="16" y="46" width="68" height="42" fill="url(#${g}h)" opacity=".4"/>
+          <path d="M12 46 L12 38 L34 24 L106 24 L106 32 L88 46 Z" fill="${c2}"/>
+          <path d="M12 38 L34 24 L106 24 L86 38 Z" fill="url(#${g}t)"/><path d="M12 38 L34 24 L106 24 L86 38 Z" fill="${c1}" opacity=".45"/>
+          <rect x="12" y="38" width="74" height="9" fill="url(#${g}f)"/><rect x="12" y="38" width="74" height="9" fill="url(#${g}h)" opacity=".6"/>
+          <path d="M86 38 L106 24 L106 32 L86 47 Z" fill="url(#${g}s)"/>
+          <rect x="43" y="38" width="12" height="50" fill="url(#${g}g)"/><path d="M45 38 L45 88" stroke="#fff" stroke-width=".8" opacity=".6"/>
+          <path d="M43 38 L63 24 L75 24 L55 38 Z" fill="url(#${g}g)"/>
+          <path d="M94 31 L94 77 L99 74 L99 28 Z" fill="#a16207"/>
+          <path d="M59 31 Q44 14 38 22 Q35 30 59 31 Z" fill="url(#${g}g)" stroke="#a16207" stroke-width=".8"/>
+          <path d="M59 31 Q74 12 82 19 Q86 27 59 31 Z" fill="url(#${g}g)" stroke="#a16207" stroke-width=".8"/>
+          <path d="M57 31 L50 41 M61 31 L66 41" stroke="#ca8a04" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="59" cy="30" r="3.4" fill="#fde047" stroke="#a16207" stroke-width=".8"/>
+          <path d="M22 60 L36 56 L40 70 L26 74 Z" fill="#fff7ed" stroke="rgba(0,0,0,.3)" stroke-width=".5"/><circle cx="25.6" cy="61.6" r="1" fill="#78350f"/>
+          ${small ? "" : `<text x="32" y="68.6" font-size="8" text-anchor="middle" transform="rotate(-15 32 66)">${ic}</text>`}
+          ${small ? "" : [[100, 14], [20, 30], [106, 50]].map(([x, y]) => `<path d="M${x} ${y - 3} L${x + 0.9} ${y - 0.9} L${x + 3} ${y} L${x + 0.9} ${y + 0.9} L${x} ${y + 3} L${x - 0.9} ${y + 0.9} L${x - 3} ${y} L${x - 0.9} ${y - 0.9} Z" fill="#fef9c3"/>`).join("")}`;
+      }
+      return `<svg class="${cls || "case-art"}" viewBox="0 0 120 100" aria-hidden="true"><defs>${defs}</defs>${shadow}${body}</svg>`;
     }
 
     function coinSvg() {
@@ -6764,18 +7290,47 @@
       return head + body;
     }
 
-    const CASE_PRICE_BANDS = [["all", "All cases", 0, Infinity], ["low", "Under 1K", 0, 999], ["mid", "1K – 100K", 1000, 100000], ["high", "100K – 10M", 100001, 10000000], ["whale", "10M+", 10000001, Infinity]];
-    function renderCaseList() {
-      const band = CASE_PRICE_BANDS.find((b) => b[0] === (csUI.caseBand || "all"));
-      const list = Object.values(CASES).filter((c) => c.price >= band[2] && c.price <= band[3]).sort((a, b) => a.price - b.price);
-      return `<div class="price-chips">${CASE_PRICE_BANDS.map(([id, l]) => `<button class="preset-btn ${band[0] === id ? "active" : ""}" style="padding:8px 14px;font-family:var(--font-sans)" onclick="csUI.caseBand='${id}';renderCurrentView()">${l}</button>`).join("")}</div>
-      <div class="case-grid">${list.map((c) => `
-        <div class="case-card" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="if(!casesBusy()){csUI.openCase='${c.id}';csUI.spin=null;renderCurrentView();window.scrollTo({top:0,behavior:'smooth'})}">
-          ${caseArt(c)}
+    const CASE_PRICE_BANDS = [["all", "Any price", 0, Infinity], ["low", "Under 1K", 0, 999], ["mid", "1K – 100K", 1000, 100000], ["high", "100K – 10M", 100001, 10000000], ["whale", "10M+", 10000001, Infinity]];
+    function caseCatChips(sel, setter) {
+      const all = Object.values(CASES);
+      return `<div class="case-cats">${[{ id: "all", name: "All cases", icon: "🧰" }, ...CASE_CATS].map((k) => `<button class="case-cat ${sel === k.id ? "on" : ""}" onclick="${setter}='${k.id}';renderCurrentView()">
+          <span class="cc-i">${k.icon}</span><span class="cc-n">${k.name}</span><span class="cc-c">${k.id === "all" ? all.length : all.filter((c) => caseCat(c).id === k.id).length}</span></button>`).join("")}</div>`;
+    }
+    function caseCardHtml(c, extraCls, onclick, top) {
+      const best = c.items.reduce((m, x) => (x.value > m.value ? x : m), c.items[0]);
+      const cat = caseCat(c);
+      return `<div class="case-card ${extraCls || ""} cs-${cat.style}" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]};--c2:${c.colors[1]}" onclick="${onclick}">
+          ${top || ""}
+          <span class="case-cat-tag">${cat.icon} ${cat.name}</span>
+          <div class="case-stage"><div class="case-spot"></div>${caseArt(c)}</div>
           <div class="case-name">${esc(c.name)}</div>
-          <div class="case-theme">${c.theme} • ${c.items.some((x) => x.rarity === "celestial") ? `<span style="color:#e9d5ff">✦ Celestial</span>` : `${c.items.length} items`}</div>
-          <div class="case-price">${coinSvg()}${fmt(c.price)}</div>
-        </div>`).join("")}</div>`;
+          <div class="case-best" style="--rc:${RARITIES[best.rarity].color}"><span class="cb-art">${itemArt(best)}</span><span class="cb-t">Top drop<b>${esc(itemFullName(best))}</b></span></div>
+          <div class="case-foot"><div class="case-price">${coinSvg()}${fmt(c.price)}</div><span class="case-count">${c.items.some((x) => x.rarity === "celestial") ? `<span style="color:#e9d5ff">✦ Celestial</span>` : `${c.items.length} items`}</span></div>
+        </div>`;
+    }
+    function renderCaseList() {
+      const band = CASE_PRICE_BANDS.find((b) => b[0] === (csUI.caseBand || "all")) || CASE_PRICE_BANDS[0];
+      const sel = csUI.caseCat || "all", q = (csUI.caseQ || "").trim().toLowerCase(), sort = csUI.caseSort || "asc";
+      let list = Object.values(CASES).filter((c) => c.price >= band[2] && c.price <= band[3] && (sel === "all" || caseCat(c).id === sel) &&
+        (!q || c.name.toLowerCase().includes(q) || c.items.some((x) => itemFullName(x).toLowerCase().includes(q))));
+      list.sort((a, b) => (sort === "desc" ? b.price - a.price : a.price - b.price));
+      const open = (c) => `if(!casesBusy()){csUI.openCase='${c.id}';csUI.spin=null;renderCurrentView();window.scrollTo({top:0,behavior:'smooth'})}`;
+      const cat = CASE_CATS.find((k) => k.id === sel);
+      const tools = `<div class="case-tools">
+          <input id="case-q" class="input-dark" placeholder="Search cases or items…" value="${esc(csUI.caseQ || "")}" oninput="csUI.caseQ=this.value;clearTimeout(window._caseQ);window._caseQ=setTimeout(()=>{renderCurrentView();const i=document.getElementById('case-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
+          <select class="input-dark" onchange="csUI.caseBand=this.value;renderCurrentView()">${CASE_PRICE_BANDS.map(([id, l]) => `<option value="${id}" ${band[0] === id ? "selected" : ""}>${l}</option>`).join("")}</select>
+          <select class="input-dark" onchange="csUI.caseSort=this.value;renderCurrentView()"><option value="asc" ${sort === "asc" ? "selected" : ""}>Price: low → high</option><option value="desc" ${sort === "desc" ? "selected" : ""}>Price: high → low</option></select>
+        </div>`;
+      let grid;
+      if (!list.length) grid = `<div class="card" style="padding:26px;text-align:center;color:var(--muted)">No cases match.</div>`;
+      else if (sel === "all" && !q) {
+        grid = CASE_CATS.map((k) => { const l = list.filter((c) => caseCat(c).id === k.id); return l.length ? `
+          <div class="case-sec"><div class="case-sec-h"><span class="cs-i">${k.icon}</span><div><b>${k.name}</b><span>${k.desc}</span></div><button class="btn-subtle" onclick="csUI.caseCat='${k.id}';renderCurrentView()">See all ${l.length} →</button></div>
+          <div class="case-grid">${l.map((c) => caseCardHtml(c, "", open(c))).join("")}</div></div>` : ""; }).join("");
+      } else grid = `<div class="case-grid">${list.map((c) => caseCardHtml(c, "", open(c))).join("")}</div>`;
+      return `${caseCatChips(sel, "csUI.caseCat")}
+        ${cat ? `<div class="case-banner cs-${cat.style}"><span class="cb-i">${cat.icon}</span><div><b>${cat.name} cases</b><span>${cat.desc}</span></div></div>` : ""}
+        ${tools}${grid}`;
     }
 
     function renderOpenCase() {
@@ -6808,8 +7363,8 @@
         <div class="card open-head">
           <div style="display:flex;align-items:center;gap:16px;white-space:nowrap">
             <button class="btn-subtle" ${spinning ? "disabled" : ""} onclick="csUI.openCase=null;csUI.spin=null;renderCurrentView()">← Back</button>
-            ${caseArt(c, "mini-case")}
-            <div><div class="case-name" style="font-size:20px">${esc(c.name)}</div><div class="case-theme">${c.theme} case</div></div>
+            ${caseArt(c, "open-case-art")}
+            <div><div class="case-name" style="font-size:20px">${esc(c.name)}</div><div class="case-theme">${caseCat(c).icon} ${caseCat(c).name} case</div></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
             <label class="toggle-row"><input type="checkbox" ${csUI.fast ? "checked" : ""} ${spinning ? "disabled" : ""} onchange="csUI.fast=this.checked"> Fast open</label>
@@ -7037,11 +7592,9 @@
           </div>
           <div class="battle-cases" style="margin-top:12px;min-height:40px">${d.cases.length ? d.cases.map((id, k) => `<button title="Remove" onclick="battleDraftRemove(${k})" style="position:relative">${caseArt(CASES[id], "mini-case")}</button>`).join("") : `<span style="font-size:12.5px;color:var(--dim)">Click cases below to add rounds (click a round above to remove it).</span>`}</div>
         </div>
-        <div class="case-grid">${Object.values(CASES).sort((a, b) => a.price - b.price).map((c) => `
-          <div class="case-card picker-case" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="battleDraftAdd('${c.id}')">
-            ${counts[c.id] ? `<span class="pc-count">${counts[c.id]}</span>` : ""}
-            ${caseArt(c)}<div class="case-name">${esc(c.name)}</div><div class="case-price">${coinSvg()}${fmt(c.price)}</div>
-          </div>`).join("")}</div>`;
+        <div style="margin-top:16px">${caseCatChips(csUI.battleCat || "all", "csUI.battleCat")}</div>
+        <div class="case-grid">${Object.values(CASES).filter((c) => (csUI.battleCat || "all") === "all" || caseCat(c).id === csUI.battleCat).sort((a, b) => a.price - b.price).map((c) =>
+          caseCardHtml(c, "picker-case", `battleDraftAdd('${c.id}')`, counts[c.id] ? `<span class="pc-count">${counts[c.id]}</span>` : "")).join("")}</div>`;
     }
 
     function renderArena() {
@@ -9253,7 +9806,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121703; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121704; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
