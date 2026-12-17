@@ -883,6 +883,29 @@
     .it-tile.ultra .rar-pill { background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899, #facc15); background-size: 200% 100%; animation: hueShift 2.5s linear infinite; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
     .it-tile.celestial .rar-pill { background: linear-gradient(90deg, #fff, #f0abfc, #a5b4fc, #fde68a, #fff); background-size: 200% 100%; color: #1e1b4b; text-shadow: none; }
     .price-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    /* ===== Ascended — the Golden Neon Crown ===== */
+    .it-tile.ascended { background: radial-gradient(ellipse at 50% 35%, rgba(255,240,77,.35), transparent 70%) padding-box, linear-gradient(180deg, #2a2205, #0f1219) padding-box,
+        conic-gradient(from var(--ultra), #fff04d, #ff9d00, #fff, #39ff14, #fff04d, #ff3df5, #fff04d) border-box;
+      box-shadow: 0 0 26px rgba(255,240,77,.6), 0 0 60px rgba(255,200,0,.35), 0 0 90px rgba(57,255,20,.15); animation: ultraSpin 2s linear infinite; }
+    .it-tile.ascended .rar-pill { background: linear-gradient(90deg, #fff04d, #ff9d00, #fff, #fff04d); background-size: 200% 100%; animation: hueShift 1.6s linear infinite; color: #2a1a00; text-shadow: none; }
+    .it-tile.ascended .it-name1, .it-tile.ascended .it-name2 { color: #fff04d; text-shadow: 0 0 8px rgba(255,240,77,.8); }
+    .crown-neon { position: relative; display: inline-flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 6px #fff04d) drop-shadow(0 0 14px #ffb800) drop-shadow(0 0 22px rgba(57,255,20,.6)) !important; animation: crownNeon 1.8s ease-in-out infinite; }
+    @keyframes crownNeon { 0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px #fff04d) drop-shadow(0 0 14px #ffb800) drop-shadow(0 0 22px rgba(57,255,20,.5)); } 50% { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 0 10px #fff04d) drop-shadow(0 0 24px #ffb800) drop-shadow(0 0 34px rgba(255,61,245,.55)); } }
+    .crown-neon .cn-ring { position: absolute; inset: -18%; border-radius: 50%; border: 2px solid rgba(255,240,77,.75); box-shadow: 0 0 12px #fff04d, inset 0 0 12px rgba(255,240,77,.5); animation: frSpin 4s linear infinite; border-top-color: #39ff14; border-bottom-color: #ff3df5; }
+    .crown-neon .cn-spark { position: absolute; font-style: normal; font-size: .32em; color: #fff9c4; text-shadow: 0 0 6px #fff04d; animation: cnSpark 1.4s ease-in-out infinite; }
+    .crown-neon .s1 { top: -10%; left: -12%; } .crown-neon .s2 { top: 0; right: -16%; animation-delay: .5s; } .crown-neon .s3 { bottom: -6%; left: 6%; animation-delay: 1s; }
+    @keyframes cnSpark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } }
+    .crown-promo { display: flex; align-items: center; gap: 18px; padding: 16px 18px; margin: 4px 0 16px; border-radius: 18px; background: radial-gradient(ellipse at 10% 50%, rgba(255,240,77,.18), transparent 60%), linear-gradient(90deg, #1f1a05, #11141d); border: 1px solid rgba(255,240,77,.45); box-shadow: 0 0 30px rgba(255,240,77,.12); }
+    .crown-promo .it-tile { width: 160px; flex-shrink: 0; }
+    .crown-promo .it-art { height: 76px; } .crown-promo .crown-neon { font-size: 54px; }
+    .it-tile.ascended .it-val { font-size: 10.5px; white-space: nowrap; letter-spacing: -.02em; }
+    .crown-promo > div > b { display: block; font: 900 19px var(--font-display); color: #fff04d; text-shadow: 0 0 10px rgba(255,240,77,.6); }
+    .crown-promo > div > span { display: block; font-size: 13px; color: #e5e7eb; margin: 4px 0 10px; line-height: 1.5; }
+    .mrg-rar.crownr { background: linear-gradient(180deg, rgba(255,240,77,.08), var(--surface)); }
+    .mrg-rar.crownr em { color: #fff04d; font-weight: 800; }
+    .mrg-slots.n8 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 640px) { .crown-promo { flex-direction: column; text-align: center; } }
+
     .rar-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #09090b; background: var(--rc); }
     .it-tile .rar-pill { position: absolute; top: 7px; left: 7px; }
     .it-tile.sel { outline: 2px solid #fff; outline-offset: -2px; box-shadow: inset 0 -3px 0 var(--rc), 0 0 20px color-mix(in srgb, var(--rc) 60%, transparent); }
@@ -6501,9 +6524,10 @@
       gold:      { label: "Gold",      color: "#facc15", w: 0.1 },
       mythic:    { label: "Mythic",    color: "#22d3ee", w: 0.012 },   // ~1 in 8,300
       celestial: { label: "Celestial", color: "#f5f3ff", w: 0.0015 },  // ~1 in 66,700
+      ascended:  { label: "Ascended",  color: "#fff04d", w: 0 },       // merge only — the Golden Neon Crown
     };
-    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold", "mythic", "celestial"];
-    const ULTRA = new Set(["mythic", "celestial"]);
+    const RAR_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "gold", "mythic", "celestial", "ascended"];
+    const ULTRA = new Set(["mythic", "celestial", "ascended"]);
     // value range per rarity, as a multiple of the case price (rescaled below)
     const RAR_MULT = { common: [0.2, 0.55], uncommon: [0.9, 1.6], rare: [2.4, 4.2], epic: [7, 12], legendary: [22, 40], gold: [80, 160], mythic: [600, 900], celestial: [3500, 5000] };
     const CASE_RTP = 0.92; // average item value = 92% of case price
@@ -7829,6 +7853,16 @@
       }
     })();
 
+    // ---- THE GOLDEN NEON CROWN: the best item in the game. Never drops — only 8 Celestials merged together make it.
+    //      It belongs to the best High Roller case (shown there as "merge only").
+    const CROWN_ID = "goldenneoncrown", CROWN_NEED = 8;
+    const crownCase = Object.values(CASES).filter((c) => c.cat === "highroller").sort((a, b) => b.price - a.price)[0] || Object.values(CASES).sort((a, b) => b.price - a.price)[0];
+    (function makeCrown() {
+      const top = Math.max(...Object.values(ITEMS).map((x) => x.value));
+      const v = Math.ceil((top * CROWN_NEED * 1.5) / 1e12) * 1e12;      // worth far more than 8 of the best Celestials
+      ITEMS[CROWN_ID] = { id: CROWN_ID, caseId: crownCase.id, name: "Golden Neon Crown", skin: "Ascended", type: "emoji", rarity: "ascended", glyph: "👑", hue: 0, value: v, weight: 0, crown: true };
+    })();
+
     function rollCase(caseId) {
       const c = CASES[caseId];
       let r = Math.random();
@@ -7839,6 +7873,7 @@
     let artSeq = 0;
     function itemArt(it) {
       if (!it) return "";
+      if (it.crown) return `<span class="it-emoji crown-neon"><i class="cn-ring"></i>👑<i class="cn-spark s1">✦</i><i class="cn-spark s2">✦</i><i class="cn-spark s3">✧</i></span>`;
       if (it.type === "emoji") {
         return `<span class="it-emoji" style="${it.hue ? `filter:hue-rotate(${it.hue}deg) saturate(1.4) drop-shadow(0 6px 8px rgba(0,0,0,.6))` : ""}">${it.glyph}</span>`;
       }
@@ -8058,7 +8093,7 @@
       const rc = RARITIES[it.rarity].color;
       const l1 = it.skin ? it.name : RARITIES[it.rarity].label;
       const l2 = it.skin ? it.skin : it.name;
-      const ultra = ULTRA.has(it.rarity) ? " ultra" + (it.rarity === "celestial" ? " celestial" : "") : "";
+      const ultra = ULTRA.has(it.rarity) ? " ultra" + (it.rarity === "celestial" ? " celestial" : it.rarity === "ascended" ? " ascended" : "") : "";
       return `<div class="it-tile${ultra} ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
         ${opts.noPill ? "" : `<span class="rar-pill">${RARITIES[it.rarity].label}</span>`}
         ${opts.check ? `<span class="it-check">${opts.selected ? "✓" : ""}</span>` : ""}
@@ -8305,6 +8340,7 @@
             <strong class="font-display" style="font-size:15px">Case contents</strong>
             <span style="font-size:11.5px;color:var(--muted)">Average pull: ${fmt(Math.round(c.items.reduce((s, x) => s + x.value * x.weight, 0)))} VC</span>
           </div>
+          ${c.id === crownCase.id ? `<div class="crown-promo">${itemTile(ITEMS[CROWN_ID], { glow: true })}<div><b>The Golden Neon Crown</b><span>The best item in Aurum Lounge. It never drops from this case — the only way to get it is to merge <strong>${CROWN_NEED} Celestial items</strong> in the Merger.</span><button class="btn-gold" onclick="mrg.rar='celestial';mrg.sel.clear();mrg.last=null;csGo('merger')">Go to the Merger →</button></div></div>` : ""}
           <div class="content-grid">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { extra: `<div class="chance">${chanceText(it.weight)}</div>` })).join("")}</div>
         </div>`;
     }
@@ -10733,7 +10769,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121707; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121708; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16256,7 +16292,7 @@
     function upgPickMult(m) {
       const v = upgInVal(); if (!v) { notify("Pick your items first.", "gold"); return; }
       const want = v * m; let best = null;
-      for (const it of Object.values(ITEMS)) if (it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
+      for (const it of Object.values(ITEMS)) if (!it.crown && it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
       if (best) { upg.target = best.id; upg.last = null; playSound("click"); renderCurrentView(); }
     }
     function upgToggle(u) {
@@ -16311,7 +16347,7 @@
       const q = upg.q.trim().toLowerCase(), tq = upg.tq.trim().toLowerCase();
       const mine = inv().filter((e) => ITEMS[e.i] && (!q || itemFullName(ITEMS[e.i]).toLowerCase().includes(q))).sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 120);
       const vSel = invValue(sel);
-      const targets = vSel ? Object.values(ITEMS).filter((it) => it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
+      const targets = vSel ? Object.values(ITEMS).filter((it) => !it.crown && it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
       const L = upg.last;
       return `
         <div class="upg-top">
@@ -16341,9 +16377,11 @@
     const MERGE_N = 10;
     const mrg = { rar: "common", sel: new Set(), anim: false, last: null };
     const mrgNext = (r) => RAR_ORDER[RAR_ORDER.indexOf(r) + 1];
+    const mrgNeed = (r) => ((r || mrg.rar) === "celestial" ? CROWN_NEED : MERGE_N);
     // where each input item can turn into: the next rarity from its own case (or similar cases if it has none)
     function mrgPool(itemIds) {
       const nx = mrgNext(mrg.rar), odds = {};
+      if (nx === "ascended") return [{ it: ITEMS[CROWN_ID], p: 1 }];
       for (const id of itemIds) {
         const it = ITEMS[id], c = CASES[it.caseId];
         let pool = c ? c.items.filter((x) => x.rarity === nx) : [];
@@ -16357,18 +16395,18 @@
     }
     function mrgAuto() {
       if (mrg.anim) return;
-      mrg.sel = new Set(inv().filter((e) => ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar).sort((a, b) => ITEMS[a.i].value - ITEMS[b.i].value).slice(0, MERGE_N).map((e) => e.u));
+      mrg.sel = new Set(inv().filter((e) => ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar).sort((a, b) => ITEMS[a.i].value - ITEMS[b.i].value).slice(0, mrgNeed()).map((e) => e.u));
       mrg.last = null; renderCurrentView();
     }
     function mrgToggle(u) {
       if (mrg.anim) return;
-      if (mrg.sel.has(u)) mrg.sel.delete(u); else if (mrg.sel.size < MERGE_N) mrg.sel.add(u); else { notify(`A merge takes exactly ${MERGE_N} items.`, "gold"); return; }
+      if (mrg.sel.has(u)) mrg.sel.delete(u); else if (mrg.sel.size < mrgNeed()) mrg.sel.add(u); else { notify(`This merge takes exactly ${mrgNeed()} items.`, "gold"); return; }
       mrg.last = null; renderCurrentView();
     }
     function mrgGo() {
       if (mrg.anim) return;
       const items = inv().filter((e) => mrg.sel.has(e.u) && ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar);
-      if (items.length !== MERGE_N || !mrgNext(mrg.rar)) { notify(`Pick ${MERGE_N} ${RARITIES[mrg.rar].label} items.`, "gold"); return; }
+      if (items.length !== mrgNeed() || !mrgNext(mrg.rar)) { notify(`Pick ${mrgNeed()} ${RARITIES[mrg.rar].label} items.`, "gold"); return; }
       const pool = mrgPool(items.map((e) => e.i));
       if (!pool.length) { notify("Nothing to merge into from these cases.", "red"); return; }
       let out;
@@ -16385,15 +16423,16 @@
         mrg.anim = false; mrg.melting = null;
         mrg.last = { id: out.id, inVal, u: e.u };
         playSound(out.value > inVal ? "bigwin" : "win");
-        if (RAR_ORDER.indexOf(out.rarity) >= 5 && typeof confettiBurst === "function") confettiBurst(2000);
-        if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "merger", wager: inVal, payout: out.value, multiplier: out.value / inVal, summary: `Merged ${MERGE_N} ${RARITIES[RAR_ORDER[RAR_ORDER.indexOf(out.rarity) - 1]].label} into ${itemFullName(out)}`, ts: Date.now(), me: true });
+        if (RAR_ORDER.indexOf(out.rarity) >= 5 && typeof confettiBurst === "function") confettiBurst(out.crown ? 6000 : 2000);
+        if (out.crown) { playSound("bigwin"); sysPopup("👑", "THE GOLDEN NEON CROWN", `You merged ${CROWN_NEED} Celestials into the best item in Aurum Lounge — worth <strong style="color:#fff04d">${fmt(out.value)} VC</strong>. Only a handful of players will ever hold one.`); }
+        if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "merger", wager: inVal, payout: out.value, multiplier: out.value / inVal, summary: `Merged ${out.crown ? CROWN_NEED : MERGE_N} ${RARITIES[RAR_ORDER[RAR_ORDER.indexOf(out.rarity) - 1]].label} into ${itemFullName(out)}`, ts: Date.now(), me: true });
         saveState();
         if (currentView === "cases" && csUI.tab === "merger") renderCurrentView();
       }, 2600);
     }
     function renderMerger() {
       const counts = {}; inv().forEach((e) => { const it = ITEMS[e.i]; if (it) counts[it.rarity] = (counts[it.rarity] || 0) + 1; });
-      const rars = RAR_ORDER.slice(0, -1);
+      const rars = RAR_ORDER.slice(0, -1);   // everything up to Celestial can be merged (Celestial → the crown)
       if (!rars.includes(mrg.rar)) mrg.rar = "common";
       const nx = mrgNext(mrg.rar);
       const mine = inv().filter((e) => ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar).sort((a, b) => ITEMS[a.i].value - ITEMS[b.i].value);
@@ -16402,22 +16441,23 @@
       const ev = pool.reduce((s, x) => s + x.it.value * x.p, 0);
       const L = mrg.last;
       return `
-        <div class="mrg-rars">${rars.map((r) => `<button class="mrg-rar ${mrg.rar === r ? "on" : ""}" style="--rc:${RARITIES[r].color}" onclick="if(!mrg.anim){mrg.rar='${r}';mrg.sel.clear();mrg.last=null;renderCurrentView()}"><b>${RARITIES[r].label}</b><span>${counts[r] || 0} owned</span><em>→ ${RARITIES[mrgNext(r)].label}</em></button>`).join("")}</div>
+        <div class="mrg-rars">${rars.map((r) => `<button class="mrg-rar ${mrg.rar === r ? "on" : ""}" style="--rc:${RARITIES[r].color}" onclick="if(!mrg.anim){mrg.rar='${r}';mrg.sel.clear();mrg.last=null;renderCurrentView()}"><b>${RARITIES[r].label}</b><span>${counts[r] || 0} owned</span><em>${r === "celestial" ? `${CROWN_NEED} → 👑 Crown` : `→ ${RARITIES[mrgNext(r)].label}`}</em></button>`).join("")}</div>
         <div class="mrg-top card">
-          <div class="mrg-slots">${[...Array(MERGE_N)].map((_, i) => { const e = sel[i], id = mrg.anim && mrg.melting ? mrg.melting[i] : e && e.i; return `<div class="mrg-slot ${id ? "full" : ""} ${mrg.anim ? "melt" : ""}" style="--i:${i};--rc:${RARITIES[mrg.rar].color}">${id ? `<span class="mrg-art">${itemArt(ITEMS[id])}</span>` : `<span class="mrg-n">${i + 1}</span>`}</div>`; }).join("")}</div>
+          <div class="mrg-slots ${mrgNeed() === 8 ? "n8" : ""}">${[...Array(mrgNeed())].map((_, i) => { const e = sel[i], id = mrg.anim && mrg.melting ? mrg.melting[i] : e && e.i; return `<div class="mrg-slot ${id ? "full" : ""} ${mrg.anim ? "melt" : ""}" style="--i:${i};--rc:${RARITIES[mrg.rar].color}">${id ? `<span class="mrg-art">${itemArt(ITEMS[id])}</span>` : `<span class="mrg-n">${i + 1}</span>`}</div>`; }).join("")}</div>
           <div class="mrg-core ${mrg.anim ? "on" : L ? "done" : ""}" style="--rc:${RARITIES[nx].color}">
             ${mrg.anim ? `<div class="mrg-orb"></div><b>Merging…</b>` : L ? `<div class="mrg-out">${itemTile(ITEMS[L.id], { glow: true })}</div>` : `<div class="mrg-q">?</div><b>${RARITIES[nx].label}</b>`}
           </div>
           <div class="mrg-info">
-            <div class="mrg-stat"><span>Putting in</span><b class="font-mono">${sel.length}/${MERGE_N} • ${fmt(inVal)} VC</b></div>
+            <div class="mrg-stat"><span>Putting in</span><b class="font-mono">${sel.length}/${mrgNeed()} • ${fmt(inVal)} VC</b></div>
             <div class="mrg-stat"><span>Average result</span><b class="font-mono" style="color:${ev >= inVal ? "var(--emerald-light)" : "var(--gold-light)"}">${pool.length ? fmt(Math.round(ev)) + " VC" : "—"}</b></div>
             <div class="mrg-stat"><span>Best possible</span><b class="font-mono">${pool.length ? fmt(pool[0].it.value) + " VC" : "—"}</b></div>
-            <button class="btn-subtle" style="width:100%" ${mrg.anim || mine.length < MERGE_N ? "disabled" : ""} onclick="mrgAuto()">Auto-fill cheapest ${MERGE_N}</button>
-            <button class="btn-gold" style="width:100%;padding:14px" ${sel.length !== MERGE_N || mrg.anim ? "disabled" : ""} onclick="mrgGo()">${mrg.anim ? "Merging…" : `🔥 Merge ${MERGE_N} → 1 ${RARITIES[nx].label}`}</button>
+            <button class="btn-subtle" style="width:100%" ${mrg.anim || mine.length < mrgNeed() ? "disabled" : ""} onclick="mrgAuto()">Auto-fill cheapest ${mrgNeed()}</button>
+            <button class="btn-gold" style="width:100%;padding:14px" ${sel.length !== mrgNeed() || mrg.anim ? "disabled" : ""} onclick="mrgGo()">${mrg.anim ? "Merging…" : `🔥 Merge ${mrgNeed()} → 1 ${RARITIES[nx].label}`}</button>
             ${L && !mrg.anim ? `<div class="upg-res ${ITEMS[L.id].value >= L.inVal ? "w" : "l"}">You got <b>${esc(itemFullName(ITEMS[L.id]))}</b> — ${fmt(ITEMS[L.id].value)} VC from ${fmt(L.inVal)} VC of items.</div>` : ""}
           </div>
         </div>
-        <div class="upg-note">The merger melts <b>${MERGE_N} items of the same rarity</b> into <b>1 item of the next rarity</b>, picked from the cases your items came from. It takes a lot of items — good for turning piles of cheap pulls into something rarer.</div>
+        ${mrg.rar === "celestial" ? `<div class="crown-promo">${itemTile(ITEMS[CROWN_ID], { glow: true })}<div><b>8 Celestials → the Golden Neon Crown</b><span>The best item in the game. It can't be pulled from any case — this merge is the only way to get it. It's worth <strong style="color:#fff04d">${fmt(ITEMS[CROWN_ID].value)} VC</strong>.</span></div></div>` : ""}
+        <div class="upg-note">The merger melts <b>${mrgNeed()} items of the same rarity</b> into <b>1 item of the next rarity</b>, picked from the cases your items came from. It takes a lot of items — good for turning piles of cheap pulls into something rarer.</div>
         <div class="upg-lists">
           <div class="card upg-list"><div class="upg-h">${RARITIES[mrg.rar].label} items you own <span>${mine.length}</span></div>
             <div class="gift-grid">${mine.length ? mine.slice(0, 200).map((e) => `<div class="gift-cell ${mrg.sel.has(e.u) ? "sel" : ""}" onclick="mrgToggle('${e.u}')">${itemTile(ITEMS[e.i], { noPill: true })}</div>`).join("") : `<div class="pred-note" style="grid-column:1/-1">You don't have any ${RARITIES[mrg.rar].label} items.</div>`}</div></div>
