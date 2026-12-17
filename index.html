@@ -897,6 +897,35 @@
     .it-tile.ultra .rar-pill { background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899, #facc15); background-size: 200% 100%; animation: hueShift 2.5s linear infinite; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
     .it-tile.celestial .rar-pill { background: linear-gradient(90deg, #fff, #f0abfc, #a5b4fc, #fde68a, #fff); background-size: 200% 100%; color: #1e1b4b; text-shadow: none; }
     .price-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    /* ===== case inventory + developer case ===== */
+    .cinv-wrap { margin-bottom: 18px; }
+    .cinv-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; } .cinv-h b { font: 800 17px var(--font-display); } .cinv-h span { font-size: 12.5px; color: var(--muted); }
+    .cinv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .cinv-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px 12px; border-radius: 16px; cursor: pointer; border: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 30%, var(--cc), transparent 65%), linear-gradient(180deg, #161a26, #10131c); transition: transform .15s, border-color .15s; }
+    .cinv-card:hover { transform: translateY(-3px); border-color: var(--cb); }
+    .cinv-card .case-art { width: 120px; height: 100px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
+    .cinv-card:hover .case-art { animation: caseHover .9s ease-in-out infinite alternate; }
+    .cinv-n { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 900; color: #1c1103; background: linear-gradient(180deg, #fde68a, #f59e0b); z-index: 2; }
+    .cinv-name { font-weight: 800; font-size: 13.5px; text-align: center; }
+    .cinv-open { width: 100%; padding: 8px !important; font-size: 12px !important; }
+    .cinv-card.dev { border: 2px solid transparent; background: radial-gradient(ellipse at 50% 30%, rgba(34,211,238,.25), transparent 65%) padding-box, linear-gradient(180deg, #120a24, #0b0618) padding-box, conic-gradient(from var(--ultra), #f8fafc, #22d3ee, #d946ef, #a3e635, #f8fafc) border-box; animation: ultraSpin 2.5s linear infinite; box-shadow: 0 0 24px rgba(34,211,238,.3), 0 0 40px rgba(217,70,239,.2); }
+    .cinv-empty { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.12); background: rgba(255,255,255,.02); }
+    .cinv-empty > span { font-size: 34px; } .cinv-empty b { font-size: 14.5px; } .cinv-empty p { font-size: 12.5px; color: var(--muted); margin-top: 2px; } .cinv-empty .btn-gold { margin-left: auto; padding: 10px 16px; font-size: 12px; }
+    .own-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #e5e7eb; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3); }
+    .own-chip.own-go:hover { background: rgba(245,158,11,.2); }
+    .bought-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 14px 0; padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 700; color: #a7f3d0; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); }
+    .bought-bar .btn-gold { padding: 9px 16px; font-size: 12px; }
+    .it-tile.dev { border: 2px solid transparent; animation: ultraSpin 2.2s linear infinite;
+      background: radial-gradient(ellipse at 50% 35%, rgba(34,211,238,.22), transparent 70%) padding-box, linear-gradient(160deg, #1b1530, #0b0618 60%, #10182a) padding-box,
+        conic-gradient(from var(--ultra), #f8fafc, #22d3ee, #d946ef, #a3e635, #f472b6, #f8fafc) border-box;
+      box-shadow: 0 0 18px rgba(34,211,238,.35), 0 0 34px rgba(217,70,239,.22); }
+    .it-tile.dev .rar-pill { background: linear-gradient(90deg, #22d3ee, #d946ef, #a3e635, #22d3ee); background-size: 200% 100%; animation: hueShift 2s linear infinite; color: #0b0618; }
+    .it-tile.dev .it-name1::before { content: "🧪 "; }
+    .dev-svg { animation: devGlow 3s linear infinite; }
+    .dev-emo { animation: devGlow 3s linear infinite; }
+    @keyframes devGlow { 0% { filter: drop-shadow(0 0 4px #22d3ee) drop-shadow(0 0 9px #d946ef) hue-rotate(0deg); } 50% { filter: drop-shadow(0 0 6px #a3e635) drop-shadow(0 0 12px #22d3ee) hue-rotate(180deg); } 100% { filter: drop-shadow(0 0 4px #22d3ee) drop-shadow(0 0 9px #d946ef) hue-rotate(360deg); } }
+
     /* ===== Ascended — the Golden Neon Crown ===== */
     .it-tile.ascended { background: radial-gradient(ellipse at 50% 35%, rgba(255,240,77,.35), transparent 70%) padding-box, linear-gradient(180deg, #2a2205, #0f1219) padding-box,
         conic-gradient(from var(--ultra), #fff04d, #ff9d00, #fff, #39ff14, #fff04d, #ff3df5, #fff04d) border-box;
@@ -2914,7 +2943,7 @@
         payout = out === "win" ? Math.floor(w * RPS_MULT) : out === "tie" ? w : 0;
         summary = `${RPS[a].n} vs ${RPS[b].n} — ${out === "win" ? "Win" : out === "tie" ? "Tie (refund)" : "Loss"}`;
       } else if (game === "cases") {
-        const affordable = Object.values(CASES).filter((c) => c.price <= w * 2 || c.price <= 100);
+        const affordable = casesPublic().filter((c) => c.price <= w * 2 || c.price <= 100);
         const c = affordable[secureRandomInt(affordable.length)] || CASES.penny;
         const it = rollCase(c.id);
         st.balance += w - c.price; // bots pay the case price instead of the wager
@@ -5994,7 +6023,7 @@
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
     // =========================================================================
-    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop"];
+    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop", "caseInv"];
     const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "banned", "hidden"];
     let authMode = "login";
     let idRevealed = false;
@@ -7939,6 +7968,60 @@
       ITEMS[CROWN_ID] = { id: CROWN_ID, caseId: crownCase.id, name: "Golden Neon Crown", skin: "Ascended", type: "emoji", rarity: "ascended", glyph: "👑", hue: 0, value: v, weight: 0, crown: true };
     })();
 
+    // ---- THE DEVELOPER CASE: only the owner (Menu V2) can hand it out. Neon + chrome everything.
+    //      Values and odds are set by hand (not the normal 92% maths). Top item stays below the Golden Neon Crown.
+    const DEV_ID = "dev";
+    (function makeDevCase() {
+      const N = { cyan: "#22d3ee", mag: "#d946ef", lime: "#a3e635", pink: "#f472b6", orange: "#fb923c", violet: "#8b5cf6", chrome: "#f8fafc", steel: "#64748b", gold: "#fde047", blue: "#3b82f6" };
+      // [name, skin, type, rarity, look, value]
+      const rows = [
+        ["P-9", "Chrome Byte", "pistol", "common", [N.chrome, N.cyan], 1.0e9],
+        ["SMG", "Neon Patch", "smg", "common", [N.lime, N.mag], 1.2e9],
+        ["Pistol", "Debug Mode", "pistol", "common", [N.cyan, N.violet], 1.4e9],
+        ["AR-7", "Syntax Error", "rifle", "common", [N.pink, N.steel], 1.7e9],
+        ["Floppy Disk", "Source Code", "emoji", "common", "💾", 2.0e9],
+        ["Rubber Duck", "Debugger", "emoji", "common", "🦆", 2.3e9],
+        ["Keyboard", "RGB", "emoji", "common", "⌨️", 2.6e9],
+        ["Coffee", "Overclocked", "emoji", "common", "☕", 3.0e9],
+        ["Sniper", "Chrome Plated", "sniper", "uncommon", [N.chrome, N.steel], 5e9],
+        ["SMG", "Hot Reload", "smg", "uncommon", [N.orange, N.mag], 6e9],
+        ["Rifle", "Hex Code", "rifle", "uncommon", [N.lime, N.cyan], 7.5e9],
+        ["Laptop", "Dev Kit", "emoji", "uncommon", "💻", 8.5e9],
+        ["Power Plug", "Holo Circuit", "emoji", "uncommon", "🔌", 10e9],
+        ["Bug", "Shiny", "emoji", "uncommon", "🐛", 12e9],
+        ["Karambit", "Liquid Chrome", "knife", "rare", [N.chrome, N.blue], 25e9],
+        ["Sniper", "Neon Overdrive", "sniper", "rare", [N.mag, N.cyan], 32e9],
+        ["Rifle", "Glitchwave", "rifle", "rare", [N.pink, N.lime], 40e9],
+        ["Robot", "Admin Bot", "emoji", "rare", "🤖", 50e9],
+        ["Satellite", "Root Access", "emoji", "rare", "🛰️", 60e9],
+        ["Butterfly Knife", "Vaporwave", "knife", "epic", [N.pink, N.cyan], 100e9],
+        ["Sniper", "Ray Traced", "sniper", "epic", [N.chrome, N.violet], 140e9],
+        ["Crystal Ball", "Server Room", "emoji", "epic", "🔮", 190e9],
+        ["Joystick", "God Mode", "emoji", "epic", "🕹️", 250e9],
+        ["Dagger", "Chrome Dragon", "knife", "legendary", [N.chrome, N.mag], 400e9],
+        ["Karambit", "Neon Genesis", "knife", "legendary", [N.lime, N.mag], 600e9],
+        ["Rocket", "Deploy to Prod", "emoji", "legendary", "🚀", 800e9],
+        ["Golden Server", "Main Branch", "emoji", "gold", "🖥️", 1.2e12],
+        ["Bayonet", "24K Chrome", "knife", "gold", [N.gold, N.chrome], 2e12],
+        ["Phoenix", "Neon Rebirth", "emoji", "mythic", "🦅", 4e12],
+        ["Talon", "Prism Overload", "knife", "mythic", [N.cyan, N.pink], 6e12],
+        ["The Source Code", "One of One", "emoji", "celestial", "🧬", 8e12],
+        ["Dev Core", "Ctrl+Alt+Win", "emoji", "celestial", "💠", 9.9e12],
+      ];
+      // chance for each rarity group (split evenly inside the group)
+      const odds = { common: 0.70, uncommon: 0.20, rare: 0.07, epic: 0.025, legendary: 0.0045, gold: 0.0004, mythic: 0.00009, celestial: 0.00001 };
+      const per = {}; rows.forEach((r) => (per[r[3]] = (per[r[3]] || 0) + 1));
+      const tot = Object.keys(per).reduce((s, k) => s + odds[k], 0);
+      const items = rows.map(([name, skin, type, rarity, look, value], i) => {
+        const it = { id: DEV_ID + "_" + i, caseId: DEV_ID, name, skin, type, rarity, hue: 0, value, weight: odds[rarity] / per[rarity] / tot, dev: true };
+        if (type === "emoji") it.glyph = look; else it.colors = look;
+        ITEMS[it.id] = it;
+        return it;
+      });
+      CASES[DEV_ID] = { id: DEV_ID, name: "Developer Case", price: 1e12, theme: "Mixed", cat: "dev", icon: "🧪", colors: ["#22d3ee", "#0b0618"], hidden: true, dev: true, items };
+    })();
+    function casesPublic() { return Object.values(CASES).filter((c) => !c.hidden); }
+
     function rollCase(caseId) {
       const c = CASES[caseId];
       let r = Math.random();
@@ -7951,6 +8034,7 @@
       if (!it) return "";
       if (it.crown) return `<span class="it-emoji crown-neon"><i class="cn-ring"></i>👑<i class="cn-spark s1">✦</i><i class="cn-spark s2">✦</i><i class="cn-spark s3">✧</i></span>`;
       if (it.type === "emoji") {
+        if (it.dev) return `<span class="it-emoji dev-emo">${it.glyph}</span>`;
         return `<span class="it-emoji" style="${it.hue ? `filter:hue-rotate(${it.hue}deg) saturate(1.4) drop-shadow(0 6px 8px rgba(0,0,0,.6))` : ""}">${it.glyph}</span>`;
       }
       const g = "ig" + ++artSeq;
@@ -7965,7 +8049,7 @@
         const d = WEAPON_PATHS[it.type];
         body = `<path d="${d}" fill="url(#${g})" stroke="rgba(0,0,0,.6)" stroke-width="1.1" stroke-linejoin="round" fill-rule="evenodd"/><path d="${d}" fill="url(#${g}s)" fill-rule="evenodd"/>`;
       }
-      return `<svg class="it-svg" viewBox="0 0 100 40" aria-hidden="true"><defs>${grad}${sheen}</defs>${body}</svg>`;
+      return `<svg class="it-svg${it.dev ? " dev-svg" : ""}" viewBox="0 0 100 40" aria-hidden="true"><defs>${grad}${sheen}</defs>${body}</svg>`;
     }
 
     // ---- case categories (every case belongs to one; the category decides what the case looks like) ----
@@ -7996,7 +8080,8 @@
       galaxy: "🌌", cosmic: "🪐", infinity: "♾️",
       highroller: "🎰", aurumcrown: "👑", phantom: "👻", vault99: "🗝️",
     };
-    const caseCat = (c) => CASE_CATS.find((k) => k.id === (c.cat || CASE_CAT_OF[c.id])) || CASE_CATS[0];
+    const CASE_CAT_DEV = { id: "dev", name: "Developer", icon: "🧪", style: "dev", desc: "Only the owner can give these out." };
+    const caseCat = (c) => (c.dev ? CASE_CAT_DEV : CASE_CATS.find((k) => k.id === (c.cat || CASE_CAT_OF[c.id])) || CASE_CATS[0]);
     const caseIcon = (c) => c.icon || CASE_ICON_OF[c.id] || caseCat(c).icon;
     // short serial printed on the cases ("AUR-07K")
     function caseCode(c) { let h = 7; for (const ch of c.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return "AUR-" + String(h % 100).padStart(2, "0") + "ABCDEFGHJKLMNPRSTUVWXYZ"[(h >>> 8) % 23]; }
@@ -8021,8 +8106,27 @@
       const rivet = (x, y) => `<circle cx="${x}" cy="${y}" r="1.3" fill="url(#${g}m)" stroke="rgba(0,0,0,.5)" stroke-width=".4"/>`;
       const code = small ? "" : `<text x="21" y="84" font-size="4.6" font-family="ui-monospace,Menlo,monospace" font-weight="800" fill="rgba(255,255,255,.55)" letter-spacing=".6">${caseCode(c)}</text>`;
       let body = "";
-      const st = cat.style;
-      if (st === "crate") {
+      const st = c.dev ? "dev" : cat.style;
+      if (st === "dev") {
+        // developer case: chrome shell, neon strips, glitch bars, hazard band, DEV stencil
+        body = `
+          <path d="M14 38 L34 24 L106 24 L86 38 Z" fill="url(#${g}m)"/>
+          <path d="M86 38 L106 24 L106 76 L86 90 Z" fill="url(#${g}m)"/><path d="M86 38 L106 24 L106 76 L86 90 Z" fill="#0b0618" opacity=".55"/>
+          <rect x="14" y="38" width="72" height="52" rx="4" fill="url(#${g}m)"/>
+          <rect x="18" y="42" width="64" height="44" rx="3" fill="#0b0618"/>
+          <rect x="18" y="42" width="64" height="44" rx="3" fill="none" stroke="#22d3ee" stroke-width="1.6"><animate attributeName="stroke" values="#22d3ee;#d946ef;#a3e635;#22d3ee" dur="3s" repeatCount="indefinite"/></rect>
+          <rect x="18" y="42" width="64" height="44" rx="3" fill="none" stroke="#22d3ee" stroke-width="5" opacity=".25"><animate attributeName="stroke" values="#22d3ee;#d946ef;#a3e635;#22d3ee" dur="3s" repeatCount="indefinite"/></rect>
+          <path d="M14 38 L86 38" stroke="#fff" stroke-width="1.2" opacity=".9"/>
+          <path d="M34 24 L106 24" stroke="#d946ef" stroke-width="1.6"/><path d="M106 24 L106 76" stroke="#22d3ee" stroke-width="1.4" opacity=".8"/>
+          <rect x="18" y="74" width="64" height="6" fill="url(#${g}z)" opacity=".9"/>
+          ${small ? "" : `<text x="50" y="62" font-size="17" font-weight="900" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" fill="#22d3ee" letter-spacing="2" style="paint-order:stroke" stroke="#0b0618" stroke-width="1">DEV<animate attributeName="fill" values="#22d3ee;#d946ef;#a3e635;#22d3ee" dur="3s" repeatCount="indefinite"/></text>
+          <text x="51.6" y="62" font-size="17" font-weight="900" font-family="ui-monospace,Menlo,monospace" text-anchor="middle" fill="#d946ef" opacity=".5" letter-spacing="2">DEV<animate attributeName="x" values="51.6;49;52.4;51.6" dur=".9s" repeatCount="indefinite"/></text>
+          <rect x="22" y="48" width="18" height="2" fill="#a3e635" opacity=".8"><animate attributeName="x" values="22;60;22" dur="2.2s" repeatCount="indefinite"/></rect>
+          <rect x="56" y="68" width="14" height="1.6" fill="#f472b6" opacity=".8"><animate attributeName="x" values="56;24;56" dur="1.7s" repeatCount="indefinite"/></rect>`}
+          ${badge(86, 30, 8, "#22d3ee")}
+          ${[[16, 40], [84, 40], [16, 88], [84, 88]].map(([x, y]) => rivet(x, y)).join("")}
+          <path d="M52 24 Q60 16 68 24" fill="none" stroke="url(#${g}m)" stroke-width="3.4" stroke-linecap="round"/>`;
+      } else if (st === "crate") {
         // military hard case: ribbed shell, steel corner guards, latches, carry handle
         body = `
           <path d="M14 40 L36 26 L106 26 L84 40 Z" fill="url(#${g}t)" opacity=".9"/>
@@ -8170,7 +8274,7 @@
       const l1 = it.skin ? it.name : RARITIES[it.rarity].label;
       const l2 = it.skin ? it.skin : it.name;
       const ultra = ULTRA.has(it.rarity) ? " ultra" + (it.rarity === "celestial" ? " celestial" : it.rarity === "ascended" ? " ascended" : "") : "";
-      return `<div class="it-tile${ultra} ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
+      return `<div class="it-tile${ultra}${it.dev ? " dev" : ""} ${opts.cls || ""}" style="--rc:${rc}" ${opts.attrs || ""}>
         ${opts.noPill ? "" : `<span class="rar-pill">${RARITIES[it.rarity].label}</span>`}
         ${opts.check ? `<span class="it-check">${opts.selected ? "✓" : ""}</span>` : ""}
         ${opts.glow ? `<div class="glow"></div>` : ""}
@@ -8223,7 +8327,7 @@
     function csGo(tab) {
       if (casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
       csUI.tab = tab;
-      if (tab !== "cases") { csUI.openCase = null; csUI.spin = null; }
+      csUI.openCase = null; csUI.spin = null;
       if (tab === "market") mkRefresh();
       if (tab === "trades") trRefresh();
       renderCurrentView();
@@ -8236,12 +8340,10 @@
       const c = CASES[csUI.openCase];
       if (!c || casesBusy()) return;
       const n = csUI.qty;
-      const free = n === 1 && typeof freeCaseFor === "function" ? freeCaseFor(c.id) : null;
-      const cost = free ? 0 : c.price * n;
-      if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); csUI.freeCase = null; setTimeout(evtRenderBar, 0); }
-      if (cost > state.user.balance) { notify("Not enough chips for that.", "red"); return; }
-      state.user.balance -= cost;
-      state.user.totalWagered += cost;
+      if (csUI.tab !== "inventory") { caseOpenOwned(c.id); return; }   // cases are only opened from the inventory
+      if (cinvCount(c.id) < n) { notify(`You only have ${cinvCount(c.id)} of these.`, "red"); return; }
+      cinvAdd(c.id, -n);
+      const cost = c.dev ? 0 : c.price * n;   // what the cases were worth (for stats / the live board)
       const results = [], strips = [], uids = [];
       for (let k = 0; k < n; k++) {
         const won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
@@ -8257,7 +8359,7 @@
       saveState();
       const total = results.reduce((s, x) => s + x.value, 0);
       const best = [...results].sort((a, b) => b.value - a.value)[0];
-      logRound("cases", cost, total, Math.round((total / cost) * 100) / 100, `${c.name}: ${itemFullName(best)} (${RARITIES[best.rarity].label})`);
+      logRound("cases", cost, total, cost ? Math.round((total / cost) * 100) / 100 : 0, `${c.name}: ${itemFullName(best)} (${RARITIES[best.rarity].label})`);
       csUI.spin = { caseId: c.id, results, invUids: uids, strips, start: performance.now(), dur: csUI.fast ? 1600 : 5600, done: false };
       playSound("spin");
       renderCurrentView();
@@ -8315,13 +8417,13 @@
             <p class="page-sub">Open cases, battle other players, and sell or trade what you pull. Items are virtual and have no real-world value.</p>
           </div>
         </div>
-        <div class="cs-tabs">${tabs.map(([id, l]) => `<button class="cs-tab ${csUI.tab === id ? "active" : ""}" onclick="csGo('${id}')">${l}${id === "inventory" ? ` <span style="opacity:.6;font-family:var(--font-mono);font-size:11px">${inv().length}</span>` : ""}${id === "trades" && incoming ? `<span class="cs-badge">${incoming}</span>` : ""}</button>`).join("")}</div>`;
+        <div class="cs-tabs">${tabs.map(([id, l]) => `<button class="cs-tab ${csUI.tab === id ? "active" : ""}" onclick="csGo('${id}')">${l}${id === "inventory" ? ` <span style="opacity:.6;font-family:var(--font-mono);font-size:11px">${inv().length}</span>${cinvTotal() ? `<span class="cs-badge" style="background:#f59e0b;color:#1c1103">📦${cinvTotal()}</span>` : ""}` : ""}${id === "trades" && incoming ? `<span class="cs-badge">${incoming}</span>` : ""}</button>`).join("")}</div>`;
       let body = "";
       if (csUI.tab === "cases") body = csUI.openCase ? renderOpenCase() : renderCaseList();
       else if (csUI.tab === "battles") body = renderBattles();
       else if (csUI.tab === "upgrader") body = renderUpgrader();
       else if (csUI.tab === "merger") body = renderMerger();
-      else if (csUI.tab === "inventory") body = renderInventory();
+      else if (csUI.tab === "inventory") body = csUI.openCase ? renderOpenCase() : renderInventory();
       else if (csUI.tab === "market") body = renderMarket();
       else body = renderTrades();
       return head + body;
@@ -8329,7 +8431,7 @@
 
     const CASE_PRICE_BANDS = [["all", "Any price", 0, Infinity], ["low", "Under 1K", 0, 999], ["mid", "1K – 100K", 1000, 100000], ["high", "100K – 10M", 100001, 10000000], ["whale", "10M+", 10000001, Infinity]];
     function caseCatChips(sel, setter) {
-      const all = Object.values(CASES);
+      const all = casesPublic();
       return `<div class="case-cats">${[{ id: "all", name: "All cases", icon: "🧰" }, ...CASE_CATS].map((k) => `<button class="case-cat ${sel === k.id ? "on" : ""}" onclick="${setter}='${k.id}';renderCurrentView()">
           <span class="cc-i">${k.icon}</span><span class="cc-n">${k.name}</span><span class="cc-c">${k.id === "all" ? all.length : all.filter((c) => caseCat(c).id === k.id).length}</span></button>`).join("")}</div>`;
     }
@@ -8348,7 +8450,7 @@
     function renderCaseList() {
       const band = CASE_PRICE_BANDS.find((b) => b[0] === (csUI.caseBand || "all")) || CASE_PRICE_BANDS[0];
       const sel = csUI.caseCat || "all", q = (csUI.caseQ || "").trim().toLowerCase(), sort = csUI.caseSort || "asc";
-      let list = Object.values(CASES).filter((c) => c.price >= band[2] && c.price <= band[3] && (sel === "all" || caseCat(c).id === sel) &&
+      let list = casesPublic().filter((c) => c.price >= band[2] && c.price <= band[3] && (sel === "all" || caseCat(c).id === sel) &&
         (!q || c.name.toLowerCase().includes(q) || c.items.some((x) => itemFullName(x).toLowerCase().includes(q))));
       list.sort((a, b) => (sort === "desc" ? b.price - a.price : a.price - b.price));
       const open = (c) => `if(!casesBusy()){csUI.openCase='${c.id}';csUI.spin=null;renderCurrentView();window.scrollTo({top:0,behavior:'smooth'})}`;
@@ -8371,6 +8473,9 @@
     }
 
     function renderOpenCase() {
+      const invMode = csUI.tab === "inventory", owned = cinvCount(csUI.openCase);
+      if (!invMode && ![1, 2, 3, 5, 10].includes(csUI.qty)) csUI.qty = 1;
+      if (invMode && csUI.qty > Math.max(1, Math.min(4, owned)) && !(csUI.spin && !csUI.spin.done)) csUI.qty = Math.max(1, Math.min(4, owned));
       const c = CASES[csUI.openCase];
       const sp = csUI.spin && csUI.spin.caseId === c.id ? csUI.spin : null;
       const spinning = sp && !sp.done;
@@ -8393,22 +8498,30 @@
         }).join("")}</div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px">
           ${keepUids.length > 1 ? `<button class="btn-emerald" style="padding:11px 18px;font-size:12.5px" onclick="sellItems(${JSON.stringify(keepUids).replace(/"/g, "'")});renderCurrentView()">Sell all (${fmt(invValue(inv().filter((e) => keepUids.includes(e.u))))} VC)</button>` : ""}
-          <button class="btn-subtle" onclick="csGo('inventory')">View inventory</button>
+          ${cinvCount(c.id) ? `<button class="btn-gold" style="padding:11px 18px;font-size:12.5px" onclick="csUI.spin=null;csUI.qty=Math.min(csUI.qty,cinvCount('${c.id}'));renderCurrentView()">Open another (${fmt(cinvCount(c.id))} left)</button>` : ""}
+          <button class="btn-subtle" onclick="csGo('inventory')">Back to inventory</button>
         </div>`;
       }
       return `
         <div class="card open-head">
           <div style="display:flex;align-items:center;gap:16px;white-space:nowrap">
-            <button class="btn-subtle" ${spinning ? "disabled" : ""} onclick="csUI.openCase=null;csUI.spin=null;renderCurrentView()">← Back</button>
+            <button class="btn-subtle" ${spinning ? "disabled" : ""} onclick="csUI.openCase=null;csUI.spin=null;renderCurrentView()">${invMode ? "← Inventory" : "← Back"}</button>
             ${caseArt(c, "open-case-art")}
             <div><div class="case-name" style="font-size:20px">${esc(c.name)}</div><div class="case-theme">${caseCat(c).icon} ${caseCat(c).name} case</div></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+            ${invMode ? `
+            <span class="own-chip">📦 You own <b class="font-mono">${fmt(owned)}</b></span>
             <label class="toggle-row"><input type="checkbox" ${csUI.fast ? "checked" : ""} ${spinning ? "disabled" : ""} onchange="csUI.fast=this.checked"> Fast open</label>
-            <div style="display:flex;gap:5px">${[1, 2, 3, 4].map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${q};csUI.spin=null;renderCurrentView()">${q}×</button>`).join("")}</div>
-            <button class="btn-gold" ${spinning ? "disabled" : ""} onclick="openCaseStart()">${spinning ? "Opening…" : freeCaseFor(c.id) && csUI.qty === 1 ? "🎁 Open for FREE" : `Open ${csUI.qty > 1 ? csUI.qty + "× " : ""}for ${fmt(c.price * csUI.qty)} VC`}</button>
+            <div style="display:flex;gap:5px">${[1, 2, 3, 4].filter((q) => q <= Math.max(1, owned)).map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${q};csUI.spin=null;renderCurrentView()">${q}×</button>`).join("")}</div>
+            <button class="btn-gold" ${spinning || owned < csUI.qty ? "disabled" : ""} onclick="openCaseStart()">${spinning ? "Opening…" : owned < 1 ? "None left" : `Open ${csUI.qty > 1 ? csUI.qty + " cases" : "case"}`}</button>` : c.hidden ? `
+            ${owned ? `<button class="btn-gold" onclick="caseOpenOwned('${c.id}')">📦 Open yours (${fmt(owned)})</button>` : `<span class="own-chip">🧪 Can't be bought — only given out by the owner</span>`}` : `
+            ${owned ? `<button class="own-chip own-go" onclick="caseOpenOwned('${c.id}')">📦 You own <b class="font-mono">${fmt(owned)}</b> — open in inventory →</button>` : ""}
+            <div style="display:flex;gap:5px">${[1, 2, 3, 5, 10].map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" onclick="csUI.qty=${q};renderCurrentView()">${q}×</button>`).join("")}</div>
+            <button class="btn-gold" onclick="caseBuy()">${freeCaseFor(c.id) && csUI.qty === 1 ? "🎁 Claim FREE case" : `Buy ${csUI.qty > 1 ? csUI.qty + "× " : ""}for ${fmt(c.price * csUI.qty)} VC`}</button>`}
           </div>
         </div>
+        ${!invMode && csUI.bought && csUI.bought.id === c.id && Date.now() - csUI.bought.at < 15000 ? `<div class="bought-bar">✅ ${csUI.bought.n > 1 ? csUI.bought.n + "× " : ""}${esc(c.name)} added to your inventory. <button class="btn-gold" onclick="caseOpenOwned('${c.id}')">Open it now →</button></div>` : ""}
         ${reels}
         ${results}
         <div class="card" style="padding:18px;margin-top:22px">
@@ -8438,6 +8551,8 @@
       const selVal = invValue(inv().filter((e) => csUI.invSel.has(e.u)));
       const one = csUI.invSel.size === 1 ? inv().find((e) => csUI.invSel.has(e.u)) : null;
       return `
+        <div class="cinv-wrap">${cinvHtml()}</div>
+        <div class="cinv-h" style="margin-top:6px"><b>Your items</b><span>${inv().length} items</span></div>
         <div class="inv-toolbar">
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
             <select class="input-dark" style="width:auto;padding:8px 10px;font-size:12.5px" onchange="csUI.invSort=this.value;renderCurrentView()">
@@ -8631,7 +8746,7 @@
           <div class="battle-cases" style="margin-top:12px;min-height:40px">${d.cases.length ? d.cases.map((id, k) => `<button title="Remove" onclick="battleDraftRemove(${k})" style="position:relative">${caseArt(CASES[id], "mini-case")}</button>`).join("") : `<span style="font-size:12.5px;color:var(--dim)">Click cases below to add rounds (click a round above to remove it).</span>`}</div>
         </div>
         <div style="margin-top:16px">${caseCatChips(csUI.battleCat || "all", "csUI.battleCat")}</div>
-        <div class="case-grid">${Object.values(CASES).filter((c) => (csUI.battleCat || "all") === "all" || caseCat(c).id === csUI.battleCat).sort((a, b) => a.price - b.price).map((c) =>
+        <div class="case-grid">${casesPublic().filter((c) => (csUI.battleCat || "all") === "all" || caseCat(c).id === csUI.battleCat).sort((a, b) => a.price - b.price).map((c) =>
           caseCardHtml(c, "picker-case", `battleDraftAdd('${c.id}')`, counts[c.id] ? `<span class="pc-count">${counts[c.id]}</span>` : "")).join("")}</div>`;
     }
 
@@ -8697,7 +8812,7 @@
     function mkSaveBots() { try { localStorage.setItem(MK_KEY, JSON.stringify({ bots: mk.bots })); } catch (_) {} }
     // pick a case, favouring cheaper ones (weight ~ 1/sqrt(price))
     function pickCaseWeighted(maxPrice) {
-      const list = Object.values(CASES).filter((c) => c.price <= (maxPrice || Infinity));
+      const list = casesPublic().filter((c) => c.price <= (maxPrice || Infinity));
       const ws = list.map((c) => 1 / Math.sqrt(c.price));
       let r = Math.random() * ws.reduce((a, b) => a + b, 0);
       for (let k = 0; k < list.length; k++) { if (r < ws[k]) return list[k].id; r -= ws[k]; }
@@ -10310,6 +10425,7 @@
                 <button class="m2-chip" onclick="m2Quick('${x.uid}','set',10000)">Reset to 10K</button>
                 <button class="m2-chip bad" onclick="m2Quick('${x.uid}','set',0)">Set to 0</button>
               </div>
+              ${m2GiveCaseHtml(x.uid, jsName)}
               ${me ? "" : `<div class="m2-row"><input id="m2-msg-${x.uid}" class="input-dark" placeholder="Send a message…" maxlength="300" /><button class="m2-chip pur" onclick="m2Message('${x.uid}')">Send</button></div>`}
               <div class="m2-row" style="flex-wrap:wrap">
                 <button class="m2-chip ${adm.edit === x.uid ? "pur" : ""}" onclick="admStatsOpen('${x.uid}')">📊 Leaderboard stats</button>
@@ -10419,7 +10535,7 @@
             <div style="font-weight:800;font-size:13.5px">${t.name}</div><div class="pred-note" style="margin-top:2px">${t.desc}</div>
             <div class="m2-row" style="margin-top:8px;flex-wrap:wrap;align-items:flex-end">
               ${t.params.map(([k, label, def, opts]) => opts === "cases"
-                ? `<select id="ev-${type}-${k}" class="input-dark" style="flex:1;padding:7px 9px;font-size:12.5px" title="${label}">${Object.values(CASES).sort((a, b) => a.price - b.price).map((c) => `<option value="${c.id}" ${c.id === def ? "selected" : ""}>${esc(c.name)} (${fmt(c.price)})</option>`).join("")}</select>`
+                ? `<select id="ev-${type}-${k}" class="input-dark" style="flex:1;padding:7px 9px;font-size:12.5px" title="${label}">${casesPublic().sort((a, b) => a.price - b.price).map((c) => `<option value="${c.id}" ${c.id === def ? "selected" : ""}>${esc(c.name)} (${fmt(c.price)})</option>`).join("")}</select>`
                 : opts ? `<select id="ev-${type}-${k}" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px" title="${label}">${opts.map((o) => `<option value="${o}" ${o === def ? "selected" : ""}>${(EVENT_OPT_FMT[type] || String)(o)}</option>`).join("")}</select>`
                 : `<label style="flex:1;min-width:100px;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted)">${label}<input id="ev-${type}-${k}" class="input-dark ${typeof def === "number" ? "font-mono" : ""}" placeholder="${label}" value="${esc(String(def))}" /></label>`).join("")}
               <select id="ev-${type}-dur" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px">${EVENT_DURS.map(([s, l]) => `<option value="${s}" ${s === t.dur ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -10811,6 +10927,10 @@
           state.user.balance += Math.floor(op.v); changed = true; playSound("bigwin");
           sysPopup(String(op.icon || "💸").slice(0, 4), esc(String(op.title || "You got chips!").slice(0, 60)), `${esc(String(op.why || "The owner sent you").slice(0, 80))} <strong>+${fmt(Math.floor(op.v))} VC</strong>`);
         }
+        else if (op.t === "cases" && CASES[op.id] && typeof op.n === "number" && op.n > 0) {
+          const n = Math.min(1000, Math.floor(op.n)); cinvAdd(op.id, n); changed = true; playSound("bigwin");
+          sysPopup(CASES[op.id].dev ? "🧪" : "📦", CASES[op.id].dev ? "You got a DEVELOPER CASE!" : "You got cases!", `${esc(String(op.from || "The owner").slice(0, 20))} sent you <strong>${n}× ${esc(CASES[op.id].name)}</strong>. Open ${n > 1 ? "them" : "it"} from your inventory.`);
+        }
         else if (op.t === "fx" && op.k && (!op.at || Date.now() - op.at < 120000)) { try { fxPlay(op.k, op); } catch (_) {} }
         else if (op.t === "ban") { state.user.banned = !!op.on; state.user.banReason = op.reason || ""; changed = true; if (!op.on) notify("Your account was unbanned.", "emerald"); }
       }
@@ -10845,7 +10965,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121710; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121711; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16368,7 +16488,7 @@
     function upgPickMult(m) {
       const v = upgInVal(); if (!v) { notify("Pick your items first.", "gold"); return; }
       const want = v * m; let best = null;
-      for (const it of Object.values(ITEMS)) if (!it.crown && it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
+      for (const it of Object.values(ITEMS)) if (!it.crown && !it.dev && it.value > v * 1.05 && (!best || Math.abs(Math.log(it.value / want)) < Math.abs(Math.log(best.value / want)))) best = it;
       if (best) { upg.target = best.id; upg.last = null; playSound("click"); renderCurrentView(); }
     }
     function upgToggle(u) {
@@ -16423,7 +16543,7 @@
       const q = upg.q.trim().toLowerCase(), tq = upg.tq.trim().toLowerCase();
       const mine = inv().filter((e) => ITEMS[e.i] && (!q || itemFullName(ITEMS[e.i]).toLowerCase().includes(q))).sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 120);
       const vSel = invValue(sel);
-      const targets = vSel ? Object.values(ITEMS).filter((it) => !it.crown && it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
+      const targets = vSel ? Object.values(ITEMS).filter((it) => !it.crown && !it.dev && it.value > vSel * 1.05 && (!tq || itemFullName(it).toLowerCase().includes(tq))).sort((a, b) => a.value - b.value).slice(0, 80) : [];
       const L = upg.last;
       return `
         <div class="upg-top">
@@ -16462,7 +16582,7 @@
         const it = ITEMS[id], c = CASES[it.caseId];
         let pool = c ? c.items.filter((x) => x.rarity === nx) : [];
         if (!pool.length) {
-          const all = Object.values(CASES).filter((k) => k.items.some((x) => x.rarity === nx)).sort((a, b) => Math.abs(Math.log(a.price / (c ? c.price : 1))) - Math.abs(Math.log(b.price / (c ? c.price : 1))));
+          const all = casesPublic().filter((k) => k.items.some((x) => x.rarity === nx)).sort((a, b) => Math.abs(Math.log(a.price / (c ? c.price : 1))) - Math.abs(Math.log(b.price / (c ? c.price : 1))));
           pool = all.length ? all[0].items.filter((x) => x.rarity === nx) : [];
         }
         pool.forEach((x) => { odds[x.id] = (odds[x.id] || 0) + 1 / pool.length / itemIds.length; });
@@ -16598,6 +16718,71 @@
     }
     function bragClose() { const o = document.getElementById("brag-overlay"); if (o) { o.classList.remove("open"); o.innerHTML = ""; } }
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") bragClose(); });
+
+    // =========================================================================
+    // CASE INVENTORY — cases you buy go here (state.user.caseInv = { caseId: count }) and are opened from the inventory
+    // =========================================================================
+    function cinv() { const u = state.user; if (!u.caseInv || typeof u.caseInv !== "object") u.caseInv = {}; return u.caseInv; }
+    const cinvCount = (id) => Math.max(0, Math.floor(cinv()[id] || 0));
+    function cinvAdd(id, n) { if (!CASES[id]) return; const v = cinvCount(id) + n; if (v > 0) cinv()[id] = v; else delete cinv()[id]; }
+    const cinvTotal = () => Object.keys(cinv()).filter((id) => CASES[id]).reduce((s, id) => s + cinvCount(id), 0);
+    // buy cases on the Cases page -> they land in the inventory
+    function caseBuy() {
+      const c = CASES[csUI.openCase];
+      if (!c || c.hidden || casesBusy()) return;
+      const n = csUI.qty;
+      const free = n === 1 && typeof freeCaseFor === "function" ? freeCaseFor(c.id) : null;
+      const cost = free ? 0 : c.price * n;
+      if (cost > state.user.balance) { notify("Not enough chips for that.", "red"); return; }
+      if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); csUI.freeCase = null; setTimeout(evtRenderBar, 0); }
+      state.user.balance -= cost;
+      state.user.totalWagered += cost;
+      cinvAdd(c.id, n);
+      saveState(); playSound("chip");
+      csUI.bought = { id: c.id, n, at: Date.now() };
+      notify(`${n > 1 ? n + "× " : ""}${c.name} added to your inventory${free ? " (free!)" : ""}`, "emerald");
+      updateHeaderUI(); renderCurrentView();
+    }
+    // open a case you own (from the inventory)
+    function caseOpenOwned(id) {
+      if (casesBusy() || !cinvCount(id)) return;
+      csUI.tab = "inventory"; csUI.openCase = id; csUI.spin = null; csUI.qty = Math.min(csUI.qty || 1, cinvCount(id), 4) || 1;
+      renderCurrentView(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function cinvHtml() {
+      const ids = Object.keys(cinv()).filter((id) => CASES[id] && cinvCount(id) > 0).sort((a, b) => (CASES[b].dev ? 1e15 : CASES[b].price) - (CASES[a].dev ? 1e15 : CASES[a].price));
+      if (!ids.length) return `<div class="cinv-empty"><span>📦</span><div><b>No unopened cases</b><p>Buy cases on the Cases tab — they'll wait here until you open them.</p></div><button class="btn-gold" onclick="csGo('cases')">Browse cases</button></div>`;
+      return `<div class="cinv-h"><b>Your cases</b><span>${cinvTotal()} unopened</span></div>
+        <div class="cinv-grid">${ids.map((id) => { const c = CASES[id], n = cinvCount(id); return `
+          <div class="cinv-card ${c.dev ? "dev" : ""}" style="--cc:${c.colors[0]}33;--cb:${c.colors[0]}" onclick="caseOpenOwned('${id}')">
+            <span class="cinv-n font-mono">×${fmt(n)}</span>
+            ${caseArt(c)}
+            <div class="cinv-name">${esc(c.name)}</div>
+            <button class="btn-gold cinv-open">Open${n > 1 ? "" : ""}</button>
+          </div>`; }).join("")}</div>`;
+    }
+
+    // ---- Menu V2: give any case (the Developer Case can only come from here) ----
+    async function m2GiveCase(uid, name) {
+      const sel = document.getElementById("m2-case-" + uid), q = document.getElementById("m2-caseq-" + uid);
+      const id = sel ? sel.value : DEV_ID, n = Math.max(1, Math.min(100, Math.floor(Number(q && q.value) || 1)));
+      if (!CASES[id]) return;
+      if (uid === (cloud.user && cloud.user.uid)) {
+        cinvAdd(id, n); saveState(); playSound("bigwin");
+        notify(`${n}× ${CASES[id].name} added to your inventory`, "emerald");
+        if (currentView === "cases") renderCurrentView();
+        return;
+      }
+      try { await m2PushOps(uid, [{ t: "cases", id, n, from: state.user.username }]); notify(`Sent ${n}× ${CASES[id].name} to ${name}.`, "emerald"); }
+      catch (err) { console.warn(err); notify("Couldn't send that — try again.", "red"); }
+    }
+    function m2GiveCaseHtml(uid, jsName) {
+      const opts = [CASES[DEV_ID], ...casesPublic().sort((a, b) => b.price - a.price)];
+      return `<div class="m2-row" style="flex-wrap:wrap">
+        <select id="m2-case-${uid}" class="input-dark" style="flex:1;min-width:140px;padding:7px 9px;font-size:12.5px">${opts.map((c) => `<option value="${c.id}">${c.dev ? "🧪 " : ""}${esc(c.name)}${c.dev ? " (dev only)" : ""}</option>`).join("")}</select>
+        <input id="m2-caseq-${uid}" class="input-dark font-mono" style="width:58px" value="1" inputmode="numeric" />
+        <button class="m2-chip pur" onclick="m2GiveCase('${uid}',${jsName})">📦 Give case</button></div>`;
+    }
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
