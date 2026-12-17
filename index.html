@@ -1998,6 +1998,23 @@
     /* ---- Menu V2 new tabs ---- */
     .m2-main { grid-template-columns: repeat(5, 1fr) !important; }
     .m2-main button { font-size: 11px; }
+    .m2-inv { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.07); }
+    .m2-inv-top { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; }
+    .m2-inv-top > div { padding: 7px 9px; border-radius: 9px; background: rgba(255,255,255,.04); min-width: 0; }
+    .m2-inv-top span { display: block; font-size: 10px; color: var(--dim); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .m2-inv-top b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m2-inv-rar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .m2-inv-rar span { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: var(--rc); background: color-mix(in srgb, var(--rc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 35%, transparent); }
+    .m2-inv-rar b { color: #fff; }
+    .m2-inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-top: 8px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+    .m2-inv-cell { position: relative; }
+    .m2-inv-cell .it-tile { padding: 6px 4px 18px; min-height: 0; border-radius: 10px; }
+    .m2-inv-cell .it-art { height: 38px; }
+    .m2-inv-cell .it-emoji { font-size: 26px; }
+    .m2-inv-cell .it-name1, .m2-inv-cell .it-name2 { font-size: 9.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m2-inv-cell .it-price, .m2-inv-cell .it-val { display: none; }
+    .m2-inv-n { position: absolute; top: 4px; right: 5px; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 6px; background: rgba(168,85,247,.85); color: #fff; z-index: 2; }
+    .m2-inv-v { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 10px; font-weight: 800; color: var(--gold-light); z-index: 2; }
     .m2-livetag { margin-left: 6px; font-size: 10px; font-weight: 900; color: #4ade80; letter-spacing: .08em; animation: unoBlink 1.6s ease-in-out infinite; }
     .m2-where { font-size: 10.5px; color: #86efac; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .m2-live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -5760,7 +5777,7 @@
       if (!pos) pos = { x: window.innerWidth - predWin().offsetWidth - 24, y: 90 };
       predPlace(pos.x, pos.y);
     }
-    function closePredictor() { predWin().classList.remove("open"); admLiveStop(); }
+    function closePredictor() { predWin().classList.remove("open"); admLiveStop(); if (adm.invOpen) m2InvToggle(null); }
     function predRefresh() {
       if (!predIsOpen()) return;
       if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.closest("#pred-win")) return;
@@ -8671,7 +8688,7 @@
         <div style="margin-top:8px">${list.map((x) => {
           const me = x.uid === myUid, open = adm.open === x.uid, nm = esc(x.username || "Player"), jsName = JSON.stringify(x.username || "Player").replace(/"/g, "&quot;");
           return `<div class="m2-player ${me ? "me" : ""}">
-            <button class="m2-player-head" onclick="adm.open=adm.open==='${x.uid}'?null:'${x.uid}';renderPredictor()">
+            <button class="m2-player-head" onclick="adm.open=adm.open==='${x.uid}'?null:'${x.uid}';if(adm.invOpen&&adm.invOpen!==adm.open)m2InvToggle(null);renderPredictor()">
               <span style="display:flex;align-items:center;gap:8px;min-width:0">
                 <span class="m2-dot ${me || m2Online(x) ? "on" : ""}" title="${me || m2Online(x) ? "Online" : "Offline"}"></span>
                 <span class="avatar" style="width:24px;height:24px;font-size:10px;background:${x.avatarColor || "#71717a"}">${esc((x.username || "?")[0].toUpperCase())}</span>
@@ -8704,14 +8721,74 @@
               ${me ? "" : `<div class="m2-row"><input id="m2-msg-${x.uid}" class="input-dark" placeholder="Send a message…" maxlength="300" /><button class="m2-chip pur" onclick="m2Message('${x.uid}')">Send</button></div>`}
               <div class="m2-row" style="flex-wrap:wrap">
                 <button class="m2-chip ${adm.edit === x.uid ? "pur" : ""}" onclick="admStatsOpen('${x.uid}')">📊 Leaderboard stats</button>
+                <button class="m2-chip ${adm.invOpen === x.uid ? "pur" : ""}" onclick="m2InvToggle('${x.uid}')">🎒 ${adm.invOpen === x.uid ? "Hide" : "View"} inventory</button>
                 <button class="m2-chip pur" onclick="m2GiveFromPlayer(${jsName})">🎁 Give items</button>
                 <button class="m2-chip bad" onclick="m2Wipe('${x.uid}',${jsName})">🗑 Wipe inventory</button>
                 ${me ? "" : x.banned ? `<button class="m2-chip good" onclick="m2Ban('${x.uid}',${jsName},false)">✅ Unban</button>` : `<button class="m2-chip bad" onclick="m2Ban('${x.uid}',${jsName},true)">⛔ Ban</button>`}
               </div>
+              ${adm.invOpen === x.uid ? m2InvHtml(x.uid, me) : ""}
               ${adm.edit === x.uid ? m2StatsEditor(me ? { ...x, ...pick(state.user, PUBLIC_FIELDS) } : x) : `<div class="pred-note" style="margin:0">Wagered ${fmt(x.totalWagered || 0)} • won ${fmt(x.totalWon || 0)} • biggest win ${fmt(x.biggestWin || 0)} • ${fmt(x.gamesPlayed || 0)} rounds${x.hidden ? " • hidden" : ""}</div>`}
             </div>` : ""}
           </div>`;
         }).join("") || `<div class="pred-note">${adm.loading ? "Loading…" : "No players found."}</div>`}</div>`;
+    }
+
+
+    // ---------- 🎒 view a player's inventory (live) ----------
+    // reads inventories/{uid} — the public copy every player saves for trading (newest 400 items)
+    const m2Inv = { data: {}, unsub: null, sort: "value", q: "", show: 60 };
+    function m2InvToggle(uid) {
+      if (m2Inv.unsub) { try { m2Inv.unsub(); } catch (_) {} m2Inv.unsub = null; }
+      adm.invOpen = uid && adm.invOpen !== uid ? uid : null;
+      m2Inv.show = 60; m2Inv.q = "";
+      const id = adm.invOpen;
+      if (id && cloud.db && id !== m2Me()) {
+        m2Inv.data[id] = m2Inv.data[id] || { loading: true };
+        const ref = cloud.db.collection("inventories").doc(id);
+        const got = (d) => { m2Inv.data[id] = { items: (d.exists && d.data().items) || [], at: Date.now(), none: !d.exists }; if (adm.invOpen === id) admLiveRender(); };
+        const bad = (err) => { console.warn("inventory", err); m2Inv.data[id] = { err: true }; renderPredictor(); };
+        if (typeof ref.onSnapshot === "function") m2Inv.unsub = ref.onSnapshot(got, bad);
+        else ref.get().then(got, bad);
+      }
+      renderPredictor();
+    }
+    function m2InvHtml(uid, me) {
+      const d = me ? { items: inv().map((e) => ({ u: e.u, i: e.i })) } : m2Inv.data[uid] || { loading: true };
+      if (d.loading) return `<div class="m2-inv"><div class="pred-note" style="margin:0">Loading inventory…</div></div>`;
+      if (d.err) return `<div class="m2-inv"><div class="pred-note" style="margin:0">Couldn't load this inventory.</div></div>`;
+      const all = (d.items || []).filter((e) => ITEMS[e.i]);
+      if (!all.length) return `<div class="m2-inv"><div class="pred-note" style="margin:0">${d.none ? "This player hasn't saved an inventory yet." : "Inventory is empty."}</div></div>`;
+      // stack duplicates
+      const stack = {};
+      all.forEach((e) => { (stack[e.i] = stack[e.i] || { it: ITEMS[e.i], n: 0 }).n++; });
+      const order = Object.keys(RARITIES);
+      let list = Object.values(stack);
+      const q = m2Inv.q.trim().toLowerCase();
+      if (q) list = list.filter((x) => itemFullName(x.it).toLowerCase().includes(q) || RARITIES[x.it.rarity].label.toLowerCase().includes(q));
+      list.sort(m2Inv.sort === "rarity" ? (a, b) => order.indexOf(b.it.rarity) - order.indexOf(a.it.rarity) || b.it.value - a.it.value
+        : m2Inv.sort === "count" ? (a, b) => b.n - a.n || b.it.value - a.it.value
+        : (a, b) => b.it.value - a.it.value);
+      const total = all.reduce((s, e) => s + ITEMS[e.i].value, 0);
+      const best = Object.values(stack).sort((a, b) => b.it.value - a.it.value)[0];
+      const rc = {}; all.forEach((e) => { const r = ITEMS[e.i].rarity; rc[r] = (rc[r] || 0) + 1; });
+      return `<div class="m2-inv">
+        <div class="m2-inv-top">
+          <div><span>Items</span><b class="font-mono">${fmt(all.length)}${all.length >= 400 && !me ? "+" : ""}</b></div>
+          <div><span>Total value</span><b class="font-mono" style="color:var(--gold-light)">${fmt(total)}</b></div>
+          <div><span>Best item</span><b style="color:${RARITIES[best.it.rarity].color}">${esc(itemFullName(best.it))}</b></div>
+        </div>
+        <div class="m2-inv-rar">${order.filter((r) => rc[r]).reverse().map((r) => `<span style="--rc:${RARITIES[r].color}">${RARITIES[r].label} <b>${rc[r]}</b></span>`).join("")}</div>
+        <div class="m2-row" style="margin-top:8px">
+          <input id="m2-inv-q" class="input-dark" placeholder="Search items…" value="${esc(m2Inv.q)}" oninput="m2Inv.q=this.value;clearTimeout(window._m2iq);window._m2iq=setTimeout(()=>{renderPredictor();const i=document.getElementById('m2-inv-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
+          <select class="input-dark" style="width:auto" onchange="m2Inv.sort=this.value;renderPredictor()">
+            ${[["value", "Value"], ["rarity", "Rarity"], ["count", "Most copies"]].map(([v, l]) => `<option value="${v}" ${m2Inv.sort === v ? "selected" : ""}>${l}</option>`).join("")}
+          </select>
+        </div>
+        <div class="m2-inv-grid">${list.slice(0, m2Inv.show).map((x) => `<div class="m2-inv-cell" title="${esc(itemFullName(x.it))} • ${fmt(x.it.value)} VC">
+            ${itemTile(x.it, { noPill: true })}${x.n > 1 ? `<span class="m2-inv-n font-mono">×${x.n}</span>` : ""}<span class="m2-inv-v font-mono">${fmtShort ? fmtShort(x.it.value) : fmt(x.it.value)}</span></div>`).join("") || `<div class="pred-note" style="grid-column:1/-1">No items match.</div>`}</div>
+        ${list.length > m2Inv.show ? `<button class="m2-chip" style="width:100%;margin-top:8px" onclick="m2Inv.show+=60;renderPredictor()">Show more (${list.length - m2Inv.show} left)</button>` : ""}
+        ${!me ? `<div class="pred-note" style="margin:6px 0 0">${m2Inv.unsub ? "● Updates live" : ""}${all.length >= 400 ? " • Only the newest 400 items are shared" : ""}</div>` : ""}
+      </div>`;
     }
 
     // ---------- Events ----------
@@ -9176,7 +9253,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121702; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121703; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
