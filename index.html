@@ -3186,6 +3186,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 
   <script>
     // =========================================================================
@@ -6710,7 +6711,301 @@
     });
 
     // =========================================================================
-    // 7. ACCOUNTS — Firebase Auth + Firestore
+    // SUPABASE DATA LAYER — Firestore-style API (collection/doc/get/set/update/delete/where/
+    // orderBy/limit/onSnapshot/runTransaction/batch) on top of Supabase, so the rest of the
+    // game keeps working unchanged. Logins stay on Firebase Auth; every request sends the
+    // Firebase ID token and the database checks it (see aurum-supabase.sql).
+    // =========================================================================
+    const SB_CFG = { url: "https://nhstzuxltybpcydvpsry.supabase.co", key: "sb_publishable_dmXheZK7clWnb9O01FhEOg_QYQ7wMpb" };
+    const sbReady = () => /^https:\/\/.+/.test(SB_CFG.url) && !SB_CFG.key.startsWith("__") && !!(window.supabase && window.supabase.createClient);
+    let sbc = null;
+    function sbClient() {
+      if (sbc) return sbc;
+      sbc = window.supabase.createClient(SB_CFG.url, SB_CFG.key, {
+        accessToken: async () => { try { const u = firebase.auth().currentUser; return u ? await u.getIdToken(false) : null; } catch (_) { return null; } },
+        realtime: { params: { eventsPerSecond: 20 } },
+      });
+      return sbc;
+    }
+    // live updates must carry the login too; refresh it when the player signs in/out and every 30 min
+    async function sbRealtimeAuth() {
+      if (!sbc) return;
+      try { const u = firebase.auth().currentUser; const t = u ? await u.getIdToken(false) : null; sbc.realtime.setAuth(t || SB_CFG.key); } catch (e) { console.warn("realtime auth", e); }
+    }
+    setInterval(sbRealtimeAuth, 30 * 60 * 1000);
+
+    // ---- values: server time + timestamps ----
+    class SbTs {
+      constructor(ms) { this._ms = ms; }
+      toMillis() { return this._ms; }
+      toDate() { return new Date(this._ms); }
+      get seconds() { return Math.floor(this._ms / 1000); }
+      toJSON() { return { __ts: this._ms }; }
+      valueOf() { return this._ms; }
+    }
+    const SB_NOW = Object.freeze({ __sbNow: true });
+    const sbServerTs = () => SB_NOW;
+    function sbIn(v) {
+      if (Array.isArray(v)) return v.map(sbIn);
+      if (v && typeof v === "object") {
+        const ks = Object.keys(v);
+        if (ks.length === 1 && ks[0] === "__ts" && typeof v.__ts === "number") return new SbTs(v.__ts);
+        const o = {}; for (const k of ks) o[k] = sbIn(v[k]); return o;
+      }
+      return v;
+    }
+    function sbOut(v) {
+      if (v === SB_NOW) return { __ts: "now" };
+      if (v instanceof SbTs) return { __ts: v._ms };
+      if (v && typeof v === "object" && typeof v.toMillis === "function") return { __ts: v.toMillis() };   // Firestore Timestamps (moving data over)
+      if (Array.isArray(v)) return v.map((x) => (x === undefined ? null : sbOut(x)));
+      if (v && typeof v === "object") { const o = {}; for (const k in v) if (v[k] !== undefined && typeof v[k] !== "function") o[k] = sbOut(v[k]); return o; }
+      if (typeof v === "number" && !Number.isFinite(v)) return null;
+      return v;
+    }
+    function sbErr(e) {
+      const m = String((e && (e.message || e.details || e.hint)) || e), pc = e && e.code;
+      const err = new Error(m);
+      err.code = pc === "40001" || /conflict/i.test(m) ? "aborted"
+        : pc === "42501" || /permission-denied|row-level security|violates row-level/i.test(m) ? "permission-denied"
+        : pc === "P0002" || /not-found/i.test(m) ? "not-found"
+        : /quota|exhaust|too many requests|429/i.test(m) ? "resource-exhausted"
+        : /fetch|network|Failed to|timeout/i.test(m) ? "unavailable"
+        : pc || "unknown";
+      return err;
+    }
+    const sbAutoId = () => { const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", r = crypto.getRandomValues(new Uint8Array(20)); let s = ""; for (const x of r) s += a[x % 62]; return s; };
+    async function sbCommit(reads, writes) {
+      const { data, error } = await sbClient().rpc("tx_commit", { reads: reads || [], writes: writes || [] });
+      if (error) throw sbErr(error);
+      sbLocalEcho(writes);
+      return data;
+    }
+    async function sbRow(path) {
+      const { data, error } = await sbClient().from("docs").select("id,data,v,gone").eq("path", path).maybeSingle();
+      if (error) throw sbErr(error);
+      return data && !data.gone ? data : null;
+    }
+    // just a few fields (so checking the session on every save doesn't download the whole inventory)
+    async function sbRowFields(path, fields) {
+      const { data, error } = await sbClient().from("docs").select("id,v,gone," + fields.map((f) => `${f}:data->${f}`).join(",")).eq("path", path).maybeSingle();
+      if (error) throw sbErr(error);
+      if (!data || data.gone) return null;
+      const d = {}; fields.forEach((f) => { if (data[f] !== undefined && data[f] !== null) d[f] = data[f]; });
+      return { id: data.id, v: data.v, gone: false, data: d };
+    }
+    function sbSnap(ref, row) {
+      return { id: ref.id, ref, exists: !!row, data: () => (row ? sbIn(row.data) : undefined), get: (k) => (row ? sbIn(row.data[k]) : undefined) };
+    }
+
+    class SbDocRef {
+      constructor(col, id) { this.col = col; this.id = String(id); this.path = col + "/" + this.id; }
+      async get() { return sbSnap(this, await sbRow(this.path)); }
+      set(d, o) { return sbCommit([], [{ op: o && o.merge ? "merge" : "set", path: this.path, data: sbOut(d) }]).then(() => undefined); }
+      update(d) { return sbCommit([], [{ op: "update", path: this.path, data: sbOut(d) }]).then(() => undefined); }
+      delete() { return sbCommit([], [{ op: "delete", path: this.path }]).then(() => undefined); }
+      onSnapshot(cb, err) { return sbListenDoc(this, cb, err); }
+    }
+    class SbQuery {
+      constructor(col, f, ord, lim) { this.col = col; this.f = f || []; this.ord = ord || null; this.lim = lim || 0; }
+      where(k, op, v) { if (op !== "==") throw new Error("Only == queries are supported"); return new SbQuery(this.col, this.f.concat([[k, v]]), this.ord, this.lim); }
+      orderBy(k, dir) { return new SbQuery(this.col, this.f, [k, dir === "desc"], this.lim); }
+      limit(n) { return new SbQuery(this.col, this.f, this.ord, n); }
+      doc(id) { return new SbDocRef(this.col, id || sbAutoId()); }
+      add(d) { const r = this.doc(); return r.set(d).then(() => r); }
+      matches(data) { return this.f.every(([k, v]) => data && data[k] === v); }
+      async rows() {
+        let q = sbClient().from("docs").select("id,data,v,gone").eq("col", this.col).eq("gone", false);
+        if (this.f.length) { const m = {}; this.f.forEach(([k, v]) => (m[k] = sbOut(v))); q = q.contains("data", m); }
+        if (this.ord) q = q.order("data->" + this.ord[0], { ascending: !this.ord[1], nullsFirst: false });
+        q = q.limit(this.lim || 1000);
+        const { data, error } = await q;
+        if (error) throw sbErr(error);
+        return data || [];
+      }
+      snapOf(rows) {
+        const docs = rows.map((r) => sbSnap(new SbDocRef(this.col, r.id), r));
+        return { docs, size: docs.length, empty: !docs.length, forEach: (f) => docs.forEach(f) };
+      }
+      async get() { return this.snapOf(await this.rows()); }
+      onSnapshot(cb, err) { return sbListenQuery(this, cb, err); }
+    }
+    const sbDb = {
+      collection: (name) => new SbQuery(name),
+      batch() {
+        const w = [];
+        const b = {
+          set(ref, d, o) { w.push({ op: o && o.merge ? "merge" : "set", path: ref.path, data: sbOut(d) }); return b; },
+          update(ref, d) { w.push({ op: "update", path: ref.path, data: sbOut(d) }); return b; },
+          delete(ref) { w.push({ op: "delete", path: ref.path }); return b; },
+          commit: () => sbCommit([], w).then(() => undefined),
+        };
+        return b;
+      },
+      async runTransaction(fn) {
+        for (let attempt = 0; ; attempt++) {
+          const reads = new Map(), writes = [];
+          const tx = {
+            async get(ref, opt) { const row = opt && opt.fields ? await sbRowFields(ref.path, opt.fields) : await sbRow(ref.path); if (!reads.has(ref.path)) reads.set(ref.path, row ? row.v : null); return sbSnap(ref, row); },
+            set(ref, d, o) { writes.push({ op: o && o.merge ? "merge" : "set", path: ref.path, data: sbOut(d) }); return tx; },
+            update(ref, d) { writes.push({ op: "update", path: ref.path, data: sbOut(d) }); return tx; },
+            delete(ref) { writes.push({ op: "delete", path: ref.path }); return tx; },
+          };
+          const result = await fn(tx);
+          try { await sbCommit([...reads].map(([path, v]) => ({ path, v })), writes); return result; }
+          catch (e) { if (e.code === "aborted" && attempt < 5) { await new Promise((r) => setTimeout(r, 80 + Math.random() * 200 * (attempt + 1))); continue; } throw e; }
+        }
+      },
+    };
+
+    // ---- live updates (Supabase Realtime) ----
+    const sbLive = new Set();   // every active listener: { col, path?, onRow }
+    function sbSub(filter, onRow, onErr) {
+      const ch = sbClient().channel("rt-" + sbAutoId())
+        .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter }, (p) => { if (p && p.new && p.new.path) onRow(p.new); })
+        .subscribe((status, e) => { if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && onErr) onErr(e || new Error(status)); });
+      return () => { try { sbClient().removeChannel(ch); } catch (_) {} };
+    }
+    // our own writes show up right away in our own listeners, without waiting for the round trip
+    function sbLocalEcho(writes) {
+      if (!sbLive.size || !writes || !writes.length) return;
+      const paths = [...new Set(writes.map((w) => w.path))];
+      setTimeout(() => paths.forEach((p) => {
+        const col = p.split("/")[0];
+        if (![...sbLive].some((l) => l.path === p || (!l.path && l.col === col))) return;
+        sbClient().from("docs").select("path,id,col,data,v,gone").eq("path", p).maybeSingle().then(({ data }) => { if (data) sbLive.forEach((l) => { if (l.path === p || (!l.path && l.col === col)) l.onRow(data); }); }, () => {});
+      }), 0);
+    }
+    function sbListenDoc(ref, cb, err) {
+      let alive = true, lastV = -1;
+      const deliver = (row) => {
+        if (!alive) return;
+        if (row && typeof row.v === "number") { if (row.v < lastV) return; lastV = row.v; }
+        cb(sbSnap(ref, row && !row.gone ? row : null));
+      };
+      const L = { col: ref.col, path: ref.path, onRow: deliver };
+      sbLive.add(L);
+      const unsub = sbSub("path=eq." + ref.path, deliver, err);
+      sbClient().from("docs").select("id,data,v,gone").eq("path", ref.path).maybeSingle().then(({ data, error }) => {
+        if (error) { if (err) err(sbErr(error)); return; }
+        if (data && data.v <= lastV) return;
+        deliver(data || null);
+      });
+      return () => { alive = false; sbLive.delete(L); unsub(); };
+    }
+    function sbListenQuery(q, cb, err) {
+      let alive = true, ready = false, t = 0;
+      const rows = new Map();
+      const emit = () => {
+        t = 0; if (!alive) return;
+        let list = [...rows.values()].filter((r) => !r.gone && q.matches(r.data));
+        if (q.ord) {
+          const [k, desc] = q.ord;
+          list.sort((a, b) => { const x = a.data[k], y = b.data[k]; const d = (typeof x === "number" ? x : -Infinity) - (typeof y === "number" ? y : -Infinity); return desc ? -d : d; });
+        }
+        if (q.lim) list = list.slice(0, q.lim);
+        cb(q.snapOf(list));
+      };
+      const onRow = (row) => {
+        if (!alive) return;
+        const cur = rows.get(row.id);
+        if (cur && cur.v > row.v) return;
+        rows.set(row.id, row);
+        if (ready && !t) t = setTimeout(emit, 60);
+      };
+      const L = { col: q.col, onRow };
+      sbLive.add(L);
+      const unsub = sbSub("col=eq." + q.col, onRow, err);
+      q.rows().then((list) => {
+        list.forEach((r) => { const cur = rows.get(r.id); if (!cur || cur.v < r.v) rows.set(r.id, r); });
+        ready = true; emit();
+      }, (e) => { if (err) err(e); });
+      return () => { alive = false; sbLive.delete(L); clearTimeout(t); unsub(); };
+    }
+    // =========================================================================
+    // MOVING OVER FROM FIRESTORE
+    // • The owner's first login copies everything public (players, leaderboard, usernames, inventories,
+    //   Menu V2 helpers, Crash/Elevator settings, coinflips, market) into Supabase, once.
+    // • Each player's first login on Supabase pulls their own latest profile from Firestore, plus any
+    //   gifts/owner grants waiting for them, and gives back items held in their pending trades.
+    // Firestore is only read here (reads still work when the daily write limit is used up).
+    // =========================================================================
+    function fsDb() { try { return cloud.fs || (cloud.fs = firebase.firestore()); } catch (_) { return null; } }
+    async function fsAll(col) {
+      const fs = fsDb(); if (!fs) return [];
+      const snap = await fs.collection(col).get();
+      return snap.docs.map((d) => ({ path: col + "/" + d.id, data: sbOut(d.data()) }));
+    }
+    async function migratePutAll(rows, overwrite) {
+      let n = 0;
+      for (let i = 0; i < rows.length; i += 40) {
+        const { data, error } = await sbClient().rpc("migrate_put", { rows: rows.slice(i, i + 40), overwrite: !!overwrite });
+        if (error) throw sbErr(error);
+        n += data || 0;
+      }
+      return n;
+    }
+    let migRunning = false;
+    async function migrateEverything(force) {
+      if (migRunning || !cloud.user || !predIsOwner) return;
+      const flag = await cloud.db.collection("config").doc("migrated").get().catch(() => null);
+      if (flag && flag.exists && !force) return;
+      migRunning = true;
+      sysPopup("🚚", "Moving Aurum Lounge to the new server…", `<div id="mig-msg">Copying players, leaderboard and items from Firebase. This takes a few seconds — keep this tab open.</div>`);
+      const say = (t) => { const el = document.getElementById("mig-msg"); if (el) el.innerHTML = t; };
+      const done = {}, failed = [];
+      for (const col of ["users", "usernames", "leaderboard", "inventories", "admins", "config", "crash", "flips", "market", "grants"]) {
+        try {
+          say(`Copying <b>${col}</b>…`);
+          const rows = (await fsAll(col)).filter((r) => !(col === "config" && r.path === "config/migrated"));
+          done[col] = await migratePutAll(rows, false);
+        } catch (e) { console.warn("migrate", col, e); failed.push(col); }
+      }
+      await cloud.db.collection("config").doc("migrated").set({ at: Date.now(), done, failed }).catch((e) => console.warn(e));
+      migRunning = false;
+      say(`Done! Copied <b>${fmt(done.users || 0)}</b> players, <b>${fmt(done.leaderboard || 0)}</b> leaderboard entries and <b>${fmt(done.inventories || 0)}</b> inventories.${failed.length ? `<br><span style="color:#fca5a5">Couldn't copy: ${failed.join(", ")} (Firebase may be refusing reads right now — use Menu V2 → Move to Supabase again later).</span>` : ""}<br><br>Each player's very latest progress is pulled in automatically the first time they log in.`);
+      cloudFetchLeaderboard(true);
+    }
+
+    // a player's first login on Supabase: bring over their latest Firestore profile and anything waiting for them
+    async function migrateMe(u, sbProfile) {
+      const fs = fsDb(); if (!fs) return null;
+      let old;
+      try { const d = await fs.collection("users").doc(u.uid).get(); old = d.exists ? d.data() : null; }
+      catch (e) { console.warn("Couldn't read the old profile:", e); return { error: true }; }
+      if (!old) return null;
+      const prof = sbOut(old);
+      if (!Array.isArray(prof.inventory)) prof.inventory = [];
+      const notes = [];
+      const have = new Set(prof.inventory.map((e) => e.u));
+      const give = (it) => { if (it && it.u && it.i && !have.has(it.u)) { prof.inventory.unshift({ u: it.u, i: it.i, t: it.t || Date.now() }); have.add(it.u); } };
+      // gifts waiting for me
+      try {
+        const g = await fs.collection("gifts").where("to", "==", u.uid).get();
+        let vc = 0, n = 0;
+        g.docs.forEach((d) => { const x = d.data(); vc += Math.max(0, Number(x.amount) || 0); (x.items || []).forEach((i) => { if (ITEMS[i]) { give({ u: newItemUid(), i }); n++; } }); });
+        if (vc || n) { prof.balance = (Number(prof.balance) || 0) + vc; notes.push(`🎁 ${g.docs.length} gift${g.docs.length > 1 ? "s" : ""} (${fmt(vc)} VC${n ? ` + ${n} item${n > 1 ? "s" : ""}` : ""})`); }
+      } catch (e) { console.warn("old gifts", e); }
+      // owner grants waiting for me (chips, items, messages)
+      try {
+        const gr = await fs.collection("grants").doc(u.uid).get();
+        if (gr.exists) prof._oldGrants = sbOut(gr.data());
+      } catch (e) { console.warn("old grants", e); }
+      // trades I sent that are still pending: the offered items come back
+      try {
+        const t = await fs.collection("trades").where("fromUid", "==", u.uid).get();
+        let n = 0;
+        t.docs.forEach((d) => { const x = d.data(); if (x.status === "pending" || x.status === "declined" || x.status === "cancelled") (x.offer || []).forEach((o) => { if (o && o.u && ITEMS[o.i]) { give(o); n++; } }); });
+        if (n) notes.push(`🤝 ${n} item${n > 1 ? "s" : ""} from trades that were still open`);
+      } catch (e) { console.warn("old trades", e); }
+      prof._sb = Date.now();
+      // keep the private ID exactly as it was
+      if (sbProfile && sbProfile.publicId) prof.publicId = sbProfile.publicId;
+      return { prof, notes };
+    }
+
+    // =========================================================================
+    // 7. ACCOUNTS — Firebase Auth (logins) + Supabase (data)
     //    users/{uid}        private profile (only the owner can read it) — holds the private User ID
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
@@ -6734,7 +7029,9 @@
       try {
         firebase.initializeApp(FIREBASE_CONFIG);
         cloud.auth = firebase.auth();
-        cloud.db = firebase.firestore();
+        cloud.fs = firebase.firestore();
+        cloud.db = sbReady() ? sbDb : cloud.fs;   // all game data lives on Supabase now (Firestore only for moving old data)
+        cloud.sb = cloud.db === sbDb;
         cloud.enabled = true;
         setTimeout(evtListen, 0);
         setTimeout(() => { if (typeof crCtlListen === "function") crCtlListen(); }, 0);
@@ -6743,7 +7040,9 @@
         return;
       }
       let first = true;
+      if (cloud.sb && typeof cloud.auth.onIdTokenChanged === "function") cloud.auth.onIdTokenChanged(() => sbRealtimeAuth());
       cloud.auth.onAuthStateChanged(async (u) => {
+        if (cloud.sb) await sbRealtimeAuth();
         if (u && cloud.signingUp) return; // signUp() finishes setting up the profile itself
         if (u) {
           try { await cloudLoadAccount(u); }
@@ -6789,10 +7088,30 @@
     }
 
     async function cloudLoadAccount(u) {
-      const snap = await cloud.db.collection("users").doc(u.uid).get();
-      let profile = snap.exists ? snap.data() : null;
+      const ref = cloud.db.collection("users").doc(u.uid);
+      const snap = await ref.get();
+      let profile = snap.exists ? snap.data() : null, notes = [];
+      if (cloud.sb && (!profile || !profile._sb)) {
+        // first login on the new server: bring this player's latest progress over from Firestore
+        const m = await migrateMe(u, profile);
+        if (m && m.prof) {
+          await ref.set(m.prof);
+          profile = sbIn(m.prof); notes = m.notes;
+          const un = String(profile.username || "").toLowerCase();
+          if (un) { try { const nr = cloud.db.collection("usernames").doc(un), nd = await nr.get(); if (!nd.exists) await nr.set({ uid: u.uid }); } catch (e) { console.warn("username claim", e); } }
+        } else if (m && m.error && !profile) {
+          throw new Error("Couldn't move your account to the new server yet. Try again in a minute.");
+        } else if (profile && !(m && m.error)) {
+          await ref.set({ _sb: Date.now() }, { merge: true }).catch(() => {});
+        }
+      }
       if (!profile) profile = await cloudCreateProfile(u, null); // e.g. sign-up was interrupted
       applyProfile(u, profile);
+      if (cloud.sb && profile._oldGrants && typeof applyOps === "function") {
+        try { applyOps(profile._oldGrants); } catch (e) { console.warn(e); }
+        ref.set({ _oldGrants: null }, { merge: true }).catch(() => {});
+      }
+      if (notes.length) setTimeout(() => sysPopup("🚚", "Welcome to the new server!", `Your account moved over with everything in it. We also brought over:<br><br>${notes.join("<br>")}`), 800);
     }
 
     async function cloudCreateProfile(u, username) {
@@ -6804,8 +7123,8 @@
         email: u.email || "",
         username: name,
         avatarColor: colors[secureRandomInt(colors.length)],
-        balance: STARTING_BALANCE, totalWagered: 0, totalWon: 0, biggestWin: 0, gamesPlayed: 0, lastFaucetAt: 0, inventory: [],
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        balance: STARTING_BALANCE, totalWagered: 0, totalWon: 0, biggestWin: 0, gamesPlayed: 0, lastFaucetAt: 0, inventory: [], _sb: Date.now(),
+        createdAt: sbServerTs(),
       };
       const nameRef = db.collection("usernames").doc(name.toLowerCase());
       await db.runTransaction(async (tx) => {
@@ -6813,7 +7132,7 @@
         if (taken.exists && taken.data().uid !== u.uid) throw new Error("username-taken");
         tx.set(nameRef, { uid: u.uid });
         tx.set(db.collection("users").doc(u.uid), profile);
-        tx.set(db.collection("leaderboard").doc(u.uid), { ...pick(profile, PUBLIC_FIELDS), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        tx.set(db.collection("leaderboard").doc(u.uid), { ...pick(profile, PUBLIC_FIELDS), updatedAt: sbServerTs() });
       });
       return profile;
     }
@@ -6859,7 +7178,7 @@
       const priv = { ...pick(state.user, PROFILE_FIELDS), ...(typeof rareMap === "function" ? { rare: rareMap() } : {}) };
       if (typeof saveSizeCheck === "function") saveSizeCheck(priv);
       const withCos = !cloud.noCos && typeof myCos === "function";
-      const pub = { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+      const pub = { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: sbServerTs() };
       // public copy of the inventory so other players can pick items when trading
       const invDoc = {
         username: state.user.username, avatarColor: state.user.avatarColor,
@@ -6873,7 +7192,7 @@
       const mySid = typeof sess !== "undefined" ? sess.sid : null;
       const write = mySid && typeof db.runTransaction === "function"
         ? db.runTransaction(async (tx) => {
-            const ref = db.collection("users").doc(uid), d = await tx.get(ref);
+            const ref = db.collection("users").doc(uid), d = await tx.get(ref, { fields: ["sid"] });
             const cur = d.exists ? d.data().sid : null;
             if (cur && cur !== mySid) { const e = new Error("other-session"); e.code = "other-session"; throw e; }
             tx.set(ref, priv, { merge: true });
@@ -7110,6 +7429,13 @@
         }
       } catch (_) {}
       predIsOwner = ok && !!cloud.user;
+      if (predIsOwner && cloud.sb && !window.__migKick) {   // owner's first login on Supabase copies everyone over
+        window.__migKick = true;
+        setTimeout(() => {
+          migrateEverything();
+          if (Date.now() - Number(localStorage.getItem("aurum_cleanup") || 0) > 86400000) { localStorage.setItem("aurum_cleanup", String(Date.now())); sbClient().rpc("cleanup_gone").then(() => {}, () => {}); }
+        }, 800);
+      }
       predAdminListen();
       predApplyAccess();
     }
@@ -7329,7 +7655,7 @@
         } else {
           const batch = cloud.db.batch();
           batch.update(cloud.db.collection("users").doc(uid), { balance: next });
-          batch.update(cloud.db.collection("leaderboard").doc(uid), { balance: next, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          batch.update(cloud.db.collection("leaderboard").doc(uid), { balance: next, updatedAt: sbServerTs() });
           await batch.commit();
           await m2PushOps(uid, [{ t: "bal", v: next }]); // their open tab picks this up
         }
@@ -9617,7 +9943,7 @@
           await cloud.db.runTransaction(async (tx) => {
             const d = await tx.get(ref);
             if (!d.exists || d.data().status !== "open") throw new Error("gone");
-            tx.update(ref, { status: "sold", buyerUid: cloud.user.uid, buyerName: state.user.username, soldAt: firebase.firestore.FieldValue.serverTimestamp() });
+            tx.update(ref, { status: "sold", buyerUid: cloud.user.uid, buyerName: state.user.username, soldAt: sbServerTs() });
           });
         } catch (err) {
           notify(err.message === "gone" ? "Someone else bought that first." : "Couldn't buy that — try again.", "red");
@@ -10824,7 +11150,7 @@
       const now = Date.now(); if (!force && now - presence.at < 55000) return;
       if (now - (cloud.lbAt || 0) < 50000) { presence.at = now; return; }   // a save just told everyone we're online
       presence.at = now;
-      const ref = cloud.db.collection("leaderboard").doc(cloud.user.uid), ts = firebase.firestore.FieldValue.serverTimestamp();
+      const ref = cloud.db.collection("leaderboard").doc(cloud.user.uid), ts = sbServerTs();
       const data = presence.noWhere ? { updatedAt: ts } : { updatedAt: ts, where: presenceLabel() };
       ref.set(data, { merge: true }).catch((err) => {
         if (!presence.noWhere && err && /permission/i.test(String(err.code || err.message))) { presence.noWhere = true; ref.set({ updatedAt: ts }, { merge: true }).catch(() => {}); }
@@ -10860,7 +11186,7 @@
       if (on) { reason = prompt(`Ban ${name}? Optional reason:`, ""); if (reason === null) return; }
       try {
         await m2PushOps(uid, [{ t: "ban", on: !!on, reason: (reason || "").slice(0, 200) }]);
-        await cloud.db.collection("leaderboard").doc(uid).update({ banned: !!on, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await cloud.db.collection("leaderboard").doc(uid).update({ banned: !!on, updatedAt: sbServerTs() });
         const row = adm.list.find((x) => x.uid === uid);
         if (row) row.banned = !!on;
         cloud.players.forEach((p) => { if (p.id === uid) p.banned = !!on; });
@@ -11033,7 +11359,7 @@
           const all = { ...stats, ...(renamed ? { username: v.username } : {}) };
           const batch = cloud.db.batch();
           batch.update(cloud.db.collection("users").doc(uid), all);
-          batch.update(cloud.db.collection("leaderboard").doc(uid), { ...all, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          batch.update(cloud.db.collection("leaderboard").doc(uid), { ...all, updatedAt: sbServerTs() });
           await batch.commit();
           await m2PushOps(uid, [{ t: "stats", v: all }]); // their open tab picks this up
         }
@@ -11131,6 +11457,7 @@
       if (adm.open && predIsOwner && !adm.ids[adm.open]) admLoadId(adm.open).then(() => predIsOpen() && predMain === "players" && renderPredictor());
       const online = list.filter((x) => x.uid === myUid || m2Online(x)).length;
       return `
+        ${predIsOwner && cloud.sb ? `<div class="m2-row" style="margin-bottom:8px"><button class="m2-chip" style="flex:1" onclick="migrateEverything(true)">🚚 Copy everything from Firebase again</button></div>` : ""}
         <div class="m2-h">Real players <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${adm.list.length} total • ${online} online ${adm.live ? `<span class="m2-livetag">● LIVE</span>` : ""}</span></div>
         <div class="m2-row">
           <input class="input-dark" placeholder="Search players…" value="${esc(adm.q)}"
@@ -11712,7 +12039,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121821; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121822; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -11722,11 +12049,18 @@
       try {
         const ref = cloud.db.collection("leaderboard").doc(cloud.user.uid);
         const t0 = Date.now();
-        await ref.set({ updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        const t1 = Date.now();
-        const d = await ref.get();
-        const ts = d.exists && d.data().updatedAt;
-        const ms = ts && typeof ts.toMillis === "function" ? ts.toMillis() : 0;
+        let ms = 0, t1;
+        if (cloud.sb) {   // the server hands back its clock without writing anything
+          const r = await sbClient().rpc("tx_commit", { reads: [], writes: [] });
+          if (r.error) throw r.error;
+          t1 = Date.now(); ms = Number(r.data && r.data.t) || 0;
+        } else {
+          await ref.set({ updatedAt: sbServerTs() }, { merge: true });
+          t1 = Date.now();
+          const d = await ref.get();
+          const ts = d.exists && d.data().updatedAt;
+          ms = ts && typeof ts.toMillis === "function" ? ts.toMillis() : 0;
+        }
         if (ms) {
           const off = ms - (t0 + t1) / 2;
           if (Math.abs(off - crOff) > 150) { crOff = off; crResetClock(); crTick(); if (typeof evResetClock === "function") { evResetClock(); evTick(); } }
