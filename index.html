@@ -9282,14 +9282,124 @@
       { id: "vault", name: "Vault Pack", short: "Vault", price: 5000000, note: "1 card • Black Diamond chase", celestial: true },
     ];
     const PK_FINISH = { common: "Base", uncommon: "Parallel", rare: "Holo", epic: "Prizm", legendary: "Autograph", gold: "Gold Foil /10", mythic: "1 of 1", celestial: "Black Diamond 1/1" };
-    const PK_SET = {}; PK_SETS.forEach((s) => (PK_SET[s.id] = s));
+    // ---- more cards (added after launch — appended so cards people already own keep their slot + value) ----
+    const PK_EXTRA = {
+      myth: [
+        ["Pebblesnout", "common", "🐗", "Earth • Lv 9", "#d6a35c", "#292524"],
+        ["Mossbun", "common", "🐇", "Grass • Lv 8", "#86efac", "#14532d"],
+        ["Glimmermoth", "common", "🦋", "Light • Lv 11", "#f0abfc", "#4a044e"],
+        ["Sludgeling", "common", "🐌", "Poison • Lv 7", "#bef264", "#365314"],
+        ["Cinderpup", "common", "🐕", "Fire • Lv 10", "#fdba74", "#7c2d12"],
+        ["Frostnip", "common", "🐧", "Ice • Lv 12", "#e0f2fe", "#075985"],
+        ["Rattlefin", "common", "🐟", "Water • Lv 9", "#67e8f9", "#164e63"],
+        ["Burrowmole", "common", "🦡", "Earth • Lv 11", "#d6d3d1", "#44403c"],
+        ["Zapcrab", "common", "🦀", "Electric • Lv 13", "#fca5a5", "#7f1d1d"],
+        ["Nightpaw", "common", "🐈‍⬛", "Shadow • Lv 12", "#c4b5fd", "#1e1b4b"],
+        ["Gloomtusk", "uncommon", "🐘", "Shadow • Lv 27", "#a5b4fc", "#1e1b4b"],
+        ["Blazehorn", "uncommon", "🐏", "Fire • Lv 25", "#fb923c", "#431407"],
+        ["Coralisk", "uncommon", "🐠", "Water • Lv 23", "#f472b6", "#083344"],
+        ["Voltpounce", "uncommon", "🐆", "Electric • Lv 28", "#fde047", "#422006"],
+        ["Quillshade", "uncommon", "🦔", "Shadow • Lv 24", "#94a3b8", "#0f172a"],
+        ["Mirelord", "uncommon", "🐊", "Poison • Lv 29", "#84cc16", "#1a2e05"],
+        ["Skyfin", "uncommon", "🐬", "Storm • Lv 26", "#7dd3fc", "#0c4a6e"],
+        ["Ironhide", "uncommon", "🦏", "Steel • Lv 30", "#cbd5e1", "#334155"],
+        ["Glacieroar", "rare", "🐻‍❄️", "Ice • Lv 42", "#bae6fd", "#0c4a6e"],
+        ["Hexraven", "rare", "🐦‍⬛", "Shadow • Lv 44", "#a78bfa", "#0b0618"],
+        ["Magmaw", "rare", "🦖", "Fire • Lv 46", "#f97316", "#450a0a"],
+        ["Tempestray", "rare", "🦈", "Storm • Lv 41", "#60a5fa", "#172554"],
+        ["Bloomwarden", "rare", "🦌", "Grass • Lv 43", "#4ade80", "#052e16"],
+        ["Solflare", "epic", "🦁", "Light • Lv 58", "#fde68a", "#92400e"],
+        ["Abyssquid", "epic", "🦑", "Water • Lv 60", "#818cf8", "#020617"],
+        ["Thornqueen", "epic", "🐝", "Grass • Lv 57", "#facc15", "#14532d"],
+        ["Titan Kraken", "legendary", "🐙", "Abyss • Lv 75", "#c084fc", "#082f49"],
+        ["Aurorawing", "legendary", "🦚", "Light • Lv 77", "#5eead4", "#1e3a8a"],
+        ["Sunscale Titan", "gold", "🦕", "Earth • Lv 90", "#fcd34d", "#78350f"],
+        ["Phoenix Eternal", "mythic", "🔥", "Fire • Lv 99", "#fb923c", "#7f1d1d"],
+        ["Chronoserpent", "celestial", "🌀", "Time • Lv ∞", "#a5f3fc", "#0b0a24"],
+      ],
+      star: [
+        ["Devin Price", "common", "⛹️", "PF • Harbor City Hawks", "#f97316", "#1c1917", "🏀"],
+        ["Marco Silva", "common", "🤾", "DF • FC Solano", "#3b82f6", "#172554", "⚽"],
+        ["Ty Brooks", "common", "🏃", "WR • Steel Valley Titans", "#64748b", "#0f172a", "🏈"],
+        ["Sam Whitaker", "common", "🏃", "2B • Redwood Rangers", "#ef4444", "#1e293b", "⚾"],
+        ["Nico Bauer", "common", "⛸️", "D • Northbay Blizzard", "#7dd3fc", "#0c4a6e", "🏒"],
+        ["Jordan Ellis", "common", "⛹️", "C • Desert Suns", "#fbbf24", "#78350f", "🏀"],
+        ["Omar Haddad", "common", "🤾", "GK • Tokai Blue Waves", "#38bdf8", "#0c4a6e", "🧤"],
+        ["Grant Fuller", "common", "🏌️", "Golf • Pro Tour", "#4ade80", "#14532d", "⛳"],
+        ["Lena Park", "common", "🏊", "Swim • 200m Free", "#22d3ee", "#083344", "🌊"],
+        ["Chris Navarro", "common", "🚴", "Cycling • Sierra Climb", "#facc15", "#3f3f46", "🚲"],
+        ["Tariq Bell", "uncommon", "🏃", "CB • Capital Kings", "#a855f7", "#2e1065", "🏈"],
+        ["Hugo Laurent", "uncommon", "🤾", "FW • Riviera United", "#f43f5e", "#4c0519", "⚽"],
+        ["Brady Cole", "uncommon", "🏃", "SS • Bay Harbor Mariners", "#14b8a6", "#042f2e", "⚾"],
+        ["Sasha Ivanova", "uncommon", "🤸", "Doubles • Pro Tour", "#f9a8d4", "#500724", "🎾"],
+        ["Malik Grant", "uncommon", "⛹️", "PG • Metro Jets", "#ec4899", "#500724", "🏀"],
+        ["Erik Halvorsen", "uncommon", "⛸️", "LW • Northbay Blizzard", "#bae6fd", "#0c4a6e", "🏒"],
+        ["Kai Nakamura", "uncommon", "🏄", "Surf • Big Wave Tour", "#38bdf8", "#0c4a6e", "🌊"],
+        ["Rosa Medina", "uncommon", "🤺", "Fencing • Épée", "#e5e7eb", "#1f2937", "🏅"],
+        ["Jamal Pierce", "rare", "🏃", "WR • Lone Star Stampede", "#facc15", "#422006", "🏈"],
+        ["Diego Romero", "rare", "🤾", "MF • Riviera United", "#f43f5e", "#4c0519", "⚽"],
+        ["Noah Whitfield", "rare", "⛹️", "C • Harbor City Hawks", "#f97316", "#1c1917", "🏀"],
+        ["Yuki Tanaka", "rare", "🏃", "CF • Tokai Blue Waves", "#38bdf8", "#0c4a6e", "⚾"],
+        ["Leah Dorsey", "rare", "🏂", "Snowboard • Halfpipe", "#e0f2fe", "#1e3a8a", "🏔️"],
+        ["Viktor Strand", "epic", "⛸️", "C • Northbay Blizzard", "#7dd3fc", "#0c4a6e", "🏒"],
+        ["Isaiah Cross", "epic", "🏃", "QB • Steel Valley Titans", "#94a3b8", "#0f172a", "🏈"],
+        ["Camila Reyes", "epic", "🤾", "FW • FC Solano", "#3b82f6", "#172554", "⚽"],
+        ["Terrence Walker", "legendary", "⛹️", "PF • Desert Suns", "#fbbf24", "#78350f", "🏀"],
+        ["Mateo Vargas", "legendary", "🤾", "FW • Riviera United", "#f43f5e", "#4c0519", "⚽"],
+        ["Hank Dalton", "gold", "🏃", "CF • Redwood Rangers", "#facc15", "#422006", "⚾"],
+        ["Kiara Stone", "mythic", "🏃", "Sprint • World Record", "#e0f2fe", "#1e1b4b", "🥇"],
+        ["The Perfect Season", "celestial", "🏅", "Hall of Fame", "#e9d5ff", "#09090b", "💎"],
+      ],
+      red: [
+        ["Puddle Jumper", "common", "🚗", "Compact • 90 hp", "#38bdf8", "#1e293b"],
+        ["Bolt EV", "common", "🚙", "Electric • 200 hp", "#4ade80", "#1f2937"],
+        ["Ranchhand", "common", "🛻", "Work Truck • 280 hp", "#d6a35c", "#292524"],
+        ["City Shuttle", "common", "🚌", "Bus • 250 hp", "#facc15", "#1f2937"],
+        ["Scoota 50", "common", "🛵", "Scooter • 4 hp", "#f472b6", "#3f3f46"],
+        ["Fleet Wagon", "common", "🚐", "Van • 170 hp", "#e5e7eb", "#3f3f46"],
+        ["Tow Boss", "common", "🚚", "Hauler • 400 hp", "#f97316", "#292524"],
+        ["Coupe S", "common", "🚗", "Coupe • 210 hp", "#a78bfa", "#1e1b4b"],
+        ["Trailcat", "common", "🛺", "Tuk-tuk • 12 hp", "#fde047", "#3f3f46"],
+        ["Mini Rally", "common", "🚘", "Rally • 230 hp", "#22d3ee", "#164e63"],
+        ["Firestorm Engine", "uncommon", "🚒", "Rescue • 600 hp", "#ef4444", "#450a0a"],
+        ["Ambulance X", "uncommon", "🚑", "Rescue • 350 hp", "#fca5a5", "#7f1d1d"],
+        ["Dune Raider", "uncommon", "🛻", "Baja • 520 hp", "#fbbf24", "#451a03"],
+        ["Track Hatch R", "uncommon", "🚗", "Hot Hatch • 320 hp", "#f43f5e", "#1f2937"],
+        ["Midnight Coupe", "uncommon", "🚘", "Tuner • 400 hp", "#818cf8", "#020617"],
+        ["Monster Hauler", "uncommon", "🚚", "Monster • 1,200 hp", "#a3e635", "#1a2e05"],
+        ["Café Racer", "uncommon", "🏍️", "Classic • 110 hp", "#d6d3d1", "#292524"],
+        ["Stealth Pursuit", "uncommon", "🚓", "Pursuit • 700 hp", "#64748b", "#020617"],
+        ["Apex RS", "rare", "🏎️", "Track • 650 hp", "#facc15", "#1c1917"],
+        ["Thunder Muscle", "rare", "🚗", "Muscle • 707 hp", "#f97316", "#1c1917"],
+        ["Gridline F1", "rare", "🏎️", "Formula • 1,000 hp", "#e5e7eb", "#7f1d1d"],
+        ["Aero Coupe", "rare", "🚘", "Aero • 680 hp", "#7dd3fc", "#0c4a6e"],
+        ["Night Rider", "rare", "🏍️", "Hyperbike • 300 hp", "#a855f7", "#0b0618"],
+        ["Volta Electra", "epic", "🏎️", "EV Hyper • 1,900 hp", "#22c55e", "#052e16"],
+        ["Rally Legend", "epic", "🚙", "Group B • 550 hp", "#f43f5e", "#0f172a"],
+        ["Endurance Prototype", "epic", "🏎️", "Le Mans • 1,000 hp", "#3b82f6", "#020617"],
+        ["Sky Racer", "legendary", "🛩️", "Jet Car • 3,000 hp", "#bae6fd", "#1e3a8a"],
+        ["Black Mamba", "legendary", "🏎️", "Stealth • 2,000 hp", "#71717a", "#000000"],
+        ["Golden Hour GT", "gold", "🏎️", "Gilded • 1,600 hp", "#fde68a", "#78350f"],
+        ["Hoverline One", "mythic", "🛸", "Hover • ∞ hp", "#f0abfc", "#312e81"],
+        ["Warp Drive", "celestial", "🌠", "Lightspeed", "#e0e7ff", "#09090b"],
+      ],
+    };
+    const PK_SET = {}; PK_SETS.forEach((s) => { s.nOrig = s.cards.length; s.cards = s.cards.concat(PK_EXTRA[s.id] || []); PK_SET[s.id] = s; });
     const PK_PACKS = [];
     (function buildPacks() {
       for (const s of PK_SETS) for (const t of PK_TIERS) {
-        const cards = s.cards.filter((c) => t.celestial || c[1] !== "celestial");
+        const ok = (c) => t.celestial || c[1] !== "celestial";
+        const cards = s.cards.filter(ok);
         const def = { id: `pk_${s.id}_${t.id}`, name: `${s.name} ${t.name}`, price: t.price };
-        const rows = cards.map((c) => [c[0], `${t.short} ${PK_FINISH[c[1]]}`, "card", c[1], [c[4], c[5]], 0]);
-        const items = valueCaseItems(def, rows);
+        const rowOf = (c) => [c[0], `${t.short} ${PK_FINISH[c[1]]}`, "card", c[1], [c[4], c[5]], 0];
+        // launch cards keep their exact value; the new ones are scaled so the pack still pays back ~92%
+        const original = valueCaseItems(def, s.cards.slice(0, s.nOrig).filter(ok).map(rowOf));
+        const items = valueCaseItems(def, cards.map(rowOf));
+        const nOld = original.length;
+        let oldEV = 0, newEV = 0;
+        items.forEach((x, i) => { if (i < nOld) { x.value = original[i].value; oldEV += x.value * x.weight; } else newEV += x.value * x.weight; });
+        const k2 = newEV > 0 ? (def.price * CASE_RTP - oldEV) / newEV : 1;
+        items.forEach((x, i) => { if (i >= nOld) x.value = Math.max(1, Math.round(x.value * k2)); });
         items.forEach((it, i) => {
           const c = cards[i];
           Object.assign(it, { card: true, set: s.id, tier: t.id, glyph: c[2], sub: c[3], badge: c[6] || "", no: s.cards.indexOf(c) + 1, of: s.cards.length });
@@ -12410,7 +12520,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121824; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121825; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
