@@ -6723,14 +6723,27 @@
       if (sbc) return sbc;
       sbc = window.supabase.createClient(SB_CFG.url, SB_CFG.key, {
         accessToken: async () => { try { const u = firebase.auth().currentUser; return u ? await u.getIdToken(false) : null; } catch (_) { return null; } },
-        realtime: { params: { eventsPerSecond: 20 } },
+        // a save sent while the page is closing/reloading is marked keepalive so the browser finishes it
+        global: { fetch: (url, o) => { const leaving = window.__sbLeaving || document.visibilityState === "hidden"; const small = !o || !o.body || (typeof o.body === "string" && o.body.length < 60000); return fetch(url, leaving && small ? { ...(o || {}), keepalive: true } : o); } },
       });
       return sbc;
     }
+    window.addEventListener("beforeunload", () => { window.__sbLeaving = true; });
+    window.addEventListener("pagehide", () => { window.__sbLeaving = true; });
+    window.addEventListener("pageshow", () => { window.__sbLeaving = false; });
+    // Live updates go over a separate connection with the public key (Supabase's live server won't take
+    // Firebase login tokens). It only hears public things; private ones (gifts, grants…) are polled.
+    let sbrt = null;
+    function sbRt() {
+      if (sbrt) return sbrt;
+      sbrt = window.supabase.createClient(SB_CFG.url, SB_CFG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "aurum-sb-rt" }, realtime: { params: { eventsPerSecond: 20 } } });
+      return sbrt;
+    }
+    const SB_PRIVATE = new Set(["users", "gifts", "grants", "trades", "admins", "config"]);
     // live updates must carry the login too; refresh it when the player signs in/out and every 30 min
     async function sbRealtimeAuth() {
       if (!sbc) return;
-      try { const u = firebase.auth().currentUser; const t = u ? await u.getIdToken(false) : null; sbc.realtime.setAuth(t || SB_CFG.key); } catch (e) { console.warn("realtime auth", e); }
+      return; // live connection always uses the public key (see sbRt)
     }
     setInterval(sbRealtimeAuth, 30 * 60 * 1000);
 
@@ -6861,10 +6874,27 @@
     // ---- live updates (Supabase Realtime) ----
     const sbLive = new Set();   // every active listener: { col, path?, onRow }
     function sbSub(filter, onRow, onErr) {
-      const ch = sbClient().channel("rt-" + sbAutoId())
+      const [fk, fv] = filter.split("=eq.");
+      if (SB_PRIVATE.has(fk === "col" ? fv : fv.split("/")[0])) {   // private: check every 15 s (logged-in request, free on Supabase)
+        const seen = new Map(); let alive = true, busy = false;
+        const poll = async () => {
+          if (!alive || busy || document.hidden) return; busy = true;
+          try {
+            const { data, error } = await sbClient().from("docs").select("path,id,col,data,v,gone").eq(fk, fv).limit(500);
+            if (error) throw error;
+            (data || []).forEach((r) => { if (seen.get(r.path) !== r.v) { seen.set(r.path, r.v); onRow(r); } });
+          } catch (e) { console.warn("poll", filter, e); }
+          busy = false;
+        };
+        const iv = setInterval(poll, 15000);
+        const vis = () => { if (!document.hidden) poll(); };
+        document.addEventListener("visibilitychange", vis);
+        return () => { alive = false; clearInterval(iv); document.removeEventListener("visibilitychange", vis); };
+      }
+      const ch = sbRt().channel("rt-" + sbAutoId())
         .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter }, (p) => { if (p && p.new && p.new.path) onRow(p.new); })
         .subscribe((status, e) => { if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && onErr) onErr(e || new Error(status)); });
-      return () => { try { sbClient().removeChannel(ch); } catch (_) {} };
+      return () => { try { sbRt().removeChannel(ch); } catch (_) {} };
     }
     // our own writes show up right away in our own listeners, without waiting for the round trip
     function sbLocalEcho(writes) {
@@ -7159,7 +7189,7 @@
     const SAVE_EVERY = 15000;
     function cloudScheduleSave() {
       if (cloud.saveTimer) return;   // a save is already on its way and will include this change
-      const wait = Math.max(1500, SAVE_EVERY - (Date.now() - (cloud.lastSave || 0)));
+      const wait = Math.max(1500, (cloud.sb ? 3000 : SAVE_EVERY) - (Date.now() - (cloud.lastSave || 0)));
       cloud.saveTimer = setTimeout(cloudSaveNow, wait);
     }
     const quotaHit = (err) => /resource-exhausted|quota/i.test(String(err && (err.code || err.message)));
@@ -7186,7 +7216,7 @@
         ...(typeof profPublic === "function" ? { prof: profPublic() } : {}),
       };
       const nowT = Date.now(), pubSig = JSON.stringify({ ...pub, updatedAt: 0 }), invSig = JSON.stringify({ ...invDoc, updatedAt: 0 });
-      const lbDue = (pubSig !== cloud.lbSig && nowT - (cloud.lbAt || 0) > 45000) || nowT - (cloud.lbAt || 0) > 120000 || document.visibilityState === "hidden";
+      const lbDue = (pubSig !== cloud.lbSig && nowT - (cloud.lbAt || 0) > (cloud.sb ? 10000 : 45000)) || nowT - (cloud.lbAt || 0) > 120000 || document.visibilityState === "hidden";
       const invDue = invSig !== cloud.invSig;
       const markSaved = () => { cloud.lastSave = nowT; if (lbDue) { cloud.lbSig = pubSig; cloud.lbAt = nowT; } if (invDue) cloud.invSig = invSig; if (cloud.quotaWarned) { cloud.quotaWarned = 0; notify("Saving is working again — your progress is saved.", "emerald"); } };
       const mySid = typeof sess !== "undefined" ? sess.sid : null;
@@ -12039,7 +12069,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121822; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121823; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
