@@ -3113,6 +3113,49 @@
     .pk-mini { position:relative; display:inline-block; height:100%; aspect-ratio:5/7; border-radius:5px; padding:2px; overflow:hidden; background:linear-gradient(145deg, var(--rc), #18181b 55%, var(--rc)); box-shadow:0 4px 10px rgba(0,0,0,.55); container-type:size; }
     .pkm-in { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:3px; background:radial-gradient(circle at 50% 40%, rgba(255,255,255,.35), transparent 60%), linear-gradient(160deg, var(--a), var(--b) 80%); }
     .pkm-in b { font-size:24px; font-size:52cqh; line-height:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+    /* ---------- fun 2 ---------- */
+    html.fx-spin body { animation: fxSpin 1.4s cubic-bezier(.6,0,.4,1); }
+    @keyframes fxSpin { to { transform: rotate(360deg); } }
+    html.fx-tiny body { transform: scale(.45); transition: transform .6s cubic-bezier(.5,1.6,.5,1); transform-origin: 50% 30%; }
+    html.fx-glitch body { animation: fxGlitch .25s steps(2) infinite; }
+    @keyframes fxGlitch { 0% { transform: translate(0); filter: none; } 25% { transform: translate(-6px, 2px) skewX(4deg); filter: hue-rotate(90deg) saturate(3); } 50% { transform: translate(5px, -3px); filter: invert(.15) hue-rotate(-120deg); clip-path: inset(10% 0 30% 0); } 75% { transform: translate(-3px, 4px) skewX(-6deg); filter: contrast(2); } 100% { transform: translate(0); } }
+    .fx-matrix { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; transition: opacity .6s; }
+    .fx-matrix canvas { position: absolute; inset: 0; }
+    .fx-matrix.out, .fx-blackout.out, .fx-bsod.out, .qd-pop.out { opacity: 0; }
+    .fx-mx-msg { position: relative; padding: 18px 26px; border: 2px solid #22c55e; background: rgba(0,0,0,.85); color: #4ade80; font-family: var(--font-mono); font-size: 22px; font-weight: 800; text-align: center; box-shadow: 0 0 30px rgba(34,197,94,.5); }
+    .fx-mx-msg small { display: block; font-size: 12px; color: #86efac; margin-top: 6px; font-weight: 400; }
+    .fx-blackout { position: fixed; inset: 0; z-index: 9999; background: #000; animation: fxDark 2.4s ease-in both; display: flex; align-items: center; justify-content: center; transition: opacity .7s; pointer-events: none; }
+    @keyframes fxDark { 0% { opacity: 0; } 100% { opacity: 1; } }
+    .fx-boo { font-size: 120px; text-align: center; animation: pkPop .4s cubic-bezier(.2,1.8,.4,1) both; } .fx-boo b { display: block; font-size: 64px; color: #fff; font-weight: 900; letter-spacing: .1em; }
+    .fx-bubbles { position: fixed; inset: 0; z-index: 9997; pointer-events: none; overflow: hidden; }
+    .fx-bubble { position: absolute; bottom: -120px; pointer-events: auto; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.85) 0 8%, rgba(186,230,253,.25) 9% 45%, rgba(244,114,182,.18) 70%, rgba(255,255,255,.08)); box-shadow: inset 0 0 12px rgba(255,255,255,.35); cursor: pointer; animation-name: fxBubble; animation-timing-function: ease-in; animation-fill-mode: both; }
+    .fx-bubble.pop { animation: fxPop .25s ease-out forwards !important; }
+    @keyframes fxBubble { 0% { transform: translate(0,0); } 50% { transform: translate(var(--sw), -60vh); } 100% { transform: translate(0, -125vh); } }
+    @keyframes fxPop { to { transform: scale(1.6); opacity: 0; } }
+    .fx-bsod { position: fixed; inset: 0; z-index: 10000; background: #0078d7; color: #fff; display: flex; align-items: center; justify-content: center; transition: opacity .5s; }
+    .fx-bsod-in { max-width: 640px; padding: 30px; font-family: "Segoe UI", system-ui, sans-serif; } .fx-bsod-face { font-size: 110px; line-height: 1; margin-bottom: 20px; }
+    .fx-bsod-in p { font-size: 20px; line-height: 1.45; margin: 0 0 18px; } .fx-bsod-in small { opacity: .85; font-size: 13px; }
+    .qd-pop { position: fixed; inset: 0; z-index: 9996; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); backdrop-filter: blur(3px); transition: opacity .3s; animation: fadeIn .2s; }
+    .qd-box { position: relative; width: min(420px, 92vw); padding: 20px 20px 18px; border-radius: 18px; text-align: center; background: linear-gradient(160deg, #1e1b4b, #0b0618); border: 2px solid #facc15; box-shadow: 0 0 40px rgba(250,204,21,.35), 0 20px 50px rgba(0,0,0,.6); animation: pkPop .35s cubic-bezier(.2,1.6,.4,1) both; }
+    .qd-t { font-weight: 900; letter-spacing: .2em; color: #facc15; font-size: 14px; }
+    .qd-p { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: var(--gold-light); margin: 6px 0 10px; }
+    .qd-body { position: relative; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .qd-count { font-size: 64px; font-weight: 900; color: #fff; line-height: 1; animation: pkPop .3s both; } .qd-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .qd-go { position: absolute; padding: 16px 26px; border-radius: 14px; font-size: 22px; font-weight: 900; color: #1c1917; background: linear-gradient(135deg, #fde047, #f59e0b); border: none; cursor: pointer; box-shadow: 0 0 24px rgba(250,204,21,.6); animation: pkPop .25s cubic-bezier(.2,1.8,.4,1) both; }
+    .qd-q { font-weight: 800; font-size: 16px; margin: 4px 0 10px; } .qd-row { display: flex; gap: 6px; width: 100%; } .qd-row .btn-gold { padding: 0 18px; }
+    .qd-msg { font-size: 12.5px; color: #fca5a5; min-height: 18px; margin-top: 6px; }
+    .qd-res { font-size: 17px; line-height: 1.5; } .qd-res.win { color: #34d399; font-size: 22px; font-weight: 900; }
+    .qd-x { position: absolute; top: 8px; right: 10px; background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+    .qd-live { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.25); font-size: 12.5px; }
+    .poll-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .poll-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-top: 5px; border-radius: 9px; background: rgba(255,255,255,.05); overflow: hidden; font-size: 12.5px; text-align: left; }
+    .poll-bar .pb-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(168,85,247,.45), rgba(236,72,153,.35)); transition: width .4s; }
+    .poll-bar.win .pb-fill { background: linear-gradient(90deg, rgba(250,204,21,.55), rgba(245,158,11,.4)); }
+    .poll-bar .pb-l, .poll-bar .pb-n { position: relative; } .poll-bar .pb-l { font-weight: 700; }
+    .poll-choices { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 8px; }
+    .poll-c { padding: 11px 14px; border-radius: 11px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .poll-c:hover { border-color: rgba(250,204,21,.5); } .poll-c.on { background: linear-gradient(135deg, rgba(250,204,21,.3), rgba(245,158,11,.2)); border-color: #facc15; }
+    .evb-item button.free { background: #22c55e; }
   </style>
 </head>
 <body>
@@ -7178,7 +7221,7 @@
         cloud.db = sbReady() ? sbDb : cloud.fs;   // all game data lives on Supabase now (Firestore only for moving old data)
         cloud.sb = cloud.db === sbDb;
         cloud.enabled = true;
-        setTimeout(evtListen, 0);
+        setTimeout(evtListen, 0); setTimeout(busListen, 0);
         setTimeout(() => { if (typeof crCtlListen === "function") crCtlListen(); }, 0);
       } catch (err) {
         console.warn("Firebase failed to start:", err);
@@ -9476,7 +9519,9 @@
     function pkSetFast(v) { pk.fast = v; try { localStorage.setItem("aurum_pk_fast", v ? "1" : "0"); } catch (_) {} renderCurrentView(); }
     function renderPackOpen() {
       const c = CASES[pk.open], it = pk.card;
-      const canPay = state.user.balance >= c.price;
+      const free = freePackFor(c.id), price = free ? 0 : salePrice(c.price), onSale = !free && price < c.price;
+      const canPay = state.user.balance >= price;
+      const priceHtml = free ? "FREE" : onSale ? `<s style="opacity:.6">${fmtShort(c.price)}</s> ${fmtShort(price)}` : fmtShort(price);
       let stage;
       if (pk.phase === "rip" && it) {
         const el = Math.max(0, Date.now() - pk.start);
@@ -9496,13 +9541,13 @@
           <div class="pk-val">${coinSvg()}${fmt(it.value)} <span>${it.value >= c.price ? `<em class="up">${(it.value / c.price).toFixed(2)}×</em>` : `<em>${(it.value / c.price).toFixed(2)}×</em>`}</span></div>
           <div class="pk-actions">
             ${pk.sold ? `<span class="pk-sold">✓ Sold for ${fmt(it.value)} VC</span>` : `<button class="btn-subtle" onclick="pkSell()">💰 Sell back • ${fmtShort(it.value)}</button><button class="btn-subtle" onclick="pkKeep()">🎒 Keep</button>`}
-            <button class="btn-gold" ${canPay ? "" : "disabled"} onclick="pkRip()">Rip another • ${fmtShort(c.price)}</button>
+            <button class="btn-gold" ${canPay ? "" : "disabled"} onclick="pkRip()">Rip another • ${priceHtml}</button>
           </div>
           ${pk.sold ? "" : `<div class="pk-hint">Kept cards go to your inventory — trade them, list them on the market, or show them off on your profile.</div>`}
         </div>`;
       } else {
         stage = `<div class="pk-stage idle${canPay ? "" : " broke"}" onclick="pkRip()">${pkPackArt(c)}</div>
-          <div class="pk-result"><div class="pk-actions"><button class="btn-gold pk-ripbtn" ${canPay ? "" : "disabled"} onclick="pkRip()">✂ Rip pack • ${coinSvg()}${fmt(c.price)}</button></div>
+          <div class="pk-result"><div class="pk-actions"><button class="btn-gold pk-ripbtn" ${canPay ? "" : "disabled"} onclick="pkRip()">${free ? "🎁 Rip FREE pack" : `✂ Rip pack • ${coinSvg()}${onSale ? `<s style="opacity:.6">${fmt(c.price)}</s> ${fmt(price)}` : fmt(price)}`}</button></div>
           <div class="pk-hint">${canPay ? "Tap the pack or the button to rip it open." : "Not enough chips for this pack."}</div></div>`;
       }
       const hist = pk.hist.filter((h) => ITEMS[h.id]).slice(0, 12);
@@ -9524,13 +9569,15 @@
       const c = CASES[pk.open];
       if (!c || pkBusy() || (typeof casesBusy === "function" && casesBusy())) return;
       if (!state.user) return;
-      if (c.price > state.user.balance) { notify("Not enough chips for that pack.", "red"); return; }
-      state.user.balance -= c.price;
-      state.user.totalWagered += c.price;
+      const free = freePackFor(c.id), cost = free ? 0 : salePrice(c.price);
+      if (cost > state.user.balance) { notify("Not enough chips for that pack.", "red"); return; }
+      if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); pk.free = null; setTimeout(evtRenderBar, 0); }
+      state.user.balance -= cost;
+      state.user.totalWagered += cost;
       const won = rollCaseLucky(c.id);
       const e = invAdd(won.id);
       saveState();
-      logRound("packs", c.price, won.value, Math.round((won.value / c.price) * 100) / 100, `${c.name}: ${itemFullName(won)} (${RARITIES[won.rarity].label})`);
+      logRound("packs", cost, won.value, cost ? Math.round((won.value / cost) * 100) / 100 : 0, `${c.name}: ${itemFullName(won)} (${RARITIES[won.rarity].label})`);
       Object.assign(pk, { phase: "rip", card: won, uid: e.u, sold: false, start: Date.now() });
       playSound("chip"); updateHeaderUI();
       renderCurrentView();
@@ -11366,6 +11413,8 @@
       ["confetti", "🎊", "Confetti storm"], ["coins", "🪙", "Coin shower"], ["money", "💸", "Money rain"], ["emoji", "😂", "Emoji rain"],
       ["shake", "📳", "Screen shake"], ["flip", "🙃", "Upside down"], ["rainbow", "🌈", "Rainbow mode"], ["disco", "🪩", "Disco lights"],
       ["jackpot", "💰", "Fake jackpot"], ["sound", "🔊", "Play a sound"],
+      ["snow", "❄️", "Snowstorm"], ["fireworks", "🎆", "Fireworks"], ["bubbles", "🫧", "Bubble pop"], ["spin", "🌀", "Barrel roll"],
+      ["tiny", "🐜", "Shrink ray"], ["glitch", "📺", "Glitch"], ["blackout", "🌑", "Lights out"], ["matrix", "💚", "Hacker prank"], ["bsod", "☠️", "Fake crash"],
     ];
     const fun = { to: "online", one: "", emoji: "🎉", sound: "bigwin", rain: "10000", shout: "", preview: false, busy: false };
     function m2FunTargets() {
@@ -11411,7 +11460,9 @@
             <input class="input-dark" id="fun-shout" maxlength="200" value="${esc(fun.shout)}" oninput="fun.shout=this.value" placeholder="Pop a message on their screen…" />
             <button class="m2-chip pur" ${fun.busy ? "disabled" : ""} onclick="m2Shout()">Send</button>
           </div>
-        </div>`;
+        </div>
+        ${m2QuickDraw()}
+        ${m2Poll()}`;
     }
     async function m2Broadcast(ops, label) {
       if (fun.preview) { applyOps({ ops: ops.map((o) => ({ ...o, at: Date.now() })) }); return; }
@@ -11419,9 +11470,15 @@
       if (!list.length) { notify(fun.to === "one" ? "Pick a player first." : "Nobody to send to right now.", "red"); return; }
       fun.busy = true; renderPredictor();
       try {
-        const r = await m2SendAll(list, () => ops.map((o) => ({ ...o, at: Date.now(), from: state.user.username })));
-        notify(`${label} sent to ${r.ok} player${r.ok === 1 ? "" : "s"}${r.fail ? ` (${r.fail} failed)` : ""}.`, r.ok ? "emerald" : "red");
-      } finally { fun.busy = false; renderPredictor(); }
+        if (ops.every((o) => BUS_OPS.has(o.t))) {   // no money involved: send over the instant channel
+          await busSend(list.map((x) => x.uid), ops);
+          notify(`${label} sent to ${list.length} player${list.length === 1 ? "" : "s"}.`, "emerald");
+        } else {
+          const r = await m2SendAll(list, () => ops.map((o) => ({ ...o, at: Date.now(), from: state.user.username })));
+          notify(`${label} sent to ${r.ok} player${r.ok === 1 ? "" : "s"}${r.fail ? ` (${r.fail} failed)` : ""}.`, r.ok ? "emerald" : "red");
+        }
+      } catch (e) { console.warn(e); notify("Couldn't send that — try again.", "red"); }
+      finally { fun.busy = false; renderPredictor(); }
     }
     function m2SendFx(k) {
       const op = { t: "fx", k };
@@ -11542,6 +11599,279 @@
       else if (k === "disco") { fxClass("fx-disco", 6000); playSound("spin"); }
       else if (k === "jackpot") fxJackpot(op.from);
       else if (k === "sound" && /^(bigwin|win|spin|chip|gem|mine|click)$/.test(op.s || "")) playSound(op.s);
+      else if (k === "snow") fxRain(["❄️", "❅", "❆", "❄️"], 110, 6000);
+      else if (k === "fireworks") { fxFireworks(5000); playSound("win"); }
+      else if (k === "bubbles") fxBubbles();
+      else if (k === "spin") fxClass("fx-spin", 1500);
+      else if (k === "tiny") fxClass("fx-tiny", 6000);
+      else if (k === "glitch") { fxClass("fx-glitch", 2200); playSound("mine"); }
+      else if (k === "blackout") fxBlackout();
+      else if (k === "matrix") fxMatrix(op.from);
+      else if (k === "bsod") fxFakeCrash(op.from);
+    }
+
+    // =========================================================================
+    // FUN 2 — instant fun channel, more screen effects, Quick Draw and Polls
+    // Effects/messages go through one public doc (events/fx) so they arrive instantly over the live
+    // connection. Money still goes through each player's private grants doc.
+    // =========================================================================
+    const BUS_OPS = new Set(["fx", "msg", "qd", "poll", "pollend"]);
+    const bus = { unsub: null, seen: new Set() };
+    try { JSON.parse(localStorage.getItem("aurum_bus_seen") || "[]").forEach((k) => bus.seen.add(k)); } catch (_) {}
+    function busSaveSeen() { try { localStorage.setItem("aurum_bus_seen", JSON.stringify([...bus.seen].slice(-200))); } catch (_) {} }
+    async function busSend(to, ops) {
+      const ref = cloud.db.collection("events").doc("fx");
+      const entry = { id: newItemUid(), to, ops: ops.map((o) => ({ ...o, from: state.user.username })), at: Date.now() };
+      await cloud.db.runTransaction(async (tx) => {
+        const d = await tx.get(ref);
+        const cur = (d.exists && Array.isArray(d.data().list) ? d.data().list : []).filter((x) => Date.now() - (x.at || 0) < 120000);
+        tx.set(ref, { list: cur.concat([entry]).slice(-15), at: Date.now() });
+      });
+      return entry;
+    }
+    function busListen() {
+      if (!cloud.enabled || bus.unsub || !cloud.db) return;
+      const ref = cloud.db.collection("events").doc("fx");
+      const apply = (d) => {
+        const list = d && d.exists && Array.isArray(d.data().list) ? d.data().list : [];
+        const me = cloud.user ? cloud.user.uid : null;
+        for (const e of list) {
+          if (!e || bus.seen.has(e.id) || Date.now() - (e.at || 0) > 120000) continue;
+          bus.seen.add(e.id); busSaveSeen();
+          if (e.to !== "all" && !(Array.isArray(e.to) && me && e.to.includes(me))) continue;
+          const ops = (e.ops || []).filter((o) => BUS_OPS.has(o.t));
+          if (ops.length) applyOps({ ops: ops.map((o) => ({ ...o, at: e.at })) });
+        }
+      };
+      if (typeof ref.onSnapshot === "function") bus.unsub = ref.onSnapshot(apply, (err) => { console.warn("Fun channel:", err); bus.unsub = null; setTimeout(busListen, 30000); });
+    }
+
+    // ---------- more screen effects ----------
+    function fxFireworks(ms) {
+      const cv = document.createElement("canvas");
+      cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998";
+      document.body.appendChild(cv);
+      const ctx = cv.getContext("2d"), parts = [], end = performance.now() + ms;
+      const colors = ["#fbbf24", "#f472b6", "#60a5fa", "#34d399", "#a78bfa", "#f87171", "#fde047", "#22d3ee", "#ffffff"];
+      let last = performance.now(), nextBurst = 0;
+      const frame = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+        if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        if (now < end && now > nextBurst) {
+          nextBurst = now + 280 + Math.random() * 380;
+          const x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.4), c = colors[(Math.random() * colors.length) | 0], n = 70 + ((Math.random() * 40) | 0);
+          for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, s = 120 + Math.random() * 230; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c }); }
+          if (Math.random() < 0.5) playSound("gem");
+        }
+        for (const p of parts) { p.vy += 160 * dt; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.75;
+          if (p.life > 0) { ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill(); } }
+        ctx.globalAlpha = 1;
+        for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
+        if (now < end || parts.length) requestAnimationFrame(frame); else cv.remove();
+      };
+      requestAnimationFrame(frame);
+    }
+    function fxMatrix(from) {
+      const o = document.createElement("div"); o.className = "fx-matrix";
+      const cv = document.createElement("canvas"); o.appendChild(cv);
+      const msg = document.createElement("div"); msg.className = "fx-mx-msg"; msg.innerHTML = `<span>ACCESSING YOUR VAULT…</span>`; o.appendChild(msg);
+      document.body.appendChild(o);
+      const ctx = cv.getContext("2d"), W = (cv.width = innerWidth), H = (cv.height = innerHeight), fs = 16, cols = Math.ceil(W / fs), drops = Array.from({ length: cols }, () => Math.random() * -40);
+      const chars = "アイウエオカキクケコサシスセソ0123456789$€¥AURUM";
+      const t0 = performance.now();
+      const frame = (now) => {
+        ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, 0, W, H); ctx.font = fs + "px monospace";
+        for (let i = 0; i < cols; i++) { ctx.fillStyle = Math.random() < 0.05 ? "#d1fae5" : "#22c55e"; ctx.fillText(chars[(Math.random() * chars.length) | 0], i * fs, drops[i] * fs); if (drops[i] * fs > H && Math.random() > 0.975) drops[i] = 0; drops[i] += 1; }
+        if (now - t0 < 6200 && o.isConnected) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+      setTimeout(() => { msg.innerHTML = `<span>ACCESS GRANTED ✔</span>`; playSound("spin"); }, 2400);
+      setTimeout(() => { msg.innerHTML = `<span>😜 Just kidding — your chips are safe.</span><small>Pranked by ${esc(from || "the owner")}</small>`; }, 4200);
+      setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 600); }, 6200);
+    }
+    function fxBlackout() {
+      const o = document.createElement("div"); o.className = "fx-blackout"; document.body.appendChild(o);
+      setTimeout(() => { o.innerHTML = `<div class="fx-boo">👻<b>BOO!</b></div>`; playSound("mine"); fxClass("fx-shake", 900); }, 2600);
+      setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 700); }, 4300);
+    }
+    function fxBubbles() {
+      const box = document.createElement("div"); box.className = "fx-bubbles";
+      for (let i = 0; i < 26; i++) {
+        const b = document.createElement("button"); b.className = "fx-bubble";
+        const s = 34 + Math.random() * 56;
+        b.style.cssText = `left:${Math.random() * 94}vw;width:${s}px;height:${s}px;animation-duration:${5 + Math.random() * 5}s;animation-delay:${Math.random() * 4}s;--sw:${(Math.random() * 60 - 30) | 0}px`;
+        b.onclick = () => { b.classList.add("pop"); playSound("click"); setTimeout(() => b.remove(), 250); };
+        box.appendChild(b);
+      }
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), 14000);
+    }
+    function fxFakeCrash(from) {
+      const o = document.createElement("div"); o.className = "fx-bsod";
+      o.innerHTML = `<div class="fx-bsod-in"><div class="fx-bsod-face">:(</div><p>Aurum Lounge ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.</p><p class="fx-bsod-pct"><span id="fx-bsod-n">0</span>% complete</p><small>Stop code: TOO_MUCH_WINNING</small></div>`;
+      document.body.appendChild(o);
+      let n = 0; const iv = setInterval(() => { n = Math.min(100, n + 3 + ((Math.random() * 9) | 0)); const el = document.getElementById("fx-bsod-n"); if (el) el.textContent = n; if (n >= 100) clearInterval(iv); }, 120);
+      setTimeout(() => { o.querySelector(".fx-bsod-in").innerHTML = `<div class="fx-bsod-face">😜</div><p style="font-size:26px">Just kidding!</p><small>Pranked by ${esc(from || "the owner")}</small>`; playSound("win"); }, 3600);
+      setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 500); }, 5600);
+    }
+
+    // ---------- ⚡ QUICK DRAW: first player to click (or answer) wins ----------
+    const qd = { prize: "100000", mode: "click", q: "", a: "", live: null, unsub: null };
+    function m2QuickDraw() {
+      const L = qd.live;
+      return `
+        <div class="m2-h">⚡ Quick Draw <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">first one wins</span></div>
+        <div class="m2-card">
+          <div class="pred-opts">
+            <button class="pred-opt ${qd.mode === "click" ? "on" : ""}" onclick="qd.mode='click';renderPredictor()">🖱️ Click race</button>
+            <button class="pred-opt ${qd.mode === "trivia" ? "on" : ""}" onclick="qd.mode='trivia';renderPredictor()">❓ Trivia</button>
+          </div>
+          ${qd.mode === "trivia" ? `<input class="input-dark" style="margin-top:8px" maxlength="140" placeholder="Question — e.g. What's 12 × 12?" value="${esc(qd.q)}" oninput="qd.q=this.value" />
+            <input class="input-dark" style="margin-top:6px" maxlength="40" placeholder="Answer — e.g. 144" value="${esc(qd.a)}" oninput="qd.a=this.value" />` : ""}
+          <div class="m2-row" style="margin-top:8px">
+            <span class="pred-note" style="margin:0;white-space:nowrap">Prize</span>
+            <input class="input-dark font-mono" value="${esc(qd.prize)}" oninput="qd.prize=this.value" />
+            <button class="m2-chip pur" ${fun.busy ? "disabled" : ""} onclick="m2QdStart()">Start</button>
+          </div>
+          ${L ? `<div class="qd-live">${L.winner ? `🏆 <b>${esc(L.winner)}</b> won ${fmt(L.prize)} VC` : Date.now() - L.at > 60000 ? "⌛ Nobody got it in time." : `⏳ Live — waiting for someone ${L.q ? "to answer" : "to click"}…`}</div>` : ""}
+          <div class="pred-note">Pops up on everyone in "Send to". ${qd.mode === "trivia" ? "First correct answer wins (not case-sensitive)." : "A button appears after a 3-second countdown — fastest click wins."}</div>
+        </div>`;
+    }
+    async function m2QdStart() {
+      const prize = parseAmount(qd.prize);
+      if (!Number.isFinite(prize) || prize <= 0 || prize > 1e12) { notify("Type a prize, like 100k.", "red"); return; }
+      if (qd.mode === "trivia" && (!qd.q.trim() || !qd.a.trim())) { notify("Type a question and its answer.", "red"); return; }
+      const op = { t: "qd", id: newItemUid(), prize, q: qd.mode === "trivia" ? qd.q.trim().slice(0, 140) : "", a: qd.mode === "trivia" ? qd.a.trim().toLowerCase().slice(0, 40) : "" };
+      qd.live = { id: op.id, prize, q: op.q, at: Date.now(), winner: null };
+      if (qd.unsub) { try { qd.unsub(); } catch (_) {} }
+      const ref = cloud.db.collection("claims").doc(op.id);
+      qd.unsub = ref.onSnapshot((d) => {
+        if (!d || !d.exists || !qd.live || qd.live.id !== op.id || qd.live.winner) return;
+        qd.live.winner = d.data().name || "Someone";
+        notify(`⚡ ${qd.live.winner} won the Quick Draw!`, "emerald");
+        busSend(m2FunTargets().map((x) => x.uid), [{ t: "msg", text: `⚡ ${qd.live.winner} won the Quick Draw — ${fmt(prize)} VC!` }]).catch(() => {});
+        renderPredictor();
+      }, () => {});
+      await m2Broadcast([op], "Quick Draw");
+      renderPredictor();
+    }
+    function qdShow(op) {
+      document.querySelectorAll(".qd-pop").forEach((x) => x.remove());
+      const o = document.createElement("div"); o.className = "qd-pop";
+      const startAt = (op.at || Date.now()) + 3000;
+      o.innerHTML = `<div class="qd-box"><div class="qd-t">⚡ QUICK DRAW</div><div class="qd-p">${coinSvg()} ${fmt(op.prize)} VC</div><div class="qd-body"></div><button class="qd-x" title="Close">✕</button></div>`;
+      document.body.appendChild(o);
+      const body = o.querySelector(".qd-body");
+      const close = () => { clearInterval(tick); if (unsub) { try { unsub(); } catch (_) {} } o.classList.add("out"); setTimeout(() => o.remove(), 300); };
+      o.querySelector(".qd-x").onclick = close;
+      let done = false, unsub = null;
+      const finish = (html) => { done = true; body.innerHTML = html; setTimeout(close, 3500); };
+      try { unsub = cloud.db.collection("claims").doc(op.id).onSnapshot((d) => { if (d && d.exists && !done && !(cloud.user && d.data().uid === cloud.user.uid)) finish(`<div class="qd-res">🏆 <b>${esc(d.data().name || "Someone")}</b> got it first!</div>`); }, () => {}); } catch (_) {}
+      const claim = async () => {
+        if (done) return;
+        if (!cloud.user) { finish(`<div class="qd-res">Log in to play Quick Draw.</div>`); return; }
+        done = true; body.innerHTML = `<div class="qd-res">Checking…</div>`;
+        const ref = cloud.db.collection("claims").doc(op.id);
+        let won = false;
+        try {
+          await cloud.db.runTransaction(async (tx) => { const d = await tx.get(ref); if (d.exists) throw new Error("taken"); tx.set(ref, { uid: cloud.user.uid, name: state.user.username, at: sbServerTs() }); });
+          won = true;
+        } catch (_) {}
+        if (won) {
+          state.user.balance += Math.floor(op.prize); state.user.totalWon += Math.floor(op.prize); saveState(); updateHeaderUI();
+          playSound("bigwin"); confettiBurst(2000);
+          finish(`<div class="qd-res win">🏆 YOU WON!<br><b>+${fmt(op.prize)} VC</b></div>`);
+        } else {
+          let name = "Someone"; try { const d = await ref.get(); if (d.exists) name = d.data().name || name; } catch (_) {}
+          finish(`<div class="qd-res">Too slow! <b>${esc(name)}</b> got it first.</div>`);
+        }
+      };
+      if (op.q) {
+        body.innerHTML = `<div class="qd-q">${esc(op.q)}</div><div class="qd-row"><input class="input-dark" maxlength="40" placeholder="Your answer…" /><button class="btn-gold">Go</button></div><div class="qd-msg"></div>`;
+        const inp = body.querySelector("input"), msg = body.querySelector(".qd-msg");
+        const go = () => { if (done) return; if (inp.value.trim().toLowerCase() === op.a) claim(); else { msg.textContent = "❌ Nope — try again!"; inp.select(); playSound("mine"); } };
+        body.querySelector("button").onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") go(); };
+        setTimeout(() => inp.focus(), 50);
+      }
+      const tick = setInterval(() => {
+        if (done) return;
+        if (Date.now() - (op.at || 0) > 60000) { finish(`<div class="qd-res">⌛ Time's up!</div>`); return; }
+        if (op.q) return;
+        const left = startAt - Date.now();
+        if (left > 0) body.innerHTML = `<div class="qd-count">${Math.ceil(left / 1000)}</div><div class="qd-sub">Get ready…</div>`;
+        else if (!body.querySelector(".qd-go")) {
+          body.innerHTML = `<button class="qd-go" style="left:${10 + Math.random() * 60}%;top:${Math.random() * 50}px">⚡ CLICK!</button>`;
+          body.querySelector(".qd-go").onclick = claim; playSound("chip");
+        }
+      }, 100);
+    }
+
+    // ---------- 🗳️ POLLS ----------
+    const poll = { q: "", opts: ["", "", "", ""], live: null, unsub: null, my: {} };
+    function m2Poll() {
+      const L = poll.live;
+      const counts = L ? pollCounts(L) : null, total = counts ? counts.reduce((s, x) => s + x, 0) : 0;
+      return `
+        <div class="m2-h">🗳️ Poll</div>
+        <div class="m2-card">
+          ${L ? `<div style="font-weight:800;font-size:13.5px;margin-bottom:6px">${esc(L.q)}</div>
+            ${L.opts.map((o, i) => { const pct = total ? Math.round((counts[i] / total) * 100) : 0; return `<div class="poll-bar"><span class="pb-fill" style="width:${pct}%"></span><span class="pb-l">${esc(o)}</span><span class="pb-n font-mono">${counts[i]} • ${pct}%</span></div>`; }).join("")}
+            <div class="m2-row" style="margin-top:8px"><span class="pred-note" style="margin:0;flex:1">${total} vote${total === 1 ? "" : "s"} • updates live</span>
+              <button class="m2-chip ${L.ended ? "" : "bad"}" onclick="${L.ended ? "poll.live=null;renderPredictor()" : "m2PollEnd()"}">${L.ended ? "New poll" : "End & show results"}</button></div>`
+          : `<input class="input-dark" maxlength="120" placeholder="Question — e.g. What game should we add next?" value="${esc(poll.q)}" oninput="poll.q=this.value" />
+            <div class="poll-opts">${poll.opts.map((o, i) => `<input class="input-dark" maxlength="40" placeholder="Option ${i + 1}${i > 1 ? " (optional)" : ""}" value="${esc(o)}" oninput="poll.opts[${i}]=this.value" />`).join("")}</div>
+            <button class="m2-chip pur" style="width:100%;margin-top:8px" ${fun.busy ? "disabled" : ""} onclick="m2PollStart()">Send poll</button>`}
+        </div>`;
+    }
+    function pollCounts(L) { const c = L.opts.map(() => 0); Object.values(L.votes || {}).forEach((v) => { if (c[v] !== undefined) c[v]++; }); return c; }
+    async function m2PollStart() {
+      const q = poll.q.trim().slice(0, 120), opts = poll.opts.map((x) => x.trim().slice(0, 40)).filter(Boolean);
+      if (!q || opts.length < 2) { notify("Type a question and at least 2 options.", "red"); return; }
+      const id = "p" + newItemUid();
+      poll.live = { id, q, opts, votes: {}, ended: false };
+      if (poll.unsub) { try { poll.unsub(); } catch (_) {} }
+      poll.unsub = cloud.db.collection("votes").where("poll", "==", id).onSnapshot((snap) => {
+        if (!poll.live || poll.live.id !== id) return;
+        const v = {}; snap.docs.forEach((d) => { const x = d.data(); if (typeof x.choice === "number") v[x.uid] = x.choice; });
+        poll.live.votes = v; if (predIsOpen() && predMain === "fun") renderPredictor();
+      }, () => {});
+      await m2Broadcast([{ t: "poll", id, q, opts }], "Poll");
+      poll.q = ""; poll.opts = ["", "", "", ""]; renderPredictor();
+    }
+    async function m2PollEnd() {
+      const L = poll.live; if (!L) return;
+      L.ended = true;
+      await m2Broadcast([{ t: "pollend", id: L.id, q: L.q, opts: L.opts, counts: pollCounts(L) }], "Poll results");
+      if (poll.unsub) { try { poll.unsub(); } catch (_) {} poll.unsub = null; }
+      renderPredictor();
+    }
+    function pollShow(op) {
+      document.querySelectorAll(".poll-pop").forEach((x) => x.remove());
+      const o = document.createElement("div"); o.className = "qd-pop poll-pop"; o.dataset.id = op.id;
+      const draw = () => {
+        const mine = poll.my[op.id];
+        o.innerHTML = `<div class="qd-box"><div class="qd-t">🗳️ POLL</div><div class="qd-q">${esc(op.q)}</div>
+          <div class="poll-choices">${(op.opts || []).map((x, i) => `<button class="poll-c ${mine === i ? "on" : ""}" data-i="${i}">${mine === i ? "✓ " : ""}${esc(x)}</button>`).join("")}</div>
+          <div class="qd-sub">${!cloud.user ? "Log in to vote." : mine !== undefined ? "Vote saved — you can change it." : "Tap an answer to vote."}</div><button class="qd-x" title="Close">✕</button></div>`;
+        o.querySelector(".qd-x").onclick = () => { o.classList.add("out"); setTimeout(() => o.remove(), 300); };
+        o.querySelectorAll(".poll-c").forEach((b) => (b.onclick = async () => {
+          if (!cloud.user) return;
+          const i = Number(b.dataset.i); poll.my[op.id] = i; draw(); playSound("click");
+          try { await cloud.db.collection("votes").doc(op.id + "_" + cloud.user.uid).set({ poll: op.id, uid: cloud.user.uid, name: state.user.username, choice: i, at: sbServerTs() }); }
+          catch (e) { console.warn(e); notify("Couldn't save your vote.", "red"); }
+        }));
+      };
+      draw(); document.body.appendChild(o);
+      setTimeout(() => { if (o.isConnected) { o.classList.add("out"); setTimeout(() => o.remove(), 300); } }, 120000);
+    }
+    function pollResults(op) {
+      document.querySelectorAll(`.poll-pop`).forEach((x) => x.remove());
+      const c = Array.isArray(op.counts) ? op.counts : [], total = c.reduce((s, x) => s + (Number(x) || 0), 0) || 1, top = Math.max(...c, 0);
+      sysPopup("🗳️", "Poll results", `<div style="font-weight:700;margin-bottom:8px">${esc(op.q || "")}</div>${(op.opts || []).map((x, i) => { const pct = Math.round(((Number(c[i]) || 0) / total) * 100); return `<div class="poll-bar ${c[i] === top && top > 0 ? "win" : ""}"><span class="pb-fill" style="width:${pct}%"></span><span class="pb-l">${esc(x)}</span><span class="pb-n font-mono">${pct}%</span></div>`; }).join("")}`);
     }
 
     // ---------- Cases ----------
@@ -12060,16 +12390,38 @@
       double:   { icon: "🎉", name: "Multiplied Wins", desc: "Every game win pays extra while it's on (not cases).", params: [["mult", "Win multiplier", 2, [2, 3, 5, 10]]], dur: 300 },
       cashback: { icon: "💰", name: "Cashback", desc: "Players get back part of every losing bet.", params: [["pct", "Cashback %", 25, [10, 25, 50, 100]]], dur: 300 },
       gift:     { icon: "🎁", name: "Gift Drop", desc: "Every player gets free chips once.", params: [["amount", "VC per player", 50000]], dur: 600 },
-      luck:     { icon: "🍀", name: "Lucky Cases", desc: "Case pulls get extra rolls and keep the best item.", params: [["rolls", "Extra rolls", 2, [1, 2, 4, 9]]], dur: 900 },
+      luck:     { icon: "🍀", name: "Lucky Cases", desc: "Case and pack pulls get extra rolls and keep the best item.", params: [["rolls", "Extra rolls", 2, [1, 2, 4, 9]]], dur: 900 },
       freecase: { icon: "📦", name: "Free Case", desc: "Everyone gets one free opening of a case.", params: [["caseId", "Case", "neon", "cases"]], dur: 900 },
       jackpot:  { icon: "🎰", name: "Jackpot Hour", desc: "Every winning bet has a chance to hit a surprise jackpot on top.", params: [["chance", "Chance", 5, [1, 5, 10, 25]], ["amount", "Jackpot (VC)", 250000]], dur: 3600 },
       freebets: { icon: "🎟️", name: "Free Bets", desc: "Each player's next few bets are on the house — if they lose, the bet comes back.", params: [["count", "Free bets", 5, [3, 5, 10, 25]], ["cap", "Max refund per bet", 50000]], dur: 900 },
       streak:   { icon: "🔥", name: "Hot Streak", desc: "Win in a row to stack bonus profit. Each win in the streak adds more (up to 10 in a row).", params: [["pct", "Bonus per win", 10, [5, 10, 25, 50]]], dur: 900 },
       treasure: { icon: "🗝️", name: "Treasure Hunt", desc: "Treasure chests pop up anywhere on everyone's screen. Click them before they vanish.", params: [["amount", "VC per chest", 25000], ["max", "Chests per player", 5]], dur: 300 },
       mystery:  { icon: "🎲", name: "Mystery Box", desc: "Everyone gets one mystery box with a random prize — most are small, a few are huge.", params: [["min", "Smallest prize", 1000], ["max", "Biggest prize", 1000000]], dur: 600 },
+      freepack: { icon: "🃏", name: "Free Pack", desc: "Everyone gets one free rip of a pack.", params: [["packId", "Pack", "pk_myth_premium", "packs"]], dur: 900 },
+      sale:     { icon: "🏷️", name: "Mega Sale", desc: "Cases and packs cost less while it's on.", params: [["pct", "Discount", 25, [10, 25, 50, 75]]], dur: 900 },
+      feature:  { icon: "🎯", name: "Featured Game", desc: "Wins in one game — or a whole group like Crash + Elevator + Coinflip — pay extra.", params: [["game", "Game", "g:live", "games"], ["mult", "Win multiplier", 3, [2, 3, 5, 10]]], dur: 900 },
+      lootdrop: { icon: "🎴", name: "Loot Drops", desc: "Every winning bet has a chance to drop a free card from a pack.", params: [["chance", "Drop chance", 10, [5, 10, 25, 50]], ["packId", "Cards from", "pk_star_premium", "packs"]], dur: 900 },
+      bomb:     { icon: "💥", name: "Multiplier Bombs", desc: "Any win can randomly blow up into a ×2 to ×N payout.", params: [["chance", "Chance", 5, [2, 5, 10, 25]], ["max", "Biggest bomb", 10, [5, 10, 25, 100]]], dur: 900 },
+      piggy:    { icon: "🐷", name: "Piggy Bank", desc: "Part of every bet gets saved — the piggy bank pays it back doubled when the event ends.", params: [["pct", "Saved per bet", 10, [5, 10, 25, 50]]], dur: 900 },
       announce: { icon: "📣", name: "Announcement", desc: "A message banner at the top of everyone's screen.", params: [["text", "Message", "Welcome to Aurum Lounge!"]], dur: 300 },
     };
-    const EVENT_OPT_FMT = { double: (o) => o + "× wins", cashback: (o) => o + "% back", luck: (o) => "+" + o + " rolls", jackpot: (o) => o + "% chance", freebets: (o) => o + " free bets", streak: (o) => "+" + o + "% per win" };
+    const EVENT_OPT_FMT = { double: (o) => o + "× wins", cashback: (o) => o + "% back", luck: (o) => "+" + o + " rolls", jackpot: (o) => o + "% chance", freebets: (o) => o + " free bets", streak: (o) => "+" + o + "% per win", sale: (o) => o + "% off", feature: (o) => o + "× wins", lootdrop: (o) => o + "% chance", bomb: (o, k) => (k === "max" ? "up to ×" + o : o + "% chance"), piggy: (o) => o + "% of each bet" };
+    const EVT_GROUPS = [
+      { id: "g:live", name: "Live games — Crash, Elevator, Coinflip", games: ["crash", "elevator", "flip"] },
+      { id: "g:cards", name: "Card games — Blackjack, Baccarat, Poker, Hi-Lo, Color Clash", games: ["blackjack", "baccarat", "vpoker", "hilo", "uno"] },
+      { id: "g:instant", name: "Instant games — Dice, Limbo, Darts, Pump, Scratch, Plinko…", games: ["dice", "limbo", "darts", "pump", "scratch", "plinko", "wheel", "mines", "chicken", "glass", "cups", "penalty", "sky", "rps", "roulette"] },
+      { id: "g:orig", name: "Aurum Originals — Elevator, Vault Heist", games: ["elevator", "heist"] },
+      { id: "g:slots", name: "Slots", games: ["slots"] },
+    ];
+    function evtGameMatch(sel, game) { return sel === game || (EVT_GROUPS.find((g) => g.id === sel) || { games: [] }).games.includes(game); }
+    function evtGameName(sel) { const g = EVT_GROUPS.find((x) => x.id === sel); return g ? g.name.split(" — ")[0] : GAME_NAMES[sel] || sel; }
+    const EVT_LISTS = {
+      packs: () => PK_PACKS.map((c) => [c.id, `${c.name} (${fmtShort(c.price)})`]),
+      games: () => EVT_GROUPS.map((g) => [g.id, "★ " + g.name]).concat(Object.entries(GAME_NAMES).filter(([k]) => k !== "pusher").sort((a, b) => a[1].localeCompare(b[1]))),
+    };
+    function evtListSelect(type, k, label, def, kind) {
+      return `<select id="ev-${type}-${k}" class="input-dark" style="flex:1;min-width:150px;padding:7px 9px;font-size:12.5px" title="${label}">${EVT_LISTS[kind]().map(([v, l]) => `<option value="${v}" ${v === def ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    }
     const EVENT_DURS = [[60, "1 min"], [300, "5 min"], [900, "15 min"], [3600, "1 hour"], [86400, "1 day"]];
     const evt = { list: [], unsub: null, claimed: new Set() };
     try { JSON.parse(localStorage.getItem("aurum_evt_claimed") || "[]").forEach((k) => evt.claimed.add(k)); } catch (_) {}
@@ -12089,9 +12441,9 @@
         ${Object.entries(EVENT_TYPES).map(([type, t]) => `<div class="m2-card"><div class="m2-evt"><span class="big">${t.icon}</span><div style="flex:1;min-width:0">
             <div style="font-weight:800;font-size:13.5px">${t.name}</div><div class="pred-note" style="margin-top:2px">${t.desc}</div>
             <div class="m2-row" style="margin-top:8px;flex-wrap:wrap;align-items:flex-end">
-              ${t.params.map(([k, label, def, opts]) => opts === "cases"
+              ${t.params.map(([k, label, def, opts]) => EVT_LISTS[opts] ? evtListSelect(type, k, label, def, opts) : opts === "cases"
                 ? `<select id="ev-${type}-${k}" class="input-dark" style="flex:1;padding:7px 9px;font-size:12.5px" title="${label}">${casesPublic().sort((a, b) => a.price - b.price).map((c) => `<option value="${c.id}" ${c.id === def ? "selected" : ""}>${esc(c.name)} (${fmt(c.price)})</option>`).join("")}</select>`
-                : opts ? `<select id="ev-${type}-${k}" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px" title="${label}">${opts.map((o) => `<option value="${o}" ${o === def ? "selected" : ""}>${(EVENT_OPT_FMT[type] || String)(o)}</option>`).join("")}</select>`
+                : opts ? `<select id="ev-${type}-${k}" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px" title="${label}">${opts.map((o) => `<option value="${o}" ${o === def ? "selected" : ""}>${(EVENT_OPT_FMT[type] || String)(o, k)}</option>`).join("")}</select>`
                 : `<label style="flex:1;min-width:100px;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted)">${label}<input id="ev-${type}-${k}" class="input-dark ${typeof def === "number" ? "font-mono" : ""}" placeholder="${label}" value="${esc(String(def))}" /></label>`).join("")}
               <select id="ev-${type}-dur" class="input-dark" style="width:auto;padding:7px 9px;font-size:12.5px">${EVENT_DURS.map(([s, l]) => `<option value="${s}" ${s === t.dur ? "selected" : ""}>${l}</option>`).join("")}</select>
               <button class="m2-chip pur" onclick="m2StartEvent('${type}')">Start</button>
@@ -12111,6 +12463,12 @@
       if (e.type === "streak") return `+${p.pct}%/win`;
       if (e.type === "treasure") return `${fmt(p.amount)} × ${p.max}`;
       if (e.type === "mystery") return `${fmt(p.min)}–${fmt(p.max)}`;
+      if (e.type === "freepack") return CASES[p.packId] ? CASES[p.packId].name : "";
+      if (e.type === "sale") return `${p.pct}% off cases & packs`;
+      if (e.type === "feature") return `${evtGameName(p.game)} • ${p.mult}× wins`;
+      if (e.type === "lootdrop") return `${p.chance}% • ${CASES[p.packId] ? CASES[p.packId].name.replace(" Pack", "") : "cards"}`;
+      if (e.type === "bomb") return `${p.chance}% • up to ×${p.max}`;
+      if (e.type === "piggy") return `${p.pct}% of each bet`;
       if (e.type === "announce") return `"${String(p.text || "").slice(0, 24)}${String(p.text || "").length > 24 ? "…" : ""}"`;
       return "";
     }
@@ -12161,7 +12519,7 @@
     function evtListen() {
       if (!cloud.enabled || evt.unsub) return;
       const ref = cloud.db.collection("events").doc("live");
-      const apply = (d) => { evt.list = d && d.exists && Array.isArray(d.data().list) ? d.data().list : []; evtApply(); };
+      const apply = (d) => { evt.list = d && d.exists && Array.isArray(d.data().list) ? d.data().list : []; evt.loaded = true; evtApply(); };
       if (typeof ref.onSnapshot === "function") evt.unsub = ref.onSnapshot(apply, (err) => console.warn("Events listener:", err));
       else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); evt.unsub = setInterval(poll, 15000); }
     }
@@ -12258,6 +12616,8 @@
           const used = evt.claimed.has(e.id + ":" + who);
           return `<span class="evb-item">📦 Free ${esc((CASES[e.params.caseId] || {}).name || "case")} ${used ? "<span style='opacity:.7'>• used</span>" : `<button onclick="evtOpenFreeCase('${e.id}')">Open</button>`} ${left}</span>`;
         }
+        if (e.type === "freepack") { const used = evt.claimed.has(e.id + ":" + who); return `<span class="evb-item">🃏 Free ${esc((CASES[e.params.packId] || {}).name || "pack")} ${used ? "<span style='opacity:.7'>• used</span>" : `<button onclick="evtOpenFreePack('${e.id}')">Rip</button>`} ${left}</span>`; }
+        if (e.type === "piggy") { const amt = piggyGet(e); return `<span class="evb-item">🐷 Piggy Bank <span class="t">${fmt(amt)} saved → ${fmt(amt * 2)}</span> ${left}</span>`; }
         if (e.type === "mystery") { const used = evt.claimed.has(e.id + ":" + who); return `<span class="evb-item">🎲 Mystery Box ${used ? "<span style='opacity:.7'>• opened</span>" : `<button onclick="evtOpenMystery('${e.id}')">Open</button>`} ${left}</span>`; }
         if (e.type === "treasure") return `<span class="evb-item">🗝️ Treasure Hunt — watch for chests! <span class="t">${evtCount("tr", e)}/${e.params.max}</span> ${left}</span>`;
         if (e.type === "freebets") { const n = Math.max(0, (e.params.count || 0) - evtCount("fb", e)); return `<span class="evb-item">🎟️ Free Bets <span class="t">${n} left</span> ${left}</span>`; }
@@ -12271,12 +12631,32 @@
     // win bonuses (called from logRound)
     let evtToastAt = 0;
     function eventBonus(game, wager, payout) {
-      if (game === "cases" || game === "battle" || game === "pusher") return 0;   // pusher returns your own coins — no event boosts
+      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs") return 0;   // pusher returns your own coins — no event boosts
       let bonus = 0;
       const d = evtActive("double")[0];
       if (d && payout > wager) bonus += Math.floor((payout - wager) * ((d.params.mult || 2) - 1));
       const cb = evtActive("cashback")[0];
       if (cb && payout < wager) bonus += Math.floor((wager - payout) * Math.min(100, cb.params.pct || 0) / 100);
+      // featured game: wins in the chosen game/group pay extra
+      const ft = evtActive("feature")[0];
+      if (ft && payout > wager && evtGameMatch(ft.params.game, game)) bonus += Math.floor((payout - wager) * ((ft.params.mult || 2) - 1));
+      // multiplier bombs: a win can randomly blow up
+      const bm = evtActive("bomb")[0];
+      if (bm && payout > wager && Math.random() < Math.min(100, bm.params.chance || 0) / 100) {
+        const m = 2 + Math.floor(Math.pow(Math.random(), 2) * Math.max(0, (bm.params.max || 10) - 1));
+        const add = Math.floor(payout * (m - 1));
+        bonus += add;
+        setTimeout(() => { playSound("bigwin"); confettiBurst(1500); fxClass("fx-shake", 700); sysPopup("💥", `MULTIPLIER BOMB ×${m}!`, `Your win blew up: <strong style="color:var(--gold-light)">+${fmt(add)} VC</strong>`); }, 400);
+      }
+      // loot drops: a win can drop a free card
+      const ld = evtActive("lootdrop")[0];
+      if (ld && payout > wager && CASES[ld.params.packId] && Math.random() < Math.min(100, ld.params.chance || 0) / 100) {
+        const it = rollCase(ld.params.packId); invAdd(it.id);
+        setTimeout(() => { saveState(); playSound("win"); sysPopup("🎴", "Loot drop!", `<div style="display:flex;justify-content:center;margin:4px 0 10px">${pkCard(it)}</div>You found <b style="color:${RARITIES[it.rarity].color}">${esc(it.name)}</b> (${RARITIES[it.rarity].label}) worth <strong>${fmt(it.value)} VC</strong>. It's in your inventory.`); }, 500);
+      }
+      // piggy bank: part of every bet is saved, paid back doubled when the event ends
+      const pgy = evtActive("piggy")[0];
+      if (pgy && wager > 0) { piggyAdd(pgy, Math.floor(wager * Math.min(100, pgy.params.pct || 0) / 100)); setTimeout(evtRenderBar, 0); }
       // free bets: the first few bets of each player get refunded if they lose
       const fb = evtActive("freebets")[0];
       if (fb && evtCount("fb", fb) < (fb.params.count || 0)) { evtCountAdd("fb", fb); if (payout < wager) bonus += Math.min(fb.params.cap || Infinity, wager - payout); }
@@ -12300,6 +12680,53 @@
     // per-player counters for an event (stored in this browser)
     function evtCount(kind, e) { try { return Number(localStorage.getItem(`aurum_${kind}_${e.id}_${evtWho()}`)) || 0; } catch (_) { return 0; } }
     function evtCountAdd(kind, e) { try { localStorage.setItem(`aurum_${kind}_${e.id}_${evtWho()}`, String(evtCount(kind, e) + 1)); } catch (_) {} }
+
+    // ---- piggy bank savings (kept in this browser until the event ends) ----
+    function piggyGet(e) { try { return Number(localStorage.getItem(`aurum_piggy_${e.id}_${evtWho()}`)) || 0; } catch (_) { return 0; } }
+    function piggyAdd(e, amt) {
+      if (!(amt > 0)) return;
+      try {
+        localStorage.setItem(`aurum_piggy_${e.id}_${evtWho()}`, String(piggyGet(e) + amt));
+        const m = JSON.parse(localStorage.getItem("aurum_piggies") || "{}");
+        m[e.id + ":" + evtWho()] = { id: e.id, who: evtWho(), endsAt: e.endsAt };
+        localStorage.setItem("aurum_piggies", JSON.stringify(m));
+      } catch (_) {}
+    }
+    function piggyCheck() {
+      let m; try { m = JSON.parse(localStorage.getItem("aurum_piggies") || "{}"); } catch (_) { return; }
+      const who = evtWho(); let ch = false;
+      for (const [key, x] of Object.entries(m)) {
+        if (!x || x.who !== who || !state.user) continue;
+        const live = evt.list.find((e) => e.id === x.id);
+        const ended = Date.now() > x.endsAt || (evt.loaded && !live) || (live && live.endsAt <= Date.now());
+        if (!ended) continue;
+        const amt = piggyGet({ id: x.id });
+        delete m[key]; ch = true;
+        try { localStorage.removeItem(`aurum_piggy_${x.id}_${who}`); } catch (_) {}
+        if (amt > 0) {
+          const pay = amt * 2;
+          state.user.balance += pay; state.user.totalWon += pay; saveState(); updateHeaderUI();
+          playSound("bigwin"); confettiBurst(1500);
+          sysPopup("🐷", "Piggy bank smashed!", `You saved <strong>${fmt(amt)} VC</strong> during the Piggy Bank event. It pays back doubled: <strong style="color:var(--gold-light)">+${fmt(pay)} VC</strong>`);
+        }
+      }
+      if (ch) try { localStorage.setItem("aurum_piggies", JSON.stringify(m)); } catch (_) {}
+    }
+    setInterval(piggyCheck, 5000);
+    // ---- free pack + sale ----
+    function evtOpenFreePack(id) {
+      const e = evtActive("freepack").find((x) => x.id === id);
+      if (!e || !CASES[e.params.packId] || pkBusy()) return;
+      csUI.tab = "packs"; csUI.openCase = null; pk.open = e.params.packId; pk.phase = "idle"; pk.card = null; pk.free = { id, packId: e.params.packId };
+      navigate("cases"); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function freePackFor(packId) {
+      const f = pk.free;
+      if (!f || f.packId !== packId || evt.claimed.has(f.id + ":" + evtWho())) return null;
+      return evtActive("freepack").some((x) => x.id === f.id) ? f : null;
+    }
+    function evtSalePct() { const s = evtActive("sale")[0]; return s ? Math.min(90, Math.max(0, Number(s.params.pct) || 0)) : 0; }
+    function salePrice(p) { const s = evtSalePct(); return s ? Math.floor((p * (100 - s)) / 100) : p; }
 
     // ---- treasure hunt: a chest pops up somewhere on screen every so often ----
     let trNextAt = 0;
@@ -12487,6 +12914,9 @@
           sysPopup(CASES[op.id].dev ? "🧪" : "📦", CASES[op.id].dev ? "You got a DEVELOPER CASE!" : "You got cases!", `${esc(String(op.from || "The owner").slice(0, 20))} sent you <strong>${n}× ${esc(CASES[op.id].name)}</strong>. Open ${n > 1 ? "them" : "it"} from your inventory.`);
         }
         else if (op.t === "fx" && op.k && (!op.at || Date.now() - op.at < 120000)) { try { fxPlay(op.k, op); } catch (_) {} }
+        else if (op.t === "qd" && op.id && op.prize > 0 && op.prize <= 1e12 && (!op.at || Date.now() - op.at < 60000)) { try { qdShow(op); } catch (e) { console.warn(e); } }
+        else if (op.t === "poll" && op.id && Array.isArray(op.opts) && (!op.at || Date.now() - op.at < 600000)) { try { pollShow(op); } catch (e) { console.warn(e); } }
+        else if (op.t === "pollend" && Array.isArray(op.opts)) { try { pollResults(op); } catch (e) { console.warn(e); } }
         else if (op.t === "ban") { state.user.banned = !!op.on; state.user.banReason = op.reason || ""; changed = true; if (!op.on) notify("Your account was unbanned.", "emerald"); }
       }
       if (changed) { saveState(); renderCurrentView(); }
@@ -12520,7 +12950,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121825; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121826; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -18343,7 +18773,7 @@
       if (!c || c.hidden || casesBusy()) return;
       const n = csUI.qty;
       const free = n === 1 && typeof freeCaseFor === "function" ? freeCaseFor(c.id) : null;
-      let cost = free ? 0 : c.price * n;
+      let cost = free ? 0 : salePrice(c.price) * n;
       const cpOff = typeof couponFor === "function" ? couponFor(cost)[0] : 0; cost -= cpOff;
       if (cost > state.user.balance) { notify("Not enough chips for that.", "red"); return; }
       if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); csUI.freeCase = null; setTimeout(evtRenderBar, 0); }
