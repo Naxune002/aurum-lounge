@@ -2990,6 +2990,14 @@
       .ev-sign { left: -40px; }
       .ev-pop { font-size: 10px; } .ev-pop div b { display: none; }
     }
+    #sess-lock { position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(5,6,10,.86); backdrop-filter: blur(8px); }
+    #sess-lock.open { display: flex; }
+    .sess-box { max-width: 440px; text-align: center; padding: 28px 24px; border-radius: 22px; background: var(--surface); border: 1px solid rgba(250,204,21,.35); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+    .sess-i { font-size: 46px; }
+    .sess-box h2 { font-size: 22px; font-weight: 800; margin: 8px 0 10px; }
+    .sess-box p { color: #d4d4d8; font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+    .sess-box .btn-gold { padding: 13px 22px; font-size: 15px; width: 100%; }
+    .sess-n { margin-top: 10px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -6768,6 +6776,9 @@
       };
       (state.rounds || []).forEach((r) => { if (r.userId === "me") { r.username = state.user.username; r.avatarColor = state.user.avatarColor; } });
       idRevealed = false;
+      const restored = typeof rareRestore === "function" ? rareRestore(profile) : [];
+      if (restored.length) setTimeout(() => sysPopup("🛟", "Recovered your items", `An old copy of the site had wiped ${restored.length === 1 ? "an item" : restored.length + " items"} from your inventory. ${restored.length === 1 ? "It's" : "They're"} back: <b>${restored.slice(0, 5).map((it) => esc(itemFullName(it))).join(", ")}${restored.length > 5 ? "…" : ""}</b>`), 600);
+      if (typeof sessClaim === "function") sessClaim(u.uid);
       predCheckOwner();
       if (typeof grantsListen === "function") setTimeout(() => { grantsListen(); checkBanned(); evtApply(); if (typeof giftsListen === "function") giftsListen(); if (typeof skinApply === "function") skinApply(); }, 0);
       if (typeof casesCloudSync === "function") setTimeout(casesCloudSync, 0);
@@ -6832,18 +6843,32 @@
     function cloudSaveNow() {
       clearTimeout(cloud.saveTimer);
       if (!cloud.user || !cloud.db) return Promise.resolve();
-      const uid = cloud.user.uid;
-      const batch = cloud.db.batch();
-      batch.set(cloud.db.collection("users").doc(uid), pick(state.user, PROFILE_FIELDS), { merge: true });
+      if (typeof sess !== "undefined" && sess.locked) return Promise.resolve();   // paused tab: never overwrite newer progress
+      if (typeof sess !== "undefined" && sess.sid && !sess.ready) { cloudScheduleSave(); return Promise.resolve(); }   // still claiming this session
+      const uid = cloud.user.uid, db = cloud.db;
+      const priv = { ...pick(state.user, PROFILE_FIELDS), ...(typeof rareMap === "function" ? { rare: rareMap() } : {}) };
+      if (typeof saveSizeCheck === "function") saveSizeCheck(priv);
       const withCos = !cloud.noCos && typeof myCos === "function";
-      batch.set(cloud.db.collection("leaderboard").doc(uid), { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      const pub = { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
       // public copy of the inventory so other players can pick items when trading
-      batch.set(cloud.db.collection("inventories").doc(uid), {
+      const invDoc = {
         username: state.user.username, avatarColor: state.user.avatarColor,
         items: (state.user.inventory || []).slice(0, 400).map((e) => ({ u: e.u, i: e.i, t: e.t || 0 })), updatedAt: Date.now(),
         ...(typeof profPublic === "function" ? { prof: profPublic() } : {}),
-      });
-      return batch.commit().catch((err) => {
+      };
+      const mySid = typeof sess !== "undefined" ? sess.sid : null;
+      const write = mySid && typeof db.runTransaction === "function"
+        ? db.runTransaction(async (tx) => {
+            const ref = db.collection("users").doc(uid), d = await tx.get(ref);
+            const cur = d.exists ? d.data().sid : null;
+            if (cur && cur !== mySid) { const e = new Error("other-session"); e.code = "other-session"; throw e; }
+            tx.set(ref, priv, { merge: true });
+            tx.set(db.collection("leaderboard").doc(uid), pub, { merge: true });
+            tx.set(db.collection("inventories").doc(uid), invDoc);
+          })
+        : (() => { const batch = db.batch(); batch.set(db.collection("users").doc(uid), priv, { merge: true }); batch.set(db.collection("leaderboard").doc(uid), pub, { merge: true }); batch.set(db.collection("inventories").doc(uid), invDoc); return batch.commit(); })();
+      return write.catch((err) => {
+        if (err && err.code === "other-session") { if (typeof sessLock === "function") sessLock(); return; }
         // the site's rules may not allow cosmetics on the leaderboard yet — save without them instead of failing
         if (withCos && /permission/i.test(String(err && (err.code || err.message)))) { cloud.noCos = true; return cloudSaveNow(); }
         console.warn("Save failed:", err);
@@ -6864,6 +6889,7 @@
     }
 
     function cloudSignedOut() {
+      if (typeof sessStop === "function") sessStop();
       cloud.user = null;
       cloud.profile = null;
       predCheckOwner();
@@ -10700,7 +10726,8 @@
     const m2c = { caseId: "rookie", sel: null, to: null, toName: "" };
     function m2Cases() {
       const opts = [["off", "Random", "🎲"], ["best", "Best item", "🏆"], ["celestial", "Celestial", "🌌"], ["mythic", "Mythic", "💠"], ["gold", "Gold", "🟡"], ["legendary", "Legendary", "🔴"], ["epic", "Epic", "🩷"], ["rare", "Rare", "🟣"], ["common", "Common", "⚪"]];
-      const c = CASES[m2c.caseId];
+      const special = m2c.caseId === "__special";
+      const c = special ? { id: "__special", items: Object.values(ITEMS).filter((it) => it.crown || it.omega) } : CASES[m2c.caseId] || CASES.rookie;
       const sel = m2c.sel && ITEMS[m2c.sel];
       if (csUI.tab === "upgrader" || csUI.tab === "merger") return m2UpgMrg();
       return `
@@ -10710,6 +10737,7 @@
         <div class="m2-h">Item spawner</div>
         <div class="m2-card">
           <select class="input-dark" style="padding:8px 10px;font-size:12.5px" onchange="m2c.caseId=this.value;m2c.sel=null;renderPredictor()">
+            <option value="__special" ${special ? "selected" : ""}>★ Special items — Golden Neon Crown, The Omega Aurum</option>
             ${Object.values(CASES).sort((a, b) => a.price - b.price).map((x) => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)} — ${fmt(x.price)} VC</option>`).join("")}
           </select>
           <div class="m2-items">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { cls: m2c.sel === it.id ? "sel" : "", attrs: `onclick="m2c.sel='${it.id}';renderPredictor()"` })).join("")}</div>
@@ -11668,7 +11696,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121719; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121820; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -19725,6 +19753,80 @@
       }).then(() => { m2evDraft = null; renderPredictor(); });
     }
     setInterval(() => { if (admShowing("elevator") && !evTyping()) admRefresh(); }, 500);
+
+    // =========================================================================
+    // ACCOUNT SAFETY
+    // 1) One active session per account: when you open the game somewhere else, this tab pauses
+    //    and can't save, so an old tab can never overwrite newer progress (that's how items vanished).
+    // 2) Rare-item backup: users/{uid}.rare keeps every Mythic+ / Developer item you own. Old copies of the
+    //    site don't know this field, so if one wipes items from your inventory they come back on next load.
+    // 3) Size guard: warn before the account gets too big for Firebase to save (1 MB per document).
+    // =========================================================================
+    const sess = { sid: null, unsub: null, locked: false, uid: null, ready: false };
+    const RARE_SET = new Set(["mythic", "celestial", "ascended", "omega"]);
+    const isRare = (it) => !!it && (RARE_SET.has(it.rarity) || it.dev || it.crown || it.omega);
+    function rareMap() {
+      const m = {};
+      inv().filter((e) => isRare(ITEMS[e.i])).sort((a, b) => ITEMS[b.i].value - ITEMS[a.i].value).slice(0, 600).forEach((e) => { m[e.u] = { i: e.i, t: e.t || 0 }; });
+      return m;
+    }
+    // called while loading the account: put back rare items an old tab wiped out
+    function rareRestore(profile) {
+      const rare = profile && profile.rare && typeof profile.rare === "object" ? profile.rare : null;
+      if (!rare) return [];
+      const have = new Set(inv().map((e) => e.u)), back = [];
+      for (const [u, x] of Object.entries(rare)) {
+        if (have.has(u) || !x || !ITEMS[x.i]) continue;
+        inv().push({ u, i: x.i, t: x.t || 0 });
+        back.push(ITEMS[x.i]);
+      }
+      if (back.length) inv().sort((a, b) => (b.t || 0) - (a.t || 0));
+      return back;
+    }
+    function sessClaim(uid) {
+      sess.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      sess.uid = uid; sess.locked = false; sess.ready = false;
+      sessHide();
+      if (sess.unsub) { try { sess.unsub(); } catch (_) {} sess.unsub = null; }
+      const ref = cloud.db.collection("users").doc(uid);
+      const mine = sess.sid;
+      ref.set({ sid: sess.sid, sidAt: Date.now() }, { merge: true }).then(() => { if (sess.sid === mine) sess.ready = true; }, (e) => { console.warn("session", e); if (sess.sid === mine) { sess.ready = true; sess.sid = null; } }).then(() => {
+        if (sess.uid !== uid || typeof ref.onSnapshot !== "function") return;
+        sess.unsub = ref.onSnapshot((d) => {
+          const s = d.exists ? d.data().sid : null;
+          if (s && sess.sid && s !== sess.sid && cloud.user && cloud.user.uid === uid) sessLock();
+        }, (e) => console.warn("session listen", e));
+      });
+    }
+    function sessStop() { if (sess.unsub) { try { sess.unsub(); } catch (_) {} } sess.unsub = null; sess.sid = null; sess.uid = null; sess.locked = false; sess.ready = false; sessHide(); }
+    function sessLock() {
+      if (sess.locked) return;
+      sess.locked = true;
+      clearTimeout(cloud.saveTimer);
+      let o = document.getElementById("sess-lock");
+      if (!o) { o = document.createElement("div"); o.id = "sess-lock"; document.body.appendChild(o); }
+      o.innerHTML = `<div class="sess-box"><div class="sess-i">🔒</div><h2 class="font-display">Aurum Lounge is open somewhere else</h2>
+        <p>You opened your account in another tab or on another device. This one is paused so it can't overwrite your newer progress — your balance and items are safe.</p>
+        <button class="btn-gold" onclick="sessTakeover()">Play here instead</button><div class="sess-n">Playing here will pause the other one.</div></div>`;
+      o.classList.add("open");
+    }
+    function sessHide() { const o = document.getElementById("sess-lock"); if (o) o.classList.remove("open"); }
+    async function sessTakeover() {
+      const u = (cloud.auth && cloud.auth.currentUser) || cloud.user;
+      if (!u) { sessHide(); return; }
+      const b = document.querySelector("#sess-lock .btn-gold"); if (b) { b.disabled = true; b.textContent = "Loading your latest progress…"; }
+      try { await cloudLoadAccount(u); notify("You're playing here now. Loaded your latest progress.", "emerald"); }
+      catch (e) { console.warn(e); notify("Couldn't load your account. Check your connection.", "red"); if (b) { b.disabled = false; b.textContent = "Play here instead"; } }
+    }
+    let saveSizeWarned = 0;
+    function saveSizeCheck(data) {
+      let n = 0; try { n = JSON.stringify(data).length; } catch (_) {}
+      if (n > 850000 && Date.now() - saveSizeWarned > 10 * 60000) {
+        saveSizeWarned = Date.now();
+        sysPopup("📦", "Your inventory is almost too big to save", `You have <b>${fmt(inv().length)}</b> items. Firebase can only save about ${fmt(Math.floor(inv().length * 1000000 / n))} on one account — past that, new progress <b>won't save</b>. Sell some cheap items (Cases → Inventory → select → Sell) to make room.`);
+      }
+      return n;
+    }
 
     // keys for the new games
     window.addEventListener("keydown", (e) => {
