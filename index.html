@@ -6835,13 +6835,23 @@
       cloud.profile.username = newName;
     }
 
+    // Firebase's free plan allows ~20,000 writes a day for the whole site, so saves are batched:
+    // at most one every 15s while playing, plus right away when the tab is hidden or closed.
+    const SAVE_EVERY = 15000;
     function cloudScheduleSave() {
-      clearTimeout(cloud.saveTimer);
-      cloud.saveTimer = setTimeout(cloudSaveNow, 1200);
+      if (cloud.saveTimer) return;   // a save is already on its way and will include this change
+      const wait = Math.max(1500, SAVE_EVERY - (Date.now() - (cloud.lastSave || 0)));
+      cloud.saveTimer = setTimeout(cloudSaveNow, wait);
+    }
+    const quotaHit = (err) => /resource-exhausted|quota/i.test(String(err && (err.code || err.message)));
+    function quotaWarn() {
+      if (cloud.quotaWarned && Date.now() - cloud.quotaWarned < 10 * 60000) return;
+      cloud.quotaWarned = Date.now();
+      sysPopup("⏳", "Saving is paused for today", "Aurum Lounge used up today's free database limit (Firebase's free plan). Your progress in this tab is kept and will save automatically as soon as the limit resets (around 3 AM Eastern). Don't close this tab if you want to keep what you've won since.");
     }
 
     function cloudSaveNow() {
-      clearTimeout(cloud.saveTimer);
+      clearTimeout(cloud.saveTimer); cloud.saveTimer = null;
       if (!cloud.user || !cloud.db) return Promise.resolve();
       if (typeof sess !== "undefined" && sess.locked) return Promise.resolve();   // paused tab: never overwrite newer progress
       if (typeof sess !== "undefined" && sess.sid && !sess.ready) { cloudScheduleSave(); return Promise.resolve(); }   // still claiming this session
@@ -6856,6 +6866,10 @@
         items: (state.user.inventory || []).slice(0, 400).map((e) => ({ u: e.u, i: e.i, t: e.t || 0 })), updatedAt: Date.now(),
         ...(typeof profPublic === "function" ? { prof: profPublic() } : {}),
       };
+      const nowT = Date.now(), pubSig = JSON.stringify({ ...pub, updatedAt: 0 }), invSig = JSON.stringify({ ...invDoc, updatedAt: 0 });
+      const lbDue = (pubSig !== cloud.lbSig && nowT - (cloud.lbAt || 0) > 45000) || nowT - (cloud.lbAt || 0) > 120000 || document.visibilityState === "hidden";
+      const invDue = invSig !== cloud.invSig;
+      const markSaved = () => { cloud.lastSave = nowT; if (lbDue) { cloud.lbSig = pubSig; cloud.lbAt = nowT; } if (invDue) cloud.invSig = invSig; if (cloud.quotaWarned) { cloud.quotaWarned = 0; notify("Saving is working again — your progress is saved.", "emerald"); } };
       const mySid = typeof sess !== "undefined" ? sess.sid : null;
       const write = mySid && typeof db.runTransaction === "function"
         ? db.runTransaction(async (tx) => {
@@ -6863,12 +6877,13 @@
             const cur = d.exists ? d.data().sid : null;
             if (cur && cur !== mySid) { const e = new Error("other-session"); e.code = "other-session"; throw e; }
             tx.set(ref, priv, { merge: true });
-            tx.set(db.collection("leaderboard").doc(uid), pub, { merge: true });
-            tx.set(db.collection("inventories").doc(uid), invDoc);
+            if (lbDue) tx.set(db.collection("leaderboard").doc(uid), pub, { merge: true });
+            if (invDue) tx.set(db.collection("inventories").doc(uid), invDoc);
           })
-        : (() => { const batch = db.batch(); batch.set(db.collection("users").doc(uid), priv, { merge: true }); batch.set(db.collection("leaderboard").doc(uid), pub, { merge: true }); batch.set(db.collection("inventories").doc(uid), invDoc); return batch.commit(); })();
-      return write.catch((err) => {
+        : (() => { const batch = db.batch(); batch.set(db.collection("users").doc(uid), priv, { merge: true }); if (lbDue) batch.set(db.collection("leaderboard").doc(uid), pub, { merge: true }); if (invDue) batch.set(db.collection("inventories").doc(uid), invDoc); return batch.commit(); })();
+      return write.then(markSaved, (err) => {
         if (err && err.code === "other-session") { if (typeof sessLock === "function") sessLock(); return; }
+        if (quotaHit(err)) { quotaWarn(); cloud.lastSave = Date.now() + 45000; cloudScheduleSave(); return; }   // try again in a minute
         // the site's rules may not allow cosmetics on the leaderboard yet — save without them instead of failing
         if (withCos && /permission/i.test(String(err && (err.code || err.message)))) { cloud.noCos = true; return cloudSaveNow(); }
         console.warn("Save failed:", err);
@@ -6878,7 +6893,7 @@
     }
 
     async function cloudFetchLeaderboard(force) {
-      if (!cloud.enabled || (!force && Date.now() - cloud.lastLbFetch < 20000)) return;
+      if (!cloud.enabled || (!force && Date.now() - cloud.lastLbFetch < 60000)) return;
       cloud.lastLbFetch = Date.now();
       try {
         const snap = await cloud.db.collection("leaderboard").orderBy("balance", "desc").limit(50).get();
@@ -7243,7 +7258,7 @@
         adm.list = snap.docs.map((d) => ({ uid: d.id, ...d.data(), balance: d.data().balance || 0 })).sort((a, b) => b.balance - a.balance);
         adm.loaded = Date.now(); adm.live = true;
         admLiveRender();
-      }, (err) => { console.warn("Live players:", err); admLiveStop(); });
+      }, (err) => { console.warn("Live players:", err); admLiveStop(); if (quotaHit(err)) notify("Live players paused — the site hit today's free database limit.", "red"); setTimeout(() => { if (predIsOpen()) admLiveStart(); }, 30000); });
       if (!admLiveSt.tick) admLiveSt.tick = setInterval(() => { if (predIsOpen() && ["players", "live", "fun", "giveaway"].includes(predMain)) admLiveRender(); }, 15000); // online dots age out
     }
     function admLiveStop() { if (admLiveSt.unsub) { try { admLiveSt.unsub(); } catch (_) {} } admLiveSt.unsub = null; adm.live = false; }
@@ -9950,7 +9965,7 @@
       } catch (err) { console.warn("Owner update check failed:", err); }
     }
     function casesCloudSync() { if (cloud.user) { mkRefresh(); trRefresh(); cloudCheckGrant(); } }
-    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); cloudCheckGrant(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 20000);
+    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); cloudCheckGrant(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 60000);
 
     // Predictor hook for cases (owner only)
     function predCaseItem(c) {
@@ -10806,7 +10821,8 @@
     function presencePing(force) {
       if (typeof cfMineStart === "function") cfMineStart();
       if (!cloud.user || !cloud.db || document.hidden) return;
-      const now = Date.now(); if (!force && now - presence.at < 40000) return;
+      const now = Date.now(); if (!force && now - presence.at < 55000) return;
+      if (now - (cloud.lbAt || 0) < 50000) { presence.at = now; return; }   // a save just told everyone we're online
       presence.at = now;
       const ref = cloud.db.collection("leaderboard").doc(cloud.user.uid), ts = firebase.firestore.FieldValue.serverTimestamp();
       const data = presence.noWhere ? { updatedAt: ts } : { updatedAt: ts, where: presenceLabel() };
@@ -10814,7 +10830,7 @@
         if (!presence.noWhere && err && /permission/i.test(String(err.code || err.message))) { presence.noWhere = true; ref.set({ updatedAt: ts }, { merge: true }).catch(() => {}); }
       });
     }
-    setInterval(() => presencePing(false), 45000);
+    setInterval(() => presencePing(false), 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) presencePing(true); });
 
     async function m2Quick(uid, mode, amount) {
@@ -11696,7 +11712,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121820; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121821; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -17112,7 +17128,7 @@
           await cloud.db.collection("gifts").add({ from: cloud.user.uid, fromName: state.user.username, fromColor: state.user.avatarColor, to, toName: name, amount, items: items.map((e) => e.i), msg: gift.msg.trim().slice(0, 140), at: Date.now() });
         } catch (err) {
           state.user.balance += amount; items.forEach((e) => inv().unshift(e));
-          throw new Error(/permission/i.test(String(err && (err.code || err.message))) ? "Gifts aren't switched on yet (the site's Firebase rules need updating)." : "Couldn't send the gift — try again.");
+          throw new Error(quotaHit(err) ? "Can't send gifts right now — the site hit today's free database limit. Try again after 3 AM." : /permission/i.test(String(err && (err.code || err.message))) ? "Gifts aren't switched on yet (the site's Firebase rules need updating)." : "Couldn't send the gift — try again.");
         }
         shopLog({ dir: "out", name, amount, n: items.length });
         playSound("chip");
@@ -19790,13 +19806,7 @@
       if (sess.unsub) { try { sess.unsub(); } catch (_) {} sess.unsub = null; }
       const ref = cloud.db.collection("users").doc(uid);
       const mine = sess.sid;
-      ref.set({ sid: sess.sid, sidAt: Date.now() }, { merge: true }).then(() => { if (sess.sid === mine) sess.ready = true; }, (e) => { console.warn("session", e); if (sess.sid === mine) { sess.ready = true; sess.sid = null; } }).then(() => {
-        if (sess.uid !== uid || typeof ref.onSnapshot !== "function") return;
-        sess.unsub = ref.onSnapshot((d) => {
-          const s = d.exists ? d.data().sid : null;
-          if (s && sess.sid && s !== sess.sid && cloud.user && cloud.user.uid === uid) sessLock();
-        }, (e) => console.warn("session listen", e));
-      });
+      ref.set({ sid: sess.sid, sidAt: Date.now() }, { merge: true }).then(() => { if (sess.sid === mine) sess.ready = true; }, (e) => { console.warn("session", e); if (sess.sid === mine) { sess.ready = true; sess.sid = null; } });
     }
     function sessStop() { if (sess.unsub) { try { sess.unsub(); } catch (_) {} } sess.unsub = null; sess.sid = null; sess.uid = null; sess.locked = false; sess.ready = false; sessHide(); }
     function sessLock() {
