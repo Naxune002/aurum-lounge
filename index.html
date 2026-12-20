@@ -3156,6 +3156,49 @@
     .poll-c { padding: 11px 14px; border-radius: 11px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
     .poll-c:hover { border-color: rgba(250,204,21,.5); } .poll-c.on { background: linear-gradient(135deg, rgba(250,204,21,.3), rgba(245,158,11,.2)); border-color: #facc15; }
     .evb-item button.free { background: #22c55e; }
+    /* ---------- live chat ---------- */
+    body.has-chat .toast-stack { bottom: 92px; }
+    .chat-w { position: fixed; right: 20px; bottom: 20px; z-index: 65; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+    .chat-fab { pointer-events: auto; position: relative; width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(250,204,21,.45); font-size: 26px; cursor: pointer; background: radial-gradient(circle at 35% 30%, #3b2a6b, #140b2e); box-shadow: 0 10px 28px rgba(0,0,0,.55), 0 0 18px rgba(168,85,247,.35); transition: transform .15s; }
+    .chat-fab:hover { transform: scale(1.07); }
+    .chat-w.open .chat-fab { transform: scale(.9); opacity: .85; }
+    .chat-badge { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ef4444; color: #fff; font: 800 11px/20px var(--font-mono, monospace); box-shadow: 0 0 0 2px #0b0618; animation: chatPulse 1.6s ease-in-out infinite; }
+    @keyframes chatPulse { 50% { transform: scale(1.15); } }
+    .chat-panel { pointer-events: auto; width: min(360px, calc(100vw - 24px)); height: min(500px, calc(100vh - 120px)); display: none; flex-direction: column; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, rgba(24,18,48,.97), rgba(10,8,22,.98)); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 24px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(250,204,21,.08); backdrop-filter: blur(14px); transform-origin: 100% 100%; }
+    .chat-w.open .chat-panel { display: flex; animation: chatIn .22s cubic-bezier(.2,1.3,.4,1); }
+    @keyframes chatIn { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+    .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.07); background: linear-gradient(90deg, rgba(168,85,247,.18), rgba(250,204,21,.08)); }
+    .chat-head b { font-size: 14.5px; } .chat-head span#chat-online { margin-left: 8px; font-size: 11.5px; color: #34d399; }
+    .chat-head span#chat-online::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d399; margin-right: 5px; box-shadow: 0 0 6px #34d399; vertical-align: 1px; }
+    .chat-head-r { display: flex; align-items: center; gap: 6px; }
+    .chat-x { background: none; border: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 4px 6px; }
+    .chat-modbtn { font-size: 11px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(239,68,68,.4); background: rgba(239,68,68,.12); color: #fca5a5; cursor: pointer; }
+    .chat-list { flex: 1; overflow-y: auto; padding: 10px 10px 4px; overscroll-behavior: contain; }
+    .chat-empty { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40%; }
+    .chat-m { position: relative; display: flex; gap: 8px; padding: 3px 6px; border-radius: 10px; margin-top: 6px; }
+    .chat-m.same { margin-top: 0; }
+    .chat-m:hover { background: rgba(255,255,255,.03); }
+    .chat-m.ping { background: rgba(250,204,21,.09); box-shadow: inset 3px 0 0 #facc15; }
+    .chat-av { flex: none; width: 30px; height: 30px; border-radius: 50%; border: none; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+    .chat-av.ghost { visibility: hidden; height: 0; }
+    .chat-b { min-width: 0; flex: 1; }
+    .chat-meta { display: flex; align-items: baseline; gap: 6px; }
+    .chat-meta span { font-size: 10.5px; color: var(--muted); }
+    .chat-n { background: none; border: none; padding: 0; color: #c4b5fd; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .chat-n.own { color: #facc15; text-shadow: 0 0 8px rgba(250,204,21,.4); }
+    .chat-m.mine .chat-n { color: #5eead4; }
+    .chat-t { font-size: 13.5px; line-height: 1.38; color: #f1f5f9; word-wrap: break-word; overflow-wrap: anywhere; }
+    .chat-at { color: #facc15; font-weight: 700; }
+    .chat-del { position: absolute; right: 4px; top: 2px; display: none; background: rgba(0,0,0,.4); border: none; border-radius: 6px; cursor: pointer; font-size: 12px; padding: 2px 5px; }
+    .chat-m:hover .chat-del { display: block; }
+    .chat-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid rgba(255,255,255,.07); }
+    .chat-form input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #fff; font-size: 14px; outline: none; }
+    .chat-form input:focus { border-color: rgba(250,204,21,.5); }
+    .chat-form button { width: 42px; border-radius: 12px; border: none; cursor: pointer; font-size: 16px; color: #1c1917; background: linear-gradient(135deg, #fde047, #f59e0b); }
+    .chat-form input:disabled, .chat-form button:disabled { opacity: .5; cursor: not-allowed; }
+    .chat-note { padding: 0 12px 8px; font-size: 11.5px; color: #fca5a5; min-height: 4px; }
+    .chat-login { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid rgba(250,204,21,.4); background: rgba(250,204,21,.1); color: #fde68a; font-weight: 700; cursor: pointer; }
+    @media (max-width: 600px) { .chat-w { right: 12px; bottom: 12px; } .chat-fab { width: 52px; height: 52px; font-size: 23px; } .chat-panel { height: min(520px, calc(100vh - 100px)); } }
   </style>
 </head>
 <body>
@@ -4005,6 +4048,7 @@
     }
     window.addEventListener("resize", () => { clearTimeout(window._hfT); window._hfT = setTimeout(headerFit, 80); });
     function updateHeaderUI() {
+      try { if (document.getElementById("chat-w")) chatRenderForm(); } catch (_) {}
       document.getElementById("header-balance").textContent = fmt(state.user.balance - (typeof scHiddenAmt === "function" ? scHiddenAmt() : 0));
       if (typeof nameHtml === "function") { const c = myCos(); document.getElementById("header-username").innerHTML = nameHtml(state.user.username, c, { noTitle: true }) + (typeof petNow === "function" ? petHtml(petNow()) : ""); document.getElementById("header-avf").className = "avf" + (c.f ? " fr-" + c.f : ""); skinApply(); }
       else document.getElementById("header-username").textContent = state.user.username;
@@ -7221,7 +7265,7 @@
         cloud.db = sbReady() ? sbDb : cloud.fs;   // all game data lives on Supabase now (Firestore only for moving old data)
         cloud.sb = cloud.db === sbDb;
         cloud.enabled = true;
-        setTimeout(evtListen, 0); setTimeout(busListen, 0);
+        setTimeout(evtListen, 0); setTimeout(busListen, 0); setTimeout(chatListen, 0);
         setTimeout(() => { if (typeof crCtlListen === "function") crCtlListen(); }, 0);
       } catch (err) {
         console.warn("Firebase failed to start:", err);
@@ -7617,6 +7661,7 @@
         }
       } catch (_) {}
       predIsOwner = ok && !!cloud.user;
+      try { chatRenderForm(); chatRender(); if (predIsOwner) chatCleanup(); } catch (_) {}
       if (predIsOwner && cloud.sb && !window.__migKick) {   // owner's first login on Supabase copies everyone over
         window.__migKick = true;
         setTimeout(() => {
@@ -11874,6 +11919,159 @@
       sysPopup("🗳️", "Poll results", `<div style="font-weight:700;margin-bottom:8px">${esc(op.q || "")}</div>${(op.opts || []).map((x, i) => { const pct = Math.round(((Number(c[i]) || 0) / total) * 100); return `<div class="poll-bar ${c[i] === top && top > 0 ? "win" : ""}"><span class="pb-fill" style="width:${pct}%"></span><span class="pb-l">${esc(x)}</span><span class="pb-n font-mono">${pct}%</span></div>`; }).join("")}`);
     }
 
+    // =========================================================================
+    // LIVE CHAT — bottom-right corner. Messages are docs in "chat" (public, live).
+    // The database checks: you post as yourself, with your real username, ≤200 chars,
+    // max one message per 2 s, not while banned. Only the owner/admins delete.
+    // =========================================================================
+    const CHAT_MAX = 200;
+    const chat = { open: false, msgs: [], unsub: null, sending: false, last: 0, seen: 0, ids: new Set(), first: true };
+    try { chat.seen = Number(localStorage.getItem("aurum_chat_seen")) || 0; chat.open = localStorage.getItem("aurum_chat_open") === "1"; } catch (_) {}
+    const CHAT_BAD = /\b(f+u+c+k+\w*|sh+i+t+\w*|b+i+t+c+h+\w*|a+s+s+h+o+l+e+\w*|d+i+c+k+s?|c+u+n+t+s?|n+i+g+g+\w*|f+a+g+\w*|r+e+t+a+r+d+\w*|wh+o+r+e+s?|s+l+u+t+s?|p+u+s+s+y+|c+o+c+k+s?|b+a+s+t+a+r+d+s?|d+a+m+n+|motherf\w*)\b/gi;
+    function chatClean(t) { return String(t || "").replace(CHAT_BAD, (w) => w[0] + "*".repeat(Math.max(2, w.length - 1))); }
+    function chatTime(t) { const d = new Date(t || Date.now()); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${m} ${ap}`; }
+    function chatOnline() {
+      try { const me = cloud.user ? cloud.user.uid : null; return (cloud.players || []).filter((p) => p.id !== me && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p)).length + (me ? 1 : 0); } catch (_) { return 0; }
+    }
+    function chatMount() {
+      if (document.getElementById("chat-w")) return;
+      const w = document.createElement("div");
+      w.id = "chat-w"; w.className = "chat-w" + (chat.open ? " open" : "");
+      w.innerHTML = `
+        <div class="chat-panel" role="dialog" aria-label="Live chat">
+          <div class="chat-head">
+            <div><b>💬 Live Chat</b><span id="chat-online"></span></div>
+            <div class="chat-head-r"><span id="chat-mod"></span><button class="chat-x" onclick="chatToggle(false)" title="Close">✕</button></div>
+          </div>
+          <div class="chat-list" id="chat-list"><div class="chat-empty">Loading chat…</div></div>
+          <form class="chat-form" onsubmit="event.preventDefault();chatSend()">
+            <input id="chat-in" maxlength="${CHAT_MAX}" autocomplete="off" placeholder="Say something…" />
+            <button type="submit" id="chat-send" title="Send">➤</button>
+          </form>
+          <div class="chat-note" id="chat-note"></div>
+        </div>
+        <button class="chat-fab" onclick="chatToggle()" title="Live chat">💬<span class="chat-badge" id="chat-badge"></span></button>`;
+      document.body.appendChild(w);
+      document.body.classList.add("has-chat");
+      chatRenderForm();
+    }
+    function chatToggle(v) {
+      chat.open = v === undefined ? !chat.open : !!v;
+      try { localStorage.setItem("aurum_chat_open", chat.open ? "1" : "0"); } catch (_) {}
+      const w = document.getElementById("chat-w"); if (!w) return;
+      w.classList.toggle("open", chat.open);
+      if (chat.open) { chatMarkSeen(); chatRender(true); chatRenderForm(); setTimeout(() => { const i = document.getElementById("chat-in"); if (i && !i.disabled && innerWidth > 700) i.focus(); }, 60); }
+    }
+    function chatMarkSeen() {
+      const last = chat.msgs.length ? chat.msgs[chat.msgs.length - 1].t || 0 : 0;
+      if (last > chat.seen) { chat.seen = last; try { localStorage.setItem("aurum_chat_seen", String(last)); } catch (_) {} }
+      chatBadge();
+    }
+    function chatBadge() {
+      const b = document.getElementById("chat-badge"); if (!b) return;
+      const me = cloud.user ? cloud.user.uid : null;
+      const n = chat.open ? 0 : chat.msgs.filter((m) => (m.t || 0) > chat.seen && m.uid !== me).length;
+      b.textContent = n > 9 ? "9+" : n ? String(n) : "";
+      b.style.display = n ? "" : "none";
+    }
+    function chatRenderForm() {
+      const inp = document.getElementById("chat-in"), btn = document.getElementById("chat-send"), note = document.getElementById("chat-note"), mod = document.getElementById("chat-mod");
+      if (!inp) return;
+      const can = !!(cloud.user && state.user && !state.user.banned);
+      inp.disabled = !can; btn.disabled = !can;
+      inp.placeholder = can ? "Say something…" : "Log in to chat";
+      if (note && !can) note.innerHTML = cloud.user ? "" : `<button class="chat-login" onclick="openAuthModal('login')">Log in to chat</button>`;
+      else if (note && note.querySelector(".chat-login")) note.innerHTML = "";
+      if (mod) mod.innerHTML = predIsOwner ? `<button class="chat-modbtn" onclick="chatClear()" title="Delete the last 60 messages">🧹 Clear</button>` : "";
+    }
+    function chatRender(scroll) {
+      const list = document.getElementById("chat-list"); if (!list) return;
+      const on = document.getElementById("chat-online"); if (on) on.textContent = "live";
+      const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+      const me = cloud.user ? cloud.user.uid : null, myName = state.user && state.user.username ? state.user.username.toLowerCase() : "";
+      if (!chat.msgs.length) { list.innerHTML = `<div class="chat-empty">No messages yet — say hi! 👋</div>`; return; }
+      let prev = null;
+      list.innerHTML = chat.msgs.map((m) => {
+        const same = prev && prev.uid === m.uid && (m.t || 0) - (prev.t || 0) < 120000; prev = m;
+        let text = esc(chatClean(m.text));
+        let mention = false;
+        text = text.replace(/@([A-Za-z0-9_]{3,20})/g, (all, n) => { if (myName && n.toLowerCase() === myName) mention = true; return `<span class="chat-at">@${n}</span>`; });
+        const owner = m.role === "owner";
+        return `<div class="chat-m${m.uid === me ? " mine" : ""}${same ? " same" : ""}${mention ? " ping" : ""}">
+          ${same ? `<span class="chat-av ghost"></span>` : `<button class="chat-av" style="background:${esc(m.color || "#64748b")}" onclick="chatToggle(false);openPlayer('${esc(m.uid)}')" title="View profile">${esc((m.name || "?")[0].toUpperCase())}</button>`}
+          <div class="chat-b">
+            ${same ? "" : `<div class="chat-meta"><button class="chat-n${owner ? " own" : ""}" onclick="chatMention('${esc(m.name || "")}')" title="Mention">${owner ? "👑 " : ""}${esc(m.name || "Player")}</button><span>${chatTime(m.t)}</span></div>`}
+            <div class="chat-t">${text}</div>
+          </div>
+          ${predIsOwner ? `<button class="chat-del" onclick="chatDelete('${esc(m.id)}')" title="Delete message">🗑</button>` : ""}
+        </div>`;
+      }).join("");
+      if (scroll || atBottom) list.scrollTop = list.scrollHeight;
+    }
+    function chatMention(name) {
+      const i = document.getElementById("chat-in"); if (!i || i.disabled || !name) return;
+      i.value = (i.value.trim() ? i.value.trim() + " " : "") + "@" + name + " "; i.focus();
+    }
+    function chatListen() {
+      if (chat.unsub || !cloud.enabled || !cloud.db) return;
+      chatMount();
+      chat.unsub = cloud.db.collection("chat").orderBy("t", "desc").limit(60).onSnapshot((snap) => {
+        const me = cloud.user ? cloud.user.uid : null;
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m && m.text).sort((a, b) => (a.t || 0) - (b.t || 0));
+        const fresh = list.filter((m) => !chat.ids.has(m.id));
+        chat.ids = new Set(list.map((m) => m.id));
+        chat.msgs = list;
+        if (!chat.first) {
+          const myName = state.user && state.user.username ? "@" + state.user.username.toLowerCase() : null;
+          const fromOthers = fresh.filter((m) => m.uid !== me);
+          if (fromOthers.some((m) => myName && String(m.text).toLowerCase().includes(myName))) { playSound("gem"); if (!chat.open) notify(`💬 ${fromOthers[fromOthers.length - 1].name} mentioned you in chat`, "gold"); }
+          else if (fromOthers.length && chat.open) playSound("click");
+        }
+        chat.first = false;
+        chatRender(); if (chat.open) chatMarkSeen(); else chatBadge();
+      }, (err) => { console.warn("Chat:", err); chat.unsub = null; setTimeout(chatListen, 20000); });
+      setInterval(() => { const on = document.getElementById("chat-online"); if (on) on.textContent = "live"; chatRenderForm(); }, 15000);
+      if (predIsOwner) chatCleanup();
+    }
+    async function chatSend() {
+      const inp = document.getElementById("chat-in"); if (!inp || chat.sending) return;
+      const text = inp.value.replace(/\s+/g, " ").trim().slice(0, CHAT_MAX);
+      if (!text) return;
+      if (!cloud.user || !state.user) { openAuthModal("login"); return; }
+      const wait = 2100 - (Date.now() - chat.last);
+      if (wait > 0 && !predIsOwner) { chatNote(`Slow down — wait ${Math.ceil(wait / 1000)}s.`); return; }
+      chat.sending = true;
+      const msg = { uid: cloud.user.uid, name: state.user.username, color: state.user.avatarColor || "#64748b", text, t: Date.now(), at: sbServerTs() };
+      if (predIsOwner) msg.role = "owner";
+      try {
+        await cloud.db.collection("chat").doc(newItemUid() + newItemUid()).set(msg);
+        chat.last = Date.now(); inp.value = ""; chatNote("");
+      } catch (e) {
+        console.warn("chat send", e);
+        chatNote(e && e.code === "permission-denied" ? "Couldn't send — slow down a little (or your account can't chat right now)." : "Couldn't send — check your connection.");
+      } finally { chat.sending = false; }
+    }
+    function chatNote(t) { const n = document.getElementById("chat-note"); if (n) { n.textContent = t; if (t) setTimeout(() => { if (n.textContent === t) n.textContent = ""; }, 4000); } }
+    async function chatDelete(id) {
+      if (!predIsOwner || !id) return;
+      try { await cloud.db.collection("chat").doc(id).delete(); } catch (e) { notify("Couldn't delete that message.", "red"); }
+    }
+    async function chatClear() {
+      if (!predIsOwner) return;
+      if (!confirm("Delete the last 60 chat messages for everyone?")) return;
+      const b = cloud.db.batch(); chat.msgs.forEach((m) => b.delete(cloud.db.collection("chat").doc(m.id)));
+      try { await b.commit(); notify("Chat cleared.", "emerald"); } catch (e) { notify("Couldn't clear chat.", "red"); }
+    }
+    async function chatCleanup() {   // owner's browser tidies messages older than 3 days, once a day
+      try {
+        if (Date.now() - Number(localStorage.getItem("aurum_chat_tidy") || 0) < 86400000) return;
+        localStorage.setItem("aurum_chat_tidy", String(Date.now()));
+        const snap = await cloud.db.collection("chat").orderBy("t", "asc").limit(400).get();
+        const old = snap.docs.filter((d) => (d.data().t || 0) < Date.now() - 3 * 86400000);
+        for (let i = 0; i < old.length; i += 40) { const b = cloud.db.batch(); old.slice(i, i + 40).forEach((d) => b.delete(d.ref || cloud.db.collection("chat").doc(d.id))); await b.commit(); }
+      } catch (e) { console.warn("chat tidy", e); }
+    }
+
     // ---------- Cases ----------
     const m2c = { caseId: "rookie", sel: null, to: null, toName: "" };
     function m2Cases() {
@@ -12950,7 +13148,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121826; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121827; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
