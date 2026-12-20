@@ -3186,6 +3186,10 @@
     .pk-mini.r-celestial::before { background:conic-gradient(#0a0a0a, #ffffff, #0a0a0a, #c4b5fd, #0a0a0a, #ffffff, #0a0a0a); }
     .pk-mini.r-celestial .pkm-in { background:radial-gradient(circle at 50% 40%, rgba(196,181,253,.45), transparent 55%), #000; }
     .it-tile .rar-pill { z-index:3; }
+    .pk-caseart { display:inline-flex; justify-content:center; align-items:center; }
+    .pk-caseart .pk-pack { font-size:7px; } .cinv-card .pk-caseart .pk-pack { font-size:8px; }
+    .pk-tile-art { position:relative; }
+    .pk-own { position:absolute; top:-6px; right:4px; font-size:11px; font-weight:800; padding:2px 7px; border-radius:99px; background:#22c55e; color:#052e16; box-shadow:0 2px 8px rgba(0,0,0,.4); }
     /* ---------- fun 2 ---------- */
     html.fx-spin body { animation: fxSpin 1.4s cubic-bezier(.6,0,.4,1); }
     @keyframes fxSpin { to { transform: rotate(360deg); } }
@@ -9719,7 +9723,7 @@
         <div class="pk-grid">${list.map((c) => {
           const best = c.items.reduce((m, x) => (x.value > m.value ? x : m), c.items[0]);
           return `<div class="pk-tile" onclick="pkOpen('${c.id}')">
-            <div class="pk-tile-art">${pkPackArt(c, true)}</div>
+            <div class="pk-tile-art">${pkPackArt(c, true)}${state.user && cinvCount(c.id) ? `<span class="pk-own">📦 ×${cinvCount(c.id)}</span>` : ""}</div>
             <div class="pk-tile-name">${esc(c.name)}</div>
             <div class="pk-tile-price">${coinSvg()}${fmt(c.price)}</div>
             <div class="pk-tile-best">Chase: <b style="color:${RARITIES[best.rarity].color}">${esc(best.name)}</b> • ${fmtShort(best.value)}</div>
@@ -9727,6 +9731,12 @@
         }).join("")}</div>`;
     }
     function pkOpen(id) { if (pkBusy()) return; pk.open = id; pk.phase = "idle"; pk.card = null; renderCurrentView(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function pkOpenOwned(id) {
+      if (pkBusy() || !CASES[id]) return;
+      csUI.tab = "packs"; csUI.openCase = null; pk.open = id; pk.phase = "idle"; pk.card = null;
+      if (currentView !== "cases") navigate("cases"); else renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     function pkBack2() { if (pkBusy()) return; pk.open = null; pk.phase = "idle"; renderCurrentView(); }
     function pkSetFast(v) { pk.fast = v; try { localStorage.setItem("aurum_pk_fast", v ? "1" : "0"); } catch (_) {} renderCurrentView(); }
     // timings (ms at normal speed): top flies off → light pours out → card rises → (suspense for rare pulls) → flip
@@ -9734,9 +9744,9 @@
     function pkSpeed() { return pk.fast ? 0.42 : 1; }
     function renderPackOpen() {
       const c = CASES[pk.open], it = pk.card;
-      const free = freePackFor(c.id), price = free ? 0 : salePrice(c.price), onSale = !free && price < c.price;
+      const free = freePackFor(c.id), own = !free && state.user ? cinvCount(c.id) : 0, price = free || own ? 0 : salePrice(c.price), onSale = !free && !own && price < c.price;
       const canPay = !!state.user && state.user.balance >= price;
-      const priceHtml = free ? "FREE" : onSale ? `<s style="opacity:.6">${fmtShort(c.price)}</s> ${fmtShort(price)}` : fmtShort(price);
+      const priceHtml = free ? "FREE" : own ? `OWNED ×${own}` : onSale ? `<s style="opacity:.6">${fmtShort(c.price)}</s> ${fmtShort(price)}` : fmtShort(price);
       let stage;
       if (pk.phase === "rip" && it) {
         const rank = RAR_ORDER.indexOf(it.rarity), T = pkTimes(it), el = Math.max(0, Date.now() - pk.start);
@@ -9769,8 +9779,8 @@
           ${canPay ? `<div class="pk-hand"><span>👆</span></div>` : ""}
         </div>
           <div class="pk-result">
-            <div class="pk-tearcta">${canPay ? `${free ? "🎁 <b>FREE pack!</b> " : ""}<b>Drag across the top</b> of the pack to tear it open` : "Not enough chips for this pack."}</div>
-            <div class="pk-actions"><span class="pk-price">${free ? "FREE" : `${coinSvg()}${onSale ? `<s style="opacity:.6">${fmt(c.price)}</s> ${fmt(price)}` : fmt(price)}`}</span>
+            <div class="pk-tearcta">${canPay ? `${free ? "🎁 <b>FREE pack!</b> " : own ? `📦 <b>You own ${own}</b> — ` : ""}<b>Drag across the top</b> of the pack to tear it open` : "Not enough chips for this pack."}</div>
+            <div class="pk-actions"><span class="pk-price">${free ? "FREE" : own ? `📦 ×${own} owned` : `${coinSvg()}${onSale ? `<s style="opacity:.6">${fmt(c.price)}</s> ${fmt(price)}` : fmt(price)}`}</span>
               <button class="btn-subtle" ${canPay ? "" : "disabled"} onclick="pkAutoTear()">✂ Tear it for me</button></div>
           </div>`;
       }
@@ -9791,7 +9801,7 @@
     }
     // ---- drag to tear ----
     const pkT = { on: false, x0: 0, y0: 0, p: 0, dir: 0, w: 1, tick: 0, id: null };
-    function pkCanPay() { const c = CASES[pk.open]; if (!c || !state.user) return false; const free = freePackFor(c.id); return state.user.balance >= (free ? 0 : salePrice(c.price)); }
+    function pkCanPay() { const c = CASES[pk.open]; if (!c || !state.user) return false; const free = freePackFor(c.id); return !!free || cinvCount(c.id) > 0 || state.user.balance >= salePrice(c.price); }
     function pkTearSet(st, p, dir) {
       st.style.setProperty("--tp", p.toFixed(3));
       st.style.setProperty("--td", dir || 1);
@@ -9843,12 +9853,13 @@
       const c = CASES[pk.open];
       if (!c || pkBusy() || (typeof casesBusy === "function" && casesBusy())) return;
       if (!state.user) return;
-      const free = freePackFor(c.id), cost = free ? 0 : salePrice(c.price);
+      const free = freePackFor(c.id), owned = !free && cinvCount(c.id) > 0, cost = free || owned ? 0 : salePrice(c.price);
       if (cost > state.user.balance) { notify("Not enough chips for that pack.", "red"); return; }
       if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); pk.free = null; setTimeout(evtRenderBar, 0); }
+      if (owned) cinvAdd(c.id, -1);
       state.user.balance -= cost;
       state.user.totalWagered += cost;
-      const won = rollCaseLucky(c.id);
+      const won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
       const e = invAdd(won.id);
       saveState();
       logRound("packs", cost, won.value, cost ? Math.round((won.value / cost) * 100) / 100 : 0, `${c.name}: ${itemFullName(won)} (${RARITIES[won.rarity].label})`);
@@ -9952,6 +9963,7 @@
 
     // detailed case art, drawn in a 120x100 box
     function caseArt(c, cls) {
+      if (c && c.pack) return `<span class="pk-caseart ${cls || ""}">${pkPackArt(c, true)}</span>`;
       const g = "cg" + ++artSeq, [c1, c2] = c.colors, cat = caseCat(c), ic = caseIcon(c), small = cls === "mini-case";
       const defs = `
         <linearGradient id="${g}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
@@ -11103,8 +11115,9 @@
     // Predictor hook for cases (owner only)
     function predCaseItem(c) {
       const target = pred.cases;
-      const pool = target === "best" ? [[...c.items].sort((a, b) => b.value - a.value)[0]] : c.items.filter((x) => x.rarity === target);
-      return pool.length ? pool[secureRandomInt(pool.length)] : rollCase(c.id);
+      const best = [...c.items].sort((a, b) => b.value - a.value)[0];
+      const pool = target === "best" ? [best] : c.items.filter((x) => x.rarity === target);
+      return pool.length ? pool[secureRandomInt(pool.length)] : RAR_ORDER.indexOf(target) > RAR_ORDER.indexOf(best.rarity) ? best : rollCase(c.id);
     }
 
     // =========================================================================
@@ -12310,6 +12323,7 @@
     const m2c = { caseId: "rookie", sel: null, to: null, toName: "" };
     function m2Cases() {
       const opts = [["off", "Random", "🎲"], ["best", "Best item", "🏆"], ["celestial", "Celestial", "🌌"], ["mythic", "Mythic", "💠"], ["gold", "Gold", "🟡"], ["legendary", "Legendary", "🔴"], ["epic", "Epic", "🩷"], ["rare", "Rare", "🟣"], ["common", "Common", "⚪"]];
+      if (csUI.tab === "packs" && pk.open && CASES[pk.open] && !m2c.touched && m2c.caseId !== pk.open) { m2c.caseId = pk.open; m2c.sel = null; }
       const special = m2c.caseId === "__special";
       const c = special ? { id: "__special", items: Object.values(ITEMS).filter((it) => it.crown || it.omega) } : CASES[m2c.caseId] || CASES.rookie;
       const sel = m2c.sel && ITEMS[m2c.sel];
@@ -12317,12 +12331,13 @@
       return `
         <div class="m2-h">Your pulls land on</div>
         <div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${pred.cases === id ? "on" : ""}" onclick="pred.cases='${id}';predSave();renderPredictor()"><span style="font-size:15px;display:inline-flex;width:20px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
-          <div class="pred-note">Case opening and your seat in battles.</div></div>
+          <div class="pred-note">Case openings, pack rips and your seat in battles.</div></div>
         <div class="m2-h">Item spawner</div>
         <div class="m2-card">
-          <select class="input-dark" style="padding:8px 10px;font-size:12.5px" onchange="m2c.caseId=this.value;m2c.sel=null;renderPredictor()">
+          <select class="input-dark" style="padding:8px 10px;font-size:12.5px" onchange="m2c.caseId=this.value;m2c.sel=null;m2c.touched=true;renderPredictor()">
             <option value="__special" ${special ? "selected" : ""}>★ Special items — Golden Neon Crown, The Omega Aurum</option>
-            ${Object.values(CASES).sort((a, b) => a.price - b.price).map((x) => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)} — ${fmt(x.price)} VC</option>`).join("")}
+            <optgroup label="📦 Cases">${Object.values(CASES).filter((x) => !x.pack).sort((a, b) => a.price - b.price).map((x) => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)} — ${fmt(x.price)} VC</option>`).join("")}</optgroup>
+            <optgroup label="🃏 Packs (cards)">${PK_PACKS.map((x) => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)} — ${fmt(x.price)} VC</option>`).join("")}</optgroup>
           </select>
           <div class="m2-items">${[...c.items].sort((a, b) => b.value - a.value).map((it) => itemTile(it, { cls: m2c.sel === it.id ? "sel" : "", attrs: `onclick="m2c.sel='${it.id}';renderPredictor()"` })).join("")}</div>
           ${sel ? `<div style="margin-top:10px;font-size:12.5px"><strong>${esc(itemFullName(sel))}</strong> <span style="color:${RARITIES[sel.rarity].color}">${RARITIES[sel.rarity].label}</span> • ${fmt(sel.value)} VC</div>` : `<div class="pred-note">Tap an item to pick it.</div>`}
@@ -13343,7 +13358,7 @@
         }
         else if (op.t === "cases" && CASES[op.id] && typeof op.n === "number" && op.n > 0) {
           const n = Math.min(1000, Math.floor(op.n)); cinvAdd(op.id, n); changed = true; playSound("bigwin");
-          sysPopup(CASES[op.id].dev ? "🧪" : "📦", CASES[op.id].dev ? "You got a DEVELOPER CASE!" : "You got cases!", `${esc(String(op.from || "The owner").slice(0, 20))} sent you <strong>${n}× ${esc(CASES[op.id].name)}</strong>. Open ${n > 1 ? "them" : "it"} from your inventory.`);
+          sysPopup(CASES[op.id].dev ? "🧪" : CASES[op.id].pack ? "🃏" : "📦", CASES[op.id].dev ? "You got a DEVELOPER CASE!" : CASES[op.id].pack ? "You got packs!" : "You got cases!", `${esc(String(op.from || "The owner").slice(0, 20))} sent you <strong>${n}× ${esc(CASES[op.id].name)}</strong>. Open ${n > 1 ? "them" : "it"} from your inventory.`);
         }
         else if (op.t === "fx" && op.k && (!op.at || Date.now() - op.at < 120000)) { try { fxPlay(op.k, op); } catch (_) {} }
         else if (op.t === "qd" && op.id && op.prize > 0 && op.prize <= 1e12 && (!op.at || Date.now() - op.at < 60000)) { try { qdShow(op); } catch (e) { console.warn(e); } }
@@ -13382,7 +13397,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121828; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121829; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -19221,6 +19236,7 @@
     // open a case you own (from the inventory)
     function caseOpenOwned(id) {
       if (casesBusy() || !cinvCount(id)) return;
+      if (CASES[id] && CASES[id].pack) { pkOpenOwned(id); return; }
       csUI.tab = "inventory"; csUI.openCase = id; csUI.spin = null; csUI.qty = Math.min(csUI.qty || 1, cinvCount(id), caseOpenMax()) || 1;
       renderCurrentView(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -19237,6 +19253,12 @@
           </div>`; }).join("")}</div>`;
     }
 
+    // Menu V2 pickers: cases and packs, grouped
+    function m2CaseOpts(sel) {
+      const o = (c, label) => `<option value="${c.id}" ${sel === c.id ? "selected" : ""}>${label}</option>`;
+      return `<optgroup label="📦 Cases">${[CASES[DEV_ID], ...casesPublic().sort((a, b) => b.price - a.price)].map((c) => o(c, `${c.dev ? "🧪 " : ""}${esc(c.name)}${c.dev ? " (dev only)" : ` — ${fmtShort(c.price)}`}`)).join("")}</optgroup>
+        <optgroup label="🃏 Packs">${PK_PACKS.map((c) => o(c, `${esc(c.name)} — ${fmtShort(c.price)}`)).join("")}</optgroup>`;
+    }
     // ---- Menu V2: give any case (the Developer Case can only come from here) ----
     async function m2GiveCase(uid, name) {
       const sel = document.getElementById("m2-case-" + uid), q = document.getElementById("m2-caseq-" + uid);
@@ -19278,7 +19300,7 @@
       m2cs.busy = false; renderPredictor();
     }
     function m2CasesTab() {
-      const opts = (sel) => [CASES[DEV_ID], ...casesPublic().sort((a, b) => b.price - a.price)].map((c) => `<option value="${c.id}" ${sel === c.id ? "selected" : ""}>${c.dev ? "🧪 " : ""}${esc(c.name)}${c.dev ? " (dev only)" : " — " + fmt(c.price) + " VC"}</option>`).join("");
+      const opts = (sel) => m2CaseOpts(sel);
       const mine = Object.keys(cinv()).filter((id) => CASES[id] && cinvCount(id) > 0);
       return `
         <div class="m2-h">🧪 Developer Case</div>
@@ -19286,7 +19308,7 @@
           <div style="display:flex;align-items:center;gap:10px">${caseArt(CASES[DEV_ID], "m2-dev-art")}<div><b style="font-size:13.5px">Developer Case</b><div class="pred-note" style="margin:2px 0 0">32 neon items, up to 9.9T. Only you can hand these out.</div></div></div>
           <div class="m2-row" style="margin-top:10px;flex-wrap:wrap">${[1, 5, 10, 50].map((n) => `<button class="m2-chip pur" style="flex:1" onclick="m2GiveSelf('${DEV_ID}',${n})">+${n} to me</button>`).join("")}</div>
         </div>
-        <div class="m2-h">Give myself any case</div>
+        <div class="m2-h">Give myself any case or pack</div>
         <div class="m2-card">
           <select class="input-dark" style="padding:8px 10px;font-size:12.5px" onchange="m2cs.id=this.value">${opts(m2cs.id)}</select>
           <div class="m2-row" style="margin-top:8px">
@@ -19295,9 +19317,9 @@
             <button class="m2-chip good" style="flex:1" onclick="m2GiveSelf(m2cs.id,m2cs.n)">📦 Give me</button>
           </div>
         </div>
-        <div class="m2-h">My unopened cases <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${cinvTotal()} total</span></div>
-        <div class="m2-card">${mine.length ? mine.map((id) => `<div class="m2-crow"><span>${CASES[id].dev ? "🧪" : "📦"} ${esc(CASES[id].name)}</span><b class="font-mono">×${fmt(cinvCount(id))}</b><button class="m2-chip" onclick="navigate('cases');caseOpenOwned('${id}')">Open</button></div>`).join("") : `<div class="pred-note" style="margin:0">None yet — give yourself some above.</div>`}</div>
-        <div class="m2-h">Give a player cases</div>
+        <div class="m2-h">My unopened cases & packs <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${cinvTotal()} total</span></div>
+        <div class="m2-card">${mine.length ? mine.map((id) => `<div class="m2-crow"><span>${CASES[id].dev ? "🧪" : CASES[id].pack ? "🃏" : "📦"} ${esc(CASES[id].name)}</span><b class="font-mono">×${fmt(cinvCount(id))}</b><button class="m2-chip" onclick="navigate('cases');caseOpenOwned('${id}')">Open</button></div>`).join("") : `<div class="pred-note" style="margin:0">None yet — give yourself some above.</div>`}</div>
+        <div class="m2-h">Give a player cases or packs</div>
         <div class="m2-card">
           <input class="input-dark" placeholder="Player username" maxlength="20" value="${esc(m2cs.who)}" oninput="m2cs.who=this.value" />
           <select class="input-dark" style="margin-top:8px;padding:8px 10px;font-size:12.5px" onchange="m2cs.pid=this.value">${opts(m2cs.pid)}</select>
@@ -19305,13 +19327,13 @@
             <input class="input-dark font-mono" style="width:70px" value="${m2cs.pn}" inputmode="numeric" oninput="m2cs.pn=Math.max(1,Math.floor(Number(this.value)||1))" />
             <button class="m2-chip pur" style="flex:1" ${m2cs.busy ? "disabled" : ""} onclick="m2GiveCaseTo()">${m2cs.busy ? "Sending…" : "📦 Send cases"}</button>
           </div>
-          <div class="pred-note">They get a popup and the cases show up in their inventory.</div>
+          <div class="pred-note">They get a popup and it shows up in their inventory. Packs wait there unopened until they tear them.</div>
         </div>`;
     }
     function m2GiveCaseHtml(uid, jsName) {
       const opts = [CASES[DEV_ID], ...casesPublic().sort((a, b) => b.price - a.price)];
       return `<div class="m2-row" style="flex-wrap:wrap">
-        <select id="m2-case-${uid}" class="input-dark" style="flex:1;min-width:140px;padding:7px 9px;font-size:12.5px">${opts.map((c) => `<option value="${c.id}">${c.dev ? "🧪 " : ""}${esc(c.name)}${c.dev ? " (dev only)" : ""}</option>`).join("")}</select>
+        <select id="m2-case-${uid}" class="input-dark" style="flex:1;min-width:140px;padding:7px 9px;font-size:12.5px">${m2CaseOpts(DEV_ID)}</select>
         <input id="m2-caseq-${uid}" class="input-dark font-mono" style="width:58px" value="1" inputmode="numeric" />
         <button class="m2-chip pur" onclick="m2GiveCase('${uid}',${jsName})">📦 Give case</button></div>`;
     }
