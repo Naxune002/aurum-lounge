@@ -3352,6 +3352,20 @@
     .top-odds { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
     .top-go { padding: 6px 12px !important; font-size: 12px !important; }
     @media (max-width: 760px) { .top-row { grid-template-columns: 26px 1fr 84px; } .top-row > :nth-child(2) { display: none; } .top-row .top-odds, .top-row > :last-child { display: none; } .top-head > :nth-child(3) { display: block; } .top-head > :nth-child(5), .top-head > :nth-child(6) { display: none; } }
+    .auto-btn.on { background: rgba(250,204,21,.2) !important; border-color: #facc15 !important; color: #fde68a !important; }
+    .auto-panel { padding: 12px 16px; margin-top: 12px; border-color: rgba(250,204,21,.25); }
+    .auto-panel.on { border-color: rgba(52,211,153,.55); box-shadow: 0 0 22px rgba(52,211,153,.15); }
+    .auto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 12.5px; }
+    .auto-row > b { font-size: 14px; }
+    .auto-row label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .auto-row select, .auto-row input.input-dark { width: auto; padding: 6px 8px; font-size: 12.5px; }
+    .auto-chk { cursor: pointer; } .auto-row .btn-gold, .auto-row .btn-subtle { padding: 9px 16px; font-size: 12.5px; margin-left: auto; }
+    .auto-stop { border-color: rgba(248,113,113,.5) !important; color: #fca5a5 !important; }
+    .auto-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.07); font-size: 12.5px; color: var(--muted); }
+    .auto-stats b { color: #fff; font-family: var(--font-mono); }
+    .auto-why { margin-left: auto; color: #fde68a; font-weight: 700; }
+    .auto-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: chatPulse 1s infinite; margin-right: 4px; }
+    .auto-hint { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -10252,7 +10266,7 @@
     function invRemove(uids) { const set = new Set(uids); state.user.inventory = inv().filter((e) => !set.has(e.u)); }
     function invValue(list) { return (list || inv()).reduce((s, e) => s + (ITEMS[e.i] ? ITEMS[e.i].value : 0), 0); }
 
-    function sellItems(uids) {
+    function sellItems(uids, quiet) {
       const set = new Set(uids);
       const sold = inv().filter((e) => set.has(e.u) && ITEMS[e.i]);
       if (!sold.length) return;
@@ -10261,8 +10275,91 @@
       state.user.balance += total;
       state.user.totalWon += total;
       saveState();
-      playSound("win");
-      notify(`Sold ${sold.length} item${sold.length > 1 ? "s" : ""} for ${fmt(total)} VC`, "emerald");
+      if (!quiet) { playSound("win"); notify(`Sold ${sold.length} item${sold.length > 1 ? "s" : ""} for ${fmt(total)} VC`, "emerald"); }
+      return total;
+    }
+
+    // =========================================================================
+    // AUTO-OPEN (suggested by a player) — keeps opening your cases for you.
+    // Options: stop when you hit a rarity, auto-sell cheap pulls, buy more when you run out.
+    // =========================================================================
+    const AUTO_SELL_OPTS = [["", "Keep everything"], ["uncommon", "Sell Common"], ["rare", "Sell below Rare"], ["epic", "Sell below Epic"], ["legendary", "Sell below Legendary"]];
+    const AUTO_STOP_OPTS = [["", "Never"], ["rare", "Rare or better"], ["epic", "Epic or better"], ["legendary", "Legendary or better"], ["gold", "Gold or better"], ["mythic", "Mythic or better"]];
+    const autoCfg = (() => { const d = { panel: false, stop: "legendary", sell: "", buy: false, limit: 0 }; try { return Object.assign(d, JSON.parse(localStorage.getItem("aurum_auto") || "{}"), { panel: false }); } catch (_) { return d; } })();
+    function autoSave() { try { const { stop, sell, buy, limit } = autoCfg; localStorage.setItem("aurum_auto", JSON.stringify({ stop, sell, buy, limit })); } catch (_) {} }
+    let auto = null;   // { caseId, opened, spent, pulled, sold, best, timer, why }
+    function autoRunning() { return !!(auto && !auto.why); }
+    function autoStart() {
+      const c = CASES[csUI.openCase]; if (!c || casesBusy()) return;
+      if (!cinvCount(c.id) && !(autoCfg.buy && !c.hidden)) { notify("You don't have any of these cases left.", "red"); return; }
+      auto = { caseId: c.id, opened: 0, spent: 0, pulled: 0, sold: 0, best: null, timer: 0, why: "" };
+      csUI.fast = true; autoCfg.panel = true;
+      autoStep();
+    }
+    function autoStop(why) {
+      if (!auto) return;
+      clearTimeout(auto.timer);
+      auto.why = why || "Stopped.";
+      if (currentView === "cases") renderCurrentView();
+    }
+    function autoStep() {
+      if (!auto || auto.why) return;
+      const c = CASES[auto.caseId];
+      if (!c || currentView !== "cases" || csUI.tab !== "inventory" || csUI.openCase !== auto.caseId) { autoStop("Stopped — you left the case."); return; }
+      if (autoCfg.limit > 0 && auto.opened >= autoCfg.limit) { autoStop(`Done — opened ${fmt(auto.opened)} cases.`); return; }
+      let want = Math.min(caseOpenMax(), csUI.qty || 1);
+      if (autoCfg.limit > 0) want = Math.min(want, autoCfg.limit - auto.opened);
+      if (cinvCount(c.id) < want && autoCfg.buy && !c.hidden) {
+        const need = want - cinvCount(c.id), cost = salePrice(c.price) * need;
+        if (cost <= state.user.balance) { state.user.balance -= cost; state.user.totalWagered += cost; cinvAdd(c.id, need); auto.spent += cost; saveState(); updateHeaderUI(); }
+      }
+      const have = cinvCount(c.id);
+      if (!have) { autoStop(autoCfg.buy && !c.hidden ? "Stopped — not enough chips to buy more." : "Done — no cases left."); return; }
+      csUI.qty = Math.min(want, have); csUI.spin = null;
+      openCaseStart();
+    }
+    // called when a spin finishes
+    function autoAfterSpin(sp) {
+      if (!auto || auto.why || !sp || sp.caseId !== auto.caseId) return;
+      auto.opened += sp.results.length;
+      auto.pulled += sp.results.reduce((s, x) => s + x.value, 0);
+      sp.results.forEach((x) => { if (!auto.best || x.value > auto.best.value) auto.best = x; });
+      const top = sp.results.reduce((m, x) => Math.max(m, RAR_ORDER.indexOf(x.rarity)), -1);
+      if (autoCfg.sell) {
+        const cut = RAR_ORDER.indexOf(autoCfg.sell);
+        const sellU = sp.invUids.filter((u, k) => RAR_ORDER.indexOf(sp.results[k].rarity) < cut);
+        if (sellU.length) auto.sold += sellItems(sellU, true) || 0;
+      }
+      if (autoCfg.stop && top >= RAR_ORDER.indexOf(autoCfg.stop)) {
+        const b = sp.results.reduce((m, x) => (RAR_ORDER.indexOf(x.rarity) > RAR_ORDER.indexOf(m.rarity) ? x : m), sp.results[0]);
+        autoStop(`🎉 Stopped — you pulled ${RARITIES[b.rarity].label}: ${itemFullName(b)}!`); return;
+      }
+      if (currentView === "cases") renderCurrentView();
+      auto.timer = setTimeout(autoStep, 900);
+    }
+    // if you leave the case while it's spinning, stop cleanly
+    setInterval(() => { if (autoRunning() && (currentView !== "cases" || csUI.tab !== "inventory" || csUI.openCase !== auto.caseId) && !(csUI.spin && !csUI.spin.done)) autoStop("Stopped — you left the case."); }, 1000);
+    function autoPanelHtml(c) {
+      const running = autoRunning(), a = auto && auto.caseId === c.id ? auto : null;
+      const sel = (opts, v, key) => `<select class="input-dark" ${running ? "disabled" : ""} onchange="autoCfg.${key}=this.value;autoSave()">${opts.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+      return `<div class="card auto-panel ${running ? "on" : ""}">
+        <div class="auto-row">
+          <b>🔁 Auto-open</b>
+          <label>Stop on ${sel(AUTO_STOP_OPTS, autoCfg.stop, "stop")}</label>
+          <label>Auto-sell ${sel(AUTO_SELL_OPTS, autoCfg.sell, "sell")}</label>
+          <label>Open <input class="input-dark font-mono" style="width:70px" ${running ? "disabled" : ""} value="${autoCfg.limit || ""}" placeholder="all" inputmode="numeric" oninput="autoCfg.limit=Math.max(0,Math.floor(Number(this.value)||0));autoSave()"> cases</label>
+          ${c.hidden ? "" : `<label class="auto-chk"><input type="checkbox" ${autoCfg.buy ? "checked" : ""} ${running ? "disabled" : ""} onchange="autoCfg.buy=this.checked;autoSave()"> Buy more when I run out (${fmtShort(salePrice(c.price))} each)</label>`}
+          ${running ? `<button class="btn-subtle auto-stop" onclick="autoStop('Stopped.')">⏹ Stop</button>` : `<button class="btn-gold" ${casesBusy() || (!cinvCount(c.id) && !(autoCfg.buy && !c.hidden)) ? "disabled" : ""} onclick="autoStart()">▶ Start auto</button>`}
+        </div>
+        ${a ? `<div class="auto-stats">
+          <span>Opened <b>${fmt(a.opened)}</b></span>
+          ${a.spent ? `<span>Spent <b>${fmtShort(a.spent)}</b></span>` : ""}
+          <span>Pulled <b>${fmtShort(a.pulled)}</b></span>
+          ${a.sold ? `<span>Auto-sold <b>${fmtShort(a.sold)}</b></span>` : ""}
+          ${a.best ? `<span>Best <b style="color:${RARITIES[a.best.rarity].color}">${esc(a.best.name)}</b> ${fmtShort(a.best.value)}</span>` : ""}
+          <span class="auto-why">${running ? `<i class="auto-dot"></i> Running… ${fmt(cinvCount(c.id))} left${autoCfg.buy && !c.hidden ? " (+ buying)" : ""}` : esc(a.why)}</span>
+        </div>` : `<div class="auto-hint">Opens your cases one batch after another with Fast open — uses your ${csUI.qty > 1 ? csUI.qty + " at a time" : "batch size"} setting. Stops when you leave the page.</div>`}
+      </div>`;
     }
 
     // ---- UI state ----
@@ -10327,6 +10424,7 @@
           setTimeout(() => playSound("bigwin"), 600);
         } else if (top >= 4) notify(`${RARITIES[best.rarity].label.toUpperCase()}! ${itemFullName(best)} — ${fmt(best.value)} VC`, "gold");
         if (currentView === "cases") renderCurrentView();
+        try { autoAfterSpin(csUI.spin); } catch (e) { console.warn(e); }
       }, csUI.spin.dur + 250 + (n - 1) * 120);
     }
 
@@ -10522,7 +10620,7 @@
       return `
         <div class="card open-head">
           <div style="display:flex;align-items:center;gap:16px;white-space:nowrap">
-            <button class="btn-subtle" ${spinning ? "disabled" : ""} onclick="csUI.openCase=null;csUI.spin=null;renderCurrentView()">${invMode ? "← Inventory" : "← Back"}</button>
+            <button class="btn-subtle" ${spinning ? "disabled" : ""} onclick="autoStop('Stopped.');csUI.openCase=null;csUI.spin=null;renderCurrentView()">${invMode ? "← Inventory" : "← Back"}</button>
             ${caseArt(c, "open-case-art")}
             <div><div class="case-name" style="font-size:20px">${esc(c.name)}</div><div class="case-theme">${caseCat(c).icon} ${caseCat(c).name} case</div></div>
           </div>
@@ -10532,7 +10630,8 @@
             <label class="toggle-row"><input type="checkbox" ${csUI.fast ? "checked" : ""} ${spinning ? "disabled" : ""} onchange="csUI.fast=this.checked"> Fast open</label>
             <div class="qty-wrap">${qOpts.map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${q};csUI.spin=null;renderCurrentView()">${q}×</button>`).join("")}${openMax > 1 && !qOpts.includes(openMax) ? `<button class="qty-btn ${csUI.qty === openMax ? "active" : ""}" ${spinning ? "disabled" : ""} onclick="csUI.qty=${openMax};csUI.spin=null;renderCurrentView()">${openMax}×</button>` : ""}</div>
             <span class="qty-max">max ${caseOpenMax()} at once${caseOpenMax() > 8 ? " 👑" : ""}</span>
-            <button class="btn-gold" ${spinning || owned < csUI.qty ? "disabled" : ""} onclick="openCaseStart()">${spinning ? "Opening…" : owned < 1 ? "None left" : `Open ${csUI.qty > 1 ? csUI.qty + " cases" : "case"}`}</button>` : c.hidden ? `
+            <button class="btn-gold" ${spinning || owned < csUI.qty || autoRunning() ? "disabled" : ""} onclick="openCaseStart()">${spinning ? "Opening…" : owned < 1 ? "None left" : `Open ${csUI.qty > 1 ? csUI.qty + " cases" : "case"}`}</button>
+            <button class="btn-subtle auto-btn ${autoCfg.panel || autoRunning() ? "on" : ""}" onclick="autoCfg.panel=!autoCfg.panel;renderCurrentView()" title="Auto-open">🔁 Auto</button>` : c.hidden ? `
             ${owned ? `<button class="btn-gold" onclick="caseOpenOwned('${c.id}')">📦 Open yours (${fmt(owned)})</button>` : `<span class="own-chip">🧪 Can't be bought — only given out by the owner</span>`}` : `
             ${owned ? `<button class="own-chip own-go" onclick="caseOpenOwned('${c.id}')">📦 You own <b class="font-mono">${fmt(owned)}</b> — open in inventory →</button>` : ""}
             <div style="display:flex;gap:5px">${[1, 2, 3, 5, 10].map((q) => `<button class="qty-btn ${csUI.qty === q ? "active" : ""}" onclick="csUI.qty=${q};renderCurrentView()">${q}×</button>`).join("")}</div>
@@ -10540,6 +10639,7 @@
           </div>
         </div>
         ${!invMode && csUI.bought && csUI.bought.id === c.id && Date.now() - csUI.bought.at < 15000 ? `<div class="bought-bar">✅ ${csUI.bought.n > 1 ? csUI.bought.n + "× " : ""}${esc(c.name)} added to your inventory. <button class="btn-gold" onclick="caseOpenOwned('${c.id}')">Open it now →</button></div>` : ""}
+        ${invMode && (autoCfg.panel || (auto && auto.caseId === c.id)) ? autoPanelHtml(c) : ""}
         ${reels}
         ${results}
         <div class="card" style="padding:18px;margin-top:22px">
@@ -13674,7 +13774,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121831; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121833; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
