@@ -3318,6 +3318,40 @@
     .sug-catchip { font-size: 11px; font-weight: 700; color: #cbd5e1; } .sug-when { flex: 1; font-size: 10.5px; color: var(--muted); }
     .sug-ownreply { margin-top: 8px; padding: 7px 9px; border-radius: 9px; font-size: 12.5px; background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.25); color: #fef3c7; }
     .sug-ownreply b { color: #facc15; }
+    /* ---------- top items ---------- */
+    .lobby-topbox { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-end; gap: 8px; margin: 0 0 12px auto; max-width: 760px; }
+    .ltb-main { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; cursor: pointer; background: linear-gradient(120deg, rgba(250,204,21,.16), rgba(168,85,247,.14)); border: 1px solid rgba(250,204,21,.4); box-shadow: 0 0 22px rgba(250,204,21,.12); transition: transform .15s; }
+    .ltb-main:hover { transform: translateY(-2px); }
+    .ltb-art { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(0,0,0,.35); overflow: hidden; }
+    .ltb-art > * { max-width: 44px; max-height: 44px; } .ltb-art .it-emoji { font-size: 28px; }
+    .ltb-txt { display: flex; flex-direction: column; min-width: 0; } .ltb-txt small { font-size: 9.5px; font-weight: 900; letter-spacing: .14em; color: #fde68a; }
+    .ltb-txt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; } .ltb-txt span { font-size: 11px; color: var(--muted); }
+    .ltb-val { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-weight: 900; font-size: 17px; color: var(--gold-light); margin-left: 6px; }
+    .ltb-sub { display: flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 12px; font-size: 12px; cursor: pointer; color: #e2e8f0; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+    .ltb-sub:hover { border-color: rgba(250,204,21,.45); } .ltb-sub span { color: var(--muted); } .ltb-sub i { font-style: normal; color: var(--muted); }
+    @media (max-width: 700px) { .lobby-topbox { justify-content: stretch; max-width: 100%; } .ltb-main { flex: 1 1 100%; min-width: 0; } .ltb-txt { flex: 1; } .ltb-txt b { max-width: 100%; } .ltb-val { font-size: 14px; flex: none; } .ltb-sub { flex: 1 1 100%; justify-content: flex-start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+    .top-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; margin-bottom: 12px; background: linear-gradient(120deg, rgba(250,204,21,.14), rgba(168,85,247,.14)); border: 1px solid rgba(255,255,255,.08); }
+    .top-hero b { display: block; font-size: 18px; } .top-hero > div > span { font-size: 13px; color: var(--muted); }
+    .top-hero-1 { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(250,204,21,.35); }
+    .top-hero-1 > span { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; } .top-hero-1 > span > * { max-width: 42px; max-height: 42px; }
+    .top-hero-1 small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #fde68a; } .top-hero-1 b { font-size: 14px !important; } .top-hero-1 em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+    .top-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .top-tools select, .top-tools input { padding: 8px 10px; font-size: 13px; width: auto; } .top-tools select { flex: none; } .top-tools input { flex: 1; min-width: 150px; }
+    .top-seg { display: flex; gap: 4px; padding: 3px; border-radius: 11px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+    .top-seg button { padding: 6px 12px; border-radius: 8px; border: none; background: none; color: #cbd5e1; font-weight: 700; font-size: 12.5px; cursor: pointer; } .top-seg button.on { background: rgba(250,204,21,.2); color: #fde68a; }
+    .top-list { display: flex; flex-direction: column; gap: 6px; }
+    .top-row { display: grid; grid-template-columns: 34px minmax(170px, 1.2fr) minmax(190px, 1.5fr) 110px 90px 70px; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); box-shadow: inset 3px 0 0 var(--rc, transparent); }
+    .top-row:hover { background: rgba(255,255,255,.05); }
+    .top-head { background: none; border: none; box-shadow: none; padding-top: 0; padding-bottom: 0; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    .top-n { font-family: var(--font-mono); color: var(--muted); font-weight: 800; }
+    .top-case, .top-item { display: flex; align-items: center; gap: 10px; min-width: 0; } .top-case > span:last-child, .top-item > span:last-child { min-width: 0; display: flex; flex-direction: column; }
+    .top-case b, .top-item b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top-case em, .top-item em { font-style: normal; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-cart, .top-iart { flex: none; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .top-cart > *, .top-iart > * { max-width: 46px; max-height: 46px; } .top-iart .it-emoji { font-size: 28px; } .top-cart .pk-mini, .top-iart .pk-mini { height: 44px; }
+    .top-cart .pk-caseart .pk-pack { font-size: 4px; } .top-cart svg { width: 46px; height: 46px; }
+    .top-val { font-family: var(--font-mono); font-weight: 900; color: var(--gold-light); display: flex; flex-direction: column; } .top-val em { font-style: normal; font-size: 11px; color: #34d399; font-weight: 700; }
+    .top-odds { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    .top-go { padding: 6px 12px !important; font-size: 12px !important; }
+    @media (max-width: 760px) { .top-row { grid-template-columns: 26px 1fr 84px; } .top-row > :nth-child(2) { display: none; } .top-row .top-odds, .top-row > :last-child { display: none; } .top-head > :nth-child(3) { display: block; } .top-head > :nth-child(5), .top-head > :nth-child(6) { display: none; } }
   </style>
 </head>
 <body>
@@ -4643,7 +4677,7 @@
         }
       ];
 
-      return `
+      return `${lobbyTopBox()}
         <section class="hero">
           <div class="hero-copy">
             <button class="policy-pill" style="display:inline-flex" onclick="openPolicyModal()">
@@ -10326,7 +10360,7 @@
 
     // ---- page ----
     function renderCases() {
-      const tabs = [["cases", "Cases"], ["packs", "🃏 Packs"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
+      const tabs = [["cases", "Cases"], ["packs", "🃏 Packs"], ["top", "🏆 Top Items"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
       const incoming = trIncomingCount();
       const head = `
         <div class="page-head">
@@ -10340,6 +10374,7 @@
       let body = "";
       if (csUI.tab === "cases") body = csUI.openCase ? renderOpenCase() : renderCaseList();
       else if (csUI.tab === "packs") body = renderPacks();
+      else if (csUI.tab === "top") body = renderTopItems();
       else if (csUI.tab === "battles") body = renderBattles();
       else if (csUI.tab === "upgrader") body = renderUpgrader();
       else if (csUI.tab === "merger") body = renderMerger();
@@ -10355,6 +10390,67 @@
       return `<div class="case-cats">${[{ id: "all", name: "All cases", icon: "🧰" }, ...CASE_CATS].map((k) => `<button class="case-cat ${sel === k.id ? "on" : ""}" onclick="${setter}='${k.id}';renderCurrentView()">
           <span class="cc-i">${k.icon}</span><span class="cc-n">${k.name}</span><span class="cc-c">${k.id === "all" ? all.length : all.filter((c) => caseCat(c).id === k.id).length}</span></button>`).join("")}</div>`;
     }
+    // =========================================================================
+    // TOP ITEMS — the most valuable item in every case and pack, plus the site-wide #1
+    // (dev items are left out)
+    // =========================================================================
+    function topBestOf(c) { return c.items.reduce((m, x) => (x.value > m.value ? x : m), c.items[0]); }
+    function topSiteItems() {
+      const ok = (x) => x && !x.dev && !(CASES[x.caseId] && CASES[x.caseId].dev);
+      const all = Object.values(ITEMS).filter(ok).sort((a, b) => b.value - a.value);
+      const pullable = all.filter((x) => !x.crown && !x.omega && CASES[x.caseId]);
+      return { top: all[0], pull: pullable[0] };
+    }
+    function topWhere(x) { return x.omega || x.crown ? "Merger only" : CASES[x.caseId] ? CASES[x.caseId].name : ""; }
+    function topOpen(id) {
+      const c = CASES[id]; if (!c || casesBusy()) return;
+      if (c.pack) { csUI.tab = "packs"; pk.open = id; pk.phase = "idle"; pk.card = null; }
+      else { csUI.tab = "cases"; csUI.openCase = id; csUI.spin = null; }
+      if (currentView !== "cases") navigate("cases"); else renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function lobbyTopBox() {
+      const { top, pull } = topSiteItems(); if (!top) return "";
+      const col = (x) => (RARITIES[x.rarity] || { color: "#fde68a" }).color, lab = (x) => (RARITIES[x.rarity] || { label: x.rarity }).label;
+      return `<div class="lobby-topbox">
+        <div class="ltb-main" ${top.omega || top.crown ? `onclick="csUI.tab='merger';navigate('cases')"` : `onclick="topOpen('${top.caseId}')"`} title="Most valuable item on Aurum Lounge">
+          <span class="ltb-art">${itemArt(top)}</span>
+          <span class="ltb-txt"><small>👑 MOST VALUABLE ITEM</small><b style="color:${col(top)}">${esc(itemFullName(top))}</b><span>${lab(top)} • ${esc(topWhere(top))}</span></span>
+          <span class="ltb-val">${coinSvg()}${fmtShort(top.value)}</span>
+        </div>
+        ${pull && pull.id !== top.id ? `<button class="ltb-sub" onclick="topOpen('${pull.caseId}')"><span>Best pull:</span> <b style="color:${col(pull)}">${esc(pull.name)}</b> ${fmtShort(pull.value)} <i>• ${esc(CASES[pull.caseId].name)} ↗</i></button>` : ""}
+        <button class="ltb-sub" onclick="csUI.tab='top';navigate('cases')">🏆 Best item in every case & pack ↗</button>
+      </div>`;
+    }
+    function renderTopItems() {
+      const f = csUI.topF || "all", sort = csUI.topSort || "value", q = (csUI.topQ || "").trim().toLowerCase();
+      let rows = [...casesPublic(), ...PK_PACKS].filter((c) => (f === "all" || (f === "packs") === !!c.pack)).map((c) => ({ c, b: topBestOf(c) }));
+      if (q) rows = rows.filter(({ c, b }) => c.name.toLowerCase().includes(q) || itemFullName(b).toLowerCase().includes(q));
+      rows.sort((x, y) => sort === "price" ? y.c.price - x.c.price : sort === "roi" ? y.b.value / y.c.price - x.b.value / x.c.price : y.b.value - x.b.value);
+      const { top } = topSiteItems();
+      return `
+        <div class="top-hero">
+          <div><b>🏆 Top Items</b><span>The most valuable item in every case and pack — ${rows.length} shown. Developer items aren't included.</span></div>
+          ${top ? `<div class="top-hero-1"><span>${itemArt(top)}</span><div><small>#1 on the whole site</small><b style="color:${(RARITIES[top.rarity] || {}).color || "#fde68a"}">${esc(top.name)}</b><em>${fmt(top.value)} VC • ${esc(topWhere(top))}</em></div></div>` : ""}
+        </div>
+        <div class="top-tools">
+          <div class="top-seg">${[["all", "All"], ["cases", "📦 Cases"], ["packs", "🃏 Packs"]].map(([k, l]) => `<button class="${f === k ? "on" : ""}" onclick="csUI.topF='${k}';renderCurrentView()">${l}</button>`).join("")}</div>
+          <select class="input-dark" onchange="csUI.topSort=this.value;renderCurrentView()">${[["value", "Most valuable first"], ["price", "Most expensive case first"], ["roi", "Biggest multiplier first"]].map(([k, l]) => `<option value="${k}" ${sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+          <input id="top-q" class="input-dark" placeholder="Search…" value="${esc(csUI.topQ || "")}" oninput="csUI.topQ=this.value;clearTimeout(window._topQ);window._topQ=setTimeout(()=>{renderCurrentView();const i=document.getElementById('top-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
+        </div>
+        <div class="top-list">
+          <div class="top-row top-head"><span>#</span><span>Case / pack</span><span>Most valuable item</span><span>Value</span><span>Odds</span><span></span></div>
+          ${rows.map(({ c, b }, i) => `<div class="top-row" style="--rc:${RARITIES[b.rarity].color}">
+            <span class="top-n">${i + 1}</span>
+            <span class="top-case"><span class="top-cart">${c.pack ? pkMini({ ...b }) : caseArt(c, "mini-case")}</span><span><b>${esc(c.name)}</b><em>${coinSvg()}${fmtShort(c.price)}${c.pack ? " • pack" : ""}</em></span></span>
+            <span class="top-item"><span class="top-iart">${itemArt(b)}</span><span><b>${esc(b.name)}</b><em style="color:${RARITIES[b.rarity].color}">${RARITIES[b.rarity].label}${b.skin ? " • " + esc(b.skin) : ""}</em></span></span>
+            <span class="top-val">${fmtShort(b.value)}<em>${fmtShort(b.value / c.price)}×</em></span>
+            <span class="top-odds">${chanceText(b.weight)}</span>
+            <span><button class="btn-subtle top-go" onclick="topOpen('${c.id}')">${c.pack ? "Rip" : "Open"}</button></span>
+          </div>`).join("")}
+        </div>`;
+    }
+
     function caseCardHtml(c, extraCls, onclick, top) {
       const best = c.items.reduce((m, x) => (x.value > m.value ? x : m), c.items[0]);
       const cat = caseCat(c);
@@ -10363,7 +10459,7 @@
           <span class="case-cat-tag">${cat.icon} ${cat.name}</span>
           <div class="case-stage"><div class="case-spot"></div>${caseArt(c)}</div>
           <div class="case-name">${esc(c.name)}</div>
-          <div class="case-best" style="--rc:${RARITIES[best.rarity].color}"><span class="cb-art">${itemArt(best)}</span><span class="cb-t">Top drop<b>${esc(itemFullName(best))}</b></span></div>
+          <div class="case-best" style="--rc:${RARITIES[best.rarity].color}"><span class="cb-art">${itemArt(best)}</span><span class="cb-t">Top drop • ${fmtShort(best.value)}<b>${esc(itemFullName(best))}</b></span></div>
           <div class="case-foot"><div class="case-price">${coinSvg()}${fmt(c.price)}</div><span class="case-count">${c.items.some((x) => x.rarity === "celestial") ? `<span style="color:#e9d5ff">✦ Celestial</span>` : `${c.items.length} items`}</span></div>
         </div>`;
     }
@@ -13578,7 +13674,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121830; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121831; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
