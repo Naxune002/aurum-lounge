@@ -3276,6 +3276,48 @@
     .chat-note { padding: 0 12px 8px; font-size: 11.5px; color: #fca5a5; min-height: 4px; }
     .chat-login { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid rgba(250,204,21,.4); background: rgba(250,204,21,.1); color: #fde68a; font-weight: 700; cursor: pointer; }
     @media (max-width: 600px) { .chat-w { right: 12px; bottom: 12px; } .chat-fab { width: 52px; height: 52px; font-size: 23px; } .chat-panel { height: min(520px, calc(100vh - 100px)); } }
+    /* ---------- suggestion box (stacked above the chat button) ---------- */
+    body.has-sug .toast-stack { bottom: 160px; }
+    .sug-fab { width: 50px !important; height: 50px !important; font-size: 22px !important; margin-right: 4px; background: radial-gradient(circle at 35% 30%, #4a3a10, #1c1405) !important; border-color: rgba(250,204,21,.55) !important; box-shadow: 0 10px 24px rgba(0,0,0,.5), 0 0 16px rgba(250,204,21,.3) !important; }
+    .chat-w.open:not(.sug-open) .sug-panel { display: none; }
+    .chat-w.sug-open .sug-panel { display: flex; animation: chatIn .22s cubic-bezier(.2,1.3,.4,1); }
+    .chat-w.sug-open .sug-fab { transform: scale(.9); }
+    body.has-sug .chat-panel { height: min(520px, calc(100vh - 190px)); }
+    .sug-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sug-filters { display: flex; gap: 5px; padding: 8px 10px; overflow-x: auto; border-bottom: 1px solid rgba(255,255,255,.06); scrollbar-width: none; }
+    .sug-filters button { flex: none; padding: 5px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #cbd5e1; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .sug-filters button.on { background: rgba(250,204,21,.18); border-color: #facc15; color: #fde68a; }
+    .sug-filters i { font-style: normal; opacity: .6; margin-left: 2px; }
+    .sug-list { padding: 8px 10px; }
+    .sug-item { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); margin-bottom: 8px; }
+    .sug-item.fresh { border-color: rgba(250,204,21,.45); box-shadow: inset 3px 0 0 #facc15; }
+    .sug-top { display: flex; align-items: center; gap: 8px; }
+    .sug-who { flex: 1; min-width: 0; display: flex; flex-direction: column; } .sug-who .chat-n { align-self: flex-start; text-align: left; } .sug-who span { font-size: 10.5px; color: var(--muted); }
+    .sug-st { flex: none; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; color: var(--sc); background: color-mix(in srgb, var(--sc) 15%, transparent); border: 1px solid color-mix(in srgb, var(--sc) 45%, transparent); }
+    .sug-del { background: none; border: none; cursor: pointer; font-size: 13px; opacity: .6; } .sug-del:hover { opacity: 1; }
+    .sug-text { margin-top: 7px; font-size: 13.5px; line-height: 1.4; color: #f1f5f9; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sug-acts { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+    .sug-acts button { padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: #cbd5e1; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+    .sug-acts button.on { color: var(--sc); border-color: var(--sc); background: color-mix(in srgb, var(--sc) 15%, transparent); }
+    .sug-reply { display: flex; gap: 5px; margin-top: 7px; }
+    .sug-reply input { flex: 1; min-width: 0; padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.25); color: #fff; font-size: 12px; outline: none; }
+    .sug-reply input:focus { border-color: rgba(250,204,21,.5); }
+    .sug-reply button { padding: 0 10px; border-radius: 8px; border: none; cursor: pointer; font-size: 11.5px; font-weight: 800; color: #1c1917; background: linear-gradient(135deg, #fde047, #f59e0b); }
+    .sug-form { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .sug-cats { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sug-cats button { padding: 5px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: #cbd5e1; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); }
+    .sug-cats button.on { background: rgba(250,204,21,.18); border-color: #facc15; color: #fde68a; }
+    .sug-form textarea { width: 100%; height: 92px; resize: none; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: 13.5px; outline: none; box-sizing: border-box; }
+    .sug-form textarea:focus { border-color: rgba(250,204,21,.5); }
+    .sug-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .sug-row > span:first-child { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+    .sug-note { flex: 1; font-size: 11.5px; color: #fca5a5; }
+    .sug-row .btn-gold { padding: 8px 16px; font-size: 13px; }
+    .sug-mine-h { padding: 9px 12px 0; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .sug-mine-h i { font-style: normal; color: #fde68a; margin-left: 4px; }
+    .sug-catchip { font-size: 11px; font-weight: 700; color: #cbd5e1; } .sug-when { flex: 1; font-size: 10.5px; color: var(--muted); }
+    .sug-ownreply { margin-top: 8px; padding: 7px 9px; border-radius: 9px; font-size: 12.5px; background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.25); color: #fef3c7; }
+    .sug-ownreply b { color: #facc15; }
   </style>
 </head>
 <body>
@@ -7018,7 +7060,7 @@
       sbrt = window.supabase.createClient(SB_CFG.url, SB_CFG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "aurum-sb-rt" }, realtime: { params: { eventsPerSecond: 20 } } });
       return sbrt;
     }
-    const SB_PRIVATE = new Set(["users", "gifts", "grants", "trades", "admins", "config"]);
+    const SB_PRIVATE = new Set(["users", "gifts", "grants", "trades", "admins", "config", "suggestions"]);
     // live updates must carry the login too; refresh it when the player signs in/out and every 30 min
     async function sbRealtimeAuth() {
       if (!sbc) return;
@@ -12207,6 +12249,7 @@
       try { localStorage.setItem("aurum_chat_open", chat.open ? "1" : "0"); } catch (_) {}
       const w = document.getElementById("chat-w"); if (!w) return;
       w.classList.toggle("open", chat.open);
+      if (chat.open && typeof sug !== "undefined" && sug.open) sugToggle(false);
       if (chat.open) { chatMarkSeen(); chatRender(true); chatRenderForm(); setTimeout(() => { const i = document.getElementById("chat-in"); if (i && !i.disabled && innerWidth > 700) i.focus(); }, 60); }
     }
     function chatMarkSeen() {
@@ -12229,6 +12272,7 @@
       inp.placeholder = can ? "Say something…" : "Log in to chat";
       if (note && !can) note.innerHTML = cloud.user ? "" : `<button class="chat-login" onclick="openAuthModal('login')">Log in to chat</button>`;
       else if (note && note.querySelector(".chat-login")) note.innerHTML = "";
+      try { sugListen(); } catch (_) {}
       if (mod) mod.innerHTML = predIsOwner ? `<button class="chat-modbtn" onclick="chatClear()" title="Delete the last 60 messages">🧹 Clear</button>` : "";
     }
     function chatRender(scroll) {
@@ -12317,6 +12361,143 @@
         const old = snap.docs.filter((d) => (d.data().t || 0) < Date.now() - 3 * 86400000);
         for (let i = 0; i < old.length; i += 40) { const b = cloud.db.batch(); old.slice(i, i + 40).forEach((d) => b.delete(d.ref || cloud.db.collection("chat").doc(d.id))); await b.commit(); }
       } catch (e) { console.warn("chat tidy", e); }
+    }
+
+    // =========================================================================
+    // SUGGESTION BOX — 💡 above the chat button.
+    // Players: post suggestions + see their own (with the owner's status/reply).
+    // Owner: the full forum — every suggestion, with status, reply and delete.
+    // Private: only the author and the owner/admins can read a suggestion.
+    // =========================================================================
+    const SUG_CATS = [["game", "🎮 New game"], ["feature", "✨ Feature"], ["bug", "🐞 Bug"], ["other", "💬 Other"]];
+    const SUG_STATUS = { "": ["New", "#94a3b8"], seen: ["👀 Seen", "#60a5fa"], planned: ["🛠️ Planned", "#f59e0b"], added: ["✅ Added", "#34d399"], declined: ["✖ Declined", "#f87171"] };
+    const sug = { open: false, list: [], unsub: null, key: "", cat: "feature", text: "", sending: false, last: 0, filter: "all", seen: 0, known: {}, reply: {} };
+    try { sug.seen = Number(localStorage.getItem("aurum_sug_seen")) || 0; sug.known = JSON.parse(localStorage.getItem("aurum_sug_known") || "{}"); } catch (_) {}
+    function sugMount() {
+      const w = document.getElementById("chat-w"); if (!w || document.getElementById("sug-panel")) return;
+      const panel = document.createElement("div"); panel.id = "sug-panel"; panel.className = "chat-panel sug-panel";
+      const fab = document.createElement("button"); fab.id = "sug-fab"; fab.className = "chat-fab sug-fab"; fab.title = "Suggestions";
+      fab.innerHTML = `💡<span class="chat-badge" id="sug-badge" style="display:none"></span>`;
+      fab.onclick = () => sugToggle();
+      w.insertBefore(panel, w.firstChild);
+      w.insertBefore(fab, w.querySelector(".chat-fab"));
+      document.body.classList.add("has-sug");
+      sugRender();
+    }
+    function sugToggle(v) {
+      sug.open = v === undefined ? !sug.open : !!v;
+      const w = document.getElementById("chat-w"); if (!w) return;
+      if (sug.open && chat.open) chatToggle(false);
+      w.classList.toggle("sug-open", sug.open);
+      if (sug.open) { sugMarkSeen(); sugRender(); setTimeout(() => { const t = document.getElementById("sug-text"); if (t && innerWidth > 700) t.focus(); }, 60); }
+      sugBadge();
+    }
+    function sugMine() { const me = cloud.user ? cloud.user.uid : null; return sug.list.filter((x) => x.uid === me); }
+    function sugMarkSeen() {
+      if (predIsOwner) { const top = sug.list.reduce((m, x) => Math.max(m, x.t || 0), 0); if (top > sug.seen) { sug.seen = top; try { localStorage.setItem("aurum_sug_seen", String(top)); } catch (_) {} } }
+      else { sugMine().forEach((x) => (sug.known[x.id] = (x.status || "") + "|" + (x.reply || ""))); try { localStorage.setItem("aurum_sug_known", JSON.stringify(sug.known)); } catch (_) {} }
+    }
+    function sugBadge() {
+      const b = document.getElementById("sug-badge"); if (!b) return;
+      let n = 0;
+      if (!sug.open) {
+        if (predIsOwner) n = sug.list.filter((x) => (x.t || 0) > sug.seen).length;
+        else n = sugMine().filter((x) => (x.status || x.reply) && sug.known[x.id] !== (x.status || "") + "|" + (x.reply || "")).length;
+      }
+      b.textContent = n > 9 ? "9+" : n ? String(n) : ""; b.style.display = n ? "" : "none";
+    }
+    function sugAgo(t) { const s = Math.max(1, Math.floor((Date.now() - (t || 0)) / 1000)); return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : Math.floor(s / 86400) + "d ago"; }
+    function sugCat(c) { return (SUG_CATS.find((x) => x[0] === c) || [c, "💬 " + c])[1]; }
+    function sugStatusTag(st) { const [l, col] = SUG_STATUS[st || ""] || SUG_STATUS[""]; return `<span class="sug-st" style="--sc:${col}">${l}</span>`; }
+    function sugRender() {
+      const p = document.getElementById("sug-panel"); if (!p) return;
+      const owner = predIsOwner && !!cloud.user;
+      const focused = document.activeElement && document.activeElement.id;
+      const caret = focused && document.activeElement.selectionStart;
+      if (owner) {
+        const counts = { all: sug.list.length }; Object.keys(SUG_STATUS).forEach((k) => (counts[k || "new"] = sug.list.filter((x) => (x.status || "") === k).length));
+        const shown = sug.list.filter((x) => sug.filter === "all" || (x.status || "new") === sug.filter || (sug.filter === "new" && !x.status));
+        p.innerHTML = `
+          <div class="chat-head"><div><b>💡 Suggestion Forum</b><span class="sug-sub">${sug.list.length} total • only you can see these</span></div><button class="chat-x" onclick="sugToggle(false)">✕</button></div>
+          <div class="sug-filters">${[["all", "All"], ["new", "New"], ["seen", "Seen"], ["planned", "Planned"], ["added", "Added"], ["declined", "Declined"]].map(([k, l]) => `<button class="${sug.filter === k ? "on" : ""}" onclick="sug.filter='${k}';sugRender()">${l} <i>${counts[k] || 0}</i></button>`).join("")}</div>
+          <div class="chat-list sug-list">${shown.length ? shown.map((x) => `
+            <div class="sug-item ${(x.t || 0) > sug.seen - 1 && !x.status ? "fresh" : ""}">
+              <div class="sug-top"><button class="chat-av" style="background:${esc(x.color || "#64748b")}" onclick="sugToggle(false);openPlayer('${esc(x.uid)}')">${esc((x.name || "?")[0].toUpperCase())}</button>
+                <div class="sug-who"><button class="chat-n" onclick="sugToggle(false);openPlayer('${esc(x.uid)}')">${esc(x.name || "Player")}</button><span>${sugAgo(x.t)} • ${sugCat(x.cat)}</span></div>
+                ${sugStatusTag(x.status)}<button class="sug-del" title="Delete" onclick="sugDelete('${esc(x.id)}')">🗑</button></div>
+              <div class="sug-text">${esc(chatClean(x.text))}</div>
+              <div class="sug-acts">${["seen", "planned", "added", "declined"].map((k) => `<button class="${x.status === k ? "on" : ""}" style="--sc:${SUG_STATUS[k][1]}" onclick="sugSet('${esc(x.id)}','${x.status === k ? "" : k}')">${SUG_STATUS[k][0]}</button>`).join("")}</div>
+              <div class="sug-reply"><input id="sug-r-${esc(x.id)}" maxlength="200" placeholder="${x.reply ? "" : "Reply to " + esc(x.name || "them") + "…"}" value="${esc(sug.reply[x.id] !== undefined ? sug.reply[x.id] : x.reply || "")}" oninput="sug.reply['${esc(x.id)}']=this.value" onkeydown="if(event.key==='Enter')sugReply('${esc(x.id)}')" /><button onclick="sugReply('${esc(x.id)}')">Reply</button></div>
+            </div>`).join("") : `<div class="chat-empty">${sug.list.length ? "Nothing here." : "No suggestions yet."}</div>`}</div>`;
+      } else {
+        const mine = sugMine(), can = !!(cloud.user && state.user && !state.user.banned);
+        p.innerHTML = `
+          <div class="chat-head"><div><b>💡 Suggestion Box</b><span class="sug-sub">ideas go straight to the owner</span></div><button class="chat-x" onclick="sugToggle(false)">✕</button></div>
+          <div class="sug-form">
+            ${can ? `<div class="sug-cats">${SUG_CATS.map(([k, l]) => `<button class="${sug.cat === k ? "on" : ""}" onclick="sug.cat='${k}';sugRender()">${l}</button>`).join("")}</div>
+              <textarea id="sug-text" maxlength="500" placeholder="What should we add or fix? Be specific!" oninput="sug.text=this.value;document.getElementById('sug-n').textContent=this.value.length+'/500'">${esc(sug.text)}</textarea>
+              <div class="sug-row"><span id="sug-n">${sug.text.length}/500</span><span class="sug-note" id="sug-note"></span><button class="btn-gold" ${sug.sending ? "disabled" : ""} onclick="sugSend()">${sug.sending ? "Sending…" : "Submit"}</button></div>`
+            : `<button class="chat-login" onclick="openAuthModal('login')">Log in to send a suggestion</button>`}
+          </div>
+          <div class="sug-mine-h">Your suggestions ${mine.length ? `<i>${mine.length}</i>` : ""}</div>
+          <div class="chat-list sug-list">${mine.length ? mine.map((x) => `
+            <div class="sug-item mine"><div class="sug-top"><span class="sug-catchip">${sugCat(x.cat)}</span><span class="sug-when">${sugAgo(x.t)}</span>${sugStatusTag(x.status)}</div>
+              <div class="sug-text">${esc(chatClean(x.text))}</div>
+              ${x.reply ? `<div class="sug-ownreply"><b>👑 Owner:</b> ${esc(chatClean(x.reply))}</div>` : ""}
+            </div>`).join("") : `<div class="chat-empty" style="margin-top:20px">${can ? "You haven't sent any yet." : ""}</div>`}</div>`;
+      }
+      if (focused) { const el = document.getElementById(focused); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (_) {} } }
+    }
+    function sugListen() {
+      if (!cloud.enabled || !cloud.db) return;
+      sugMount();
+      const key = (cloud.user ? cloud.user.uid : "") + (predIsOwner ? ":own" : "");
+      if (key === sug.key) return;
+      sug.key = key;
+      if (sug.unsub) { try { sug.unsub(); } catch (_) {} sug.unsub = null; }
+      sug.list = [];
+      if (!cloud.user) { sugRender(); sugBadge(); return; }
+      sug.unsub = cloud.db.collection("suggestions").orderBy("t", "desc").limit(predIsOwner ? 300 : 40).onSnapshot((snap) => {
+        const me = cloud.user ? cloud.user.uid : null;
+        sug.list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x && x.text && (predIsOwner || x.uid === me)).sort((a, b) => (b.t || 0) - (a.t || 0));
+        if (sug.open) { sugMarkSeen(); if (!document.activeElement || !String(document.activeElement.id).startsWith("sug-r-")) sugRender(); }
+        else sugRender();
+        sugBadge();
+      }, (err) => { console.warn("Suggestions:", err); sug.unsub = null; sug.key = ""; });
+    }
+    async function sugSend() {
+      if (sug.sending) return;
+      const text = sug.text.replace(/\s+/g, " ").trim().slice(0, 500);
+      const note = (t) => { const n = document.getElementById("sug-note"); if (n) n.textContent = t; };
+      if (!cloud.user || !state.user) { openAuthModal("login"); return; }
+      if (text.length < 5) { note("Write a bit more first."); return; }
+      if (Date.now() - sug.last < 60000 && !predIsOwner) { note(`Wait ${Math.ceil((60000 - (Date.now() - sug.last)) / 1000)}s before sending another.`); return; }
+      sug.sending = true; sugRender();
+      try {
+        await cloud.db.collection("suggestions").doc(newItemUid() + newItemUid()).set({ uid: cloud.user.uid, name: state.user.username, text, cat: sug.cat, t: Date.now(), at: sbServerTs() });
+        sug.last = Date.now(); sug.text = "";
+        notify("💡 Suggestion sent — thanks!", "emerald"); playSound("gem");
+      } catch (e) {
+        console.warn("suggestion", e);
+        setTimeout(() => note(e && e.code === "permission-denied" ? "You can send 1 suggestion a minute (10 a day)." : "Couldn't send — check your connection."), 0);
+      } finally { sug.sending = false; sugRender(); }
+    }
+    async function sugSet(id, status) {
+      if (!predIsOwner) return;
+      try { await cloud.db.collection("suggestions").doc(id).set({ status }, { merge: true }); } catch (e) { notify("Couldn't update that suggestion.", "red"); }
+    }
+    async function sugReply(id) {
+      if (!predIsOwner) return;
+      const el = document.getElementById("sug-r-" + id), reply = String(el ? el.value : sug.reply[id] || "").trim().slice(0, 200);
+      try {
+        const x = sug.list.find((y) => y.id === id);
+        await cloud.db.collection("suggestions").doc(id).set(x && !x.status ? { reply, status: "seen" } : { reply }, { merge: true });
+        delete sug.reply[id]; if (el) el.blur(); notify(reply ? "Reply saved — they'll see it in their suggestion box." : "Reply removed.", "emerald");
+      } catch (e) { notify("Couldn't save that reply.", "red"); }
+    }
+    async function sugDelete(id) {
+      if (!predIsOwner || !confirm("Delete this suggestion?")) return;
+      try { await cloud.db.collection("suggestions").doc(id).delete(); } catch (e) { notify("Couldn't delete it.", "red"); }
     }
 
     // ---------- Cases ----------
@@ -13397,7 +13578,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121829; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121830; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
