@@ -4167,6 +4167,9 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-19e", date: "Dec 19, 2026", title: "Cases tab is now Loot", tag: "improve", items: [
+        "The Cases tab is now called Loot, since it holds cases, packs, your collection books, the Item Index, Top Items, battles, trading and more.",
+      ] },
       { id: "2026-12-19d", date: "Dec 19, 2026", title: "Jackpot, Item Index and Collection books", tag: "new", items: [
         "🎰 Jackpot (new Original): everyone throws chips into one pot — the bigger your slice of the wheel, the better your odds. Winner takes the whole pot, no house cut, new round every 55 seconds.",
         "🔎 Item Index: every item in the game, how many exist and exactly who owns them. Find out who else has that rare item.",
@@ -4326,7 +4329,7 @@
       { id: "pusher", label: "Penny Pusher", icon: "🪙" },
       { id: "elevator", label: "Elevator Drop", icon: "🛗" },
       { id: "jackpot", label: "Jackpot", icon: "🎰" },
-      { id: "cases", label: "Cases", icon: "▣" },
+      { id: "cases", label: "Loot", icon: "▣" },
       { id: "shop", label: "Shop", icon: "🛍️" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
       { id: "changelog", label: "Changelog", icon: "📜" },
@@ -11029,7 +11032,7 @@
 
     // ---- page ----
     function renderCases() {
-      const tabs = [["cases", "Cases"], ["packs", "🃏 Packs"], ["book", "📖 Collection" + (bookUnclaimed() ? " 🔴" : "")], ["top", "🏆 Top Items"], ["index", "🔎 Item Index"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
+      const tabs = [["cases", "📦 Cases"], ["packs", "🃏 Packs"], ["book", "📖 Collection" + (bookUnclaimed() ? " 🔴" : "")], ["top", "🏆 Top Items"], ["index", "🔎 Item Index"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
       const incoming = trIncomingCount();
       const head = `
         <div class="page-head">
@@ -12400,7 +12403,7 @@
     }
     function admPanelHtml() {
       if (!admOn() || !admViewHasPanel(currentView)) return "";
-      const name = currentView === "cases" ? "Cases" : (M2_GAMES.find((g) => g[0] === currentView) || [0, ""])[1];
+      const name = currentView === "cases" ? "Loot" : (M2_GAMES.find((g) => g[0] === currentView) || [0, ""])[1];
       return `<section id="adm-panel" class="adm-panel ${admCollapsed ? "collapsed" : ""}">
         <button class="adm-head" onclick="admToggle()">
           <span class="adm-title"><span class="adm-shield">🛡️</span><span class="adm-title-t">Admin Controls</span> <span class="adm-game">${esc(name)}</span></span>
@@ -13349,7 +13352,7 @@
     function presenceLabel() {
       const v = currentView;
       if (v === "slots" && typeof slT === "function") return ("Slots: " + slT().name).slice(0, 40);
-      const names = { lobby: "Lobby", cases: "Cases", leaderboard: "Leaderboard", slotlist: "Slots", profile: "Profiles", shop: "Shop" };
+      const names = { lobby: "Lobby", cases: "Loot", leaderboard: "Leaderboard", slotlist: "Slots", profile: "Profiles", shop: "Shop" };
       return String(names[v] || (typeof GAME_NAMES !== "undefined" && GAME_NAMES[v]) || v).slice(0, 40);
     }
     function presencePing(force) {
@@ -13405,7 +13408,7 @@
     }
 
     function m2GiveFromPlayer(name) {
-      if (!admOn()) { notify("Item giving is in the admin panel on the Cases page (owner account only).", "gold"); return; }
+      if (!admOn()) { notify("Item giving is in the admin panel on the Loot page (owner account only).", "gold"); return; }
       m2c.toName = name; navigate("cases");
       setTimeout(() => { const el = document.getElementById("adm-panel"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250);
     }
@@ -14347,7 +14350,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121835; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121836; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
