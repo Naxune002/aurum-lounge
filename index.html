@@ -3186,6 +3186,8 @@
     .pk-mini.r-celestial::before { background:conic-gradient(#0a0a0a, #ffffff, #0a0a0a, #c4b5fd, #0a0a0a, #ffffff, #0a0a0a); }
     .pk-mini.r-celestial .pkm-in { background:radial-gradient(circle at 50% 40%, rgba(196,181,253,.45), transparent 55%), #000; }
     .it-tile .rar-pill { z-index:3; }
+    .pk-new { display: inline-block; margin-bottom: 6px; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 900; color: #1c1917; background: linear-gradient(90deg, #5eead4, #a7f3d0); animation: pkPop .4s cubic-bezier(.2,1.6,.4,1) both; }
+    .pk-hero { position: relative; } .pk-bookbtn { margin-left: auto; order: 2; flex: none; }
     .pk-caseart { display:inline-flex; justify-content:center; align-items:center; }
     .pk-caseart .pk-pack { font-size:7px; } .cinv-card .pk-caseart .pk-pack { font-size:8px; }
     .pk-tile-art { position:relative; }
@@ -3391,6 +3393,80 @@
     .cl-card li::marker { color: #facc15; }
     .cl-credit { margin-top: 10px; font-size: 12px; color: var(--muted); } .cl-credit b { color: #fde68a; }
     @media (max-width: 600px) { .cl-hero { padding: 16px; } .cl-hero h1 { font-size: 21px; } .cl-list { padding-left: 20px; } .cl-dot { left: -19px; } .cl-list::before { left: 4px; } }
+    /* ---------- jackpot ---------- */
+    .jp-head { margin-bottom: 14px; } .jp-head h1 { margin: 0; font-size: 26px; font-weight: 900; } .jp-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; max-width: 720px; }
+    .jp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .jp-grid { grid-template-columns: 1fr; } }
+    .jp-main { padding: 20px; display: flex; flex-direction: column; align-items: center; }
+    .jp-wheelbox { position: relative; width: min(380px, 82vw); aspect-ratio: 1; margin: 6px 0 12px; }
+    .jp-wheel { width: 100%; height: 100%; filter: drop-shadow(0 14px 30px rgba(0,0,0,.6)); will-change: transform; }
+    .jp-idle { animation: pkRot 30s linear infinite; transform-origin: center; }
+    .jp-pointer { position: absolute; left: 50%; top: -6px; width: 0; height: 0; margin-left: -14px; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #facc15; z-index: 3; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(250,204,21,.6)); }
+    .jp-center { --p: 0; position: absolute; inset: 22%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(circle, #1c1405 0%, #0b0b14 70%); box-shadow: inset 0 0 0 3px rgba(250,204,21,.35), 0 0 30px rgba(250,204,21,.15);
+      background-image: conic-gradient(rgba(250,204,21,.55) calc(var(--p) * 360deg), transparent 0), radial-gradient(circle, #1c1405 0%, #0b0b14 70%); background-clip: border-box; }
+    .jp-center::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle, #1f1606 0%, #0b0b14 75%); }
+    .jp-pot, .jp-state { position: relative; } .jp-pot { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-weight: 900; font-size: clamp(18px, 4.6vw, 28px); color: var(--gold-light); }
+    .jp-state { font-size: 12.5px; color: var(--muted); margin-top: 4px; } .jp-state b { color: #fff; }
+    .jp-banner { margin: 2px 0 10px; padding: 9px 14px; border-radius: 12px; font-size: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center; animation: pkPop .35s cubic-bezier(.2,1.6,.4,1); }
+    .jp-banner span { color: var(--muted); } .jp-banner.win { background: linear-gradient(90deg, rgba(250,204,21,.25), rgba(52,211,153,.2)); border-color: #facc15; color: #fde68a; font-weight: 800; font-size: 16px; }
+    .jp-banner.dim { color: var(--muted); font-size: 12.5px; animation: none; }
+    .jp-bet { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; max-width: 520px; }
+    .jp-bet input { flex: 1; min-width: 110px; width: auto; padding: 10px 12px; font-size: 15px; }
+    .jp-bet .btn-subtle { padding: 0 12px; } .jp-bet .btn-gold { padding: 11px 20px; font-size: 14px; }
+    .jp-you { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; } .jp-you b { color: #fde68a; }
+    .jp-side { display: flex; flex-direction: column; gap: 12px; }
+    .jp-panel { padding: 14px; } .jp-ph { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; margin-bottom: 8px; } .jp-ph span { font-weight: 500; color: var(--muted); font-size: 12px; }
+    .jp-entry, .jp-h { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px; font-size: 13px; }
+    .jp-entry:nth-child(odd), .jp-h:nth-child(odd) { background: rgba(255,255,255,.03); }
+    .jp-entry.me { box-shadow: inset 3px 0 0 #5eead4; } .jp-entry.won { background: rgba(250,204,21,.15); box-shadow: inset 3px 0 0 #facc15; }
+    .jp-entry b, .jp-h b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jp-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+    .jp-amt { font-family: var(--font-mono); color: var(--gold-light); font-weight: 800; } .jp-pct { font-family: var(--font-mono); color: var(--muted); font-size: 12px; width: 48px; text-align: right; }
+    .jp-none { color: var(--muted); font-size: 12.5px; padding: 6px; }
+    /* ---------- item index ---------- */
+    .ix-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; margin-bottom: 12px; background: linear-gradient(120deg, rgba(34,211,238,.14), rgba(168,85,247,.14)); border: 1px solid rgba(255,255,255,.08); }
+    .ix-hero b { display: block; font-size: 18px; } .ix-hero > div > span { font-size: 13px; color: var(--muted); }
+    .ix-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); } .ix-stats b { color: #fff; font-family: var(--font-mono); font-size: 15px; }
+    .ix-chk { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; } .top-tools .ix-chk input { flex: none; min-width: 0; width: auto; }
+    .ix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .ix-card { cursor: pointer; padding: 12px 10px; border-radius: 14px; text-align: center; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); box-shadow: inset 0 -3px 0 var(--rc); transition: transform .15s, border-color .15s; }
+    .ix-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--rc) 55%, transparent); }
+    .ix-art { height: 64px; display: flex; align-items: center; justify-content: center; } .ix-art > * { max-height: 64px; max-width: 100%; } .ix-art .it-emoji { font-size: 40px; } .ix-art .pk-mini { height: 62px; }
+    .ix-name { font-weight: 800; font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ix-skin { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 14px; }
+    .ix-val { display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--font-mono); color: var(--gold-light); font-weight: 800; font-size: 13px; margin: 4px 0; }
+    .ix-exist { font-size: 11.5px; font-weight: 800; color: #5eead4; } .ix-exist.one { color: #fde68a; } .ix-exist.none { color: var(--muted); font-weight: 600; }
+    .ix-owners { display: flex; justify-content: center; margin-top: 6px; } .ix-av { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; color: #fff; box-shadow: 0 0 0 2px #0b0b14; margin-left: -5px; }
+    .ix-owners .ix-av:first-child { margin-left: 0; } .ix-more { font-size: 11px; color: var(--muted); margin-left: 5px; align-self: center; }
+    .ix-me { margin-top: 5px; font-size: 11px; font-weight: 800; color: #fde68a; }
+    .ix-olist { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; text-align: left; }
+    .ix-orow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: #fff; cursor: pointer; } .ix-orow:disabled { cursor: default; opacity: .7; }
+    .ix-orow b { flex: 1; font-size: 13px; } .ix-orow > span:last-child { font-family: var(--font-mono); color: var(--muted); font-size: 12px; } .ix-orow .ix-av { margin: 0; box-shadow: none; }
+    /* ---------- collection book ---------- */
+    .bk-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 16px; margin-bottom: 12px; background: linear-gradient(120deg, color-mix(in srgb, var(--a) 40%, transparent), color-mix(in srgb, var(--b) 60%, transparent)); border: 1px solid rgba(255,255,255,.1); }
+    .bk-hero-l { display: flex; align-items: center; gap: 12px; } .bk-logo { font-size: 44px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+    .bk-hero b { display: block; font-size: 18px; } .bk-hero-l span { font-size: 13px; color: #cbd5e1; }
+    .bk-master { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: linear-gradient(90deg, #facc15, #f59e0b); color: #1c1917; vertical-align: 3px; margin-left: 4px; }
+    .bk-pct { text-align: right; font-family: var(--font-mono); } .bk-pct b { font-size: 30px; color: #fde68a; } .bk-pct small { display: block; font-size: 11.5px; color: #cbd5e1; }
+    .bk-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444; margin-left: 4px; }
+    .bk-track { padding: 14px 16px; margin: 12px 0; }
+    .bk-bar { position: relative; height: 12px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: visible; }
+    .bk-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #a855f7, #facc15); box-shadow: 0 0 12px rgba(250,204,21,.4); transition: width .5s; }
+    .bk-tick { position: absolute; top: -3px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: rgba(255,255,255,.25); } .bk-tick.hit { background: #fde68a; box-shadow: 0 0 6px #facc15; }
+    .bk-ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 14px; }
+    .bk-m { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); }
+    .bk-m.ready { border-color: #facc15; background: rgba(250,204,21,.1); animation: chatPulse 1.8s ease-in-out infinite; } .bk-m.got { opacity: .6; }
+    .bk-mi { font-size: 22px; } .bk-m > div { flex: 1; display: flex; flex-direction: column; } .bk-m b { font-size: 13px; } .bk-m span { font-size: 11.5px; color: var(--muted); }
+    .bk-m em { font-style: normal; font-size: 11.5px; color: var(--muted); white-space: nowrap; } .bk-m.got em { color: #34d399; } .bk-m .btn-gold { padding: 7px 12px; font-size: 12px; }
+    .bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    .bk-slot { position: relative; aspect-ratio: 5/7; border-radius: 9px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; background: none; }
+    .bk-slot.have { cursor: pointer; } .bk-slot.have .pkc { font-size: 6.6px; transform: none; transition: transform .15s; } .bk-slot.have:hover .pkc { transform: translateY(-3px) scale(1.03); }
+    .bk-tier { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 900; letter-spacing: .06em; padding: 1px 6px; border-radius: 99px; background: #334155; color: #e2e8f0; z-index: 4; }
+    .bk-tier.t1 { background: linear-gradient(90deg, #cbd5e1, #f8fafc); color: #0f172a; } .bk-tier.t2 { background: linear-gradient(90deg, #a16207, #fde68a); color: #1c1917; }
+    .bk-slot.empty { flex-direction: column; gap: 2px; width: 100%; border: 2px dashed color-mix(in srgb, var(--rc) 45%, rgba(255,255,255,.1)); background: repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 6px, transparent 6px 12px); color: var(--muted); }
+    .bk-slot.empty b { font-size: 30px; color: rgba(255,255,255,.18); } .bk-no { position: absolute; top: 6px; left: 8px; font-family: var(--font-mono); font-size: 10px; }
+    .bk-sym { color: var(--rc); font-size: 13px; } .bk-slot.empty small { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; }
+    .bk-slot.empty.secret { border-style: solid; border-color: rgba(196,181,253,.45); background: radial-gradient(circle at 50% 40%, rgba(196,181,253,.15), transparent 60%), #05030c; }
   </style>
 </head>
 <body>
@@ -4091,6 +4167,13 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-19d", date: "Dec 19, 2026", title: "Jackpot, Item Index and Collection books", tag: "new", items: [
+        "🎰 Jackpot (new Original): everyone throws chips into one pot — the bigger your slice of the wheel, the better your odds. Winner takes the whole pot, no house cut, new round every 55 seconds.",
+        "🔎 Item Index: every item in the game, how many exist and exactly who owns them. Find out who else has that rare item.",
+        "📖 Collection books: a binder for each card set. Every card you pull is saved in your book forever — even if you sell it.",
+        "Fill your book to unlock free packs: Boosters at 10 cards, Premiums at 20, a Vault pack at 32, and 3 Vault packs + Set Master at 43.",
+        "Packs now tell you when you pull a card that's new for your collection.",
+      ] },
       { id: "2026-12-19c", date: "Dec 19, 2026", title: "Auto-open for cases", tag: "new", credit: "The_Pimp202", items: [
         "🔁 New Auto button when opening cases — keeps opening batch after batch for you.",
         "Stop automatically when you pull a rarity you pick (Rare, Epic, Legendary, Gold, Mythic).",
@@ -4185,6 +4268,7 @@
       players: '<circle cx="9" cy="8" r="3.4" fill="currentColor" stroke="none"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.4a5 5 0 0 1 6 5.1h-4"/>',
       chicken: '<path d="M7 20c-2.5-1-3.5-3.6-3-6.2.5-2.6 2.7-4.3 5.3-4.3.2-2.4 1.9-4.5 4.4-4.5 2.2 0 3.8 1.6 4.1 3.6l2.2.9-2.2.9c.2 3.9-2.6 9.6-10.8 9.6z" fill="currentColor" stroke="none"/><path d="M13.2 3.6c.4-1 1.4-1.6 2.4-1.3" /><path d="M9 20v2.5M13 20v2.5"/>',
       rps: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6.5M16 10a1.5 1.5 0 0 1 3 0v3.5c0 4.1-3 7.5-7 7.5s-6.5-2.6-7-6l-.8-3.3a1.5 1.5 0 0 1 2.8-1L7 13"/>',
+      jackpot: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12 5.6 18.4"/><path d="M12 1.5v3" stroke-width="2.4"/>',
       elevator: '<rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 3v18M9 8l1.5-2 1.5 2M15 16l-1.5 2-1.5-2"/>',
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
@@ -4241,6 +4325,7 @@
       { id: "heist", label: "Vault Heist", icon: "🏦" },
       { id: "pusher", label: "Penny Pusher", icon: "🪙" },
       { id: "elevator", label: "Elevator Drop", icon: "🛗" },
+      { id: "jackpot", label: "Jackpot", icon: "🎰" },
       { id: "cases", label: "Cases", icon: "▣" },
       { id: "shop", label: "Shop", icon: "🛍️" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
@@ -4268,10 +4353,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator"];
-    const GAME_NAMES = { elevator: "Elevator Drop", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot"];
+    const GAME_NAMES = { elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["elevator", "heist", "pusher"];
+    const ORIGINAL_VIEWS = ["elevator", "jackpot", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     function renderNav() {
       const go = (id) => (id === "slots" ? "slotlist" : id);   // "Slots" opens the list of machines
@@ -4694,6 +4779,16 @@
             <path d="M14 108 C 80 104, 130 84, 172 18" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
             <circle cx="172" cy="18" r="7" fill="#fff"/>
             <text x="84" y="62" font-size="30" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#7c3aed" stroke-width="3">8.42×</text>
+          </svg>`
+        },
+        {
+          id: "jackpot", title: "Jackpot", badge: "🎰 New • Winner takes the pot",
+          desc: "Everyone throws chips into one pot. Bigger slice, better odds — the wheel picks who takes it all.",
+          artBg: "radial-gradient(circle at 50% 45%, #3b2a6b 0%, #140b2e 70%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <g transform="translate(95 62)">${(() => { const segs = [["#ec4899", 0.34], ["#22c55e", 0.22], ["#3b82f6", 0.18], ["#f59e0b", 0.14], ["#a855f7", 0.12]]; let a = 0; return segs.map(([c, f]) => { const a1 = a + f * Math.PI * 2, P = (t, r) => (Math.sin(t) * r).toFixed(1) + " " + (-Math.cos(t) * r).toFixed(1), d = `M ${P(a, 52)} A 52 52 0 ${f > 0.5 ? 1 : 0} 1 ${P(a1, 52)} L ${P(a1, 30)} A 30 30 0 ${f > 0.5 ? 1 : 0} 0 ${P(a, 30)} Z`; a = a1; return `<path d="${d}" fill="${c}" stroke="#0b0b14" stroke-width="1.5"/>`; }).join(""); })()}
+            <circle r="28" fill="#1c1405" stroke="#facc15" stroke-width="2"/><text y="6" font-size="17" text-anchor="middle" font-weight="900" fill="#fde68a" font-family="sans-serif">POT</text></g>
+            <polygon points="88,2 102,2 95,16" fill="#facc15"/>
           </svg>`
         },
         {
@@ -6959,7 +7054,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { elevator: "Elevator Drop", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
+    const FEED_GAMES = { elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -7149,6 +7244,7 @@
       else if (currentView === "rps") root.innerHTML = renderRps();
       else if (currentView === "crash") root.innerHTML = renderCrash();
       else if (currentView === "elevator") root.innerHTML = renderElevator();
+      else if (currentView === "jackpot") root.innerHTML = renderJackpot();
       else if (currentView === "sky") root.innerHTML = renderSky();
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
@@ -7521,7 +7617,7 @@
     //    leaderboard/{uid}  public stats shown on the leaderboard (no email, no private ID)
     //    usernames/{name}   keeps usernames unique
     // =========================================================================
-    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop", "caseInv", "prof"];
+    const PROFILE_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "lastFaucetAt", "inventory", "banned", "banReason", "hidden", "shop", "caseInv", "prof", "book"];
     const PUBLIC_FIELDS = ["username", "avatarColor", "balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed", "banned", "hidden"];
     let authMode = "login";
     let idRevealed = false;
@@ -9919,7 +10015,7 @@
       const list = PK_PACKS.filter((c) => pk.set === "all" || c.set === pk.set);
       return `
         <div class="pk-hero">
-          <div><b>🃏 Aurum Packs</b><span>Rip a sealed pack, pull one card. Keep it, trade it, or sell it back instantly. Higher packs = bigger chase cards.</span></div>
+          <button class="btn-subtle pk-bookbtn" onclick="csGo('book')">📖 My Collection${bookUnclaimed() ? " 🔴" : ""}</button><div><b>🃏 Aurum Packs</b><span>Rip a sealed pack, pull one card. Keep it, trade it, or sell it back instantly. Higher packs = bigger chase cards.</span></div>
         </div>
         <div class="case-cats">${[{ id: "all", name: "All sets", icon: "🃏" }, ...PK_SETS.map((s) => ({ id: s.id, name: s.name, icon: s.glyph }))].map((k) => `<button class="case-cat ${pk.set === k.id ? "on" : ""}" onclick="pk.set='${k.id}';renderCurrentView()"><span class="cc-i">${k.icon}</span><span class="cc-n">${k.name}</span></button>`).join("")}</div>
         <div class="pk-grid">${list.map((c) => {
@@ -9967,6 +10063,7 @@
           <div class="pk-revealcard pk-tilt">${pkCard(it)}</div>
         </div>
         <div class="pk-result">
+          ${pk.fresh ? `<div class="pk-new">📖 NEW for your collection!</div>` : ""}
           <div class="pk-rar" style="color:${RARITIES[it.rarity].color}">${PK_SYM[it.rarity]} ${RARITIES[it.rarity].label.toUpperCase()} • ${PK_FINISH[it.rarity]}</div>
           <div class="pk-val">${coinSvg()}${fmt(it.value)} <span>${it.value >= c.price ? `<em class="up">${(it.value / c.price).toFixed(2)}×</em>` : `<em>${(it.value / c.price).toFixed(2)}×</em>`}</span></div>
           <div class="pk-actions">
@@ -10062,10 +10159,11 @@
       state.user.balance -= cost;
       state.user.totalWagered += cost;
       const won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
+      const fresh = !((won.set + ":" + won.no) in book().seen);
       const e = invAdd(won.id);
       saveState();
       logRound("packs", cost, won.value, cost ? Math.round((won.value / cost) * 100) / 100 : 0, `${c.name}: ${itemFullName(won)} (${RARITIES[won.rarity].label})`);
-      Object.assign(pk, { phase: "rip", card: won, uid: e.u, sold: false, start: Date.now(), dir: dir === -1 ? -1 : 1 });
+      Object.assign(pk, { phase: "rip", card: won, uid: e.u, sold: false, start: Date.now(), dir: dir === -1 ? -1 : 1, fresh });
       playSound("spin"); updateHeaderUI();
       renderCurrentView();
       const T = pkTimes(won), s = pkSpeed();
@@ -10374,7 +10472,7 @@
 
     // ---- inventory helpers (state.user.inventory = [{u, i, t}]) ----
     function inv() { if (!Array.isArray(state.user.inventory)) state.user.inventory = []; return state.user.inventory; }
-    function invAdd(itemId) { const e = { u: newItemUid(), i: itemId, t: Date.now() }; inv().unshift(e); return e; }
+    function invAdd(itemId) { const e = { u: newItemUid(), i: itemId, t: Date.now() }; inv().unshift(e); try { if (ITEMS[itemId] && ITEMS[itemId].card) bookMark(ITEMS[itemId]); } catch (_) {} return e; }
     function invRemove(uids) { const set = new Set(uids); state.user.inventory = inv().filter((e) => !set.has(e.u)); }
     function invValue(list) { return (list || inv()).reduce((s, e) => s + (ITEMS[e.i] ? ITEMS[e.i].value : 0), 0); }
 
@@ -10474,6 +10572,367 @@
       </div>`;
     }
 
+    // =========================================================================
+    // JACKPOT (Aurum Original) — everyone throws chips into one pot, the wheel picks the winner,
+    // weighted by how much each player put in. The database picks the winner (jackpot_result).
+    // Rounds: 40 s to join → 8 s spin → result. Everyone sees the same thing.
+    // =========================================================================
+    const JP_CYCLE = 55000, JP_OPEN = 40000, JP_SPIN = 8000, JP_MIN = 100;
+    const jp = { k: null, bets: [], unsub: null, res: {}, resBusy: {}, done: new Set(), hist: [], histK: -1, wager: "1000", busy: false, sig: "", raf: 0, owedAt: 0, err: "" };
+    try { JSON.parse(localStorage.getItem("aurum_jp_done") || "[]").forEach((k) => jp.done.add(k)); } catch (_) {}
+    function jpSaveDone() { try { localStorage.setItem("aurum_jp_done", JSON.stringify([...jp.done].slice(-300))); } catch (_) {} }
+    function jpRound(t) {
+      t = t === undefined ? crNow() : t;
+      const k = Math.floor(t / JP_CYCLE), at = t - k * JP_CYCLE;
+      const phase = at < JP_OPEN ? "open" : at < JP_OPEN + JP_SPIN ? "spin" : "result";
+      return { k, at, phase, left: phase === "open" ? JP_OPEN - at : phase === "spin" ? JP_OPEN + JP_SPIN - at : JP_CYCLE - at };
+    }
+    const jpCmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+    function jpSorted() { return [...jp.bets].sort((a, b) => jpCmp(a.uid, b.uid)); }   // same order as the database
+    function jpTotal() { return jp.bets.reduce((s, b) => s + b.amt, 0); }
+    function jpListen(k) {
+      if (jp.k === k && jp.unsub) return;
+      if (jp.unsub) { try { jp.unsub(); } catch (_) {} jp.unsub = null; }
+      jp.k = k; jp.bets = []; jp.sig = "";
+      if (!cloud.enabled || !cloud.db || !cloud.sb) return;
+      jp.unsub = cloud.db.collection("jackpot").where("k", "==", k).onSnapshot((snap) => {
+        jp.bets = snap.docs.map((d) => d.data()).filter((x) => x && x.kind === "bet" && x.k === k && x.amt > 0);
+        jpDraw();
+      }, (e) => { console.warn("Jackpot:", e); jp.unsub = null; jp.k = null; });
+    }
+    async function jpResult(k) {
+      if (jp.res[k] || jp.resBusy[k] || !cloud.sb) return jp.res[k];
+      jp.resBusy[k] = true;
+      try { const { data, error } = await sbClient().rpc("jackpot_result", { rk: k }); if (error) throw error; jp.res[k] = data; }
+      catch (e) { console.warn("jackpot result", e); }
+      jp.resBusy[k] = false;
+      return jp.res[k];
+    }
+    // the winner's browser collects the pot (the database only lets the real winner write the slip)
+    async function jpSettle(k, myAmt, res) {
+      if (!cloud.user || jp.done.has(k) || !res || !(myAmt > 0)) return;
+      const me = cloud.user.uid, chance = res.total ? Math.round((myAmt / res.total) * 1000) / 10 : 0;
+      jp.done.add(k); jpSaveDone();
+      if (res.winner !== me) { logRound("jackpot", myAmt, 0, 0, `Lost a ${fmt(res.total)} VC pot (${chance}% chance)`); saveState(); return false; }
+      try {
+        await cloud.db.collection("jackpot").doc(k + "_win").set({ kind: "win", k, uid: me, name: state.user.username, color: state.user.avatarColor || "#64748b", amt: res.total, chance, at: sbServerTs() });
+      } catch (e) {
+        let mine = false; try { const d = await cloud.db.collection("jackpot").doc(k + "_win").get(); mine = d.exists && d.data().uid === me; } catch (_) {}
+        if (!mine) { jp.done.delete(k); jpSaveDone(); }   // network trouble: try again later
+        return false;
+      }
+      state.user.balance += res.total; state.user.totalWon += res.total;
+      logRound("jackpot", myAmt, res.total, Math.round((res.total / myAmt) * 100) / 100, `Won the ${fmt(res.total)} VC pot with a ${chance}% chance`);
+      saveState(); updateHeaderUI();
+      return true;
+    }
+    // pots you won while your tab was closed
+    async function jpCheckOwed() {
+      if (!cloud.user || !cloud.sb || Date.now() - jp.owedAt < 120000) return;
+      jp.owedAt = Date.now();
+      try {
+        const now = jpRound(), me = cloud.user.uid;
+        const snap = await cloud.db.collection("jackpot").where("uid", "==", me).get();
+        const mine = snap.docs.map((d) => d.data()).filter((x) => x && x.kind === "bet" && !jp.done.has(x.k) && (x.k < now.k || (x.k === now.k && now.phase === "result")) && x.k > now.k - 1600).slice(0, 12);
+        for (const b of mine) {
+          const res = await jpResult(b.k);
+          if (!res) continue;
+          const won = await jpSettle(b.k, b.amt, res);
+          if (won) { playSound("bigwin"); sysPopup("🎰", "You won a Jackpot!", `While you were away you won a pot of <strong style="color:var(--gold-light)">${fmt(res.total)} VC</strong>. It's been added to your balance.`); }
+        }
+      } catch (e) { console.warn("jackpot owed", e); }
+    }
+    async function jpLoadHist(k) {
+      if (jp.histK === k || !cloud.sb) return;
+      jp.histK = k;
+      try { const snap = await cloud.db.collection("jackpot").where("kind", "==", "win").orderBy("k", "desc").limit(10).get(); jp.hist = snap.docs.map((d) => d.data()); jpDrawHist(); } catch (_) {}
+    }
+    async function jpDeposit(addAll) {
+      if (jp.busy) return;
+      if (!cloud.user || !state.user) { openAuthModal("login"); return; }
+      const r = jpRound();
+      if (r.phase !== "open" || r.left < 1500) { notify("Betting is closed for this round — get in on the next one!", "gold"); return; }
+      const amt = Math.floor(addAll ? state.user.balance : parseAmount(jp.wager));
+      if (!(amt >= JP_MIN)) { notify(`The minimum is ${JP_MIN} VC.`, "red"); return; }
+      if (amt > state.user.balance) { notify("Not enough chips.", "red"); return; }
+      const me = cloud.user.uid, ref = cloud.db.collection("jackpot").doc(r.k + "_" + me), cur = jp.k === r.k ? jp.bets.find((b) => b.uid === me) : null;
+      jp.busy = true; jpDraw();
+      try {
+        if (cur) await ref.set({ amt: cur.amt + amt, at: sbServerTs() }, { merge: true });
+        else await ref.set({ kind: "bet", k: r.k, uid: me, name: state.user.username, color: state.user.avatarColor || "#64748b", amt, at: sbServerTs() });
+        state.user.balance -= amt; state.user.totalWagered += amt; saveState(); updateHeaderUI(); playSound("chip");
+      } catch (e) { notify(e && e.code === "permission-denied" ? "Too late — betting just closed for this round." : "Couldn't join — try again.", "red"); }
+      jp.busy = false; jpDraw();
+    }
+    // ---- drawing ----
+    function jpArc(a0, a1, R, r) {
+      const p = (a, rad) => [Math.sin(a) * rad, -Math.cos(a) * rad].map((v) => v.toFixed(2)).join(" ");
+      if (a1 - a0 >= Math.PI * 2 - 1e-6) return `M ${p(0, R)} A ${R} ${R} 0 1 1 ${p(Math.PI, R)} A ${R} ${R} 0 1 1 ${p(0, R)} M ${p(0, r)} A ${r} ${r} 0 1 0 ${p(Math.PI, r)} A ${r} ${r} 0 1 0 ${p(0, r)} Z`;
+      const big = a1 - a0 > Math.PI ? 1 : 0;
+      return `M ${p(a0, R)} A ${R} ${R} 0 ${big} 1 ${p(a1, R)} L ${p(a1, r)} A ${r} ${r} 0 ${big} 0 ${p(a0, r)} Z`;
+    }
+    function jpWheelSvg() {
+      const list = jpSorted(), tot = jpTotal();
+      if (!list.length) return `<circle r="100" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="38"/><circle r="100" fill="none" stroke="rgba(250,204,21,.25)" stroke-width="38" stroke-dasharray="6 10" class="jp-idle"/>`;
+      let a = 0;
+      return list.map((b) => { const a1 = a + (b.amt / tot) * Math.PI * 2, path = jpArc(a, a1, 119, 81); a = a1; return `<path d="${path}" fill="${esc(b.color || "#64748b")}" stroke="#0b0b14" stroke-width="1.5"/>`; }).join("")
+        + `<circle r="81" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3"/><circle r="119" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>`;
+    }
+    function jpRot(r) {   // wheel angle: spins during the spin phase and stops with the winning point under the pointer
+      const res = jp.res[r.k];
+      if (r.phase === "open" || !res || !(res.total > 0)) return 0;
+      const final = 360 * 6 + (360 - Number(res.r) * 360);
+      if (r.phase === "result") return final;
+      const p = Math.min(1, (r.at - JP_OPEN) / (JP_SPIN - 400));
+      return final * (1 - Math.pow(1 - p, 3.2));
+    }
+    function jpDraw() {
+      if (currentView !== "jackpot") return;
+      const r = jpRound(), tot = jpTotal(), me = cloud.user ? cloud.user.uid : null, mine = jp.bets.find((b) => b.uid === me), res = jp.res[r.k];
+      const sig = JSON.stringify(jpSorted().map((b) => [b.uid, b.amt, b.color]));
+      const w = document.getElementById("jp-segs");
+      if (w && sig !== jp.sig) { jp.sig = sig; w.innerHTML = jpWheelSvg(); }
+      const set = (id, html) => { const el = document.getElementById(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
+      const secs = Math.ceil(r.left / 1000);
+      set("jp-pot", `${coinSvg()}${fmt(tot)}`);
+      set("jp-state", r.phase === "open" ? `<b>${secs}s</b> to join` : r.phase === "spin" ? `<b>Spinning…</b>` : res && res.winner ? `Next round in <b>${secs}s</b>` : `Next round in <b>${secs}s</b>`);
+      const timer = document.getElementById("jp-timer");
+      if (timer) timer.style.setProperty("--p", r.phase === "open" ? (r.left / JP_OPEN).toFixed(3) : "0");
+      let banner = "";
+      if (r.phase === "result" && res && res.winner) {
+        const wb = jp.bets.find((b) => b.uid === res.winner), chance = wb && res.total ? ((wb.amt / res.total) * 100).toFixed(1) : "?";
+        banner = res.winner === me ? `<div class="jp-banner win">🏆 YOU WON <b>${fmt(res.total)} VC</b> <span>(${chance}% chance)</span></div>`
+          : `<div class="jp-banner"><span class="jp-dot" style="background:${esc((wb || {}).color || "#64748b")}"></span><b>${esc((wb || {}).name || "Someone")}</b> won <b>${fmt(res.total)} VC</b> <span>(${chance}% chance)</span></div>`;
+      } else if (r.phase === "result" && res && !res.winner) banner = `<div class="jp-banner dim">Nobody joined that round.</div>`;
+      else if (r.phase === "open" && !jp.bets.length) banner = `<div class="jp-banner dim">Pot's empty — be the first in! If you're the only one, you just get your chips back.</div>`;
+      set("jp-banner", banner);
+      const list = jpSorted().sort((a, b) => b.amt - a.amt);
+      set("jp-entries", list.length ? list.map((b) => `<div class="jp-entry ${b.uid === me ? "me" : ""} ${r.phase === "result" && res && res.winner === b.uid ? "won" : ""}">
+          <span class="jp-dot" style="background:${esc(b.color || "#64748b")}"></span><b>${esc(b.name || "Player")}</b>
+          <span class="jp-amt">${fmtShort(b.amt)}</span><span class="jp-pct">${tot ? ((b.amt / tot) * 100).toFixed(1) : 0}%</span></div>`).join("")
+        : `<div class="jp-none">No one's in yet.</div>`);
+      set("jp-count", `${list.length} player${list.length === 1 ? "" : "s"}`);
+      set("jp-you", mine ? `You're in with <b>${fmt(mine.amt)}</b> — <b>${tot ? ((mine.amt / tot) * 100).toFixed(1) : 0}%</b> chance to win <b>${fmt(tot)}</b>` : r.phase === "open" ? "You're not in this round yet." : "");
+      const btn = document.getElementById("jp-go"), all = document.getElementById("jp-all");
+      const can = r.phase === "open" && r.left > 1500 && !jp.busy && !!cloud.user;
+      if (btn) { btn.disabled = !can; btn.textContent = !cloud.user ? "Log in to play" : r.phase !== "open" || r.left <= 1500 ? "Wait for next round" : jp.busy ? "Joining…" : mine ? "Add more" : "Join the pot"; }
+      if (all) all.disabled = !can;
+    }
+    function jpDrawHist() {
+      const el = document.getElementById("jp-hist"); if (!el) return;
+      el.innerHTML = jp.hist.length ? jp.hist.map((h) => `<div class="jp-h"><span class="jp-dot" style="background:${esc(h.color || "#64748b")}"></span><b>${esc(h.name || "Player")}</b><span class="jp-amt">${fmtShort(h.amt)}</span><span class="jp-pct">${h.chance}%</span></div>`).join("") : `<div class="jp-none">No winners yet — be the first!</div>`;
+    }
+    function jpFrame() {
+      if (currentView !== "jackpot") { jp.raf = 0; return; }
+      const r = jpRound(), el = document.getElementById("jp-wheel");
+      if (el) el.style.transform = `rotate(${jpRot(r).toFixed(2)}deg)`;
+      jp.raf = requestAnimationFrame(jpFrame);
+    }
+    let jpLastPhase = "";
+    function jpTick() {
+      if (cloud.user && cloud.sb) jpCheckOwed();
+      if (currentView !== "jackpot") return;
+      if (!jp.raf) jp.raf = requestAnimationFrame(jpFrame);
+      const r = jpRound();
+      jpListen(r.k);
+      if (r.phase !== "open") jpResult(r.k);
+      const ph = r.k + r.phase;
+      if (ph !== jpLastPhase) {
+        jpLastPhase = ph;
+        if (r.phase === "spin" && jp.bets.length) playSound("spin");
+        if (r.phase === "result") {
+          const res = jp.res[r.k], me = cloud.user && cloud.user.uid, mine = jp.bets.find((b) => b.uid === me);
+          if (res && res.winner === me && mine) { playSound("bigwin"); confettiBurst(2000); }
+          else if (res && res.winner && mine) playSound("mine");
+          jpLoadHist(r.k);
+        }
+      }
+      if (r.phase === "result") {   // settle my bet in this round
+        const res = jp.res[r.k], me = cloud.user && cloud.user.uid, mine = jp.bets.find((b) => b.uid === me);
+        if (res && mine && !jp.done.has(r.k)) jpSettle(r.k, mine.amt, res).then(() => { jp.histK = -1; jpLoadHist(r.k); });
+      }
+      jpDraw();
+    }
+    setInterval(jpTick, 250);
+    function renderJackpot() {
+      setTimeout(() => { jp.sig = ""; jpDraw(); jpDrawHist(); jpLoadHist(jpRound().k); if (crSt.clock !== "server" && cloud.user) crSyncClock(); }, 0);
+      if (!cloud.sb) return `<div class="card" style="padding:30px;text-align:center"><h2>🎰 Jackpot</h2><p style="color:var(--muted)">Jackpot needs the live server — log in and try again.</p></div>`;
+      return `
+        <section class="jp">
+          <div class="jp-head">
+            <div><h1>🎰 Jackpot</h1><p>Everyone throws chips into one pot. The more you put in, the bigger your slice of the wheel — winner takes the whole pot. New round every 55 seconds, no house cut.</p></div>
+          </div>
+          <div class="jp-grid">
+            <div class="jp-main card">
+              <div class="jp-wheelbox">
+                <div class="jp-pointer"></div>
+                <svg class="jp-wheel" id="jp-wheel" viewBox="-125 -125 250 250"><g id="jp-segs"></g></svg>
+                <div class="jp-center" id="jp-timer"><div class="jp-pot" id="jp-pot"></div><div class="jp-state" id="jp-state"></div></div>
+              </div>
+              <div id="jp-banner"></div>
+              <div class="jp-bet">
+                <input class="input-dark font-mono" value="${esc(jp.wager)}" oninput="jp.wager=this.value" onkeydown="if(event.key==='Enter')jpDeposit()" />
+                ${["½", "2×"].map((t) => `<button class="btn-subtle" onclick="const v=parseAmount(jp.wager)||0;jp.wager=String(Math.max(${JP_MIN},Math.floor(${t === "½" ? "v/2" : "v*2"})));this.parentNode.querySelector('input').value=jp.wager">${t}</button>`).join("")}
+                <button class="btn-subtle" id="jp-all" onclick="jpDeposit(true)">All in</button>
+                <button class="btn-gold" id="jp-go" onclick="jpDeposit()">Join the pot</button>
+              </div>
+              <div class="jp-you" id="jp-you"></div>
+            </div>
+            <div class="jp-side">
+              <div class="card jp-panel"><div class="jp-ph">In this round <span id="jp-count"></span></div><div id="jp-entries"></div></div>
+              <div class="card jp-panel"><div class="jp-ph">Recent winners <span>chance</span></div><div id="jp-hist"></div></div>
+            </div>
+          </div>
+        </section>`;
+    }
+    // =========================================================================
+    // ITEM INDEX — every item in the game, how many exist and who owns them
+    // (built from the public inventory copies every player saves for trading)
+    // =========================================================================
+    const idx = { data: null, at: 0, busy: false, q: "", rar: "all", src: "all", sort: "rare", owned: true, limit: 120 };
+    async function idxLoad(force) {
+      if (idx.busy || (!force && idx.data && !idx.data.err && Date.now() - idx.at < 60000)) return;
+      if (!cloud.enabled || !cloud.db) { idx.data = { err: "offline" }; return; }
+      idx.busy = true;
+      try {
+        const [invSnap, hidSnap] = await Promise.all([
+          cloud.db.collection("inventories").limit(2000).get(),
+          cloud.db.collection("leaderboard").where("hidden", "==", true).get().catch(() => ({ docs: [] })),
+        ]);
+        const hidden = new Set(hidSnap.docs.map((d) => d.id));
+        const count = {}, owners = {}; let players = 0, copies = 0;
+        invSnap.docs.forEach((d) => {
+          const x = d.data(); if (!x || !Array.isArray(x.items) || !x.items.length) return;
+          players++;
+          const per = {};
+          x.items.forEach((e) => { if (e && ITEMS[e.i]) per[e.i] = (per[e.i] || 0) + 1; });
+          for (const [id, n] of Object.entries(per)) {
+            count[id] = (count[id] || 0) + n; copies += n;
+            (owners[id] = owners[id] || []).push({ uid: d.id, name: x.username || "Player", color: x.avatarColor || "#64748b", n, hidden: hidden.has(d.id) });
+          }
+        });
+        Object.values(owners).forEach((l) => l.sort((a, b) => b.n - a.n));
+        idx.data = { count, owners, players, copies }; idx.at = Date.now();
+      } catch (e) { console.warn("index", e); idx.data = { err: "load" }; }
+      idx.busy = false;
+      if (currentView === "cases" && csUI.tab === "index") renderCurrentView();
+    }
+    function idxItems() { return Object.values(ITEMS).filter((x) => !x.dev && !(CASES[x.caseId] && CASES[x.caseId].dev)); }
+    function idxSrc(x) { return x.crown || x.omega ? "special" : x.card ? "packs" : "cases"; }
+    function idxFrom(x) { return x.crown || x.omega ? "Merger only" : CASES[x.caseId] ? CASES[x.caseId].name : ""; }
+    function idxOwnerName(o) { return o.hidden ? "Hidden player" : o.name; }
+    function renderItemIndex() {
+      if (!idx.data || Date.now() - idx.at > 60000) setTimeout(() => idxLoad(), 0);
+      const D = idx.data && !idx.data.err ? idx.data : null;
+      const mineC = {}; if (state.user) inv().forEach((e) => (mineC[e.i] = (mineC[e.i] || 0) + 1));
+      const q = idx.q.trim().toLowerCase();
+      let list = idxItems().filter((x) => (idx.rar === "all" || x.rarity === idx.rar) && (idx.src === "all" || idxSrc(x) === idx.src)
+        && (!idx.owned || !D || (D.count[x.id] || 0) > 0) && (!q || itemFullName(x).toLowerCase().includes(q) || idxFrom(x).toLowerCase().includes(q)));
+      const cnt = (x) => (D ? D.count[x.id] || 0 : 0);
+      list.sort((a, b) => idx.sort === "value" ? b.value - a.value : idx.sort === "owned" ? cnt(b) - cnt(a) || b.value - a.value : (cnt(a) || 1e9) - (cnt(b) || 1e9) || b.value - a.value);
+      const shown = list.slice(0, idx.limit), all = idxItems();
+      const found = D ? all.filter((x) => D.count[x.id]).length : 0;
+      return `
+        <div class="ix-hero">
+          <div><b>🔎 Item Index</b><span>Every item in Aurum Lounge — how many exist and who owns them. Tap an item to see every owner.</span></div>
+          <div class="ix-stats">${D ? `<span><b>${fmt(D.players)}</b> players</span><span><b>${fmtShort(D.copies)}</b> items owned</span><span><b>${found}</b>/${all.length} discovered</span>` : idx.busy || !idx.data ? `<span>Counting everyone's items…</span>` : `<span>Couldn't load — <button class="btn-subtle" onclick="idxLoad(true)">retry</button></span>`}</div>
+        </div>
+        <div class="top-tools">
+          <div class="top-seg">${[["all", "All"], ["cases", "📦 Cases"], ["packs", "🃏 Cards"], ["special", "👑 Special"]].map(([k, l]) => `<button class="${idx.src === k ? "on" : ""}" onclick="idx.src='${k}';idx.limit=120;renderCurrentView()">${l}</button>`).join("")}</div>
+          <select class="input-dark" onchange="idx.sort=this.value;renderCurrentView()">${[["rare", "Rarest first (fewest owned)"], ["value", "Most valuable first"], ["owned", "Most owned first"]].map(([k, l]) => `<option value="${k}" ${idx.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+          <select class="input-dark" onchange="idx.rar=this.value;idx.limit=120;renderCurrentView()"><option value="all">All rarities</option>${RAR_ORDER.slice().reverse().map((r) => `<option value="${r}" ${idx.rar === r ? "selected" : ""}>${RARITIES[r].label}</option>`).join("")}</select>
+          <label class="ix-chk"><input type="checkbox" ${idx.owned ? "checked" : ""} onchange="idx.owned=this.checked;idx.limit=120;renderCurrentView()"> Only items someone owns</label>
+          <input id="ix-q" class="input-dark" placeholder="Search items or cases…" value="${esc(idx.q)}" oninput="idx.q=this.value;idx.limit=120;clearTimeout(window._ixQ);window._ixQ=setTimeout(()=>{renderCurrentView();const i=document.getElementById('ix-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" />
+        </div>
+        <div class="ix-grid">${shown.map((x) => {
+          const n = cnt(x), own = D ? D.owners[x.id] || [] : [], me = mineC[x.id] || 0;
+          return `<div class="ix-card" style="--rc:${(RARITIES[x.rarity] || { color: "#fde68a" }).color}" onclick="idxShow('${x.id}')">
+            <div class="ix-art">${itemArt(x)}</div>
+            <div class="ix-name">${esc(x.name)}</div><div class="ix-skin">${esc(x.skin || "")}</div>
+            <div class="ix-val">${coinSvg()}${fmtShort(x.value)}</div>
+            <div class="ix-exist ${n === 1 ? "one" : n ? "" : "none"}">${!D ? "…" : n === 1 ? "🌟 Only 1 exists" : n ? `🌍 ${fmt(n)} exist` : "Nobody has one yet"}</div>
+            ${own.length ? `<div class="ix-owners">${own.slice(0, 4).map((o) => `<span class="ix-av" style="background:${esc(o.hidden ? "#334155" : o.color)}" title="${esc(idxOwnerName(o))}${o.n > 1 ? " ×" + o.n : ""}">${esc(o.hidden ? "?" : (o.name || "?")[0].toUpperCase())}</span>`).join("")}${own.length > 4 ? `<span class="ix-more">+${own.length - 4}</span>` : ""}</div>` : ""}
+            ${me ? `<div class="ix-me">You own ${me}</div>` : ""}
+          </div>`;
+        }).join("") || `<div class="chat-empty" style="grid-column:1/-1">No items match.</div>`}</div>
+        ${list.length > shown.length ? `<div style="text-align:center;margin-top:14px"><button class="btn-subtle" onclick="idx.limit+=120;renderCurrentView()">Show more (${list.length - shown.length} left)</button></div>` : ""}`;
+    }
+    function idxShow(id) {
+      const x = ITEMS[id]; if (!x) return;
+      const D = idx.data && !idx.data.err ? idx.data : null, own = D ? D.owners[id] || [] : [], n = D ? D.count[id] || 0 : 0;
+      sysPopup("🔎", esc(itemFullName(x)), `
+        <div style="display:flex;justify-content:center;margin-bottom:8px">${x.card ? pkCard(x) : itemTile(x, { glow: true })}</div>
+        <div><b style="color:${(RARITIES[x.rarity] || {}).color || "#fde68a"}">${(RARITIES[x.rarity] || { label: x.rarity }).label}</b> • ${fmt(x.value)} VC • ${esc(idxFrom(x))}</div>
+        <div style="margin:10px 0 6px;font-weight:800">${n === 1 ? "🌟 Only 1 exists" : n ? `🌍 ${fmt(n)} exist, owned by ${own.length} player${own.length === 1 ? "" : "s"}` : "Nobody owns one yet — be the first!"}</div>
+        <div class="ix-olist">${own.map((o) => `<button class="ix-orow" ${o.hidden ? "disabled" : `onclick="sysNext();openPlayer('${esc(o.uid)}')"`}><span class="ix-av" style="background:${esc(o.hidden ? "#334155" : o.color)}">${esc(o.hidden ? "?" : (o.name || "?")[0].toUpperCase())}</span><b>${esc(idxOwnerName(o))}</b><span>×${o.n}</span></button>`).join("")}</div>`);
+    }
+    // =========================================================================
+    // COLLECTION BOOK — a binder for every card set. Pull a card once and it's in your book
+    // forever (even if you sell it). Fill the book to unlock free packs.
+    // state.user.book = { seen: { "myth:12": bestTierIndex }, got: { "myth:10": 1 } }
+    // =========================================================================
+    const BOOK_MS = [
+      { n: 10, label: "3× Booster packs", icon: "📦", packs: [["booster", 3]] },
+      { n: 20, label: "2× Premium packs", icon: "🎁", packs: [["premium", 2]] },
+      { n: 32, label: "1× Vault pack", icon: "💎", packs: [["vault", 1]] },
+      { n: 43, label: "3× Vault packs + Set Master", icon: "👑", packs: [["vault", 3]], master: true },
+    ];
+    const bk = { set: "myth" };
+    function book() { const u = state.user; if (!u.book || typeof u.book !== "object") u.book = {}; if (!u.book.seen || typeof u.book.seen !== "object") u.book.seen = {}; if (!u.book.got || typeof u.book.got !== "object") u.book.got = {}; return u.book; }
+    function bookMark(it) {
+      if (!it || !it.card || !state.user) return false;
+      const b = book(), k = it.set + ":" + it.no, t = PK_TIERS.findIndex((x) => x.id === it.tier);
+      if (k in b.seen && b.seen[k] >= t) return false;
+      const fresh = !(k in b.seen);
+      b.seen[k] = t;
+      return fresh;
+    }
+    function bookScan() { if (!state.user) return 0; let n = 0; inv().forEach((e) => { if (bookMark(ITEMS[e.i])) n++; }); return n; }
+    function bookReg(s) { return s.cards.map((c, i) => ({ c, no: i + 1 })).filter((x) => x.c[1] !== "celestial"); }
+    function bookStats(s) {
+      const b = book(), reg = bookReg(s), have = reg.filter((x) => (s.id + ":" + x.no) in b.seen).length;
+      const sec = s.cards.map((c, i) => ({ c, no: i + 1 })).filter((x) => x.c[1] === "celestial"), secHave = sec.filter((x) => (s.id + ":" + x.no) in b.seen).length;
+      return { have, total: reg.length, sec: sec.length, secHave };
+    }
+    function bookClaim(setId, n) {
+      const s = PK_SET[setId], m = BOOK_MS.find((x) => x.n === n), b = book(), key = setId + ":" + n;
+      if (!s || !m || b.got[key] || bookStats(s).have < n) return;
+      b.got[key] = 1;
+      m.packs.forEach(([tier, q]) => cinvAdd(`pk_${setId}_${tier}`, q));
+      saveState(); playSound("bigwin"); confettiBurst(m.master ? 2200 : 1200);
+      sysPopup(m.icon, m.master ? `${s.name} Set Master!` : "Collection reward!", `You got <b>${m.label.replace(" + Set Master", "")}</b> for ${m.master ? "completing" : `collecting ${n} cards from`} <b>${esc(s.name)}</b>. They're waiting in your inventory — tear them open on the Packs tab.`);
+      renderCurrentView();
+    }
+    function bookUnclaimed() { if (!state.user) return 0; const b = book(); return PK_SETS.reduce((t, s) => { const st = bookStats(s); return t + BOOK_MS.filter((m) => st.have >= m.n && !b.got[s.id + ":" + m.n]).length; }, 0); }
+    function bookCardFor(s, no, tierIdx) { const t = PK_TIERS[Math.max(0, Math.min(2, tierIdx))]; return (CASES[`pk_${s.id}_${t.id}`] || { items: [] }).items.find((x) => x.no === no) || (CASES[`pk_${s.id}_vault`] || { items: [] }).items.find((x) => x.no === no); }
+    function bookShow(setId, no) {
+      const s = PK_SET[setId], t = book().seen[setId + ":" + no]; if (!s || t === undefined) return;
+      const it = bookCardFor(s, no, t); if (!it) return;
+      sysPopup("📖", esc(it.name), `<div style="display:flex;justify-content:center" class="pk-tilt">${pkCard(it)}</div><div style="margin-top:8px">${RARITIES[it.rarity].label} • best copy: <b>${PK_TIERS[t].short}</b></div>`);
+    }
+    function renderBook() {
+      if (!state.user) return `<div class="card" style="padding:30px;text-align:center">Log in to start your collection.</div>`;
+      const added = bookScan(); if (added) saveState();
+      const b = book(), s = PK_SET[bk.set] || PK_SETS[0], st = bookStats(s), pct = Math.round((st.have / st.total) * 100), master = !!b.got[s.id + ":43"];
+      return `
+        <div class="bk-hero" style="--a:${s.c1};--b:${s.c2}">
+          <div class="bk-hero-l"><div class="bk-logo">${s.glyph}</div><div><b>📖 ${esc(s.name)} Collection${master ? ` <span class="bk-master">👑 SET MASTER</span>` : ""}</b><span>Pull a card once and it's in your book forever — even if you sell it. Fill the book to unlock free packs.</span></div></div>
+          <div class="bk-pct"><b>${st.have}</b>/${st.total}<small>${pct}% • secret ${st.secHave}/${st.sec}</small></div>
+        </div>
+        <div class="case-cats">${PK_SETS.map((x) => { const y = bookStats(x); const claim = BOOK_MS.some((m) => y.have >= m.n && !b.got[x.id + ":" + m.n]); return `<button class="case-cat ${bk.set === x.id ? "on" : ""}" onclick="bk.set='${x.id}';renderCurrentView()"><span class="cc-i">${x.glyph}</span><span class="cc-n">${x.name}</span><span class="cc-c">${y.have}/${y.total}</span>${claim ? `<span class="bk-dot"></span>` : ""}</button>`; }).join("")}</div>
+        <div class="bk-track card">
+          <div class="bk-bar"><i style="width:${pct}%"></i>${BOOK_MS.map((m) => `<span class="bk-tick ${st.have >= m.n ? "hit" : ""}" style="left:${(m.n / st.total) * 100}%"></span>`).join("")}</div>
+          <div class="bk-ms">${BOOK_MS.map((m) => { const key = s.id + ":" + m.n, got = b.got[key], ok = st.have >= m.n; return `<div class="bk-m ${got ? "got" : ok ? "ready" : ""}">
+            <span class="bk-mi">${m.icon}</span><div><b>${m.n} cards</b><span>${m.label}</span></div>
+            ${got ? `<em>✓ Claimed</em>` : ok ? `<button class="btn-gold" onclick="bookClaim('${s.id}',${m.n})">Claim</button>` : `<em>${m.n - st.have} to go</em>`}</div>`; }).join("")}</div>
+        </div>
+        <div class="bk-grid">${s.cards.map((c, i) => {
+          const no = i + 1, t = b.seen[s.id + ":" + no], secret = c[1] === "celestial";
+          if (t !== undefined) { const it = bookCardFor(s, no, t); return `<button class="bk-slot have ${secret ? "secret" : ""}" onclick="bookShow('${s.id}',${no})" title="${esc(c[0])}">${it ? pkCard(it) : ""}<span class="bk-tier t${t}">${PK_TIERS[t].short}</span></button>`; }
+          return `<div class="bk-slot empty ${secret ? "secret" : ""}" style="--rc:${RARITIES[c[1]].color}"><span class="bk-no">#${String(no).padStart(2, "0")}</span><b>?</b><span class="bk-sym">${PK_SYM[c[1]]}</span><small>${secret ? "SECRET" : RARITIES[c[1]].label}</small></div>`;
+        }).join("")}</div>`;
+    }
+
     // ---- UI state ----
     const csUI = {
       tab: "cases",
@@ -10570,7 +11029,7 @@
 
     // ---- page ----
     function renderCases() {
-      const tabs = [["cases", "Cases"], ["packs", "🃏 Packs"], ["top", "🏆 Top Items"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
+      const tabs = [["cases", "Cases"], ["packs", "🃏 Packs"], ["book", "📖 Collection" + (bookUnclaimed() ? " 🔴" : "")], ["top", "🏆 Top Items"], ["index", "🔎 Item Index"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
       const incoming = trIncomingCount();
       const head = `
         <div class="page-head">
@@ -10585,6 +11044,8 @@
       if (csUI.tab === "cases") body = csUI.openCase ? renderOpenCase() : renderCaseList();
       else if (csUI.tab === "packs") body = renderPacks();
       else if (csUI.tab === "top") body = renderTopItems();
+      else if (csUI.tab === "index") body = renderItemIndex();
+      else if (csUI.tab === "book") body = renderBook();
       else if (csUI.tab === "battles") body = renderBattles();
       else if (csUI.tab === "upgrader") body = renderUpgrader();
       else if (csUI.tab === "merger") body = renderMerger();
@@ -13567,7 +14028,7 @@
     // win bonuses (called from logRound)
     let evtToastAt = 0;
     function eventBonus(game, wager, payout) {
-      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs") return 0;   // pusher returns your own coins — no event boosts
+      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs" || game === "jackpot") return 0;   // pusher returns your own coins — no event boosts
       let bonus = 0;
       const d = evtActive("double")[0];
       if (d && payout > wager) bonus += Math.floor((payout - wager) * ((d.params.mult || 2) - 1));
@@ -13886,7 +14347,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121834; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026121835; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
