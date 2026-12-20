@@ -3393,6 +3393,123 @@
     .cl-card li::marker { color: #facc15; }
     .cl-credit { margin-top: 10px; font-size: 12px; color: var(--muted); } .cl-credit b { color: #fde68a; }
     @media (max-width: 600px) { .cl-hero { padding: 16px; } .cl-hero h1 { font-size: 21px; } .cl-list { padding-left: 20px; } .cl-dot { left: -19px; } .cl-list::before { left: 4px; } }
+    /* ---------- the bar ---------- */
+    .bar-page { max-width: 1120px; margin: 0 auto; }
+    .bar-hero { text-align: center; padding: 26px 16px 22px; border-radius: 22px; margin-bottom: 18px; background: radial-gradient(ellipse at 50% 0%, rgba(236,72,153,.22), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(34,211,238,.14), transparent 60%), #0d0a14; border: 1px solid rgba(255,255,255,.07); }
+    .bar-neon { font-family: var(--font-display, inherit); font-size: clamp(34px, 7vw, 58px); font-weight: 900; letter-spacing: .12em; color: #fdf2f8; text-shadow: 0 0 6px #ec4899, 0 0 18px #ec4899, 0 0 42px #db2777; animation: barFlicker 6s infinite; }
+    @keyframes barFlicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .55; } 94% { opacity: 1; } 96% { opacity: .7; } }
+    .bar-hero p { color: var(--muted, #a1a1aa); max-width: 560px; margin: 8px auto 12px; font-size: 14px; line-height: 1.55; }
+    .bar-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 860px) { .bar-grid3 { grid-template-columns: 1fr; } }
+    .bar-card { text-align: left; border-radius: 18px; overflow: hidden; background: #15121d; border: 1px solid rgba(255,255,255,.08); cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; color: inherit; padding: 0; }
+    .bar-card:hover { transform: translateY(-3px); border-color: rgba(236,72,153,.5); box-shadow: 0 10px 30px rgba(236,72,153,.15); }
+    .bar-card-art { height: 140px; display: flex; align-items: center; justify-content: center; background: #0b0910; padding: 10px; }
+    .bar-card-art svg { width: 100%; height: 100%; }
+    .bar-card-b { padding: 12px 14px 14px; }
+    .bar-card-b h3 { font-size: 17px; font-weight: 800; }
+    .bar-card-b p { font-size: 12.5px; color: var(--muted, #a1a1aa); margin-top: 4px; line-height: 1.45; min-height: 36px; }
+    .bar-card-f { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .bar-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.06); color: #d4d4d8; }
+    .bar-tag.hot { background: rgba(236,72,153,.18); color: #f9a8d4; animation: barPulse 1.6s infinite; }
+    @keyframes barPulse { 50% { box-shadow: 0 0 0 4px rgba(236,72,153,.12); } }
+    .bar-panel { padding: 14px; }
+    .bar-ph { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #d4d4d8; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .bar-ph span { color: #f9a8d4; font-size: 12px; }
+    .bar-ch { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); margin-bottom: 7px; }
+    .bar-ch.mine { border-color: rgba(250,204,21,.35); background: rgba(250,204,21,.06); }
+    .bar-ch-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .bar-ch-t b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-ch-t span { font-size: 12px; color: var(--muted, #a1a1aa); }
+    .bar-ch-s { font-size: 15px; font-weight: 800; color: #fde68a; }
+    .bar-ch-s em { font-style: normal; font-size: 10px; color: #a1a1aa; margin-left: 3px; }
+    .bar-ch button { padding: 7px 14px; font-size: 13px; }
+    .bar-empty { font-size: 13px; color: var(--muted, #a1a1aa); padding: 10px 4px; }
+    .bar-av { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 800; flex: none; box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+    .bar-ghead { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+    .bar-ghead h1 { font-size: 26px; font-weight: 900; }
+    .bar-ghead p { color: var(--muted, #a1a1aa); font-size: 13.5px; margin-top: 2px; }
+    .bar-back { flex: none; padding: 7px 12px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #e4e4e7; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .bar-back:hover { background: rgba(255,255,255,.1); }
+    .bar-lobby { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .bar-lobby { grid-template-columns: 1fr; } }
+    .bar-side { display: flex; flex-direction: column; gap: 14px; }
+    .bar-big-art { border-radius: 14px; overflow: hidden; background: #0b0910; }
+    .bar-big-art svg { width: 100%; height: auto; display: block; }
+    .bar-tip { font-size: 12.5px; color: var(--muted, #a1a1aa); line-height: 1.5; margin-top: 10px; }
+    .bar-stake label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #d4d4d8; }
+    .bar-stake label span { text-transform: none; letter-spacing: 0; font-weight: 600; color: #a1a1aa; }
+    .bar-stake-row { display: flex; gap: 6px; margin-top: 6px; }
+    .bar-stake-row input { flex: 1; min-width: 0; }
+    .bar-presets { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .bar-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .bar-btns > button { flex: 1; min-width: 130px; }
+    .bar-note { font-size: 12.5px; color: #fde68a; margin-top: 8px; }
+    .bar-note a { text-decoration: underline; cursor: pointer; }
+    .bar-wait { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0; }
+    .bar-wait span { font-size: 12.5px; color: var(--muted, #a1a1aa); }
+    .bar-spin { width: 40px; height: 40px; border-radius: 50%; border: 4px solid rgba(236,72,153,.2); border-top-color: #ec4899; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* match */
+    .bar-mhead { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .bar-vs { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .bar-pl { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); min-width: 0; transition: border-color .2s, box-shadow .2s; }
+    .bar-pl.opp { justify-content: flex-end; text-align: right; }
+    .bar-pl.turn { border-color: rgba(250,204,21,.7); box-shadow: 0 0 0 3px rgba(250,204,21,.12); }
+    .bar-pl > div { display: flex; flex-direction: column; min-width: 0; }
+    .bar-pl b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-pl > div > span { font-size: 11.5px; color: #a1a1aa; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .bar-pl.opp > div > span { justify-content: flex-end; }
+    .bar-pot { text-align: center; padding: 4px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(250,204,21,.18), rgba(250,204,21,.05)); border: 1px solid rgba(250,204,21,.35); }
+    .bar-pot em { display: block; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .12em; color: #fde68a; }
+    .bar-pot b { font-size: 15px; color: #fef3c7; }
+    .bar-status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-height: 26px; font-size: 13.5px; margin-bottom: 8px; }
+    .bar-status em { font-style: normal; color: #fde68a; }
+    .bar-timer { font-family: ui-monospace, monospace; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.07); }
+    .bar-timer.low { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .bar-stage { position: relative; }
+    .bar-result { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,3,10,.6); backdrop-filter: blur(3px); border-radius: 16px; z-index: 3; }
+    .bar-result.show { display: flex; animation: fadeIn .3s ease; }
+    .bar-res-box { text-align: center; padding: 22px 26px; border-radius: 18px; background: #15121d; border: 1px solid rgba(255,255,255,.1); max-width: 420px; width: calc(100% - 30px); }
+    .bar-res-box.won { border-color: rgba(250,204,21,.6); box-shadow: 0 0 50px rgba(250,204,21,.2); }
+    .bar-res-t { font-size: 30px; font-weight: 900; letter-spacing: .04em; }
+    .bar-res-box.won .bar-res-t { color: #fde047; text-shadow: 0 0 20px rgba(250,204,21,.5); }
+    .bar-res-box.lost .bar-res-t { color: #fca5a5; }
+    .bar-res-a { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .bar-res-box.won .bar-res-a { color: #86efac; }
+    .bar-res-box.lost .bar-res-a { color: #fca5a5; }
+    .bar-res-w { font-size: 13px; color: #d4d4d8; margin-top: 6px; }
+    .bar-res-w.hl { color: #f9a8d4; font-weight: 700; }
+    .bar-emotes { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+    .bar-emotes button { padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); font-size: 15px; cursor: pointer; color: #fff; font-weight: 800; }
+    .bar-emotes button:hover { background: rgba(255,255,255,.12); }
+    /* pool */
+    .pool-wrap { width: 100%; border-radius: 16px; overflow: hidden; }
+    .pool-cv { width: 100%; display: block; touch-action: none; cursor: crosshair; }
+    .pool-ctrl { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+    .pool-pow { flex: 1; position: relative; height: 40px; border-radius: 12px; background: linear-gradient(90deg, #14532d, #854d0e, #7f1d1d); border: 1px solid rgba(255,255,255,.15); cursor: ew-resize; overflow: hidden; touch-action: none; user-select: none; }
+    .pool-pow.off { opacity: .35; cursor: not-allowed; }
+    .pool-pow-f { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #4ade80, #facc15, #ef4444); opacity: .9; }
+    .pool-pow span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+    .pl-g { font-weight: 700; color: #d4d4d8; }
+    .pl-balls { display: inline-flex; gap: 2px; }
+    .pl-balls i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); display: inline-block; box-shadow: inset -1px -1px 2px rgba(0,0,0,.35); }
+    .pl-balls i.st { background: linear-gradient(180deg, #f8fafc 25%, var(--c) 25% 75%, #f8fafc 75%); }
+    .pl-balls i.in { opacity: .18; }
+    /* darts */
+    .d5-wrap { max-width: 560px; margin: 0 auto; position: relative; }
+    .d5-cv { width: 100%; display: block; border-radius: 16px; touch-action: none; cursor: none; }
+    .d5-darts { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+    .d5-darts span { min-width: 56px; text-align: center; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-weight: 800; font-size: 14px; opacity: .45; }
+    .d5-darts span.on { opacity: 1; color: #fde68a; border-color: rgba(250,204,21,.4); }
+    .d5-rem { font-size: 22px; font-weight: 900; color: #fff; }
+    .bar-m-d501 .bar-pl > div > span { flex-direction: column; align-items: flex-start; gap: 0; }
+    .bar-m-d501 .bar-pl.opp > div > span { align-items: flex-end; }
+    /* hockey */
+    .ah-wrap { max-width: 420px; margin: 0 auto; }
+    .ah-cv { width: 100%; display: block; border-radius: 16px; touch-action: none; cursor: none; }
+    .ah-sc { font-size: 24px; font-weight: 900; color: #fff; }
+    .bar-m-hockey .bar-stage .bar-result { max-width: 420px; margin: 0 auto; }
+    .nav-bar-dot { margin-left: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: #ec4899; color: #fff; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
     /* ---------- jackpot ---------- */
     .jp-head { margin-bottom: 14px; } .jp-head h1 { margin: 0; font-size: 26px; font-weight: 900; } .jp-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; max-width: 720px; }
     .jp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
@@ -4167,6 +4284,13 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-20a", date: "Dec 20, 2026", title: "The Bar: Pool, Darts and Air Hockey", tag: "new", credit: "kaasle_", items: [
+        "🎱 New Bar tab with head-to-head skill games — not just gambling anymore. Both players bet the same amount and the winner takes it all.",
+        "8-Ball Pool: aim, set your power and play real 8-ball rules — solids or stripes, fouls, ball in hand and the 8 to finish.",
+        "🎯 Darts 501: three darts a turn, race to zero and finish on a double. Watch your hand sway!",
+        "🏒 Air Hockey: fast, live and first to 7 goals.",
+        "Challenge anyone in the Bar, or play a bar regular (bot) when nobody's around. Send a 👍, 😂 or GG mid-match and ask for a rematch after.",
+      ] },
       { id: "2026-12-19e", date: "Dec 19, 2026", title: "Cases tab is now Loot", tag: "improve", items: [
         "The Cases tab is now called Loot, since it holds cases, packs, your collection books, the Item Index, Top Items, battles, trading and more.",
       ] },
@@ -4256,6 +4380,7 @@
     }
 
     const ICON_PATHS = {
+      bar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="11" r="4"/><path d="M12 9.2v.1M11 12.4h2"/>',
       lobby: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
       mines: '<circle cx="11" cy="14" r="7" fill="currentColor" stroke="none"/><path d="M15.5 9.5l2.2-2.2M17 5.5l1.5-1.5M19.5 7l1.5.2M18.6 3.2l.2 1.4" /><circle cx="8.8" cy="11.8" r="1.6" fill="#0b0d12" stroke="none" opacity=".55"/>',
       roulette: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v4.8M12 16.2V21M3 12h4.8M16.2 12H21M5.6 5.6l3.4 3.4M15 15l3.4 3.4M18.4 5.6L15 9M9 15l-3.4 3.4"/>',
@@ -4329,6 +4454,7 @@
       { id: "pusher", label: "Penny Pusher", icon: "🪙" },
       { id: "elevator", label: "Elevator Drop", icon: "🛗" },
       { id: "jackpot", label: "Jackpot", icon: "🎰" },
+      { id: "bar", label: "Bar", icon: "🎱" },
       { id: "cases", label: "Loot", icon: "▣" },
       { id: "shop", label: "Shop", icon: "🛍️" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
@@ -4341,6 +4467,7 @@
         notify("Wait for the current spin to finish!", "gold");
         return;
       }
+      if (typeof barNavGuard === "function" && !barNavGuard(view)) return;
       slotsState.autoLeft = 0;
       if (view !== "profile" && typeof pfStop === "function") { pfStop(); pf.edit = false; }
       if (view !== "scratch" && typeof scReveal === "function" && sc.card && !sc.card.shown) scReveal(true);
@@ -4357,23 +4484,24 @@
     }
 
     const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot"];
-    const GAME_NAMES = { elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_NAMES = { pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
     const ORIGINAL_VIEWS = ["elevator", "jackpot", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     function renderNav() {
       const go = (id) => (id === "slots" ? "slotlist" : id);   // "Slots" opens the list of machines
-      const btn = (n) => `<button class="nav-btn ${currentView === n.id || (n.id === "slots" && currentView === "slotlist") ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${go(n.id)}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.id === "slots" ? "Slots" : n.label}</button>`;
+      const btn = (n) => `<button class="nav-btn ${currentView === n.id || (n.id === "slots" && currentView === "slotlist") || (n.id === "bar" && BAR_VIEWS.includes(currentView)) ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${go(n.id)}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.id === "slots" ? "Slots" : n.label}</button>`;
       const inSlots = currentView === "slots" || currentView === "slotlist";
       const inGame = GAME_VIEWS.includes(currentView) && !isOriginal(currentView) && !inSlots, inOrig = isOriginal(currentView);
       const desktop = btn(NAV_ITEMS[0]) +
         `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "vpoker" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         `<button class="nav-btn ${inSlots ? "active" : ""}" onclick="navigate('slotlist')">${icon("slots")}Slots</button>` +
         `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
-        NAV_ITEMS.filter((n) => n.id === "cases" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
+        NAV_ITEMS.filter((n) => n.id === "bar" || n.id === "cases" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.map(btn).join("");
       if (typeof clNavDot === "function") clNavDot();
+      if (typeof barNavDot === "function") { document.querySelectorAll(".nav-btn").forEach((b) => { if (/navigate\('bar'\)/.test(b.getAttribute("onclick") || "") && !b.querySelector(".nav-bar-dot")) b.insertAdjacentHTML("beforeend", `<span class="nav-bar-dot" style="display:none"></span>`); }); barNavDot(); if (typeof barLobbyOn === "function") barLobbyOn(); }
     }
     // The games menu lives at the page level so the header's blur effect can't hide it
     let navMenuWhich = "games";
@@ -4577,6 +4705,17 @@
       const recent = allRounds().slice(0, 6);
 
       const gameCards = [
+        {
+          id: "bar", title: "The Bar", badge: "🎱 New • 1v1 for chips",
+          desc: "8-Ball Pool, Darts 501 and Air Hockey. Take on another player live — or a bar regular — and the winner takes both bets.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(236,72,153,.35), #0d0a14 70%)",
+          svg: `<svg width="200" height="120" viewBox="0 0 200 120">
+            <text x="100" y="44" font-size="34" font-weight="900" text-anchor="middle" fill="#fdf2f8" font-family="sans-serif" letter-spacing="6" style="filter:drop-shadow(0 0 6px #ec4899)">BAR</text>
+            <circle cx="62" cy="86" r="22" fill="#111"/><circle cx="62" cy="83" r="9" fill="#fff"/><text x="62" y="87.5" font-size="12" font-weight="900" text-anchor="middle" fill="#111" font-family="sans-serif">8</text><circle cx="54" cy="77" r="4" fill="rgba(255,255,255,.35)"/>
+            <circle cx="138" cy="86" r="22" fill="#0b0b0b"/><circle cx="138" cy="86" r="17" fill="#efe3c4"/><circle cx="138" cy="86" r="11" fill="#c81e1e"/><circle cx="138" cy="86" r="6" fill="#15803d"/><circle cx="138" cy="86" r="2.5" fill="#c81e1e"/>
+            <path d="M150 70 L172 56" stroke="#d4d4d8" stroke-width="2"/><path d="M170 54 L182 48 L178 58 Z" fill="#38bdf8"/>
+          </svg>`
+        },
         {
           id: "mines", title: "Mines", badge: "💣 99% RTP • Custom Risk",
           desc: "Uncover glowing emerald gems on a 5×5 obsidian grid. Cash out anytime before hitting a mine.",
@@ -7057,7 +7196,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
+    const FEED_GAMES = { pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -7248,6 +7387,8 @@
       else if (currentView === "crash") root.innerHTML = renderCrash();
       else if (currentView === "elevator") root.innerHTML = renderElevator();
       else if (currentView === "jackpot") root.innerHTML = renderJackpot();
+      else if (currentView === "bar") root.innerHTML = renderBar();
+      else if (currentView === "pool" || currentView === "d501" || currentView === "hockey") root.innerHTML = renderBarGame(currentView);
       else if (currentView === "sky") root.innerHTML = renderSky();
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
@@ -10791,6 +10932,1408 @@
         </section>`;
     }
     // =========================================================================
+    // THE BAR — head-to-head games for chips: 8-Ball Pool, Darts 501, Air Hockey.
+    // Live matches run over a live broadcast channel between the two players (nothing is
+    // written to the database while playing). Open challenges are shared with "presence".
+    // Each player only ever pays or credits their own balance.
+    // =========================================================================
+    const BAR_GAMES = {
+      pool: { name: "8-Ball Pool", icon: "🎱", short: "Pool", desc: "Classic 8-ball. Sink your group — solids or stripes — then the 8 to win the pot.", tip: "Move your mouse (or drag) to aim, then pull the power bar and let go to shoot. Arrow keys fine-tune your aim. Hold Space to charge a shot." },
+      d501: { name: "Darts 501", icon: "🎯", short: "Darts", desc: "Race from 501 to zero. Three darts a turn, and you have to finish on a double.", tip: "Your hand sways — click when the crosshair is on target. Going below zero, to 1, or hitting zero without a double is a bust and your turn's score doesn't count." },
+      hockey: { name: "Air Hockey", icon: "🏒", short: "Hockey", desc: "Fast, live and loud. Smash the puck into their goal — first to 7 wins.", tip: "Move your mouse or finger to move your mallet. You can only play in your half. Hit the puck while moving for a harder shot." },
+    };
+    const BAR_VIEWS = ["bar", "pool", "d501", "hockey"];
+    const BAR_MIN = 100;
+    const BAR_BOTS = [["Big Lou", "#f97316"], ["Shark Sally", "#06b6d4"], ["Neon Nick", "#a855f7"], ["Lucky Lucy", "#22c55e"], ["Rusty", "#ef4444"], ["Ace Ramirez", "#eab308"]];
+    const bm = { stake: "1000", lobby: [], lch: null, host: null, m: null, ch: null, joining: null, joinT: 0, hbI: 0, seen: new Set(), ready: false, rm: 0 };
+    const barMe = () => ({ uid: cloud.user ? cloud.user.uid : "me", name: state.user.username || "You", color: state.user.avatarColor || "#64748b" });
+    const barEng = (g) => ({ pool: typeof POOL !== "undefined" ? POOL : null, d501: typeof D5 !== "undefined" ? D5 : null, hockey: typeof AH !== "undefined" ? AH : null })[g];
+    // tiny seeded random, so both players can share a match seed
+    function barRng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+    // ---------- the lobby: who is waiting for an opponent ----------
+    function barLobbyOn() {
+      if (bm.lch || !cloud.sb || !cloud.user || typeof sbRt !== "function") return;
+      try {
+        const ch = sbRt().channel("bar-lobby", { config: { presence: { key: cloud.user.uid } } });
+        ch.on("presence", { event: "sync" }, barLobbySync);
+        ch.subscribe((s) => { if (s === "SUBSCRIBED") { bm.lchOk = true; if (bm.host) barTrack(); } });
+        bm.lch = ch;
+      } catch (e) { console.warn("bar lobby", e); }
+    }
+    function barLobbySync() {
+      if (!bm.lch) return;
+      const st = bm.lch.presenceState() || {}, list = [], me = cloud.user && cloud.user.uid;
+      for (const k in st) for (const p of st[k] || []) if (p && p.mid && BAR_GAMES[p.game] && Number(p.stake) >= BAR_MIN) list.push(p);
+      list.sort((a, b) => (a.at || 0) - (b.at || 0));
+      for (const p of list) {
+        if (bm.seen.has(p.mid)) continue;
+        bm.seen.add(p.mid);
+        if (bm.ready && p.uid !== me && !bm.m && !bm.host && !BAR_VIEWS.includes(currentView)) notify(`${BAR_GAMES[p.game].icon} ${p.name} wants to play ${BAR_GAMES[p.game].name} for ${fmtShort(p.stake)} VC — open the Bar to join!`, "gold");
+      }
+      bm.ready = true;
+      bm.lobby = list;
+      barNavDot();
+      if (BAR_VIEWS.includes(currentView) && !bm.m) barDrawLobby();
+    }
+    function barNavDot() {
+      const me = cloud.user && cloud.user.uid, n = bm.lobby.filter((p) => p.uid !== me).length;
+      document.querySelectorAll(".nav-bar-dot").forEach((e) => { e.textContent = n ? String(n) : ""; e.style.display = n ? "" : "none"; });
+    }
+    function barTrack() {
+      if (!bm.lch || !bm.host) return;
+      const me = barMe();
+      bm.lch.track({ mid: bm.host.mid, game: bm.host.game, stake: bm.host.stake, uid: me.uid, name: me.name, color: me.color, at: bm.host.at }).catch(() => {});
+    }
+    function barUntrack() { try { if (bm.lch) bm.lch.untrack(); } catch (_) {} }
+
+    // ---------- stakes ----------
+    function barStakeOk(v) {
+      if (!Number.isFinite(v) || v < BAR_MIN) { notify(`The smallest bet is ${fmt(BAR_MIN)} VC.`, "red"); return false; }
+      if (v > BET_CAP) { notify(`The biggest bet is ${fmtShort(BET_CAP)} VC.`, "red"); return false; }
+      if (v > state.user.balance) { notify("You don't have that many chips.", "red"); return false; }
+      return true;
+    }
+    function barSetStake(v) { bm.stake = String(v); document.querySelectorAll(".bar-stake-in").forEach((e) => (e.value = bm.stake)); }
+
+    // ---------- match channel ----------
+    function barOpenCh(mid) {
+      barCloseCh();
+      const ch = sbRt().channel("bar-m-" + mid, { config: { broadcast: { self: false, ack: false } } });
+      ch.on("broadcast", { event: "m" }, (p) => { try { barOnMsg((p && p.payload) || {}); } catch (e) { console.warn("bar msg", e); } });
+      ch.subscribe();
+      bm.ch = ch;
+    }
+    function barCloseCh() { if (bm.ch) { try { sbRt().removeChannel(bm.ch); } catch (_) {} } bm.ch = null; }
+    function barSend(t, d) {
+      if (!bm.ch || !cloud.user) return;
+      if (bm.m) bm.m.sentAt = Date.now();
+      bm.ch.send({ type: "broadcast", event: "m", payload: { t, d: d || {}, from: cloud.user.uid } }).catch(() => {});
+    }
+
+    // ---------- hosting & joining ----------
+    function barHost(game) {
+      if (!cloud.user || !cloud.sb) { notify("Log in to play against other players.", "red"); return; }
+      if (bm.m && !bm.m.over) { notify("Finish your match first.", "red"); return; }
+      if (bm.host || bm.joining) return;
+      const stake = parseAmount(bm.stake);
+      if (!barStakeOk(stake)) return;
+      bm.m = null;
+      bm.host = { mid: sbAutoId().slice(0, 16), game, stake, at: Date.now() };
+      barOpenCh(bm.host.mid);
+      barLobbyOn(); barTrack();
+      playSound("click");
+      barRender();
+    }
+    function barCancelHost() {
+      if (!bm.host) return;
+      barUntrack(); barCloseCh(); bm.host = null;
+      barRender();
+    }
+    function barJoin(mid) {
+      if (!cloud.user || !cloud.sb) { notify("Log in to play against other players.", "red"); return; }
+      const c = bm.lobby.find((x) => x.mid === mid);
+      if (!c) { notify("That challenge is gone.", "red"); return; }
+      if (c.uid === cloud.user.uid) return;
+      if (bm.m && !bm.m.over) { notify("Finish your match first.", "red"); return; }
+      if (bm.host) barCancelHost();
+      if (c.stake > state.user.balance) { notify(`You need ${fmt(c.stake)} VC to take this challenge.`, "red"); return; }
+      bm.m = null;
+      bm.joining = { mid, c, tries: 0 };
+      barOpenCh(mid);
+      const ask = () => {
+        if (!bm.joining || bm.joining.mid !== mid) return;
+        if (++bm.joining.tries > 9) { bm.joining = null; barCloseCh(); notify(`Couldn't reach ${c.name} — the challenge may be gone.`, "red"); barRender(); return; }
+        barSend("join", { ...barMe(), mid, bal: state.user.balance });
+        bm.joinT = setTimeout(ask, 900);
+      };
+      bm.joinT = setTimeout(ask, 350);
+      playSound("click");
+      barRender();
+    }
+    function barPlayBot(game) {
+      if (bm.m && !bm.m.over) { notify("Finish your match first.", "red"); return; }
+      const stake = parseAmount(bm.stake);
+      if (!barStakeOk(stake)) return;
+      if (bm.host) barCancelHost();
+      const b = BAR_BOTS[Math.floor(Math.random() * BAR_BOTS.length)];
+      const me = barMe(), bot = { uid: "bot", name: b[0], color: b[1], bot: true };
+      barBegin({ mid: "bot" + Date.now(), game, stake, seed: Math.floor(Math.random() * 2 ** 31), first: Math.random() < 0.5 ? me.uid : "bot", host: me, guest: bot }, true, true);
+    }
+
+    function barOnMsg(msg) {
+      if (!cloud.user || msg.from === cloud.user.uid) return;
+      const me = cloud.user.uid, d = msg.d || {};
+      // --- lobby handshake ---
+      if (msg.t === "join") {
+        if (bm.host && d.mid === bm.host.mid && !bm.m) {
+          if (Number(d.bal) < bm.host.stake) { barSend("nope", { to: msg.from, why: "chips" }); return; }
+          const s = { mid: bm.host.mid, game: bm.host.game, stake: bm.host.stake, seed: Math.floor(Math.random() * 2 ** 31), first: Math.random() < 0.5 ? me : msg.from, host: barMe(), guest: { uid: msg.from, name: String(d.name || "Player").slice(0, 20), color: String(d.color || "#64748b").slice(0, 9) } };
+          barSend("start", s);
+          barBegin(s, true, false);
+        } else if (bm.m && bm.m.host && bm.m.id === d.mid) {
+          if (bm.m.opp.uid === msg.from) barSend("start", bm.m.startMsg);   // they missed it — say it again
+          else barSend("nope", { to: msg.from, why: "taken" });
+        }
+        return;
+      }
+      if (msg.t === "start") {
+        if (bm.joining && d.mid === bm.joining.mid) {
+          if (d.guest && d.guest.uid === me) barBegin(d, false, false);
+          else { bm.joining = null; clearTimeout(bm.joinT); barCloseCh(); notify("Someone else took that challenge first.", "red"); barRender(); }
+        } else if (bm.m && bm.m.rematchWait && d.mid && d.mid !== bm.m.id && d.guest && d.guest.uid === me) barBegin(d, false, false);
+        return;
+      }
+      if (msg.t === "nope") {
+        if (bm.joining && d.to === me) { bm.joining = null; clearTimeout(bm.joinT); barCloseCh(); notify(d.why === "chips" ? "That player can't cover the bet right now." : "Someone else took that challenge first.", "red"); barRender(); }
+        return;
+      }
+      // --- in a match ---
+      const m = bm.m;
+      if (!m || m.bot || msg.from !== m.opp.uid) return;
+      m.heard = Date.now();
+      if (msg.t === "hb") return;
+      if (msg.t === "quit") { if (!m.over) barEnd(me, "quit"); return; }
+      if (msg.t === "rematch") { m.oppRematch = true; if (m.over) { if (m.rematchWait && m.host) barRematchGo(); else barDrawResult(); } return; }
+      if (msg.t === "chat") { m.emote = { who: msg.from, txt: String(d.e || "").slice(0, 4), at: Date.now() }; return; }
+      if (m.over) return;
+      const E = barEng(m.game);
+      if (E && E.onMsg) E.onMsg(m, msg.t, d);
+    }
+
+    // ---------- a match starts ----------
+    function barBegin(s, isHost, bot) {
+      clearTimeout(bm.joinT); bm.joining = null;
+      if (isHost && bm.host) { barUntrack(); bm.host = null; }
+      const me = barMe(), opp = bot ? s.guest : isHost ? s.guest : s.host;
+      if (state.user.balance < s.stake) { notify("You don't have enough chips for this match anymore.", "red"); if (!bot) barSend("quit"); barCloseCh(); barRender(); return; }
+      state.user.balance -= s.stake; state.user.totalWagered += s.stake; saveState(); updateHeaderUI();
+      clearInterval(bm.hbI);
+      const m = bm.m = { id: s.mid, game: s.game, stake: s.stake, seed: s.seed, rng: barRng(s.seed), me, opp, bot: !!bot, host: isHost, first: s.first, startMsg: s, heard: Date.now(), sentAt: 0, over: false, at: Date.now() };
+      if (!bot) {
+        bm.hbI = setInterval(() => {
+          if (bm.m !== m || m.over) { clearInterval(bm.hbI); return; }
+          if (Date.now() - m.sentAt > 1800) barSend("hb");
+          if (Date.now() - m.heard > 15000) { notify(`${m.opp.name} left the match.`, "gold"); barEnd(m.me.uid, "gone"); }
+        }, 1000);
+        if (isHost && cloud.db) cloud.db.collection("matches").doc(s.mid).set({ game: s.game, stake: s.stake, host: me.uid, hostName: me.name, guest: opp.uid, guestName: opp.name, status: "live", at: sbServerTs() }).catch((e) => console.warn("match record", e));
+      }
+      const E = barEng(s.game);
+      if (E) E.start(m);
+      playSound("chip");
+      notify(`${BAR_GAMES[s.game].icon} Match on! You vs ${opp.name} — ${fmt(s.stake * 2)} VC pot.`, "emerald");
+      if (currentView !== s.game) navigate(s.game);
+      if (currentView !== s.game) sysPopup(BAR_GAMES[s.game].icon, "Your match started!", `${esc(opp.name)} is waiting for you in ${BAR_GAMES[s.game].name}.`, `<button class="btn-gold" onclick="sysNext();navigate('${s.game}')">Go to the match</button>`);
+      else barRender();
+    }
+
+    // ---------- a match ends (each player pays only themselves) ----------
+    function barEnd(winnerUid, why, note) {
+      const m = bm.m;
+      if (!m || m.over) return;
+      m.over = true; m.winner = winnerUid; m.why = why; m.note = note || "";
+      clearInterval(bm.hbI);
+      const won = winnerUid === m.me.uid;
+      if (won) { state.user.balance += m.stake * 2; state.user.totalWon += m.stake * 2; }
+      const what = BAR_GAMES[m.game].name;
+      logRound(m.game, m.stake, won ? m.stake * 2 : 0, won ? 2 : 0, won ? `Beat ${m.opp.name} at ${what}${why === "quit" || why === "gone" ? " (they left)" : ""}` : `Lost to ${m.opp.name} at ${what}${why === "quitme" ? " (left the match)" : ""}`);
+      saveState(); updateHeaderUI();
+      if (won) { playSound("bigwin"); if (typeof confettiBurst === "function") confettiBurst(1600); } else playSound("mine");
+      if (!m.bot && cloud.db) cloud.db.collection("matches").doc(m.id).set({ status: "done", winner: winnerUid, endedAt: sbServerTs() }, { merge: true }).catch(() => {});
+      const E = barEng(m.game);
+      if (E && E.end) E.end(m);
+      if (currentView === m.game) barRender(); else barDrawResult();
+    }
+    function barForfeit() {
+      const m = bm.m;
+      if (!m || m.over) return;
+      sysPopup("🏳️", "Give up this match?", `You'll lose your <b>${fmt(m.stake)} VC</b> bet and ${esc(m.opp.name)} wins the pot.`, `<button class="btn-subtle" onclick="sysNext()">Keep playing</button><button class="btn-gold" onclick="sysNext();barQuit()">Give up</button>`);
+    }
+    function barQuit() { const m = bm.m; if (!m || m.over) return; if (!m.bot) barSend("quit"); barEnd(m.opp.uid, "quitme"); }
+    // leaving the page in the middle of a match counts as giving up
+    function barNavGuard(view) {
+      const m = bm.m;
+      if (!m || m.over || view === m.game) return true;
+      if (!window.confirm(`Leaving now gives up the match — you lose your ${fmt(m.stake)} VC bet. Leave anyway?`)) return false;
+      barQuit();
+      return true;
+    }
+    window.addEventListener("pagehide", () => { if (bm.m && !bm.m.over && !bm.m.bot) barSend("quit"); if (bm.host) barUntrack(); });
+
+    // ---------- rematch / leave after a match ----------
+    function barRematch() {
+      const m = bm.m;
+      if (!m || !m.over) return;
+      if (m.bot) { const g = m.game; bm.stake = String(m.stake); bm.m = null; barPlayBot(g); return; }
+      if (state.user.balance < m.stake) { notify(`You need ${fmt(m.stake)} VC for a rematch.`, "red"); return; }
+      m.rematchWait = true;
+      barSend("rematch");
+      if (m.oppRematch && m.host) barRematchGo();
+      barDrawResult();
+    }
+    function barRematchGo() {
+      const m = bm.m;
+      if (!m || !m.host || !m.oppRematch || !m.rematchWait) return;
+      const s = { mid: m.id.slice(0, 12) + sbAutoId().slice(0, 4), game: m.game, stake: m.stake, seed: Math.floor(Math.random() * 2 ** 31), first: m.winner === m.me.uid ? m.opp.uid : m.me.uid, host: m.me, guest: m.opp };
+      barSend("start", s);
+      barBegin(s, true, false);
+    }
+    function barLeave(to) {
+      const m = bm.m;
+      if (m && !m.over) return barForfeit();
+      bm.m = null; barCloseCh(); clearInterval(bm.hbI);
+      const E = m && barEng(m.game); if (E && E.stop) E.stop();
+      if (to && to !== currentView) navigate(to); else barRender();
+    }
+
+    // =========================================================================
+    // pages
+    // =========================================================================
+    function barRender() { if (BAR_VIEWS.includes(currentView)) renderCurrentView(); }
+    function barAv(p, size) { size = size || 34; return `<span class="bar-av" style="width:${size}px;height:${size}px;background:${esc(p.color || "#64748b")};font-size:${Math.round(size * 0.42)}px">${esc(String(p.name || "?").charAt(0).toUpperCase())}</span>`; }
+    function barStakeBox(game) {
+      const busy = !!bm.host || !!bm.joining;
+      return `<div class="bar-stake">
+        <label>Your bet <span>(winner takes both bets)</span></label>
+        <div class="bar-stake-row">
+          <input class="input-dark font-mono bar-stake-in" value="${esc(bm.stake)}" ${busy ? "disabled" : ""} oninput="bm.stake=this.value" onkeydown="if(event.key==='Enter')barHost('${game}')" />
+          <button class="btn-subtle" ${busy ? "disabled" : ""} onclick="barSetStake(Math.max(${BAR_MIN},Math.floor((parseAmount(bm.stake)||0)/2)))">½</button>
+          <button class="btn-subtle" ${busy ? "disabled" : ""} onclick="barSetStake(Math.max(${BAR_MIN},Math.floor((parseAmount(bm.stake)||0)*2)))">2×</button>
+        </div>
+        <div class="bar-presets">${[100, 1000, 10000, 100000, 1000000].map((v) => `<button class="preset-btn" ${busy ? "disabled" : ""} onclick="barSetStake(${v})">${fmtShort(v)}</button>`).join("")}</div>
+      </div>`;
+    }
+    function barChallengeRows(game) {
+      const me = cloud.user && cloud.user.uid;
+      const list = bm.lobby.filter((p) => (!game || p.game === game));
+      if (!list.length) return `<div class="bar-empty">No open challenges${game ? "" : " right now"}. Start one — everyone in the Bar will see it.</div>`;
+      return list.map((p) => {
+        const mine = p.uid === me, joining = bm.joining && bm.joining.mid === p.mid;
+        return `<div class="bar-ch ${mine ? "mine" : ""}">
+          ${barAv(p, 32)}
+          <div class="bar-ch-t"><b>${esc(p.name)}</b><span>${BAR_GAMES[p.game].icon} ${BAR_GAMES[p.game].name}</span></div>
+          <div class="bar-ch-s font-mono">${fmtShort(p.stake)}<em>VC</em></div>
+          ${mine ? `<button class="btn-subtle" onclick="barCancelHost()">Cancel</button>` : joining ? `<button class="btn-subtle" disabled>Joining…</button>` : `<button class="btn-gold" onclick="barJoin('${esc(p.mid)}')">Play</button>`}
+        </div>`;
+      }).join("");
+    }
+    function barDrawLobby() {
+      const el = document.getElementById("bar-chs");
+      if (el) el.innerHTML = barChallengeRows(el.dataset.game || "");
+      const c = document.getElementById("bar-online");
+      if (c) c.textContent = bm.lobby.length ? `${bm.lobby.length} open` : "";
+    }
+
+    function renderBar() {
+      setTimeout(() => { barLobbyOn(); barDrawLobby(); }, 0);
+      const cards = Object.entries(BAR_GAMES).map(([id, g]) => {
+        const n = bm.lobby.filter((p) => p.game === id).length;
+        return `<button class="bar-card bar-card-${id}" onclick="navigate('${id}')">
+          <div class="bar-card-art">${barArt(id)}</div>
+          <div class="bar-card-b"><h3>${g.icon} ${g.name}</h3><p>${g.desc}</p>
+          <div class="bar-card-f"><span class="bar-tag">1v1 • live or vs bot</span>${n ? `<span class="bar-tag hot">${n} waiting</span>` : ""}</div></div>
+        </button>`;
+      }).join("");
+      return `<section class="bar-page">
+        <div class="bar-hero">
+          <div class="bar-neon">THE BAR</div>
+          <p>Skill games, head to head. Put chips on the line, take on another player live — or a bar regular if nobody's around. Winner takes both bets.</p>
+          ${bm.m && !bm.m.over ? `<button class="btn-gold" onclick="navigate('${bm.m.game}')">▶ Back to your ${BAR_GAMES[bm.m.game].name} match</button>` : ""}
+        </div>
+        <div class="bar-grid3">${cards}</div>
+        <div class="card bar-panel"><div class="bar-ph">🔥 Open challenges <span id="bar-online"></span></div><div id="bar-chs" data-game="">${barChallengeRows("")}</div></div>
+      </section>`;
+    }
+
+    function renderBarGame(game) {
+      const g = BAR_GAMES[game], m = bm.m;
+      setTimeout(() => { barLobbyOn(); if (bm.m && bm.m.game === game) { const E = barEng(game); if (E && E.mount) E.mount(bm.m); barDrawResult(); } else barDrawLobby(); }, 0);
+      if (m && m.game === game) {
+        const E = barEng(game);
+        return `<section class="bar-page bar-match bar-m-${game}">
+          <div class="bar-mhead">
+            <button class="bar-back" onclick="${m.over ? `barLeave('bar')` : `barForfeit()`}">${m.over ? "← Bar" : "🏳️ Give up"}</button>
+            <div class="bar-vs">
+              <div class="bar-pl" id="bar-pl-me">${barAv(m.me, 30)}<div><b>${esc(m.me.name)}</b><span id="bar-sc-me"></span></div></div>
+              <div class="bar-pot"><em>POT</em><b class="font-mono">${fmtShort(m.stake * 2)}</b></div>
+              <div class="bar-pl opp" id="bar-pl-opp"><div><b>${esc(m.opp.name)}${m.bot ? " 🤖" : ""}</b><span id="bar-sc-opp"></span></div>${barAv(m.opp, 30)}</div>
+            </div>
+          </div>
+          <div class="bar-status" id="bar-status"></div>
+          <div class="bar-stage" id="bar-stage">${E ? E.html(m) : ""}<div class="bar-result" id="bar-result"></div></div>
+          ${!m.bot ? `<div class="bar-emotes">${["👍", "😂", "😤", "🔥", "GG"].map((e) => `<button onclick="barEmote('${e}')">${e}</button>`).join("")}</div>` : ""}
+          <p class="bar-tip">${g.tip}</p>
+        </section>`;
+      }
+      const waiting = bm.host && bm.host.game === game, otherHost = bm.host && bm.host.game !== game;
+      return `<section class="bar-page">
+        <div class="bar-ghead">
+          <button class="bar-back" onclick="navigate('bar')">← Bar</button>
+          <div><h1>${g.icon} ${g.name}</h1><p>${g.desc}</p></div>
+        </div>
+        <div class="bar-lobby">
+          <div class="card bar-panel bar-art-panel"><div class="bar-big-art">${barArt(game)}</div><p class="bar-tip">${g.tip}</p></div>
+          <div class="bar-side">
+            <div class="card bar-panel">
+              ${waiting ? `<div class="bar-wait"><div class="bar-spin"></div><b>Waiting for an opponent…</b><span>${fmt(bm.host.stake)} VC bet • everyone in the Bar can see your challenge</span>
+                  <div class="bar-btns"><button class="btn-subtle" onclick="barCancelHost()">Cancel</button><button class="btn-subtle" onclick="barCancelHost();barPlayBot('${game}')">🤖 Play a bot instead</button></div></div>`
+                : `${barStakeBox(game)}
+                  ${otherHost ? `<div class="bar-note">You already have a ${BAR_GAMES[bm.host.game].name} challenge open. <a onclick="barCancelHost()">Cancel it</a></div>` : ""}
+                  <div class="bar-btns">
+                    <button class="btn-gold" ${bm.host || bm.joining ? "disabled" : ""} onclick="barHost('${game}')">⚔️ Challenge a player</button>
+                    <button class="btn-subtle" ${bm.joining ? "disabled" : ""} onclick="barPlayBot('${game}')">🤖 Play a bot</button>
+                  </div>`}
+            </div>
+            <div class="card bar-panel"><div class="bar-ph">Open ${g.short} challenges</div><div id="bar-chs" data-game="${game}">${barChallengeRows(game)}</div></div>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function barStatus(html) { const el = document.getElementById("bar-status"); if (el && el.innerHTML !== html) el.innerHTML = html; }
+    function barScore(me, opp) {
+      const a = document.getElementById("bar-sc-me"), b = document.getElementById("bar-sc-opp");
+      if (a && a.innerHTML !== me) a.innerHTML = me;
+      if (b && b.innerHTML !== opp) b.innerHTML = opp;
+    }
+    function barTurnGlow(myTurn) {
+      const a = document.getElementById("bar-pl-me"), b = document.getElementById("bar-pl-opp");
+      if (a) a.classList.toggle("turn", myTurn === true);
+      if (b) b.classList.toggle("turn", myTurn === false);
+    }
+    function barEmote(e) {
+      const m = bm.m;
+      if (!m || m.bot) return;
+      if (Date.now() - (m.emoteAt || 0) < 1500) return;
+      m.emoteAt = Date.now(); m.emote = { who: m.me.uid, txt: e, at: Date.now() };
+      barSend("chat", { e });
+    }
+    function barDrawEmote(ctx, m, x, y, flip) {
+      const e = m.emote;
+      if (!e || Date.now() - e.at > 2200) return;
+      const mine = e.who === m.me.uid, t = (Date.now() - e.at) / 2200;
+      ctx.save();
+      ctx.globalAlpha = t > 0.8 ? (1 - t) * 5 : 1;
+      ctx.font = "bold 34px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(0,0,0,.55)";
+      const yy = mine === !flip ? y + 40 : y - 40;
+      ctx.beginPath(); ctx.arc(x, yy - 11, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText(e.txt, x, yy);
+      ctx.restore();
+    }
+    function barDrawResult() {
+      const el = document.getElementById("bar-result"), m = bm.m;
+      if (!el) return;
+      if (!m || !m.over) { el.classList.remove("show"); el.innerHTML = ""; return; }
+      const won = m.winner === m.me.uid;
+      const why = m.why === "quit" || m.why === "gone" ? `${esc(m.opp.name)} left the match.` : m.why === "quitme" ? "You gave up the match." : m.note ? esc(m.note) : "";
+      const rem = m.bot ? "" : m.rematchWait ? (m.oppRematch ? "Starting…" : `Waiting for ${esc(m.opp.name)}…`) : m.oppRematch ? `${esc(m.opp.name)} wants a rematch!` : "";
+      el.innerHTML = `<div class="bar-res-box ${won ? "won" : "lost"}">
+        <div class="bar-res-t">${won ? "🏆 YOU WIN" : "YOU LOSE"}</div>
+        <div class="bar-res-a font-mono">${won ? "+" + fmt(m.stake * 2) : "−" + fmt(m.stake)} VC</div>
+        ${why ? `<div class="bar-res-w">${why}</div>` : ""}
+        ${rem ? `<div class="bar-res-w hl">${rem}</div>` : ""}
+        <div class="bar-btns">
+          ${m.why === "quit" || m.why === "gone" ? "" : `<button class="btn-gold" ${m.rematchWait ? "disabled" : ""} onclick="barRematch()">🔁 ${m.bot ? "Play again" : "Rematch"} (${fmtShort(m.stake)})</button>`}
+          <button class="btn-subtle" onclick="barLeave('${m.game}')">New match</button>
+          <button class="btn-subtle" onclick="barLeave('bar')">Back to the Bar</button>
+        </div>
+      </div>`;
+      el.classList.add("show");
+    }
+
+    // canvas helper: keeps a canvas sized to its box, at device resolution
+    function barCanvas(id, lw, lh) {
+      const cv = document.getElementById(id);
+      if (!cv) return null;
+      const box = cv.parentElement, w = Math.max(200, box.clientWidth), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const h = Math.round((w * lh) / lw);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px"; }
+      const ctx = cv.getContext("2d"), k = (w * dpr) / lw;
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      return { cv, ctx, k: w / lw };
+    }
+    // pointer position in the game's own units
+    function barPt(e, cv, lw) { const r = cv.getBoundingClientRect(), s = lw / r.width; return { x: (e.clientX - r.left) * s, y: (e.clientY - r.top) * s }; }
+
+    function barArt(id) {
+      if (id === "pool") {
+        const balls = [[150, 60, "#facc15", 0], [166, 51, "#2563eb", 1], [166, 69, "#dc2626", 0], [182, 42, "#111", 0], [182, 60, "#16a34a", 1], [182, 78, "#7c3aed", 0], [70, 60, "#f8fafc", 0]];
+        return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet"><rect x="2" y="2" width="236" height="116" rx="14" fill="#5c2f16"/><rect x="14" y="14" width="212" height="92" rx="4" fill="#0f8a50"/>
+          ${[[16, 16], [120, 13], [224, 16], [16, 104], [120, 107], [224, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#0a0a0a"/>`).join("")}
+          <line x1="68" y1="64" x2="20" y2="96" stroke="#d6a76a" stroke-width="4" stroke-linecap="round"/>
+          ${balls.map(([x, y, c, st]) => `<circle cx="${x}" cy="${y}" r="8" fill="${st ? "#f8fafc" : c}"/>${st ? `<rect x="${x - 8}" y="${y - 4}" width="16" height="8" fill="${c}"/>` : ""}<circle cx="${x - 2.5}" cy="${y - 2.5}" r="2.2" fill="rgba(255,255,255,.6)"/>`).join("")}
+          <line x1="78" y1="60" x2="140" y2="60" stroke="#fff" stroke-dasharray="4 4" stroke-opacity=".7"/></svg>`;
+      }
+      if (id === "d501") {
+        const segs = Array.from({ length: 20 }, (_, i) => {
+          const a0 = ((i * 18 - 99) * Math.PI) / 180, a1 = ((i * 18 - 81) * Math.PI) / 180, P = (r, a) => `${(60 + Math.cos(a) * r).toFixed(1)} ${(60 + Math.sin(a) * r).toFixed(1)}`;
+          const ring = (r0, r1, c) => `<path d="M ${P(r0, a0)} L ${P(r1, a0)} A ${r1} ${r1} 0 0 1 ${P(r1, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 0 0 ${P(r0, a0)} Z" fill="${c}"/>`;
+          const d = i % 2 === 0;
+          return ring(6, 30, d ? "#111" : "#efe3c4") + ring(30, 34, d ? "#c81e1e" : "#15803d") + ring(34, 48, d ? "#111" : "#efe3c4") + ring(48, 52, d ? "#c81e1e" : "#15803d");
+        }).join("");
+        return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet"><rect width="240" height="120" rx="14" fill="#2a170a"/><g transform="translate(60 0)"><circle cx="60" cy="60" r="57" fill="#0b0b0b"/>${segs}<circle cx="60" cy="60" r="5" fill="#15803d"/><circle cx="60" cy="60" r="2.2" fill="#c81e1e"/>
+          <g transform="translate(64 30) rotate(35)"><rect x="0" y="-1" width="22" height="2" fill="#d4d4d8"/><rect x="20" y="-2.5" width="12" height="5" rx="2" fill="#71717a"/><path d="M31 0 L44 -8 L40 0 L44 8 Z" fill="#f43f5e"/></g>
+          <g transform="translate(52 70) rotate(-20)"><rect x="0" y="-1" width="22" height="2" fill="#d4d4d8"/><rect x="20" y="-2.5" width="12" height="5" rx="2" fill="#71717a"/><path d="M31 0 L44 -8 L40 0 L44 8 Z" fill="#38bdf8"/></g></g>
+          <text x="10" y="112" fill="#fde68a" font-size="13" font-weight="900" font-family="sans-serif">501</text></svg>`;
+      }
+      return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet"><rect width="240" height="120" rx="14" fill="#0b1020"/><rect x="12" y="10" width="216" height="100" rx="10" fill="#13224a" stroke="#22d3ee" stroke-width="3"/>
+        <line x1="120" y1="10" x2="120" y2="110" stroke="#f43f5e" stroke-width="2" stroke-opacity=".7"/><circle cx="120" cy="60" r="20" fill="none" stroke="#f43f5e" stroke-width="2" stroke-opacity=".7"/>
+        <rect x="8" y="38" width="6" height="44" fill="#020617"/><rect x="226" y="38" width="6" height="44" fill="#020617"/>
+        <circle cx="70" cy="56" r="15" fill="#ec4899"/><circle cx="70" cy="56" r="6" fill="#be185d"/><circle cx="182" cy="66" r="15" fill="#22c55e"/><circle cx="182" cy="66" r="6" fill="#15803d"/>
+        <circle cx="132" cy="48" r="8" fill="#facc15"/><path d="M96 52 L124 49" stroke="#facc15" stroke-width="3" stroke-opacity=".4" stroke-linecap="round"/></svg>`;
+    }
+
+    // ---------------------------------------------------------------- 8-BALL POOL
+    // The player who shoots runs the physics and the rules, then sends where every ball ended up.
+    // The other player plays the same shot for show and snaps to those positions.
+    const POOL = (() => {
+      const W = 1000, H = 500, R = 13, OX = 52, OY = 52, LW = W + OX * 2, LH = H + OY * 2;
+      const MAXV = 2300, DT = 1 / 360, CM = 30, SM = 24;
+      const POCKETS = [[-2, -2, 27], [W / 2, -9, 23], [W + 2, -2, 27], [-2, H + 2, 27], [W / 2, H + 9, 23], [W + 2, H + 2, 27]];
+      const JAWS = [[CM, 0], [0, CM], [W - CM, 0], [W, CM], [0, H - CM], [CM, H], [W, H - CM], [W - CM, H], [W / 2 - SM, 0], [W / 2 + SM, 0], [W / 2 - SM, H], [W / 2 + SM, H]];
+      const COLORS = ["#f8fafc", "#facc15", "#2563eb", "#dc2626", "#7c3aed", "#f97316", "#16a34a", "#881337", "#111111"];
+      const col = (n) => COLORS[n > 8 ? n - 8 : n];
+      const grp = (n) => (n >= 1 && n <= 7 ? "solid" : n >= 9 ? "stripe" : n === 8 ? "eight" : "cue");
+      const HEAD = [W * 0.25, H / 2], FOOT = [W * 0.73, H / 2];
+      let raf = 0, last = 0, keysOn = false;
+
+      function rack(m) {
+        const rng = m.rng, order = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15];
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        // back corners: one solid, one stripe
+        const sol = order.findIndex((n) => n < 8), str = order.findIndex((n) => n > 8);
+        const a = order[sol], b = order[str];
+        const rest = order.filter((n) => n !== a && n !== b);
+        const balls = [{ n: 0, x: HEAD[0], y: HEAD[1], vx: 0, vy: 0, in: false }];
+        let k = 0;
+        for (let r = 0; r < 5; r++) for (let i = 0; i <= r; i++) {
+          let n;
+          if (r === 2 && i === 1) n = 8;
+          else if (r === 4 && i === 0) n = a;
+          else if (r === 4 && i === 4) n = b;
+          else n = rest[k++];
+          balls.push({ n, x: FOOT[0] + r * R * 2 * 0.868, y: FOOT[1] + (i - r / 2) * R * 2.02, vx: 0, vy: 0, in: false });
+        }
+        return balls;
+      }
+      function start(m) {
+        m.P = { balls: rack(m), groups: null, turn: m.first, bih: true, broken: false, shotN: 0, sim: null, aim: { x: 1, y: 0 }, power: 0, charging: false, msg: "", turnAt: Date.now(), pend: null, oppAim: null, kitchen: true };
+        m.P.msg = (m.first === m.me.uid ? "You break" : m.opp.name + " breaks") + " — place the white ball behind the line.";
+        loop();
+        if (m.bot && m.first === "bot") botLater(m);
+      }
+      const myTurn = (m) => m.P.turn === m.me.uid;
+      const ball = (P, n) => P.balls.find((b) => b.n === n);
+      const left = (P, g) => P.balls.filter((b) => !b.in && grp(b.n) === g).length;
+
+      // ---------- physics ----------
+      function step(S) {
+        const bs = S.balls;
+        for (const b of bs) {
+          if (b.in || (!b.vx && !b.vy)) continue;
+          b.x += b.vx * DT; b.y += b.vy * DT;
+          // cushions (open at the pocket mouths)
+          const inCornerY = b.y < CM || b.y > H - CM, inCornerX = b.x < CM || b.x > W - CM, inSide = Math.abs(b.x - W / 2) < SM;
+          if (b.x < R && !inCornerY) { b.x = R; b.vx = -b.vx * 0.78; b.vy *= 0.96; }
+          else if (b.x > W - R && !inCornerY) { b.x = W - R; b.vx = -b.vx * 0.78; b.vy *= 0.96; }
+          if (b.y < R && !inCornerX && !inSide) { b.y = R; b.vy = -b.vy * 0.78; b.vx *= 0.96; }
+          else if (b.y > H - R && !inCornerX && !inSide) { b.y = H - R; b.vy = -b.vy * 0.78; b.vx *= 0.96; }
+          // pocket jaws
+          for (const [jx, jy] of JAWS) {
+            const dx = b.x - jx, dy = b.y - jy, d2 = dx * dx + dy * dy;
+            if (d2 < R * R && d2 > 0) {
+              const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
+              b.x = jx + nx * R; b.y = jy + ny * R;
+              if (vn < 0) { b.vx -= 1.75 * vn * nx; b.vy -= 1.75 * vn * ny; }
+            }
+          }
+          // pockets
+          for (const [px, py, pr] of POCKETS) {
+            const dx = b.x - px, dy = b.y - py;
+            if (dx * dx + dy * dy < (pr - 3) * (pr - 3)) { b.in = true; b.vx = b.vy = 0; S.potted.push(b.n); if (S.onPot) S.onPot(b); break; }
+          }
+          if (!b.in && (b.x < -R * 2 || b.x > W + R * 2 || b.y < -R * 2 || b.y > H + R * 2)) { b.in = true; b.vx = b.vy = 0; S.potted.push(b.n); }
+        }
+        // ball against ball
+        for (let i = 0; i < bs.length; i++) {
+          const a = bs[i]; if (a.in) continue;
+          for (let j = i + 1; j < bs.length; j++) {
+            const b = bs[j]; if (b.in) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+            if (d2 >= 4 * R * R || d2 === 0) continue;
+            const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = 2 * R - d;
+            a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+            const vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+            if (vn > 0) {
+              const imp = vn * 0.975;
+              a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
+              if (S.first == null && (a.n === 0 || b.n === 0)) S.first = a.n === 0 ? b.n : a.n;
+              if (S.onHit) S.onHit(vn);
+            }
+          }
+        }
+        // cloth
+        let moving = false;
+        for (const b of bs) {
+          if (b.in || (!b.vx && !b.vy)) continue;
+          const s = Math.hypot(b.vx, b.vy), ns = s - (70 + 0.3 * s) * DT;
+          if (ns < 6) { b.vx = b.vy = 0; } else { b.vx *= ns / s; b.vy *= ns / s; moving = true; }
+        }
+        return moving;
+      }
+      function newSim(m, shooter, shot) {
+        const P = m.P, cue = ball(P, 0);
+        cue.in = false; cue.x = shot.x; cue.y = shot.y;
+        cue.vx = shot.dx * shot.p * MAXV; cue.vy = shot.dy * shot.p * MAXV;
+        P.sim = { shooter, n: shot.n, balls: P.balls, potted: [], first: null, leftBefore: P.groups ? left(P, P.groups[shooter]) : 7, t: 0, steps: 0, local: shooter === m.me.uid || (m.bot && shooter === "bot"),
+          onHit: (v) => { if (v > 120 && Date.now() - (P.clackAt || 0) > 60) { P.clackAt = Date.now(); playSound("click"); } }, onPot: () => playSound("chip") };
+        P.oppAim = null;
+      }
+
+      // ---------- rules (run by whoever shot) ----------
+      function judge(m, S) {
+        const P = m.P, shooter = S.shooter, other = shooter === m.me.uid ? m.opp.uid : m.me.uid;
+        const pot = S.potted.filter((n) => n !== 0), cueIn = S.potted.includes(0), eight = pot.includes(8), wasBreak = !P.broken;
+        let foul = false, why = "", win = null, ev = { k: "", s: shooter, o: other };
+        const myG = P.groups ? P.groups[shooter] : null;
+        if (S.first == null) { foul = true; why = "didn't hit a ball"; }
+        else if (myG) {
+          if (S.leftBefore > 0 && grp(S.first) !== myG) { foul = true; why = S.first === 8 ? "hit the 8 first" : "hit the wrong group first"; }
+          if (S.leftBefore === 0 && S.first !== 8) { foul = true; why = "had to hit the 8 first"; }
+        } else if (!wasBreak && S.first === 8) { foul = true; why = "hit the 8 first"; }
+        if (cueIn) { foul = true; why = "scratched (sank the white)"; }
+        P.broken = true;
+        if (eight) {
+          if (wasBreak) { respot(P, 8); ev = { k: "break8", s: shooter, o: other }; }
+          else if (myG && S.leftBefore === 0 && !foul) { win = shooter; ev = { k: "win8", s: shooter, o: other }; }
+          else { win = other; ev = { k: "early8", s: shooter, o: other, f: foul ? 1 : 0 }; }
+        }
+        if (!win && !P.groups && !wasBreak && !foul) {
+          const firstPot = pot.find((n) => n !== 8);
+          if (firstPot != null) { const g = grp(firstPot); P.groups = { [shooter]: g, [other]: g === "solid" ? "stripe" : "solid" }; ev = { k: "group", s: shooter, o: other, g }; }
+        }
+        let again = false;
+        if (!foul && !win) {
+          const g = P.groups ? P.groups[shooter] : null;
+          again = wasBreak ? pot.some((n) => n !== 8) : g ? pot.some((n) => grp(n) === g) : pot.some((n) => n !== 8);
+        }
+        if (cueIn) { const c = ball(P, 0); c.in = false; c.vx = c.vy = 0; placeFree(P, c, HEAD[0], HEAD[1]); }
+        P.turn = win ? P.turn : foul || !again ? other : shooter;
+        P.bih = !win && foul;
+        if (foul && !win) ev = { k: "foul", s: shooter, o: other, why };
+        else if (again && !ev.k) ev = { k: "again", s: shooter, o: other, n: pot.length };
+        P.ev = ev;
+        return { win, ev };
+      }
+      // the same event, told from this player's side
+      function txt(m, ev) {
+        if (!ev || !ev.k) return "";
+        const me = m.me.uid, N = (u) => (u === me ? "You" : u === m.opp.uid ? m.opp.name : "They"), you = ev.s === me;
+        const verb = (u, a, b) => (u === me ? a : b);
+        if (ev.k === "foul") return `${N(ev.s)} ${ev.why}. ${N(ev.o)} ${verb(ev.o, "have", "has")} ball in hand.`;
+        if (ev.k === "again") return `${N(ev.s)} sank ${ev.n > 1 ? ev.n + " balls" : "one"} — ${you ? "shoot again" : "they go again"}.`;
+        if (ev.k === "group") return `${N(ev.s)} ${verb(ev.s, "are", "is")} ${ev.g === "solid" ? "solids" : "stripes"} — ${N(ev.o)} ${verb(ev.o, "get", "gets")} ${ev.g === "solid" ? "stripes" : "solids"}.`;
+        if (ev.k === "break8") return "The 8 went down on the break — it's back on the spot.";
+        if (ev.k === "win8") return `${N(ev.s)} sank the 8!`;
+        if (ev.k === "early8") return `${N(ev.s)} sank the 8 too early${ev.f ? " (with a foul)" : ""}!`;
+        if (ev.k === "time") return `${N(ev.s)} ran out of time — ${N(ev.o)} ${verb(ev.o, "have", "has")} ball in hand.`;
+        return "";
+      }
+      function respot(P, n) { const b = ball(P, n); b.in = false; b.vx = b.vy = 0; placeFree(P, b, FOOT[0], FOOT[1]); }
+      function placeFree(P, b, x, y) {
+        for (let t = 0; t < 60; t++) {
+          const px = x + t * R * 0.9 * (t % 2 ? 1 : -1) * 0.5, py = y;
+          if (P.balls.every((o) => o === b || o.in || Math.hypot(o.x - px, o.y - py) >= R * 2.02)) { b.x = Math.max(R, Math.min(W - R, px)); b.y = py; return; }
+        }
+        b.x = x; b.y = y;
+      }
+      function snapshot(P) { return P.balls.map((b) => [b.n, Math.round(b.x * 10) / 10, Math.round(b.y * 10) / 10, b.in ? 1 : 0]); }
+      function applySnap(P, arr) { for (const [n, x, y, i] of arr) { const b = ball(P, n); if (b) { b.x = x; b.y = y; b.in = !!i; b.vx = b.vy = 0; } } }
+
+      // ---------- shooting ----------
+      function canShoot(m) { const P = m.P; return m && !m.over && P && !P.sim && !P.pend && myTurn(m); }
+      function shoot(m, power) {
+        const P = m.P;
+        if (!canShoot(m) || power < 0.03) return;
+        const cue = ball(P, 0), d = norm(P.aim);
+        const shot = { n: ++P.shotN, x: Math.round(cue.x * 10) / 10, y: Math.round(cue.y * 10) / 10, dx: d.x, dy: d.y, p: Math.min(1, power) };
+        if (!m.bot) barSend("shot", shot);
+        newSim(m, m.me.uid, shot);
+        P.power = 0; P.bih = false;
+        playSound(power > 0.7 ? "thud" : "click");
+      }
+      function settle(m) {
+        const P = m.P, S = P.sim;
+        P.sim = null;
+        if (S.local) {
+          const r = judge(m, S);
+          applySnap(P, snapshot(P));   // both players keep exactly the same numbers
+          P.msg = txt(m, r.ev); P.turnAt = Date.now();
+          if (!m.bot) barSend("rest", { n: S.n, b: snapshot(P), st: { groups: P.groups, turn: P.turn, bih: P.bih, broken: P.broken, ev: r.ev }, win: r.win });
+          if (r.win) { barEnd(r.win, "", P.msg); return; }
+          if (m.bot && P.turn === "bot") botLater(m);
+        } else if (P.pend) applyRest(m, P.pend);
+      }
+      function applyRest(m, d) {
+        const P = m.P;
+        P.pend = null; P.sim = null;
+        applySnap(P, d.b);
+        Object.assign(P, { groups: d.st.groups, turn: d.st.turn, bih: d.st.bih, broken: d.st.broken, kitchen: false });
+        P.ev = d.st.ev || null; P.msg = txt(m, P.ev);
+        P.turnAt = Date.now();
+        if (d.win) barEnd(d.win, "", P.msg);
+      }
+      function onMsg(m, t, d) {
+        const P = m.P;
+        if (!P) return;
+        if (t === "aim") { if (!myTurn(m) && !P.sim) { P.oppAim = d; if (d.x != null && P.bih) { const c = ball(P, 0); c.in = false; c.x = d.x; c.y = d.y; } } return; }
+        if (t === "shot") { if (myTurn(m) || d.n <= P.shotN) return; P.shotN = d.n; newSim(m, m.opp.uid, d); return; }
+        if (t === "rest") { if (P.sim && !P.sim.local) { P.pend = d; setTimeout(() => { if (P.pend === d) applyRest(m, d); }, 3500); } else applyRest(m, d); return; }
+        if (t === "timeout") { if (!myTurn(m) && !P.sim) { P.turn = m.me.uid; P.bih = true; P.msg = txt(m, { k: "time", s: m.opp.uid, o: m.me.uid }); P.turnAt = Date.now(); } }
+      }
+      function tick(m) {
+        const P = m.P;
+        if (m.over || P.sim || P.pend) return;
+        const left = 45 - (Date.now() - P.turnAt) / 1000;
+        if (left <= 0 && myTurn(m)) {
+          P.turn = m.opp.uid; P.bih = true; P.turnAt = Date.now(); P.msg = txt(m, { k: "time", s: m.me.uid, o: m.opp.uid });
+          if (!m.bot) barSend("timeout", {}); else if (P.turn === "bot") botLater(m);
+        }
+      }
+
+      // ---------- the bot ----------
+      function botLater(m) { clearTimeout(m.P.botT); m.P.botT = setTimeout(() => botShoot(m), 1100 + Math.random() * 900); }
+      function clearPath(P, ax, ay, bx, by, skip) {
+        const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+        for (const o of P.balls) {
+          if (o.in || skip.includes(o.n)) continue;
+          const t = Math.max(0, Math.min(1, ((o.x - ax) * dx + (o.y - ay) * dy) / L2));
+          if (Math.hypot(ax + dx * t - o.x, ay + dy * t - o.y) < R * 2 - 0.5) return false;
+        }
+        return true;
+      }
+      function bestShot(P, cx, cy, targets) {
+        let best = null;
+        for (const t of targets) for (const [px0, py0] of POCKETS) {
+          const px = Math.max(8, Math.min(W - 8, px0)), py = Math.max(8, Math.min(H - 8, py0));
+          const tx = px - t.x, ty = py - t.y, tl = Math.hypot(tx, ty) || 1;
+          const gx = t.x - (tx / tl) * R * 2, gy = t.y - (ty / tl) * R * 2;
+          const ax = gx - cx, ay = gy - cy, al = Math.hypot(ax, ay) || 1;
+          const cos = (ax * tx + ay * ty) / (al * tl);
+          if (cos < 0.25) continue;
+          if (!clearPath(P, cx, cy, gx, gy, [0, t.n]) || !clearPath(P, t.x, t.y, px, py, [0, t.n])) continue;
+          const score = cos * 2.2 - (al + tl * 1.3) / 1400;
+          if (!best || score > best.score) best = { score, dx: ax / al, dy: ay / al, p: Math.min(1, 0.17 + (al + tl * 1.5) / (2300 * Math.max(0.45, cos))) };
+        }
+        return best;
+      }
+      function botShoot(m) {
+        const P = m.P;
+        if (m.over || P.turn !== "bot" || P.sim) return;
+        const g = P.groups ? P.groups.bot : null, cue = ball(P, 0);
+        let targets = P.balls.filter((b) => !b.in && b.n !== 0 && (g ? grp(b.n) === g : b.n !== 8));
+        if (g && !targets.length) targets = [ball(P, 8)];
+        let shot;
+        if (!P.broken) {
+          if (P.bih) { cue.x = HEAD[0]; cue.y = H / 2 + (Math.random() - 0.5) * 120; }
+          const ap = ball(P, P.balls[1].n); const dx = FOOT[0] - cue.x, dy = FOOT[1] - cue.y, l = Math.hypot(dx, dy);
+          shot = { dx: dx / l, dy: dy / l, p: 0.95 }; void ap;
+        } else {
+          let best = null, at = [cue.x, cue.y];
+          const spots = P.bih ? [[cue.x, cue.y], ...Array.from({ length: 14 }, () => [R + Math.random() * (W - 2 * R), R + Math.random() * (H - 2 * R)])] : [[cue.x, cue.y]];
+          for (const [sx, sy] of spots) {
+            if (P.balls.some((o) => o.n !== 0 && !o.in && Math.hypot(o.x - sx, o.y - sy) < R * 2.2)) continue;
+            const s = bestShot(P, sx, sy, targets);
+            if (s && (!best || s.score > best.score)) { best = s; at = [sx, sy]; }
+          }
+          cue.x = at[0]; cue.y = at[1];
+          if (best) shot = best;
+          else {
+            const t = targets.sort((a, b) => Math.hypot(a.x - cue.x, a.y - cue.y) - Math.hypot(b.x - cue.x, b.y - cue.y))[0];
+            const dx = t.x - cue.x, dy = t.y - cue.y, l = Math.hypot(dx, dy) || 1;
+            shot = { dx: dx / l, dy: dy / l, p: 0.55 };
+          }
+          const err = (Math.random() + Math.random() + Math.random() - 1.5) * 0.034, c = Math.cos(err), s = Math.sin(err);
+          shot = { dx: shot.dx * c - shot.dy * s, dy: shot.dx * s + shot.dy * c, p: Math.min(1, shot.p * (0.92 + Math.random() * 0.16)) };
+        }
+        P.aim = { x: shot.dx, y: shot.dy };
+        newSim(m, "bot", { n: ++P.shotN, x: cue.x, y: cue.y, dx: shot.dx, dy: shot.dy, p: shot.p });
+        P.bih = false;
+        playSound("click");
+      }
+
+      // ---------- drawing ----------
+      const norm = (v) => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
+      function drawBall(ctx, b) {
+        const x = b.x + OX, y = b.y + OY;
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x + 3, y + 4, R, R * 0.9, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.clip();
+        ctx.fillStyle = b.n > 8 ? "#f8fafc" : col(b.n); ctx.fillRect(x - R, y - R, R * 2, R * 2);
+        if (b.n > 8) { ctx.fillStyle = col(b.n); ctx.fillRect(x - R, y - R * 0.55, R * 2, R * 1.1); }
+        if (b.n > 0) {
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, R * 0.48, 0, 7); ctx.fill();
+          ctx.fillStyle = "#111"; ctx.font = `bold ${b.n > 9 ? 9 : 10.5}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(b.n), x, y + 0.5);
+        }
+        const g = ctx.createRadialGradient(x - R * 0.4, y - R * 0.45, 1, x, y, R * 1.05);
+        g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(0.25, "rgba(255,255,255,.12)"); g.addColorStop(0.75, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.35)");
+        ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+        ctx.restore();
+      }
+      function drawTable(ctx) {
+        // wooden frame
+        const wood = ctx.createLinearGradient(0, 0, 0, LH);
+        wood.addColorStop(0, "#6b3a1f"); wood.addColorStop(0.5, "#4a2511"); wood.addColorStop(1, "#5c2f16");
+        ctx.fillStyle = wood; rr(ctx, 0, 0, LW, LH, 30); ctx.fill();
+        ctx.strokeStyle = "rgba(255,210,150,.18)"; ctx.lineWidth = 2; rr(ctx, 6, 6, LW - 12, LH - 12, 26); ctx.stroke();
+        // diamonds
+        ctx.fillStyle = "#f5e6c8";
+        for (let i = 1; i < 8; i++) { if (i === 4) continue; const x = OX + (W * i) / 8; diamond(ctx, x, OY / 2 - 2); diamond(ctx, x, LH - OY / 2 + 2); }
+        for (let i = 1; i < 4; i++) { const y = OY + (H * i) / 4; diamond(ctx, OX / 2 - 2, y); diamond(ctx, LW - OX / 2 + 2, y); }
+        // cushions
+        ctx.fillStyle = "#0b5d3a"; ctx.fillRect(OX - 16, OY - 16, W + 32, H + 32);
+        // cloth
+        const felt = ctx.createRadialGradient(OX + W / 2, OY + H / 2, 40, OX + W / 2, OY + H / 2, W * 0.62);
+        felt.addColorStop(0, "#16a05d"); felt.addColorStop(1, "#0c7342");
+        ctx.fillStyle = felt; ctx.fillRect(OX, OY, W, H);
+        ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 3; ctx.strokeRect(OX, OY, W, H);
+        // head string + spots
+        ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(OX + HEAD[0], OY); ctx.lineTo(OX + HEAD[0], OY + H); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.arc(OX + FOOT[0], OY + FOOT[1], 3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(OX + HEAD[0], OY + HEAD[1], 3, 0, 7); ctx.fill();
+        // logo
+        ctx.save(); ctx.globalAlpha = 0.07; ctx.fillStyle = "#fff"; ctx.font = "900 64px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("AURUM", OX + W / 2, OY + H / 2); ctx.restore();
+        // pockets
+        for (const [px, py, pr] of POCKETS) {
+          ctx.fillStyle = "#1a0d05"; ctx.beginPath(); ctx.arc(OX + px, OY + py, pr + 6, 0, 7); ctx.fill();
+          const g = ctx.createRadialGradient(OX + px, OY + py, 2, OX + px, OY + py, pr);
+          g.addColorStop(0, "#000"); g.addColorStop(1, "#151515");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(OX + px, OY + py, pr, 0, 7); ctx.fill();
+        }
+      }
+      function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+      function diamond(ctx, x, y) { ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 3, y); ctx.closePath(); ctx.fill(); }
+      // where the aimed shot first touches something
+      function rayHit(P, cx, cy, d) {
+        let best = null;
+        for (const b of P.balls) {
+          if (b.in || b.n === 0) continue;
+          const fx = cx - b.x, fy = cy - b.y, bq = fx * d.x + fy * d.y, c = fx * fx + fy * fy - 4 * R * R, disc = bq * bq - c;
+          if (disc < 0) continue;
+          const t = -bq - Math.sqrt(disc);
+          if (t > 0 && (!best || t < best.t)) best = { t, b };
+        }
+        const tw = Math.min(d.x > 0 ? (W - R - cx) / d.x : d.x < 0 ? (R - cx) / d.x : 1e9, d.y > 0 ? (H - R - cy) / d.y : d.y < 0 ? (R - cy) / d.y : 1e9);
+        if (!best || best.t > tw) return { t: Math.max(0, tw), b: null };
+        return best;
+      }
+      function draw(m) {
+        const c = barCanvas("pool-cv", LW, LH);
+        if (!c) return;
+        const { ctx } = c, P = m.P;
+        drawTable(ctx);
+        const cue = ball(P, 0), mine = canShoot(m);
+        const aimSrc = mine ? P.aim : P.oppAim && !P.sim ? { x: P.oppAim.dx, y: P.oppAim.dy } : null;
+        // guide lines
+        if (aimSrc && !cue.in) {
+          const d = norm(aimSrc), h = rayHit(P, cue.x, cue.y, d), gx = cue.x + d.x * h.t, gy = cue.y + d.y * h.t;
+          ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = mine ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(OX + cue.x, OY + cue.y); ctx.lineTo(OX + gx, OY + gy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(OX + gx, OY + gy, R, 0, 7); ctx.stroke();
+          if (h.b && mine) {
+            const nx = h.b.x - gx, ny = h.b.y - gy, nl = Math.hypot(nx, ny) || 1;
+            ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.moveTo(OX + h.b.x, OY + h.b.y); ctx.lineTo(OX + h.b.x + (nx / nl) * 70, OY + h.b.y + (ny / nl) * 70); ctx.stroke();
+            const dot = d.x * (nx / nl) + d.y * (ny / nl), tx = d.x - dot * (nx / nl), ty = d.y - dot * (ny / nl), tl = Math.hypot(tx, ty);
+            if (tl > 0.05) { ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(OX + gx, OY + gy); ctx.lineTo(OX + gx + (tx / tl) * 46, OY + gy + (ty / tl) * 46); ctx.stroke(); }
+            // a wrong-group target gets a red ring
+            const g = P.groups && P.groups[m.me.uid], bad = g && left(P, g) > 0 ? grp(h.b.n) !== g : g ? h.b.n !== 8 : P.broken && h.b.n === 8;
+            if (bad) { ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(OX + h.b.x, OY + h.b.y, R + 4, 0, 7); ctx.stroke(); }
+          }
+          ctx.restore();
+        }
+        for (const b of P.balls) if (!b.in && b.n !== 0) drawBall(ctx, b);
+        if (!cue.in) {
+          drawBall(ctx, cue);
+          if ((mine && P.bih) || (!mine && P.bih && !P.sim)) { ctx.save(); ctx.strokeStyle = "rgba(250,204,21,.9)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(OX + cue.x, OY + cue.y, R + 7 + Math.sin(Date.now() / 200) * 2, 0, 7); ctx.stroke(); ctx.restore(); }
+        }
+        // the cue stick
+        if (aimSrc && !cue.in && !P.sim) {
+          const d = norm(aimSrc), pull = 18 + (mine ? P.power : P.oppAim ? P.oppAim.p || 0 : 0) * 90;
+          const sx = OX + cue.x - d.x * (R + pull), sy = OY + cue.y - d.y * (R + pull), ex = sx - d.x * 430, ey = sy - d.y * 430;
+          ctx.save(); ctx.lineCap = "round";
+          ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(sx + 5, sy + 6); ctx.lineTo(ex + 5, ey + 6); ctx.stroke();
+          const g = ctx.createLinearGradient(sx, sy, ex, ey);
+          g.addColorStop(0, "#e2e8f0"); g.addColorStop(0.02, "#f5deb3"); g.addColorStop(0.6, "#c8955a"); g.addColorStop(0.62, "#1f1f1f"); g.addColorStop(1, "#7c2d12");
+          ctx.strokeStyle = g; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.restore();
+        }
+        barDrawEmote(ctx, m, LW / 2, LH / 2, false);
+      }
+      function hud(m) {
+        const P = m.P, dots = (uid) => {
+          const g = P.groups && P.groups[uid];
+          if (!g) return `<span class="pl-g">${P.broken ? "open table" : ""}</span>`;
+          const ns = P.balls.filter((b) => grp(b.n) === g).map((b) => b.n).sort((a, b) => a - b);
+          return `<span class="pl-g">${g === "solid" ? "Solids" : "Stripes"}</span><span class="pl-balls">${ns.map((n) => { const b = ball(P, n); return `<i class="${b.in ? "in" : ""} ${n > 8 ? "st" : ""}" style="--c:${col(n)}"></i>`; }).join("")}${left(P, g) === 0 ? `<i style="--c:#111"></i>` : ""}</span>`;
+        };
+        barScore(dots(m.me.uid), dots(m.opp.uid));
+        barTurnGlow(m.over ? null : P.turn === m.me.uid);
+        const secs = Math.max(0, Math.ceil(45 - (Date.now() - P.turnAt) / 1000));
+        const mine = canShoot(m);
+        const head = m.over ? "" : P.sim ? (P.sim.shooter === m.me.uid ? "Rolling…" : `${esc(m.opp.name)} shot…`) : mine ? (P.bih ? `<b>Your shot</b> — ball in hand: drag the white ball${!P.broken ? " (behind the line)" : ""}, then aim` : `<b>Your shot</b>`) : `${esc(m.opp.name)} is ${P.bih ? "placing the white ball" : "aiming"}…`;
+        barStatus(`${head ? `<span>${head}</span>` : ""}${!m.over && !P.sim ? `<span class="bar-timer ${secs <= 10 ? "low" : ""}">⏱ ${secs}s</span>` : ""}${P.msg ? `<em>${esc(P.msg)}</em>` : ""}`);
+        const pb = document.getElementById("pool-pow");
+        if (pb) { pb.classList.toggle("off", !mine); const f = pb.querySelector(".pool-pow-f"); if (f) f.style.width = Math.round(P.power * 100) + "%"; }
+      }
+      function loop() {
+        cancelAnimationFrame(raf);
+        last = performance.now();
+        const fr = (now) => {
+          const m = bm.m;
+          if (!m || m.game !== "pool" || !m.P) { raf = 0; return; }
+          const P = m.P;
+          let dt = Math.min(0.05, (now - last) / 1000); last = now;
+          if (P.sim) {
+            const S = P.sim;
+            let moving = true;
+            for (let a = dt; a > 0 && moving; a -= DT) { moving = step(S); S.steps++; }
+            if (!moving || S.steps > 360 * 40) settle(m);
+          }
+          tick(m);
+          if (currentView === "pool") { draw(m); hud(m); }
+          if (P.charging) { P.power = Math.min(1, P.power + dt * 0.75); }
+          raf = requestAnimationFrame(fr);
+        };
+        raf = requestAnimationFrame(fr);
+      }
+
+      // ---------- input ----------
+      function sendAim(m, force) {
+        const P = m.P;
+        if (m.bot || !canShoot(m)) return;
+        if (!force && Date.now() - (P.aimSentAt || 0) < 140) return;
+        P.aimSentAt = Date.now();
+        const cue = ball(P, 0), d = norm(P.aim);
+        barSend("aim", { dx: Math.round(d.x * 1000) / 1000, dy: Math.round(d.y * 1000) / 1000, p: Math.round(P.power * 100) / 100, ...(P.bih ? { x: Math.round(cue.x), y: Math.round(cue.y) } : {}) });
+      }
+      function moveCue(m, x, y) {
+        const P = m.P, cue = ball(P, 0);
+        x = Math.max(R, Math.min((!P.broken ? HEAD[0] : W) - R, x)); y = Math.max(R, Math.min(H - R, y));
+        if (P.balls.some((o) => o.n !== 0 && !o.in && Math.hypot(o.x - x, o.y - y) < R * 2.05)) return;
+        cue.in = false; cue.x = x; cue.y = y;
+      }
+      function mount(m) {
+        const cv = document.getElementById("pool-cv");
+        if (!cv || cv.dataset.on) return;
+        cv.dataset.on = "1";
+        let drag = false;
+        const pt = (e) => { const p = barPt(e, cv, LW); return { x: p.x - OX, y: p.y - OY }; };
+        const aimAt = (p) => { const P = m.P, c = ball(P, 0), dx = p.x - c.x, dy = p.y - c.y; if (Math.hypot(dx, dy) > 4) { P.aim = { x: dx, y: dy }; sendAim(m); } };
+        cv.addEventListener("pointerdown", (e) => {
+          if (!canShoot(m)) return;
+          const P = m.P, p = pt(e), c = ball(P, 0);
+          if (P.bih && Math.hypot(p.x - c.x, p.y - c.y) < R * 3) { drag = true; cv.setPointerCapture(e.pointerId); return; }
+          aimAt(p);
+        });
+        cv.addEventListener("pointermove", (e) => {
+          if (!canShoot(m)) return;
+          const p = pt(e);
+          if (drag) { moveCue(m, p.x, p.y); sendAim(m); return; }
+          if (e.pointerType === "mouse" || e.buttons) aimAt(p);
+        });
+        const up = () => { if (drag) { drag = false; sendAim(m, true); } };
+        cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+        const pb = document.getElementById("pool-pow");
+        if (pb) {
+          let on = false;
+          const setP = (e) => { const r = pb.getBoundingClientRect(); m.P.power = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); sendAim(m); };
+          pb.addEventListener("pointerdown", (e) => { if (!canShoot(m)) return; on = true; pb.setPointerCapture(e.pointerId); setP(e); });
+          pb.addEventListener("pointermove", (e) => { if (on) setP(e); });
+          pb.addEventListener("pointerup", () => { if (!on) return; on = false; shoot(m, m.P.power); });
+          pb.addEventListener("pointercancel", () => { on = false; m.P.power = 0; });
+        }
+        if (!keysOn) {
+          keysOn = true;
+          window.addEventListener("keydown", (e) => {
+            const m2 = bm.m;
+            if (currentView !== "pool" || !m2 || m2.game !== "pool" || !canShoot(m2) || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+            const P = m2.P;
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); rot(m2, (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 2 : 0.25)); }
+            else if (e.key === " " && !e.repeat) { e.preventDefault(); P.power = 0; P.charging = true; }
+          });
+          window.addEventListener("keyup", (e) => {
+            const m2 = bm.m;
+            if (e.key !== " " || !m2 || m2.game !== "pool" || !m2.P || !m2.P.charging) return;
+            m2.P.charging = false; shoot(m2, m2.P.power);
+          });
+        }
+        if (!raf) loop();
+      }
+      function rot(m, deg) { const P = m.P, a = Math.atan2(P.aim.y, P.aim.x) + (deg * Math.PI) / 180; P.aim = { x: Math.cos(a), y: Math.sin(a) }; sendAim(m); }
+      function html() {
+        return `<div class="pool-wrap"><canvas id="pool-cv" class="pool-cv"></canvas></div>
+          <div class="pool-ctrl">
+            <button class="btn-subtle" onclick="POOL.rot(bm.m,-0.3)" title="Fine aim">◀</button>
+            <div class="pool-pow" id="pool-pow"><div class="pool-pow-f"></div><span>Drag to set power — let go to shoot</span></div>
+            <button class="btn-subtle" onclick="POOL.rot(bm.m,0.3)" title="Fine aim">▶</button>
+          </div>`;
+      }
+      function end() { }
+      function stop() { cancelAnimationFrame(raf); raf = 0; }
+      return { start, onMsg, mount, html, end, stop, rot: (m, d) => m && m.game === "pool" && canShoot(m) && rot(m, d), _t: { step, judge, rack, ball, newSim, settle, botShoot, shoot } };
+    })();
+
+    // ---------------------------------------------------------------- DARTS 501
+    // Board in millimetres (regulation sizes). The thrower sends where the dart landed;
+    // both players score it the same way.
+    const D5 = (() => {
+      const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+      const BULL_IN = 6.35, BULL_OUT = 15.9, TRI_IN = 99, TRI_OUT = 107, DBL_IN = 162, DBL_OUT = 170, NUM_R = 196, EDGE = 225;
+      const LW = 520, LH = 520, C = 260, K = 1.12, SWAY = 13, PER_DART = 25;
+      let raf = 0, keysOn = false;
+      function score(x, y) {
+        const r = Math.hypot(x, y);
+        if (r <= BULL_IN) return { s: 50, d: true, label: "BULL" };
+        if (r <= BULL_OUT) return { s: 25, d: false, label: "25" };
+        if (r > DBL_OUT) return { s: 0, d: false, label: "MISS" };
+        const ang = ((Math.atan2(x, -y) * 180) / Math.PI + 360 + 9) % 360, n = ORDER[Math.floor(ang / 18) % 20];
+        if (r >= DBL_IN) return { s: n * 2, d: true, label: "D" + n };
+        if (r >= TRI_IN && r <= TRI_OUT) return { s: n * 3, d: false, label: "T" + n };
+        return { s: n, d: false, label: String(n) };
+      }
+      const spot = (n, r) => { const a = (ORDER.indexOf(n) * 18 * Math.PI) / 180; return { x: r * Math.sin(a), y: -r * Math.cos(a) }; };
+      function start(m) {
+        m.D = { rem: { [m.me.uid]: 501, [m.opp.uid]: 501 }, turn: m.first, start: 501, darts: [], last: {}, n: 0, aim: { x: 0, y: -60 }, pressed: false, oppAim: null, turnAt: Date.now(), fly: null, avg: { [m.me.uid]: [0, 0], [m.opp.uid]: [0, 0] }, msg: (m.first === m.me.uid ? "You throw" : m.opp.name + " throws") + " first." };
+        m.D.start = 501;
+        loop();
+        if (m.bot && m.first === "bot") botLater(m);
+      }
+      const myTurn = (m) => m.D.turn === m.me.uid;
+      const other = (m, u) => (u === m.me.uid ? m.opp.uid : m.me.uid);
+      // apply one dart (same on both sides)
+      function apply(m, uid, x, y) {
+        const D = m.D;
+        if (D.turn !== uid || m.over) return;
+        const sc = score(x, y), rem = D.rem[uid], nr = rem - sc.s;
+        D.n++;
+        D.darts.push({ x, y, ...sc, uid });
+        D.fly = { x, y, at: Date.now(), uid };
+        playSound(sc.s ? (sc.s >= 50 || sc.label[0] === "T" ? "gem" : "click") : "thud");
+        const N = uid === m.me.uid ? "You" : m.opp.name;
+        if (nr < 0 || nr === 1 || (nr === 0 && !sc.d)) {
+          D.rem[uid] = D.start;
+          D.msg = `${N} bust${uid === m.me.uid ? "" : "s"}! ${nr === 0 ? "You have to finish on a double." : "Score goes back to " + D.start + "."}`;
+          endTurn(m, uid, true);
+          return;
+        }
+        D.rem[uid] = nr;
+        if (nr === 0) { D.msg = `${N} checked out on ${sc.label}!`; D.turnAt = Date.now(); barEnd(uid, "", D.msg); return; }
+        const inTurn = D.darts.filter((d) => d.uid === uid).length;
+        if (inTurn >= 3) { const tot = D.start - nr; D.msg = `${N} scored ${tot}${tot === 180 ? " — ONE HUNDRED AND EIGHTY!" : tot >= 100 ? " — ton!" : ""}`; if (tot === 180) { playSound("bigwin"); if (typeof confettiBurst === "function") confettiBurst(900); } endTurn(m, uid, false); }
+        else D.turnAt = Date.now();
+      }
+      function endTurn(m, uid, bust) {
+        const D = m.D, thrown = D.darts.filter((d) => d.uid === uid);
+        const a = D.avg[uid]; a[0] += bust ? 0 : D.start - D.rem[uid]; a[1] += 1;
+        D.last[uid] = { darts: thrown, total: bust ? 0 : D.start - D.rem[uid], bust };
+        D.turn = other(m, uid); D.start = D.rem[D.turn]; D.turnAt = Date.now() + 900;
+        setTimeout(() => { if (m.D === D) D.darts = D.darts.filter((d) => d.uid !== uid); }, 900);
+        if (m.bot && D.turn === "bot") botLater(m, 1500);
+      }
+      function throwDart(m) {
+        const D = m.D;
+        if (m.over || !myTurn(m) || Date.now() < D.turnAt || D.darts.filter((d) => d.uid === m.me.uid).length >= 3) return;
+        const t = Date.now() / 1000, sw = sway(t), g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2.4;
+        const x = Math.round((D.aim.x + sw.x + g()) * 10) / 10, y = Math.round((D.aim.y + sw.y + g()) * 10) / 10;
+        if (!m.bot) barSend("throw", { x, y, n: D.n + 1 });
+        apply(m, m.me.uid, x, y);
+      }
+      const sway = (t) => ({ x: Math.sin(t * 1.9) * SWAY + Math.sin(t * 3.7 + 1.3) * SWAY * 0.45, y: Math.cos(t * 1.4 + 0.5) * SWAY + Math.sin(t * 4.3) * SWAY * 0.4 });
+      function onMsg(m, t, d) {
+        const D = m.D;
+        if (!D) return;
+        if (t === "aim") { D.oppAim = d; D.oppAimAt = Date.now(); return; }
+        if (t === "throw") { if (!myTurn(m) && d.n === D.n + 1) apply(m, m.opp.uid, Number(d.x), Number(d.y)); }
+      }
+      function tick(m) {
+        const D = m.D;
+        if (m.over || !myTurn(m) || Date.now() < D.turnAt) return;
+        if ((Date.now() - D.turnAt) / 1000 > PER_DART) {
+          const x = 0, y = -EDGE - 30;   // ran out of time: the dart misses
+          if (!m.bot) barSend("throw", { x, y, n: D.n + 1 });
+          apply(m, m.me.uid, x, y);
+        }
+      }
+      // ---------- the bot ----------
+      function botTarget(rem) {
+        if (rem === 50) return { x: 0, y: 0 };
+        if (rem <= 40 && rem % 2 === 0) return spot(rem / 2, 166);
+        if (rem > 60) return rem - 60 === 1 || rem - 60 < 0 ? spot(19, 103) : spot(20, 103);
+        for (const left of [40, 32, 16, 36, 24, 20]) { const s = rem - left; if (s >= 1 && s <= 20) return spot(s, 135); }
+        if (rem > 40) return spot(20, 135);
+        return spot(rem % 2 ? 1 : rem / 2, rem % 2 ? 135 : 166);
+      }
+      function botLater(m, ms) { clearTimeout(m.D.botT); m.D.botT = setTimeout(() => botThrow(m), ms || 1150); }
+      function botThrow(m) {
+        const D = m.D;
+        if (m.over || D.turn !== "bot") return;
+        if (Date.now() < D.turnAt) return botLater(m, D.turnAt - Date.now() + 50);
+        const tg = botTarget(D.rem.bot), g = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 11;
+        D.oppAim = { x: tg.x, y: tg.y }; D.oppAimAt = Date.now();
+        apply(m, "bot", Math.round((tg.x + g()) * 10) / 10, Math.round((tg.y + g()) * 10) / 10);
+        if (D.turn === "bot" && !m.over && D.darts.filter((d) => d.uid === "bot").length < 3) botLater(m);
+      }
+      // ---------- drawing ----------
+      function drawBoard(ctx) {
+        const wall = ctx.createRadialGradient(C, C, 60, C, C, 380);
+        wall.addColorStop(0, "#3b2412"); wall.addColorStop(1, "#140a04");
+        ctx.fillStyle = wall; ctx.fillRect(0, 0, LW, LH);
+        ctx.save(); ctx.translate(C, C); ctx.scale(K, K);
+        ctx.fillStyle = "#0b0b0b"; ctx.beginPath(); ctx.arc(0, 0, EDGE, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#3f3f46"; ctx.lineWidth = 3; ctx.stroke();
+        for (let i = 0; i < 20; i++) {
+          const a0 = ((i * 18 - 9 - 90) * Math.PI) / 180, a1 = ((i * 18 + 9 - 90) * Math.PI) / 180, dark = i % 2 === 0;
+          const seg = (r0, r1, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, r1, a0, a1); ctx.arc(0, 0, r0, a1, a0, true); ctx.closePath(); ctx.fill(); };
+          seg(BULL_OUT, TRI_IN, dark ? "#121212" : "#efe3c4");
+          seg(TRI_IN, TRI_OUT, dark ? "#c81e1e" : "#15803d");
+          seg(TRI_OUT, DBL_IN, dark ? "#121212" : "#efe3c4");
+          seg(DBL_IN, DBL_OUT, dark ? "#c81e1e" : "#15803d");
+        }
+        ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(0, 0, BULL_OUT, 0, 7); ctx.fill();
+        ctx.fillStyle = "#c81e1e"; ctx.beginPath(); ctx.arc(0, 0, BULL_IN, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(200,200,200,.55)"; ctx.lineWidth = 0.9;
+        for (const r of [BULL_IN, BULL_OUT, TRI_IN, TRI_OUT, DBL_IN, DBL_OUT]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }
+        for (let i = 0; i < 20; i++) { const a = ((i * 18 - 9 - 90) * Math.PI) / 180; ctx.beginPath(); ctx.moveTo(Math.cos(a) * BULL_OUT, Math.sin(a) * BULL_OUT); ctx.lineTo(Math.cos(a) * DBL_OUT, Math.sin(a) * DBL_OUT); ctx.stroke(); }
+        ctx.fillStyle = "#f4f4f5"; ctx.font = "bold 21px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ORDER.forEach((n, i) => { const a = ((i * 18 - 90) * Math.PI) / 180; ctx.fillText(String(n), Math.cos(a) * NUM_R, Math.sin(a) * NUM_R); });
+        ctx.restore();
+      }
+      function drawDart(ctx, d, color, flying) {
+        const x = C + d.x * K, y = C + d.y * K, s = flying ? 1 + flying * 1.6 : 1;
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(6, 8, 5, 3, 0.6, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#d4d4d8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, 13); ctx.stroke();
+        ctx.fillStyle = "#71717a"; ctx.beginPath(); ctx.ellipse(13, 19, 3, 7, -0.6, 0, 7); ctx.fill();
+        ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(16, 23); ctx.lineTo(28, 25); ctx.lineTo(20, 33); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(16, 23); ctx.lineTo(14, 36); ctx.lineTo(22, 30); ctx.closePath(); ctx.globalAlpha = 0.8; ctx.fill();
+        ctx.restore();
+      }
+      function reticle(ctx, x, y, color, alpha) {
+        const X = C + x * K, Y = C + y * K;
+        ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(X, Y, 11, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X - 18, Y); ctx.lineTo(X - 5, Y); ctx.moveTo(X + 5, Y); ctx.lineTo(X + 18, Y); ctx.moveTo(X, Y - 18); ctx.lineTo(X, Y - 5); ctx.moveTo(X, Y + 5); ctx.lineTo(X, Y + 18); ctx.stroke();
+        ctx.restore();
+      }
+      function draw(m) {
+        const c = barCanvas("d5-cv", LW, LH);
+        if (!c) return;
+        const { ctx } = c, D = m.D, now = Date.now();
+        drawBoard(ctx);
+        for (const d of D.darts) {
+          const f = D.fly && D.fly.x === d.x && D.fly.y === d.y ? Math.max(0, 1 - (now - D.fly.at) / 220) : 0;
+          drawDart(ctx, d, d.uid === m.me.uid ? m.me.color : m.opp.color, f);
+          if (now - (d.at || (d.at = now)) < 1300) { ctx.save(); ctx.globalAlpha = 1 - (now - d.at) / 1300; ctx.fillStyle = "#fde68a"; ctx.font = "900 26px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.strokeStyle = "#000"; ctx.lineWidth = 4; const tx = C + d.x * K, ty = C + d.y * K - 26 - (now - d.at) / 40; ctx.strokeText(d.s ? d.label : "MISS", tx, ty); ctx.fillText(d.s ? d.label : "MISS", tx, ty); ctx.restore(); }
+        }
+        if (!m.over && myTurn(m) && now >= D.turnAt) { const sw = sway(now / 1000); reticle(ctx, D.aim.x + sw.x, D.aim.y + sw.y, "#fde047", 0.95); }
+        else if (!m.over && !myTurn(m) && D.oppAim && now - D.oppAimAt < 2000) reticle(ctx, D.oppAim.x, D.oppAim.y, m.opp.color, 0.5);
+        barDrawEmote(ctx, m, LW / 2, LH / 2, false);
+      }
+      function checkout(rem) {
+        if (rem === 50) return "Bull";
+        if (rem <= 40 && rem % 2 === 0) return "D" + rem / 2;
+        if (rem <= 60) { for (const l of [40, 32, 16]) { const s = rem - l; if (s >= 1 && s <= 20) return `${s}, D${l / 2}`; } }
+        if (rem <= 100 && rem > 60) { const t = rem - 40; if (t % 3 === 0 && t / 3 <= 20) return `T${t / 3}, D20`; }
+        return "";
+      }
+      function hud(m) {
+        const D = m.D;
+        const pl = (u) => {
+          const a = D.avg[u], lt = D.last[u], co = checkout(D.rem[u]);
+          return `<span class="d5-rem font-mono">${D.rem[u]}</span><span class="pl-g">${a[1] ? "avg " + (a[0] / a[1]).toFixed(1) : ""}${lt ? ` • last ${lt.bust ? "BUST" : lt.total}` : ""}${co ? ` • <b>${co}</b>` : ""}</span>`;
+        };
+        barScore(pl(m.me.uid), pl(m.opp.uid));
+        barTurnGlow(m.over ? null : myTurn(m));
+        const thrown = D.darts.filter((d) => d.uid === D.turn), tot = thrown.reduce((s, d) => s + d.s, 0);
+        const secs = Math.max(0, Math.ceil(PER_DART - Math.max(0, Date.now() - D.turnAt) / 1000));
+        const head = m.over ? "" : myTurn(m) ? `<b>Your throw</b> — dart ${Math.min(3, thrown.length + 1)} of 3${thrown.length ? ` • this turn ${tot}` : ""}` : `${esc(m.opp.name)} is throwing${thrown.length ? ` • this turn ${tot}` : "…"}`;
+        barStatus(`${head ? `<span>${head}</span>` : ""}${!m.over && myTurn(m) ? `<span class="bar-timer ${secs <= 8 ? "low" : ""}">⏱ ${secs}s</span>` : ""}${D.msg ? `<em>${esc(D.msg)}</em>` : ""}`);
+        const ds = document.getElementById("d5-darts");
+        if (ds) { const h = [0, 1, 2].map((i) => { const d = thrown[i]; return `<span class="${d ? "on" : ""}">${d ? (d.s ? d.label : "✕") : "🎯"}</span>`; }).join(""); if (ds.innerHTML !== h) ds.innerHTML = h; }
+      }
+      function loop() {
+        cancelAnimationFrame(raf);
+        const fr = () => {
+          const m = bm.m;
+          if (!m || m.game !== "d501" || !m.D) { raf = 0; return; }
+          tick(m);
+          if (currentView === "d501") { draw(m); hud(m); }
+          raf = requestAnimationFrame(fr);
+        };
+        raf = requestAnimationFrame(fr);
+      }
+      function mount(m) {
+        const cv = document.getElementById("d5-cv");
+        if (!cv || cv.dataset.on) return;
+        cv.dataset.on = "1";
+        const pt = (e) => { const p = barPt(e, cv, LW); return { x: (p.x - C) / K, y: (p.y - C) / K }; };
+        const setAim = (e) => {
+          const D = m.D; D.aim = pt(e);
+          if (!m.bot && myTurn(m) && Date.now() - (D.aimSentAt || 0) > 160) { D.aimSentAt = Date.now(); barSend("aim", { x: Math.round(D.aim.x), y: Math.round(D.aim.y) }); }
+        };
+        cv.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || m.D.pressed) setAim(e); });
+        cv.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse") { setAim(e); throwDart(m); return; }
+          m.D.pressed = true; cv.setPointerCapture(e.pointerId); setAim(e);
+        });
+        cv.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse" || !m.D.pressed) return; m.D.pressed = false; throwDart(m); });
+        cv.addEventListener("pointercancel", () => { m.D.pressed = false; });
+        if (!keysOn) {
+          keysOn = true;
+          window.addEventListener("keydown", (e) => {
+            const m2 = bm.m;
+            if (e.key !== " " || e.repeat || currentView !== "d501" || !m2 || m2.game !== "d501" || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+            e.preventDefault(); throwDart(m2);
+          });
+        }
+        if (!raf) loop();
+      }
+      function html() { return `<div class="d5-wrap"><canvas id="d5-cv" class="d5-cv"></canvas><div class="d5-darts" id="d5-darts"></div></div>`; }
+      function stop() { cancelAnimationFrame(raf); raf = 0; }
+      return { start, onMsg, mount, html, stop, end() {}, _t: { score, apply, botTarget, spot, botThrow, throwDart } };
+    })();
+
+    // ---------------------------------------------------------------- AIR HOCKEY
+    // The host runs the puck. The guest sends where their mallet is and draws what the host sends.
+    // Everything is in the host's view (host defends the bottom goal); the guest sees it flipped.
+    const AH = (() => {
+      const W = 480, H = 800, PR = 17, MR = 31, GW = 160, WIN = 7, DT = 1 / 240, LW = W + 40, LH = H + 40, O = 20;
+      let raf = 0, last = 0;
+      function start(m) {
+        m.A = { p: { x: W / 2, y: H / 2, vx: 0, vy: 0 }, mine: { x: W / 2, y: H - 110, tx: W / 2, ty: H - 110, vx: 0, vy: 0 }, them: { x: W / 2, y: 110, tx: W / 2, ty: 110, vx: 0, vy: 0 },
+          s: [0, 0], pause: Date.now() + 1800, serve: m.first === m.me.uid ? 0 : 1, sendAt: 0, rx: null, flash: null, goals: 0, msg: "" };
+        // the host decides who serves first: that player's half gets the puck
+        if (m.host) place(m.A, m.first === m.me.uid ? 0 : 1);
+        loop();
+      }
+      // side 0 = host (bottom), side 1 = guest (top)
+      function place(A, side) { A.p = { x: W / 2, y: side === 0 ? H * 0.7 : H * 0.3, vx: 0, vy: 0 }; }
+      // the host's view of the guest's mallet is "them"; for the guest, "mine" is drawn flipped
+      const flip = (x, y) => ({ x: W - x, y: H - y });
+      function moveMallet(k, dt, maxV, top) {
+        const dx = k.tx - k.x, dy = k.ty - k.y, d = Math.hypot(dx, dy), step = maxV * dt;
+        const ox = k.x, oy = k.y;
+        if (d <= step) { k.x = k.tx; k.y = k.ty; } else { k.x += (dx / d) * step; k.y += (dy / d) * step; }
+        k.x = Math.max(MR, Math.min(W - MR, k.x));
+        k.y = top ? Math.max(MR, Math.min(H / 2 - MR, k.y)) : Math.max(H / 2 + MR, Math.min(H - MR, k.y));
+        k.vx = (k.x - ox) / dt; k.vy = (k.y - oy) / dt;
+      }
+      function hit(p, k) {
+        const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy);
+        if (d >= PR + MR || d === 0) return false;
+        const nx = dx / d, ny = dy / d;
+        p.x = k.x + nx * (PR + MR); p.y = k.y + ny * (PR + MR);
+        const rvx = p.vx - k.vx, rvy = p.vy - k.vy, vn = rvx * nx + rvy * ny;
+        if (vn < 0) { p.vx -= 1.85 * vn * nx; p.vy -= 1.85 * vn * ny; }
+        const s = Math.hypot(p.vx, p.vy); if (s > 1900) { p.vx *= 1900 / s; p.vy *= 1900 / s; }
+        return vn < -60;
+      }
+      // host only: one physics step. Returns which side was scored on (0/1) or -1.
+      function step(m, dt) {
+        const A = m.A, p = A.p;
+        moveMallet(A.mine, dt, 2800, false);
+        moveMallet(A.them, dt, m.bot ? 1250 : 2800, true);
+        if (Date.now() < A.pause) return -1;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const inMouth = Math.abs(p.x - W / 2) < GW / 2 - PR * 0.3;
+        if (p.x < PR) { p.x = PR; p.vx = Math.abs(p.vx) * 0.9; wall(A); } else if (p.x > W - PR) { p.x = W - PR; p.vx = -Math.abs(p.vx) * 0.9; wall(A); }
+        if (!inMouth) {
+          if (p.y < PR) { p.y = PR; p.vy = Math.abs(p.vy) * 0.9; wall(A); } else if (p.y > H - PR) { p.y = H - PR; p.vy = -Math.abs(p.vy) * 0.9; wall(A); }
+        } else {
+          // goal posts
+          for (const [gx, gy] of [[W / 2 - GW / 2, 0], [W / 2 + GW / 2, 0], [W / 2 - GW / 2, H], [W / 2 + GW / 2, H]]) {
+            const dx = p.x - gx, dy = p.y - gy, d = Math.hypot(dx, dy);
+            if (d < PR && d > 0) { const nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny; p.x = gx + nx * PR; p.y = gy + ny * PR; if (vn < 0) { p.vx -= 1.9 * vn * nx; p.vy -= 1.9 * vn * ny; } }
+          }
+          if (p.y < -PR) return 1;
+          if (p.y > H + PR) return 0;
+        }
+        if (hit(p, A.mine) || hit(p, A.them)) { if (Date.now() - (A.clackAt || 0) > 90) { A.clackAt = Date.now(); playSound("click"); } }
+        // a mallet can't shove the puck through a wall: keep the puck in, squeeze it out along the wall, push the mallet back
+        const mouth = Math.abs(p.x - W / 2) < GW / 2 - PR * 0.3;
+        const onX = p.x <= PR || p.x >= W - PR, onY = !mouth && (p.y <= PR || p.y >= H - PR);
+        p.x = Math.max(PR, Math.min(W - PR, p.x)); if (!mouth) p.y = Math.max(PR, Math.min(H - PR, p.y));
+        for (const [k, top] of [[A.mine, false], [A.them, true]]) {
+          const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy) || 1;
+          if (d >= PR + MR - 0.5) continue;
+          const nx = dx / d, ny = dy / d;
+          k.x = Math.max(MR, Math.min(W - MR, p.x - nx * (PR + MR)));
+          k.y = top ? Math.max(MR, Math.min(H / 2 - MR, p.y - ny * (PR + MR))) : Math.max(H / 2 + MR, Math.min(H - MR, p.y - ny * (PR + MR)));
+          if (onX) p.vy += (dy >= 0 ? 1 : -1) * 240;
+          if (onY) p.vx += (dx >= 0 ? 1 : -1) * 240;
+          if (!onX && !onY) { p.vx += nx * 120; p.vy += ny * 120; }
+        }
+        const f = 1 - 0.12 * dt; p.vx *= f; p.vy *= f;
+        return -1;
+      }
+      function wall(A) { if (Date.now() - (A.clackAt || 0) > 90 && Math.hypot(A.p.vx, A.p.vy) > 200) { A.clackAt = Date.now(); playSound("pop"); } }
+      function goal(m, conceded) {
+        const A = m.A;
+        A.s[conceded === 0 ? 1 : 0]++;
+        A.flash = { side: conceded, at: Date.now() };
+        A.pause = Date.now() + 1300;
+        place(A, conceded);
+        playSound(conceded === 0 ? "mine" : "win");
+        A.msg = "";
+        const w = A.s[0] >= WIN ? m.me.uid : A.s[1] >= WIN ? m.opp.uid : null;
+        if (!m.bot) send(m, true);
+        if (w) { if (!m.bot) barSend("over", { w, s: A.s }); barEnd(w, "", `Final score ${A.s[0]}–${A.s[1]}`); }
+      }
+      function send(m, force) {
+        const A = m.A, now = Date.now();
+        if (!force && now - A.sendAt < 66) return;
+        A.sendAt = now;
+        const r = (v) => Math.round(v * 10) / 10;
+        if (m.host) barSend("st", { p: [r(A.p.x), r(A.p.y), Math.round(A.p.vx), Math.round(A.p.vy)], h: [r(A.mine.x), r(A.mine.y)], s: A.s, z: Math.max(0, A.pause - now) });
+        else barSend("pd", { x: r(A.mine.tx), y: r(A.mine.ty) });
+      }
+      function onMsg(m, t, d) {
+        const A = m.A;
+        if (!A) return;
+        if (m.host) { if (t === "pd") { const q = flip(Number(d.x), Number(d.y)); A.them.tx = q.x; A.them.ty = q.y; } return; }
+        if (t === "st") {
+          // guest: the host's numbers, flipped so our goal is at the bottom
+          const q = flip(d.p[0], d.p[1]), hm = flip(d.h[0], d.h[1]);
+          const sc = [d.s[1], d.s[0]];
+          if (sc[0] !== A.s[0] || sc[1] !== A.s[1]) { const conceded = sc[1] > A.s[1] ? 0 : 1; A.flash = { side: conceded, at: Date.now() }; playSound(conceded === 0 ? "mine" : "win"); A.msg = ""; }
+          A.s = sc;
+          A.rx = { x: q.x, y: q.y, vx: -d.p[2], vy: -d.p[3], at: Date.now() };
+          A.them.tx = hm.x; A.them.ty = hm.y;
+          A.pause = Date.now() + (d.z || 0);
+        }
+        if (t === "over") { const s = d.s || A.s; A.s = [s[1], s[0]]; barEnd(d.w, "", `Final score ${A.s[0]}–${A.s[1]}`); }
+      }
+      // ---------- the bot (plays the top half) ----------
+      function bot(m) {
+        const A = m.A, p = A.p, k = A.them, now = Date.now();
+        if (now - (A.botAt || 0) < 40) return;
+        A.botAt = now;
+        const home = { x: W / 2 + Math.max(-70, Math.min(70, (p.x - W / 2) * 0.5)), y: 85 };
+        if (p.y < H / 2 + 20 && (p.vy < 260 || p.y < k.y + 10)) {
+          // go behind the puck and drive it at the bottom goal
+          const nearWall = p.x < PR + 40 || p.x > W - PR - 40 || p.y < PR + 40;
+          const gx = nearWall ? W / 2 : W / 2 + (Math.random() - 0.5) * 60, gy = nearWall ? p.y + 140 : H, dx = gx - p.x, dy = gy - p.y, l = Math.hypot(dx, dy) || 1;
+          const behind = k.y < p.y - 6;
+          k.tx = behind ? p.x - (dx / l) * 6 : p.x - (dx / l) * (PR + MR + 14); k.ty = behind ? p.y - (dy / l) * 6 : p.y - (dy / l) * (PR + MR + 14);
+          if (!behind && Math.abs(k.x - p.x) < 20 && k.y > p.y) k.tx = p.x + (k.x > p.x ? 50 : -50);
+        } else { k.tx = home.x; k.ty = home.y; }
+      }
+      // ---------- loop & drawing ----------
+      function loop() {
+        cancelAnimationFrame(raf);
+        last = performance.now();
+        const fr = (now) => {
+          const m = bm.m;
+          if (!m || m.game !== "hockey" || !m.A) { raf = 0; return; }
+          const A = m.A, dt = Math.min(0.05, (now - last) / 1000); last = now;
+          if (!m.over) {
+            if (m.host) {
+              if (m.bot) bot(m);
+              for (let a = dt; a > 1e-6; a -= DT) { const g = step(m, Math.min(DT, a)); if (g >= 0) { goal(m, g); break; } }
+              if (!m.bot && !m.over) send(m);
+            } else {
+              moveMallet(A.mine, dt, 2800, false);
+              // guest puck: follow the host, guessing ahead a little
+              if (A.rx) {
+                const age = Math.min(0.14, (Date.now() - A.rx.at) / 1000), px = A.rx.x + A.rx.vx * age, py = A.rx.y + A.rx.vy * age;
+                const k = Math.min(1, dt * 18);
+                A.p.x += (px - A.p.x) * k; A.p.y += (py - A.p.y) * k;
+              }
+              const t = A.them, k2 = Math.min(1, dt * 16); t.x += (t.tx - t.x) * k2; t.y += (t.ty - t.y) * k2;
+              send(m);
+            }
+          }
+          if (currentView === "hockey") { draw(m); hud(m); }
+          raf = requestAnimationFrame(fr);
+        };
+        raf = requestAnimationFrame(fr);
+      }
+      function mallet(ctx, x, y, c) {
+        ctx.save(); ctx.translate(O + x, O + y);
+        ctx.shadowColor = c; ctx.shadowBlur = 22;
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, MR, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(0, 0, MR * 0.72, 0, 7); ctx.fill();
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, MR * 0.42, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.arc(-MR * 0.14, -MR * 0.16, MR * 0.18, 0, 7); ctx.fill();
+        ctx.restore();
+      }
+      function draw(m) {
+        const c = barCanvas("ah-cv", LW, LH);
+        if (!c) return;
+        const { ctx } = c, A = m.A, now = Date.now();
+        ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, LW, LH);
+        // rink
+        ctx.save(); ctx.translate(O, O);
+        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0e1a3a"); g.addColorStop(0.5, "#13224a"); g.addColorStop(1, "#0e1a3a");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(255,255,255,.05)";
+        for (let x = 20; x < W; x += 28) for (let y = 20; y < H; y += 28) ctx.fillRect(x, y, 1.6, 1.6);
+        ctx.strokeStyle = "rgba(244,63,94,.55)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, 70, 0, 7); ctx.stroke();
+        ctx.strokeStyle = "rgba(56,189,248,.45)";
+        ctx.beginPath(); ctx.arc(W / 2, 0, 95, 0, Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(W / 2, H, 95, Math.PI, 0); ctx.stroke();
+        // walls & goals
+        ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 16; ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(W / 2 - GW / 2, 0); ctx.lineTo(0, 0); ctx.lineTo(0, H); ctx.lineTo(W / 2 - GW / 2, H); ctx.moveTo(W / 2 + GW / 2, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W / 2 + GW / 2, H); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#020617"; ctx.fillRect(W / 2 - GW / 2, -O, GW, O - 2); ctx.fillRect(W / 2 - GW / 2, H + 2, GW, O);
+        // goal flash
+        if (A.flash && now - A.flash.at < 1200) {
+          const t = 1 - (now - A.flash.at) / 1200, mine = A.flash.side === 0;
+          ctx.fillStyle = mine ? `rgba(239,68,68,${0.35 * t})` : `rgba(34,197,94,${0.35 * t})`;
+          ctx.fillRect(0, mine ? H / 2 : 0, W, H / 2);
+          ctx.globalAlpha = t; ctx.fillStyle = "#fff"; ctx.font = "900 64px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("GOAL!", W / 2, H / 2); ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+        // pieces (guest draws everything flipped, already flipped on arrival)
+        const pp = A.p;
+        ctx.save(); ctx.translate(O + pp.x, O + pp.y);
+        ctx.shadowColor = "#fde047"; ctx.shadowBlur = 18; ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(0, 0, PR, 0, 7); ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, PR * 0.62, 0, 7); ctx.stroke();
+        ctx.restore();
+        mallet(ctx, A.them.x, A.them.y, m.opp.color);
+        mallet(ctx, A.mine.x, A.mine.y, m.me.color);
+        // countdown before a serve
+        const z = A.pause - now;
+        if (!m.over && z > 0 && (!A.flash || now - A.flash.at > 1100)) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "900 46px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(Math.ceil(z / 1000)), O + W / 2, O + H / 2); }
+        barDrawEmote(ctx, m, O + W / 2, O + H / 2, false);
+      }
+      function hud(m) {
+        const A = m.A;
+        barScore(`<span class="ah-sc font-mono">${A.s[0]}</span>`, `<span class="ah-sc font-mono">${A.s[1]}</span>`);
+        barTurnGlow(null);
+        barStatus(m.over ? "" : `<span>First to <b>${WIN}</b> goals wins</span>${A.msg ? `<em>${esc(A.msg)}</em>` : ""}${!m.bot && !m.host && A.rx && Date.now() - A.rx.at > 1500 ? `<em>Connection is slow…</em>` : ""}`);
+      }
+      function mount(m) {
+        const cv = document.getElementById("ah-cv");
+        if (!cv || cv.dataset.on) return;
+        cv.dataset.on = "1";
+        const mv = (e) => {
+          if (e.pointerType !== "mouse" && !e.buttons && e.type !== "pointerdown") return;
+          const p = barPt(e, cv, LW), A = m.A;
+          A.mine.tx = p.x - O; A.mine.ty = Math.max(H / 2 + MR, p.y - O);
+        };
+        cv.addEventListener("pointermove", mv);
+        cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); mv(e); });
+        if (!raf) loop();
+      }
+      function html() { return `<div class="ah-wrap"><canvas id="ah-cv" class="ah-cv"></canvas></div>`; }
+      function stop() { cancelAnimationFrame(raf); raf = 0; }
+      return { start, onMsg, mount, html, stop, end() {}, _t: { step, goal, bot } };
+    })();
+
+    // =========================================================================
     // ITEM INDEX — every item in the game, how many exist and who owns them
     // (built from the public inventory copies every player saves for trading)
     // =========================================================================
@@ -13354,7 +14897,7 @@
     function presenceLabel() {
       const v = currentView;
       if (v === "slots" && typeof slT === "function") return ("Slots: " + slT().name).slice(0, 40);
-      const names = { lobby: "Lobby", cases: "Loot", leaderboard: "Leaderboard", slotlist: "Slots", profile: "Profiles", shop: "Shop" };
+      const names = { bar: "The Bar", lobby: "Lobby", cases: "Loot", leaderboard: "Leaderboard", slotlist: "Slots", profile: "Profiles", shop: "Shop" };
       return String(names[v] || (typeof GAME_NAMES !== "undefined" && GAME_NAMES[v]) || v).slice(0, 40);
     }
     function presencePing(force) {
@@ -14033,7 +15576,7 @@
     // win bonuses (called from logRound)
     let evtToastAt = 0;
     function eventBonus(game, wager, payout) {
-      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs" || game === "jackpot") return 0;   // pusher returns your own coins — no event boosts
+      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs" || game === "jackpot" || game === "pool" || game === "d501" || game === "hockey") return 0;   // pusher returns your own coins — no event boosts
       let bonus = 0;
       const d = evtActive("double")[0];
       if (d && payout > wager) bonus += Math.floor((payout - wager) * ((d.params.mult || 2) - 1));
@@ -14352,7 +15895,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026121837; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122038; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -22505,7 +24048,7 @@
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
-    if (NAV_ITEMS.some((n) => n.id === initialHash) || initialHash === "slotlist") currentView = initialHash;
+    if (NAV_ITEMS.some((n) => n.id === initialHash) || initialHash === "slotlist" || BAR_VIEWS.includes(initialHash)) currentView = initialHash;
     renderNav();
     renderCurrentView();
     cloudInit();
