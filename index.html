@@ -1554,6 +1554,17 @@
     .brag-owner b { font-size: 14px; }
     .brag-hint { color: #e5e7eb; font-size: 13.5px; font-weight: 700; }
     .brag-close { padding: 9px 22px; }
+    .hr-list { display: flex; flex-direction: column; gap: 5px; }
+    .hr-row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 11px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: #e4e4e7; text-align: left; cursor: pointer; }
+    .hr-row:hover:not(:disabled) { background: rgba(255,255,255,.07); }
+    .hr-row.on { border-color: rgba(250,204,21,.7); background: rgba(250,204,21,.1); box-shadow: 0 0 0 1px rgba(250,204,21,.35); }
+    .hr-row:disabled { cursor: default; opacity: .75; }
+    .hr-silk { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); flex: none; }
+    .hr-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; } .hr-nm b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hr-nm em { font-style: normal; font-size: 10.5px; color: var(--muted); }
+    .hr-od { font-weight: 800; color: #fde68a; font-size: 13px; }
+    .hr-cv { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: #14532d; }
+    .hr-call { text-align: center; font-weight: 800; font-size: 15px; color: #fef3c7; min-height: 22px; }
+    .hr-podium { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: #e4e4e7; }
     .ck-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; }
     .ck-layout > * { min-width: 0; }
     .ck-diff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -4286,6 +4297,12 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21b", date: "Dec 21, 2026", title: "Horse Racing, Coin Rain every 1–2 hours, Bar changes", tag: "new", credit: "jewmonkey, NotKaasle_, kaasle_", items: [
+        "🏇 Horse Racing (new Original): six runners with fresh odds every race. Back the favourite or chase a long shot, then watch them race to the line.",
+        "💸 Coin Rain now falls on its own every 1–2 hours. Tap the falling coins for free chips — you'll get a heads-up when it starts.",
+        "🎱 Bar bets are now capped at 100K VC, so matches stay friendly.",
+        "🤖 Bar bots are practice only now — no chips on the line. To play for chips, challenge a real player.",
+      ] },
       { id: "2026-12-21a", date: "Dec 21, 2026", title: "Air Hockey: no more stuck pucks", tag: "fix", credit: "glorytoisrael", items: [
         "The rink's corners are now cut at 45°, so the puck can't get trapped in them.",
         "The bot no longer pins the puck against its wall — it plays it down the wall or knocks it into a corner instead.",
@@ -4408,6 +4425,7 @@
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
       pusher: '<ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M5 15v2.5c0 1.7 3.1 3 7 3s7-1.3 7-3V15"/><path d="M4 8h16M6 4h12v4H6z"/>',
+      horse: '<path d="M5 19l2-6c-1-1-1.5-2.6-1-4l3-1 2-3 2 1 4 .5 2.5 2.5-1 1.5-2-.5-1 2.5 1.5 6.5"/><path d="M9 13h6"/>',
       heist: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/>',
       uno: '<rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/><path d="M15 8.5v5M12.5 11h5"/>',
       cups: '<path d="M5 20l2.5-13h9L19 20z"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
@@ -4461,6 +4479,7 @@
       { id: "pusher", label: "Penny Pusher", icon: "🪙" },
       { id: "elevator", label: "Elevator Drop", icon: "🛗" },
       { id: "jackpot", label: "Jackpot", icon: "🎰" },
+      { id: "horse", label: "Horse Racing", icon: "🏇" },
       { id: "bar", label: "Bar", icon: "🎱" },
       { id: "cases", label: "Loot", icon: "▣" },
       { id: "shop", label: "Shop", icon: "🛍️" },
@@ -4490,10 +4509,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot"];
-    const GAME_NAMES = { pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot", "horse"];
+    const GAME_NAMES = { horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["elevator", "jackpot", "heist", "pusher"];
+    const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     function renderNav() {
       const go = (id) => (id === "slots" ? "slotlist" : id);   // "Slots" opens the list of machines
@@ -4714,7 +4733,7 @@
       const gameCards = [
         {
           id: "bar", title: "The Bar", badge: "🎱 New • 1v1 for chips",
-          desc: "8-Ball Pool, Darts 501 and Air Hockey. Take on another player live — or a bar regular — and the winner takes both bets.",
+          desc: "8-Ball Pool, Darts 501 and Air Hockey. Take on another player live for up to 100K — winner takes both bets. Bots are free practice.",
           artBg: "radial-gradient(circle at 50% 30%, rgba(236,72,153,.35), #0d0a14 70%)",
           svg: `<svg width="200" height="120" viewBox="0 0 200 120">
             <text x="100" y="44" font-size="34" font-weight="900" text-anchor="middle" fill="#fdf2f8" font-family="sans-serif" letter-spacing="6" style="filter:drop-shadow(0 0 6px #ec4899)">BAR</text>
@@ -4999,6 +5018,18 @@
             <rect x="0" y="92" width="190" height="28" fill="#14532d"/>
             ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
             <circle cx="95" cy="84" r="8" fill="#facc15"/>
+          </svg>`
+        },
+        {
+          id: "horse", orig: true, title: "Horse Racing", badge: "🏇 New Original • Pick a winner",
+          desc: "Six runners, fresh odds every race. Back the favourite or chase a long shot — then watch them thunder to the line.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(34,197,94,0.32), #08160d 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="6" y="20" width="178" height="86" rx="10" fill="#166534"/>
+            ${[0, 1, 2, 3].map((i) => `<rect x="6" y="${40 + i * 18}" width="178" height="1" fill="rgba(255,255,255,.18)"/>`).join("")}
+            ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<rect x="${i % 2 ? 158 : 164}" y="${20 + i * 8.6}" width="6" height="8.6" fill="${i % 2 ? "#fff" : "#111"}"/>`).join("")}
+            ${[[120, 34, "#ef4444"], [96, 52, "#3b82f6"], [70, 70, "#eab308"], [52, 88, "#a855f7"]].map(([x, y, c], i) => `<text x="${x}" y="${y + 8}" font-size="22" transform="scale(-1 1) translate(${-2 * x - 22} 0)">🏇</text><circle cx="${x + 12}" cy="${y - 2}" r="3" fill="${c}"/>`).join("")}
+            <text x="95" y="16" font-size="12" font-weight="900" fill="#fde68a" text-anchor="middle" font-family="sans-serif">AND THEY'RE OFF!</text>
           </svg>`
         },
         {
@@ -7203,7 +7234,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
+    const FEED_GAMES = { horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -7394,6 +7425,7 @@
       else if (currentView === "crash") root.innerHTML = renderCrash();
       else if (currentView === "elevator") root.innerHTML = renderElevator();
       else if (currentView === "jackpot") root.innerHTML = renderJackpot();
+      else if (currentView === "horse") root.innerHTML = renderHorse();
       else if (currentView === "bar") root.innerHTML = renderBar();
       else if (currentView === "pool" || currentView === "d501" || currentView === "hockey") root.innerHTML = renderBarGame(currentView);
       else if (currentView === "sky") root.innerHTML = renderSky();
@@ -8170,7 +8202,7 @@
     const PRED_OWNER_HASH = "be0c74c1c46915e1268b2a3b4e3196fd980872a8d4fbcb2b25827281d3b09e35";
     const PRED_KEY = "aurum_pred_v1";
     let predOwner = false;
-    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false, ppBonusAll: false, ppBonusNext: 0, ppNoSide: false, dice: "off", diceVal: 50, limbo: "off", limboVal: 2, hilo: "off", wheel: "off", vp: "off", vpDraw: "off", upg: "off", mrg: "off" };
+    let pred = { slots: "off", slotsMode: "full", bj21: false, roulette: null, cases: "off", ckSafe: false, rps: "off", crashMode: "off", crashAt: 0, sky: "off", pen: "off", penStop: 4, plinko: "off", plinkoSlot: 0, cups: "off", cupsPeek: false, glass: "off", glassStop: 3, glassPeek: false, uno: "off", unoPeek: false, heist: "off", heistStop: 3, heistPeek: false, ppBonusAll: false, ppBonusNext: 0, ppNoSide: false, dice: "off", diceVal: 50, limbo: "off", limboVal: 2, hilo: "off", wheel: "off", vp: "off", vpDraw: "off", upg: "off", mrg: "off", horse: "off" };
     try { Object.assign(pred, JSON.parse(localStorage.getItem(PRED_KEY) || "{}")); } catch (_) {}
 
     function predOn() { return predOwner && cloud.user && cloud.profile; }
@@ -10955,6 +10987,7 @@
     const BAR_OPEN = false;
     const barOpen = () => BAR_OPEN || (typeof predIsOwner !== "undefined" && !!predIsOwner);
     const BAR_MIN = 100;
+    const BAR_MAX = 100000; // bar bets are capped small (player suggestion); bots are practice only, no chips
     const BAR_BOTS = [["Big Lou", "#f97316"], ["Shark Sally", "#06b6d4"], ["Neon Nick", "#a855f7"], ["Lucky Lucy", "#22c55e"], ["Rusty", "#ef4444"], ["Ace Ramirez", "#eab308"]];
     const bm = { stake: "1000", lobby: [], lch: null, host: null, m: null, ch: null, joining: null, joinT: 0, hbI: 0, seen: new Set(), ready: false, rm: 0 };
     const barMe = () => ({ uid: cloud.user ? cloud.user.uid : "me", name: state.user.username || "You", color: state.user.avatarColor || "#64748b" });
@@ -10976,7 +11009,7 @@
     function barLobbySync() {
       if (!bm.lch) return;
       const st = bm.lch.presenceState() || {}, list = [], me = cloud.user && cloud.user.uid;
-      for (const k in st) for (const p of st[k] || []) if (p && p.mid && BAR_GAMES[p.game] && Number(p.stake) >= BAR_MIN) list.push(p);
+      for (const k in st) for (const p of st[k] || []) if (p && p.mid && BAR_GAMES[p.game] && Number(p.stake) >= BAR_MIN && Number(p.stake) <= BAR_MAX) list.push(p);
       list.sort((a, b) => (a.at || 0) - (b.at || 0));
       for (const p of list) {
         if (bm.seen.has(p.mid)) continue;
@@ -11002,7 +11035,7 @@
     // ---------- stakes ----------
     function barStakeOk(v) {
       if (!Number.isFinite(v) || v < BAR_MIN) { notify(`The smallest bet is ${fmt(BAR_MIN)} VC.`, "red"); return false; }
-      if (v > BET_CAP) { notify(`The biggest bet is ${fmtShort(BET_CAP)} VC.`, "red"); return false; }
+      if (v > BAR_MAX) { notify(`The biggest Bar bet is ${fmtShort(BAR_MAX)} VC.`, "red"); barSetStake(BAR_MAX); return false; }
       if (v > state.user.balance) { notify("You don't have that many chips.", "red"); return false; }
       return true;
     }
@@ -11068,8 +11101,7 @@
     function barPlayBot(game) {
       if (!barOpen()) { notify("🎱 The Bar is closed for now — check back soon!", "gold"); return; }
       if (bm.m && !bm.m.over) { notify("Finish your match first.", "red"); return; }
-      const stake = parseAmount(bm.stake);
-      if (!barStakeOk(stake)) return;
+      const stake = 0; // practice only — no chips against bots
       if (bm.host) barCancelHost();
       const b = BAR_BOTS[Math.floor(Math.random() * BAR_BOTS.length)];
       const me = barMe(), bot = { uid: "bot", name: b[0], color: b[1], bot: true };
@@ -11122,7 +11154,7 @@
       if (isHost && bm.host) { barUntrack(); bm.host = null; }
       const me = barMe(), opp = bot ? s.guest : isHost ? s.guest : s.host;
       if (state.user.balance < s.stake) { notify("You don't have enough chips for this match anymore.", "red"); if (!bot) barSend("quit"); barCloseCh(); barRender(); return; }
-      state.user.balance -= s.stake; state.user.totalWagered += s.stake; saveState(); updateHeaderUI();
+      if (s.stake > 0) { state.user.balance -= s.stake; state.user.totalWagered += s.stake; saveState(); updateHeaderUI(); }
       clearInterval(bm.hbI);
       const m = bm.m = { id: s.mid, game: s.game, stake: s.stake, seed: s.seed, rng: barRng(s.seed), me, opp, bot: !!bot, host: isHost, first: s.first, startMsg: s, heard: Date.now(), sentAt: 0, over: false, at: Date.now() };
       if (!bot) {
@@ -11136,7 +11168,7 @@
       const E = barEng(s.game);
       if (E) E.start(m);
       playSound("chip");
-      notify(`${BAR_GAMES[s.game].icon} Match on! You vs ${opp.name} — ${fmt(s.stake * 2)} VC pot.`, "emerald");
+      notify(bot ? `${BAR_GAMES[s.game].icon} Practice match vs ${opp.name} — no chips on the line.` : `${BAR_GAMES[s.game].icon} Match on! You vs ${opp.name} — ${fmt(s.stake * 2)} VC pot.`, "emerald");
       if (currentView !== s.game) navigate(s.game);
       if (currentView !== s.game) sysPopup(BAR_GAMES[s.game].icon, "Your match started!", `${esc(opp.name)} is waiting for you in ${BAR_GAMES[s.game].name}.`, `<button class="btn-gold" onclick="sysNext();navigate('${s.game}')">Go to the match</button>`);
       else barRender();
@@ -11149,9 +11181,9 @@
       m.over = true; m.winner = winnerUid; m.why = why; m.note = note || "";
       clearInterval(bm.hbI);
       const won = winnerUid === m.me.uid;
-      if (won) { state.user.balance += m.stake * 2; state.user.totalWon += m.stake * 2; }
+      if (won && m.stake > 0) { state.user.balance += m.stake * 2; state.user.totalWon += m.stake * 2; }
       const what = BAR_GAMES[m.game].name;
-      logRound(m.game, m.stake, won ? m.stake * 2 : 0, won ? 2 : 0, won ? `Beat ${m.opp.name} at ${what}${why === "quit" || why === "gone" ? " (they left)" : ""}` : `Lost to ${m.opp.name} at ${what}${why === "quitme" ? " (left the match)" : ""}`);
+      if (m.stake > 0) logRound(m.game, m.stake, won ? m.stake * 2 : 0, won ? 2 : 0, won ? `Beat ${m.opp.name} at ${what}${why === "quit" || why === "gone" ? " (they left)" : ""}` : `Lost to ${m.opp.name} at ${what}${why === "quitme" ? " (left the match)" : ""}`);
       saveState(); updateHeaderUI();
       if (won) { playSound("bigwin"); if (typeof confettiBurst === "function") confettiBurst(1600); } else playSound("mine");
       if (!m.bot && cloud.db) cloud.db.collection("matches").doc(m.id).set({ status: "done", winner: winnerUid, endedAt: sbServerTs() }, { merge: true }).catch(() => {});
@@ -11162,13 +11194,14 @@
     function barForfeit() {
       const m = bm.m;
       if (!m || m.over) return;
-      sysPopup("🏳️", "Give up this match?", `You'll lose your <b>${fmt(m.stake)} VC</b> bet and ${esc(m.opp.name)} wins the pot.`, `<button class="btn-subtle" onclick="sysNext()">Keep playing</button><button class="btn-gold" onclick="sysNext();barQuit()">Give up</button>`);
+      sysPopup("🏳️", "Give up this match?", m.stake ? `You'll lose your <b>${fmt(m.stake)} VC</b> bet and ${esc(m.opp.name)} wins the pot.` : `It's only practice — no chips are lost.`, `<button class="btn-subtle" onclick="sysNext()">Keep playing</button><button class="btn-gold" onclick="sysNext();barQuit()">Give up</button>`);
     }
     function barQuit() { const m = bm.m; if (!m || m.over) return; if (!m.bot) barSend("quit"); barEnd(m.opp.uid, "quitme"); }
     // leaving the page in the middle of a match counts as giving up
     function barNavGuard(view) {
       const m = bm.m;
       if (!m || m.over || view === m.game) return true;
+      if (!m.stake) { barQuit(); return true; }
       if (!window.confirm(`Leaving now gives up the match — you lose your ${fmt(m.stake)} VC bet. Leave anyway?`)) return false;
       barQuit();
       return true;
@@ -11179,7 +11212,7 @@
     function barRematch() {
       const m = bm.m;
       if (!m || !m.over) return;
-      if (m.bot) { const g = m.game; bm.stake = String(m.stake); bm.m = null; barPlayBot(g); return; }
+      if (m.bot) { const g = m.game; bm.m = null; barPlayBot(g); return; }
       if (state.user.balance < m.stake) { notify(`You need ${fmt(m.stake)} VC for a rematch.`, "red"); return; }
       m.rematchWait = true;
       barSend("rematch");
@@ -11209,13 +11242,13 @@
     function barStakeBox(game) {
       const busy = !!bm.host || !!bm.joining;
       return `<div class="bar-stake">
-        <label>Your bet <span>(winner takes both bets)</span></label>
+        <label>Your bet <span>(max ${fmtShort(BAR_MAX)} · winner takes both bets)</span></label>
         <div class="bar-stake-row">
           <input class="input-dark font-mono bar-stake-in" value="${esc(bm.stake)}" ${busy ? "disabled" : ""} oninput="bm.stake=this.value" onkeydown="if(event.key==='Enter')barHost('${game}')" />
           <button class="btn-subtle" ${busy ? "disabled" : ""} onclick="barSetStake(Math.max(${BAR_MIN},Math.floor((parseAmount(bm.stake)||0)/2)))">½</button>
           <button class="btn-subtle" ${busy ? "disabled" : ""} onclick="barSetStake(Math.max(${BAR_MIN},Math.floor((parseAmount(bm.stake)||0)*2)))">2×</button>
         </div>
-        <div class="bar-presets">${[100, 1000, 10000, 100000, 1000000].map((v) => `<button class="preset-btn" ${busy ? "disabled" : ""} onclick="barSetStake(${v})">${fmtShort(v)}</button>`).join("")}</div>
+        <div class="bar-presets">${[100, 1000, 10000, 50000, 100000].map((v) => `<button class="preset-btn" ${busy ? "disabled" : ""} onclick="barSetStake(${v})">${fmtShort(v)}</button>`).join("")}</div>
       </div>`;
     }
     function barChallengeRows(game) {
@@ -11247,13 +11280,13 @@
         return `<button class="bar-card bar-card-${id}" onclick="navigate('${id}')">
           <div class="bar-card-art">${barArt(id)}</div>
           <div class="bar-card-b"><h3>${g.icon} ${g.name}</h3><p>${g.desc}</p>
-          <div class="bar-card-f"><span class="bar-tag">1v1 • live or vs bot</span>${n ? `<span class="bar-tag hot">${n} waiting</span>` : ""}</div></div>
+          <div class="bar-card-f"><span class="bar-tag">1v1 live • bot practice</span>${n ? `<span class="bar-tag hot">${n} waiting</span>` : ""}</div></div>
         </button>`;
       }).join("");
       return `<section class="bar-page">
         <div class="bar-hero">
           <div class="bar-neon">THE BAR</div>
-          <p>Skill games, head to head. Put chips on the line, take on another player live — or a bar regular if nobody's around. Winner takes both bets.</p>
+          <p>Skill games, head to head. Put up to 100K chips on the line against another player live — winner takes both bets. Nobody around? Practice against a bar regular for free.</p>
           ${bm.m && !bm.m.over ? `<button class="btn-gold" onclick="navigate('${bm.m.game}')">▶ Back to your ${BAR_GAMES[bm.m.game].name} match</button>` : ""}
         </div>
         <div class="bar-grid3">${cards}</div>
@@ -11272,7 +11305,7 @@
             <button class="bar-back" onclick="${m.over ? `barLeave('bar')` : `barForfeit()`}">${m.over ? "← Bar" : "🏳️ Give up"}</button>
             <div class="bar-vs">
               <div class="bar-pl" id="bar-pl-me">${barAv(m.me, 30)}<div><b>${esc(m.me.name)}</b><span id="bar-sc-me"></span></div></div>
-              <div class="bar-pot"><em>POT</em><b class="font-mono">${fmtShort(m.stake * 2)}</b></div>
+              <div class="bar-pot"><em>${m.stake ? "POT" : "PRACTICE"}</em><b class="font-mono">${m.stake ? fmtShort(m.stake * 2) : "No chips"}</b></div>
               <div class="bar-pl opp" id="bar-pl-opp"><div><b>${esc(m.opp.name)}${m.bot ? " 🤖" : ""}</b><span id="bar-sc-opp"></span></div>${barAv(m.opp, 30)}</div>
             </div>
           </div>
@@ -11293,12 +11326,12 @@
           <div class="bar-side">
             <div class="card bar-panel">
               ${waiting ? `<div class="bar-wait"><div class="bar-spin"></div><b>Waiting for an opponent…</b><span>${fmt(bm.host.stake)} VC bet • everyone in the Bar can see your challenge</span>
-                  <div class="bar-btns"><button class="btn-subtle" onclick="barCancelHost()">Cancel</button><button class="btn-subtle" onclick="barCancelHost();barPlayBot('${game}')">🤖 Play a bot instead</button></div></div>`
+                  <div class="bar-btns"><button class="btn-subtle" onclick="barCancelHost()">Cancel</button><button class="btn-subtle" onclick="barCancelHost();barPlayBot('${game}')">🤖 Practice vs a bot instead</button></div></div>`
                 : `${barStakeBox(game)}
                   ${otherHost ? `<div class="bar-note">You already have a ${BAR_GAMES[bm.host.game].name} challenge open. <a onclick="barCancelHost()">Cancel it</a></div>` : ""}
                   <div class="bar-btns">
                     <button class="btn-gold" ${bm.host || bm.joining ? "disabled" : ""} onclick="barHost('${game}')">⚔️ Challenge a player</button>
-                    <button class="btn-subtle" ${bm.joining ? "disabled" : ""} onclick="barPlayBot('${game}')">🤖 Play a bot</button>
+                    <button class="btn-subtle" ${bm.joining ? "disabled" : ""} onclick="barPlayBot('${game}')">🤖 Practice vs bot (no chips)</button>
                   </div>`}
             </div>
             <div class="card bar-panel"><div class="bar-ph">Open ${g.short} challenges</div><div id="bar-chs" data-game="${game}">${barChallengeRows(game)}</div></div>
@@ -11347,7 +11380,7 @@
       const rem = m.bot ? "" : m.rematchWait ? (m.oppRematch ? "Starting…" : `Waiting for ${esc(m.opp.name)}…`) : m.oppRematch ? `${esc(m.opp.name)} wants a rematch!` : "";
       el.innerHTML = `<div class="bar-res-box ${won ? "won" : "lost"}">
         <div class="bar-res-t">${won ? "🏆 YOU WIN" : "YOU LOSE"}</div>
-        <div class="bar-res-a font-mono">${won ? "+" + fmt(m.stake * 2) : "−" + fmt(m.stake)} VC</div>
+        <div class="bar-res-a font-mono">${!m.stake ? "Practice match" : (won ? "+" + fmt(m.stake * 2) : "−" + fmt(m.stake)) + " VC"}</div>
         ${why ? `<div class="bar-res-w">${why}</div>` : ""}
         ${rem ? `<div class="bar-res-w hl">${rem}</div>` : ""}
         <div class="bar-btns">
@@ -13890,7 +13923,7 @@
     // 12. MENU V2 — owner panel: Games • Cases • Players • Events
     // =========================================================================
     let predMain = "live", predGame = "mines";
-    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["dice", "Dice"], ["limbo", "Limbo"], ["hilo", "Hi-Lo"], ["wheel", "Wheel"], ["vpoker", "Video Poker"], ["baccarat", "Baccarat"], ["pump", "Pump"], ["darts", "Darts"], ["scratch", "Scratch Cards"], ["flip", "Coinflip"], ["elevator", "Elevator Drop"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"]];
+    const M2_GAMES = [["mines", "Mines"], ["slots", "Slots"], ["blackjack", "Blackjack"], ["roulette", "Roulette"], ["dice", "Dice"], ["limbo", "Limbo"], ["hilo", "Hi-Lo"], ["wheel", "Wheel"], ["vpoker", "Video Poker"], ["baccarat", "Baccarat"], ["pump", "Pump"], ["darts", "Darts"], ["scratch", "Scratch Cards"], ["flip", "Coinflip"], ["elevator", "Elevator Drop"], ["chicken", "Chicken"], ["rps", "RPS"], ["crash", "Crash"], ["sky", "Sky Ace"], ["penalty", "Penalty"], ["plinko", "Plinko"], ["cups", "Cups"], ["glass", "Glass"], ["uno", "Color Clash"], ["heist", "Vault Heist"], ["pusher", "Penny Pusher"], ["horse", "Horse Racing"]];
 
     // Any control change refreshes the in-game admin panel and, if open, the Menu V2 window.
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
@@ -13969,6 +14002,8 @@
         h += m2Heist();
       } else if (g === "pusher") {
         h += m2Pusher();
+      } else if (g === "horse") {
+        h += m2Horse();
       } else if (g === "dice") { h += m2Dice();
       } else if (g === "limbo") { h += m2Limbo();
       } else if (g === "hilo") { h += m2Hilo();
@@ -15446,7 +15481,7 @@
       { id: "g:live", name: "Live games — Crash, Elevator, Coinflip", games: ["crash", "elevator", "flip"] },
       { id: "g:cards", name: "Card games — Blackjack, Baccarat, Poker, Hi-Lo, Color Clash", games: ["blackjack", "baccarat", "vpoker", "hilo", "uno"] },
       { id: "g:instant", name: "Instant games — Dice, Limbo, Darts, Pump, Scratch, Plinko…", games: ["dice", "limbo", "darts", "pump", "scratch", "plinko", "wheel", "mines", "chicken", "glass", "cups", "penalty", "sky", "rps", "roulette"] },
-      { id: "g:orig", name: "Aurum Originals — Elevator, Vault Heist", games: ["elevator", "heist"] },
+      { id: "g:orig", name: "Aurum Originals — Elevator, Vault Heist, Horse Racing", games: ["elevator", "heist", "horse"] },
       { id: "g:slots", name: "Slots", games: ["slots"] },
     ];
     function evtGameMatch(sel, game) { return sel === game || (EVT_GROUPS.find((g) => g.id === sel) || { games: [] }).games.includes(game); }
@@ -15463,7 +15498,22 @@
     try { JSON.parse(localStorage.getItem("aurum_evt_claimed") || "[]").forEach((k) => evt.claimed.add(k)); } catch (_) {}
     function evtSaveClaimed() { try { localStorage.setItem("aurum_evt_claimed", JSON.stringify([...evt.claimed].slice(-200))); } catch (_) {} }
     function evtWho() { return cloud.user ? cloud.user.uid : "guest"; }
-    function evtActive(type) { const now = Date.now(); return evt.list.filter((e) => e.endsAt > now && (!type || e.type === type)); }
+    // AUTO COIN RAIN (player suggestion): one 60-second money rain in every 90-minute block (so 1–2 hours apart), at a random-looking
+    // minute that every browser works out the same way from the clock, so it needs no server and no owner online.
+    const AUTO_RAIN = { block: 90 * 60000, dur: 60000, coin: 1000, max: 25000 };
+    function autoRainAt(k) { let h = (k * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return k * AUTO_RAIN.block + (h % (30 * 60000)); }   // 60–120 min apart
+    function autoRainEvt(now) {
+      const k = Math.floor(now / AUTO_RAIN.block), start = autoRainAt(k);
+      if (now < start || now >= start + AUTO_RAIN.dur) return null;
+      return { id: "autorain" + k, type: "rain", auto: true, startedAt: start, endsAt: start + AUTO_RAIN.dur, params: { coin: AUTO_RAIN.coin, max: AUTO_RAIN.max }, by: "Aurum Lounge" };
+    }
+    function autoRainNext(now) { const k = Math.floor(now / AUTO_RAIN.block); const a = autoRainAt(k); return a + AUTO_RAIN.dur > now ? a : autoRainAt(k + 1); }
+    let autoRainSeen = "";
+    setInterval(() => {
+      const r = autoRainEvt(Date.now());
+      if (r && autoRainSeen !== r.id && typeof state !== "undefined" && state.user) { autoRainSeen = r.id; playSound("bigwin"); notify("💸 COIN RAIN! Tap the falling coins for free chips — 60 seconds!", "gold"); }
+    }, 1000);
+    function evtActive(type) { const now = Date.now(); const ar = autoRainEvt(now); return evt.list.concat(ar && !evt.list.some((e) => e.type === "rain" && e.endsAt > now) ? [ar] : []).filter((e) => e.endsAt > now && (!type || e.type === type)); }
     function fmtLeft(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`; }
 
     function m2Events() {
@@ -15890,7 +15940,7 @@
       c.addEventListener("animationend", (ev) => { if (ev.target === c) c.remove(); });
       layer.appendChild(c);
     }, 380);
-    setInterval(() => { if (evt.list.length) evtRenderBar(); }, 1000);
+    setInterval(() => { if (evtActive().length || document.querySelector("#event-bar.show")) evtRenderBar(); }, 1000);
 
     // ---------- messages from the owner, bans ----------
     const sysQueue = [];
@@ -15986,7 +16036,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122141; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122142; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -20562,6 +20612,177 @@
       return `<div class="m2-h">Dice</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.dice='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
         ${mode === "set" ? `<div class="m2-row" style="margin-top:8px"><input id="adm-dice-val" class="input-dark font-mono" value="${Number(pred.diceVal || 0).toFixed(2)}" onchange="pred.diceVal=Math.min(100,Math.max(0,Number(this.value)||0));predSave();renderPredictor()" /><span style="font-size:12px;color:var(--muted);align-self:center">0.00 – 100.00</span></div>` : ""}
         <div class="pred-note">${mode === "off" ? "Rolls are random." : mode === "set" ? `Every roll lands on <strong style="color:#fff">${Number(pred.diceVal || 0).toFixed(2)}</strong>.` : mode === "win" ? "Every roll lands on your winning side." : "Every roll lands on the losing side."} Auto rolls use it too. Stays on until you pick Random.</div></div>`;
+    }
+
+    // =========================================================================
+    // 🏇 HORSE RACING (player suggestion) — six runners, pick one, watch the race.
+    // Each race gets a fresh field with its own odds (about 96% RTP). The winner is drawn
+    // fairly from the odds before the gates open, then the race is animated to match.
+    // =========================================================================
+    const HR_NAMES = ["Golden Gallop", "Midnight Rush", "Lucky Clover", "Thunder Hoof", "Silver Bullet", "Velvet Storm", "Neon Comet", "Royal Flush", "Dusty Rocket", "Big Spender", "Copper Crown", "Wild Card", "Sugar Dash", "Iron Mane", "Night Owl", "Cash Cow", "High Roller", "Blue Moon", "Red Baron", "Jackpot Jim", "Ruby Run", "Prairie Fire", "Snow Drift", "Chip Leader"];
+    const HR_SILKS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#f97316", "#ec4899", "#06b6d4"];
+    const HR_COATS = ["#7c4a21", "#3b2314", "#a0622d", "#1f1f1f", "#c9b18a", "#8b5a2b", "#5a3a22", "#d6d3d1"];
+    const HR_N = 6, HR_EDGE = 0.96;
+    const hr = { wager: 100, pick: 0, field: null, anim: false, last: null, hist: [], error: "", raf: 0, t0: 0, race: null };
+    function hrNewField() {
+      const names = HR_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, HR_N);
+      const silks = HR_SILKS.slice().sort(() => Math.random() - 0.5);
+      const w = Array.from({ length: HR_N }, () => 0.35 + Math.pow(Math.random(), 1.6) * 2.4);
+      const sum = w.reduce((a, b) => a + b, 0);
+      hr.field = names.map((n, i) => {
+        const p = w[i] / sum;
+        return { n, silk: silks[i], coat: HR_COATS[secureRandomInt(HR_COATS.length)], p, odds: Math.max(1.2, Math.floor((HR_EDGE / p) * 100) / 100), form: Array.from({ length: 4 }, () => 1 + secureRandomInt(6)).join("-") };
+      });
+      hr.pick = hr.field.reduce((b, h, i) => (h.p > hr.field[b].p ? i : b), 0);
+    }
+    function hrDrawOrder() {
+      // pick the winner from the odds, then the rest of the finishing order
+      const left = hr.field.map((h, i) => i);
+      const take = (forced) => {
+        let idx;
+        if (forced !== undefined) idx = left.indexOf(forced);
+        else { const tot = left.reduce((a, i) => a + hr.field[i].p, 0); let r = CL_RAND() * tot; idx = 0; for (; idx < left.length - 1; idx++) { r -= hr.field[left[idx]].p; if (r < 0) break; } }
+        return left.splice(idx, 1)[0];
+      };
+      let first;
+      if (admOn() && pred.horse === "win") first = hr.pick;
+      else if (admOn() && pred.horse === "lose") { const others = left.filter((i) => i !== hr.pick); first = others[secureRandomInt(others.length)]; }
+      const order = [take(first)];
+      while (left.length) order.push(take());
+      return order;
+    }
+    function hrRun() {
+      if (hr.anim) return;
+      if (!hr.field) hrNewField();
+      hr.error = "";
+      const err = clTake(hr.wager);
+      if (err) { hr.error = err; renderCurrentView(); return; }
+      const order = hrDrawOrder();
+      const rank = []; order.forEach((h, r) => (rank[h] = r));
+      const T = hr.field.map((h, i) => 8.2 + rank[i] * (0.28 + Math.random() * 0.22) + (rank[i] ? Math.random() * 0.15 : 0));
+      hr.race = { w: Math.floor(hr.wager), pick: hr.pick, order, rank, T, ph: hr.field.map(() => Math.random() * 6.28), k: hr.field.map(() => 1.2 + Math.random() * 1.6), done: false };
+      hr.anim = true; hr.t0 = 0;
+      playSound("click");
+      renderCurrentView();
+    }
+    function hrPos(r, i, t) {   // 0..1 progress of horse i at time t (seconds after the gates open)
+      const u = Math.min(1, Math.max(0, t / r.T[i]));
+      const wob = 0.045 * Math.sin(u * Math.PI * r.k[i] + r.ph[i]) * Math.sin(u * Math.PI);
+      const ease = u < 0.08 ? (u * u) / 0.16 : u - 0.04;    // quick break from the gates
+      return Math.min(1, Math.max(0, ease / 0.96 + wob));
+    }
+    function hrFinish() {
+      const r = hr.race; if (!r || r.done) return;
+      r.done = true; hr.anim = false;
+      const h = hr.field[r.pick], win = r.order[0] === r.pick;
+      const payout = win ? Math.floor(r.w * h.odds) : 0;
+      clPay(payout);
+      logRound("horse", r.w, payout, win ? h.odds : 0, `Backed ${h.n} (${h.odds.toFixed(2)}×) — finished ${["1st", "2nd", "3rd", "4th", "5th", "6th"][r.rank[r.pick]]}${win ? "" : `, ${hr.field[r.order[0]].n} won`}`);
+      hr.last = { win, payout, name: h.n, odds: h.odds, place: r.rank[r.pick], winner: hr.field[r.order[0]].n, podium: r.order.slice(0, 3).map((i) => hr.field[i].n) };
+      hr.hist.unshift({ win, t: hr.field[r.order[0]].n.split(" ")[0] }); if (hr.hist.length > 10) hr.hist.length = 10;
+      playSound(win ? (h.odds >= 6 ? "bigwin" : "win") : "mine");
+      if (win && h.odds >= 6 && typeof confettiBurst === "function") confettiBurst(1400);
+      hrNewField();
+      if (currentView === "horse") renderCurrentView();
+      if (admShowing("horse")) admRefresh();
+    }
+    function hrDrawHorse(ctx, x, y, s, coat, silk, num, t, run) {
+      const g = run ? Math.sin(t * 22) : 0;
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.strokeStyle = coat; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+      const leg = (bx, ph) => { const a = run ? Math.sin(t * 22 + ph) * 0.7 : 0; ctx.beginPath(); ctx.moveTo(bx, 4); ctx.lineTo(bx + Math.sin(a) * 9, 4 + Math.cos(a) * 13); ctx.stroke(); };
+      leg(-13, 0); leg(-9, 2.2); leg(10, 3.1); leg(14, 5.3);
+      ctx.fillStyle = coat;
+      ctx.beginPath(); ctx.ellipse(0, 0 + g * 1.2, 19, 8.5, 0, 0, Math.PI * 2); ctx.fill();                 // body
+      ctx.beginPath(); ctx.moveTo(14, -3 + g); ctx.lineTo(23, -15 + g); ctx.lineTo(28, -12 + g); ctx.lineTo(19, 2 + g); ctx.fill();  // neck
+      ctx.beginPath(); ctx.ellipse(28, -13 + g, 7, 4, 0.35, 0, Math.PI * 2); ctx.fill();               // head
+      ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-18, -2 + g); ctx.quadraticCurveTo(-28, 0 + g * 3, -27, 9 + g * 2); ctx.stroke();  // tail
+      ctx.beginPath(); ctx.moveTo(16, -6 + g); ctx.lineTo(24, -17 + g); ctx.stroke();                   // mane
+      // jockey
+      ctx.fillStyle = silk; ctx.beginPath(); ctx.ellipse(2, -12 + g, 6, 7, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(8, -20 + g, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = silk; ctx.beginPath(); ctx.arc(8, -21.5 + g, 3.8, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(-9, -3 + g, 10, 8); ctx.fillStyle = "#111"; ctx.font = "bold 8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(num), -4, 4 + g);
+      ctx.restore();
+    }
+    function hrDraw(now) {
+      const cv = document.getElementById("hr-cv");
+      if (!cv || currentView !== "horse") { hr.raf = 0; if (hr.anim) hrFinish(); return; }
+      const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, r = hr.race;
+      if (!hr.t0 && hr.anim) hr.t0 = now;
+      const tt = hr.anim ? (now - hr.t0) / 1000 : 0, t = tt - 2.2;   // 2.2 s countdown before the gates open
+      const lane = (H - 40) / HR_N, x0 = 70, x1 = W - 60;
+      // turf + stands
+      const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#1f6b33"); gr.addColorStop(1, "#14532d");
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      const scroll = hr.anim && t > 0 ? (t * 90) % 60 : 0;
+      ctx.fillStyle = "rgba(255,255,255,.04)"; for (let x = -scroll; x < W; x += 60) ctx.fillRect(x, 20, 30, H - 40);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 14, W, 4); ctx.fillRect(0, H - 18, W, 4);
+      for (let i = 1; i < HR_N; i++) { ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(0, 20 + i * lane, W, 1); }
+      // start + finish
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x0, 18, 2, H - 36);
+      for (let y = 18; y < H - 18; y += 8) for (let c = 0; c < 2; c++) { ctx.fillStyle = (Math.floor(y / 8) + c) % 2 ? "#fff" : "#111"; ctx.fillRect(x1 + c * 6, y, 6, 8); }
+      const field = hr.field || [];
+      field.forEach((h, i) => {
+        const p = r && hr.anim ? hrPos(r, i, Math.max(0, t)) : 0;
+        const x = x0 - 30 + p * (x1 - x0 + 30), y = 20 + i * lane + lane * 0.62;
+        if ((hr.anim && r ? r.pick : hr.pick) === i) { ctx.fillStyle = "rgba(250,204,21,.14)"; ctx.fillRect(0, 20 + i * lane, W, lane); }
+        ctx.fillStyle = h.silk; ctx.fillRect(6, 20 + i * lane + 6, 6, lane - 12);
+        ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left"; ctx.fillText(String(i + 1), 18, 20 + i * lane + lane / 2 + 4);
+        hrDrawHorse(ctx, x, y, Math.min(1.25, lane / 40), h.coat, h.silk, i + 1, tt + i, hr.anim && t > 0 && p < 1);
+      });
+      if (hr.anim && r) {
+        if (t < 0) { ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#fde68a"; ctx.font = "900 46px sans-serif"; ctx.textAlign = "center"; ctx.fillText(t < -1.5 ? "3" : t < -0.8 ? "2" : t < -0.1 ? "1" : "GO!", W / 2, H / 2 + 16); }
+        else {
+          let lead = 0; field.forEach((h, i) => { if (hrPos(r, i, t) > hrPos(r, lead, t)) lead = i; });
+          const c = document.getElementById("hr-call"); if (c) c.textContent = hrPos(r, lead, t) >= 1 ? `🏁 ${field[r.order[0]].n} wins it!` : `${field[lead].n} leads${hrPos(r, r.pick, t) > 0.6 && lead !== r.pick ? ` — ${field[r.pick].n} is chasing!` : ""}`;
+        }
+        if (t > Math.max(...r.T) + 0.4) { hrFinish(); return; }
+      }
+      hr.raf = requestAnimationFrame(hrDraw);
+    }
+    function hrStartDraw() { if (!hr.raf) hr.raf = requestAnimationFrame(hrDraw); }
+    function renderHorse() {
+      if (!hr.field) hrNewField();
+      const L = hr.last, lock = hr.anim, f = hr.field, pk = f[hr.pick];
+      setTimeout(hrStartDraw, 0);
+      const lanes = f;
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Original • 6 runners • up to ~${Math.floor(Math.max(...f.map((h) => h.odds)))}×</span></div>
+          <h1 class="page-title">🏇 Horse Racing</h1>
+          <p class="page-sub">Pick a horse and back it. Favourites win more often, long shots pay more. A new field lines up after every race.</p>
+        </div></div>
+        <div class="ck-layout">
+          <div class="card cl-panel">
+            ${clBetHtml(hr, "hr", lock)}
+            <div>
+              <div class="cl-lbl"><span>YOUR HORSE</span></div>
+              <div class="hr-list">${lanes.map((h, i) => `<button class="hr-row ${hr.pick === i ? "on" : ""}" ${lock ? "disabled" : ""} onclick="hr.pick=${i};playSound('click');renderCurrentView()">
+                <span class="hr-silk" style="background:${h.silk}">${i + 1}</span>
+                <span class="hr-nm"><b>${esc(h.n)}</b><em>Form ${h.form} · ${Math.round(h.p * 100)}% chance</em></span>
+                <span class="hr-od font-mono">${h.odds.toFixed(2)}×</span></button>`).join("")}</div>
+            </div>
+            <div>
+              <div class="cl-lbl"><span>PAYS IF ${esc(pk.n.toUpperCase())} WINS</span></div>
+              <div class="cl-readout font-mono">${fmt(Math.floor(hr.wager * pk.odds))} VC</div>
+            </div>
+            ${hr.error ? `<div class="alert-err">${esc(hr.error)}</div>` : ""}
+            <button class="btn-gold cl-big" ${lock ? "disabled" : ""} onclick="hrRun()">${lock ? "Race in progress…" : `Back ${esc(pk.n)}`}</button>
+          </div>
+          <div class="cl-arena hr-arena">
+            <canvas id="hr-cv" width="900" height="380" class="hr-cv"></canvas>
+            <div class="hr-call" id="hr-call">${lock ? "Horses are loading into the gates…" : L ? (L.win ? `🏆 ${esc(L.name)} won! You got <b>+${fmt(L.payout)} VC</b> (${L.odds.toFixed(2)}×)` : `${esc(L.winner)} won. ${esc(L.name)} finished ${["1st", "2nd", "3rd", "4th", "5th", "6th"][L.place]}.`) : "Pick a horse and press Back to start the race."}</div>
+            ${L && !lock ? `<div class="hr-podium">${L.podium.map((n, i) => `<span>${["🥇", "🥈", "🥉"][i]} ${esc(n)}</span>`).join("")}</div>` : ""}
+            ${clHist(hr.hist)}
+          </div>
+        </div>`;
+    }
+    function m2Horse() {
+      const mode = pred.horse || "off";
+      const opts = [["off", "Random", "🎲"], ["win", "My horse wins", "🏆"], ["lose", "My horse loses", "✖️"]];
+      return `<div class="m2-h">Horse Racing</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.horse='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
+        <div class="pred-note">${mode === "off" ? "Races are decided fairly by the odds." : mode === "win" ? "The horse you back always wins." : "The horse you back never wins."} Stays on until you pick Random.</div></div>`;
     }
 
     // =========================================================================
