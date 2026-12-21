@@ -4344,14 +4344,16 @@
     // the wallet does these in one step on the server (send a gift, open a gift, collect owner grants)
     async function wNow(op) {
       if (!wOn()) throw new Error("offline");
+      const many = Array.isArray(op), extra = many ? op : [op];
       for (let n = 0; (W.busy || W.pb) && n < 200; n++) { if (!W.busy && W.pb) wFlush(); await new Promise((r) => setTimeout(r, 80)); }
       if (W.busy || W.pb) throw new Error("offline");
       W.busy = true;
-      const batch = W.q.splice(0, 250), ops = [{ k: "batch", id: wBid() }].concat(batch.map((x) => x.op), [op]), idx = ops.length - 1;
+      const batch = W.q.splice(0, 250), ops = [{ k: "batch", id: wBid() }].concat(batch.map((x) => x.op), extra), idx = ops.length - extra.length;
       try {
         const s = await wCall(ops);
         wRejected((s.rej || []).filter((r) => r.i > 0 && r.i < idx), ops);
         wApply(s);
+        if (many) return extra.map((_, j) => { const o = (s.out || []).find((x) => x.i === idx + j); return o ? o.r : null; });
         const mine = (s.rej || []).find((r) => r.i === idx);
         if (mine) { const e = new Error(mine.e); e.code = mine.e; throw e; }
         const out = (s.out || []).find((o) => o.i === idx);
@@ -4359,6 +4361,27 @@
       } catch (e) { if (!e.code) W.q = batch.concat(W.q); throw e; }
       finally { W.busy = false; if (W.q.length) W.t = setTimeout(wFlush, 60); }
     }
+    // PHASE 2: the server rolls these games. The page sends the bet, gets the result back, then plays the animation.
+    // Owner/admin result picks from Menu V2 travel with the bet; the server only follows them for the owner and admins.
+    function wPr(m, v) { return admOn() && m && m !== "off" ? { pr: { m, v } } : {}; }
+    async function wPlayN(g, a, ps) {
+      const rs = await wNow(ps.map((p) => ({ k: "play", g, a, p })));
+      wQuiet(() => { for (const r of rs) if (r) state.user.balance -= Number(r.pay) || 0; });   // the win shows when the animation lands
+      updateHeaderUI();
+      return rs;
+    }
+    // returns the server's result, null when this game still rolls in the page (guest), or false if it failed
+    async function wSrv(g, a, p, st) {
+      if (!wOn()) return null;
+      st.wait = true;
+      try { const [r] = await wPlayN(g, a, [p]); if (!r) throw new Error("refused"); return r; }
+      catch (e) {
+        st.error = /no-chips/.test(String(e && e.message)) ? "Not enough chips for that bet." : "Couldn't reach the server, so that bet wasn't placed. Try again.";
+        st.autoLeft = 0; W.need = true; wFlush(); renderCurrentView(); return false;
+      } finally { st.wait = false; }
+    }
+    function clTakeS(w) { return wOn() ? wQuiet(() => clTake(w)) : clTake(w); }
+    function clPayS(p, srv) { return srv ? wQuiet(() => clPay(p)) : clPay(p); }
     const W_STATS = ["balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"];
     // owner/admin money changes waiting for this player: the server applies the chips, the page does the rest
     async function wGrants() {
@@ -4436,6 +4459,10 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21e", date: "Dec 21, 2026", title: "Instant games now roll on the server", tag: "fix", items: [
+        "🎲 Dice, Limbo, Wheel, Darts, Plinko, Scratch Cards, Roulette, Horse Racing and Coinflip vs the house now get their results from the server.",
+        "🔒 Your browser only plays the animation, so results can't be changed from the page. Odds and payouts are exactly the same as before.",
+      ] },
       { id: "2026-12-21d", date: "Dec 21, 2026", title: "Balances now live on the server", tag: "fix", items: [
         "🔒 Your chips are now kept by the server. Every bet, win and bonus is checked there, so balances can't be edited from the browser.",
         "🎮 Games play exactly the same. If the server ever disagrees with a result, your balance is corrected and you'll see a short note.",
@@ -5686,25 +5713,27 @@
       }
     }
 
-    function rSpin() {
-      if (rouletteState.spinning) return;
+    async function rSpin() {
+      if (rouletteState.spinning || rouletteState.wait) return;
       const list = Object.values(rouletteState.bets);
       if (!list.length) { rouletteState.error = "Place at least one bet on the table first."; renderCurrentView(); return; }
       const totalWager = rTotalWager();
       if (totalWager > state.user.balance) { rouletteState.error = "Insufficient virtual chips."; renderCurrentView(); return; }
 
       rouletteState.error = "";
+      const S = await wSrv("roulette", totalWager, { bets: list.map((b) => ({ type: b.type, value: b.value, amount: b.amount })), ...(admOn() && pred.roulette !== null ? { pr: { m: "set", v: pred.roulette } } : {}) }, rouletteState);
+      if (S === false) return;
       rouletteState.lastBets = JSON.parse(JSON.stringify(rouletteState.bets));
       rouletteState.spinning = true;
       playSound("spin");
 
-      const winNum = admOn() && pred.roulette !== null ? pred.roulette : secureRandomInt(37);
+      const winNum = S ? Number(S.n) : admOn() && pred.roulette !== null ? pred.roulette : secureRandomInt(37);
       const winColor = rColor(winNum);
       const totalPayout = list.reduce((s, b) => s + rEvalBet(b, winNum), 0);
       const mult = Math.round((totalPayout / totalWager) * 100) / 100;
 
       // Deduct upfront
-      state.user.balance -= totalWager;
+      if (!S) state.user.balance -= totalWager;   // the server already took it
       state.user.totalWagered += totalWager;
       saveState();
 
@@ -5729,7 +5758,7 @@
 
       setTimeout(() => {
         rouletteState.spinning = false;
-        state.user.balance += totalPayout;
+        if (S) wQuiet(() => { state.user.balance += totalPayout; }); else state.user.balance += totalPayout;
         state.user.totalWon += totalPayout;
         rouletteState.lastResult = { winNum, winColor, totalWager, totalPayout };
         rouletteState.history = [winNum, ...rouletteState.history].slice(0, 12);
@@ -16352,7 +16381,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122145; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122146; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -18061,18 +18090,26 @@
       return p;
     }
 
-    function plkBet() {
+    async function plkBet() {
+      if (plk.wait) return;
       const n = Math.max(1, Math.min(10, plk.balls | 0));
-      const w = Math.floor(plk.wager);
+      const w = Math.floor(plk.wager), risk = plk.risk, rows = plk.rows;
       if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
       if (w * n > state.user.balance) { notify(n > 1 ? `Not enough chips for ${n} balls.` : "Not enough chips for that bet.", "red"); return; }
-      state.user.balance -= w * n;
+      let res = null;
+      if (wOn()) {
+        plk.wait = true;
+        try { res = await wPlayN("plinko", w, Array.from({ length: n }, () => ({ risk, rows, ...wPr(pred.plinko, pred.plinkoSlot) }))); }
+        catch (e) { W.need = true; wFlush(); notify("Couldn't reach the server, so that drop wasn't placed. Try again.", "red"); return; }
+        finally { plk.wait = false; }
+      } else state.user.balance -= w * n;
       state.user.totalWagered += w * n;
       saveState();
       const now = performance.now();
       for (let i = 0; i < n; i++) {
-        const k = plkPlinkoSlotSafe();
-        const b = { id: ++plk.seq, rows: plk.rows, risk: plk.risk, wager: w, slot: k, path: plkPath(plk.rows, k), t0: now + i * 220, settled: false, jitter: (Math.random() - 0.5) * 0.5 };
+        if (res && !res[i]) continue;
+        const k = res ? Number(res[i].i) : plkPlinkoSlotSafe();
+        const b = { id: ++plk.seq, rows, risk, srv: !!res, wager: w, slot: k, path: plkPath(rows, k), t0: now + i * 220, settled: false, jitter: (Math.random() - 0.5) * 0.5 };
         b.dur = PLK_FIRST + plk.rows * PLK_ROW_S;
         plk.flying.push(b);
         setTimeout(() => plkSettle(b), (b.t0 - now) + b.dur * 1000 + 30); // pays even if the tab is in the background
@@ -18088,7 +18125,7 @@
       b.settled = true;
       const m = PLK_TABLE[b.risk][b.rows][b.slot];
       const payout = Math.floor(b.wager * m);
-      if (payout) { state.user.balance += payout; state.user.totalWon += payout; }
+      if (payout) { const f = () => { state.user.balance += payout; state.user.totalWon += payout; }; if (b.srv) wQuiet(f); else f(); }
       logRound("plinko", b.wager, payout, m, `Slot ${m}× (${b.rows} rows, ${b.risk} risk)`);
       plk.hist.unshift({ m, id: b.id }); if (plk.hist.length > 12) plk.hist.length = 12;
       plk.landT[b.slot] = performance.now();
@@ -20847,14 +20884,17 @@
       const tr = q("dc-track"); if (tr) tr.style.setProperty("--t", dc.target + "%");
       const pr = q("dc-profit"); if (pr) pr.textContent = fmt(Math.max(0, Math.floor(dc.wager * dcMult()) - dc.wager));
     }
-    function dcRoll(fromAuto) {
-      if (dc.anim) return;
+    async function dcRoll(fromAuto) {
+      if (dc.anim || dc.wait) return;
       clearTimeout(dc.autoT);
       dc.error = "";
-      const err = clTake(dc.wager);
+      const err = clTakeS(dc.wager);
       if (err) { dc.error = err; dc.autoLeft = 0; renderCurrentView(); return; }
       if (!fromAuto && dc.autoPick) dc.autoLeft = dc.autoPick;
-      const w = Math.floor(dc.wager), r = dcRollValue(), t = dc.target, over = dc.over, mult = dcMult();
+      const w = Math.floor(dc.wager), t = dc.target, over = dc.over, mult = dcMult();
+      const S = await wSrv("dice", w, { t, over, ...wPr(pred.dice, Number(pred.diceVal) || 0) }, dc);
+      if (S === false) return;
+      const r = S ? Number(S.r) : dcRollValue();
       const win = over ? r > t : r < t;
       dc.anim = true; playSound("spin");
       renderCurrentView();
@@ -20868,7 +20908,7 @@
       requestAnimationFrame(step);
       setTimeout(() => {
         const payout = win ? Math.floor(w * mult) : 0;
-        clPay(payout);
+        clPayS(payout, S);
         logRound("dice", w, payout, win ? mult : 0, `Rolled ${r.toFixed(2)} — ${over ? "over" : "under"} ${t.toFixed(2)} (${mult.toFixed(2)}×)`);
         dc.anim = false; dc.shown = r;
         dc.last = { r, win, payout, mult };
@@ -20952,7 +20992,7 @@
       });
       hr.pick = hr.field.reduce((b, h, i) => (h.p > hr.field[b].p ? i : b), 0);
     }
-    function hrDrawOrder() {
+    function hrDrawOrder(srvFirst) {
       // pick the winner from the odds, then the rest of the finishing order
       const left = hr.field.map((h, i) => i);
       const take = (forced) => {
@@ -20961,23 +21001,26 @@
         else { const tot = left.reduce((a, i) => a + hr.field[i].p, 0); let r = CL_RAND() * tot; idx = 0; for (; idx < left.length - 1; idx++) { r -= hr.field[left[idx]].p; if (r < 0) break; } }
         return left.splice(idx, 1)[0];
       };
-      let first;
-      if (admOn() && pred.horse === "win") first = hr.pick;
+      let first = srvFirst;
+      if (first !== undefined) {}
+      else if (admOn() && pred.horse === "win") first = hr.pick;
       else if (admOn() && pred.horse === "lose") { const others = left.filter((i) => i !== hr.pick); first = others[secureRandomInt(others.length)]; }
       const order = [take(first)];
       while (left.length) order.push(take());
       return order;
     }
-    function hrRun() {
-      if (hr.anim) return;
+    async function hrRun() {
+      if (hr.anim || hr.wait) return;
       if (!hr.field) hrNewField();
       hr.error = "";
-      const err = clTake(hr.wager);
+      const hw = Math.floor(hr.wager), err = clTakeS(hw);
       if (err) { hr.error = err; renderCurrentView(); return; }
-      const order = hrDrawOrder();
+      const S = await wSrv("horse", hw, { p: hr.field.map((h) => h.p), pick: hr.pick, ...wPr(pred.horse) }, hr);
+      if (S === false) return;
+      const order = hrDrawOrder(S ? Number(S.i) : undefined);
       const rank = []; order.forEach((h, r) => (rank[h] = r));
       const T = hr.field.map((h, i) => 8.2 + rank[i] * (0.28 + Math.random() * 0.22) + (rank[i] ? Math.random() * 0.15 : 0));
-      hr.race = { w: Math.floor(hr.wager), pick: hr.pick, order, rank, T, ph: hr.field.map(() => Math.random() * 6.28), k: hr.field.map(() => 1.2 + Math.random() * 1.6), done: false };
+      hr.race = { w: hw, srv: !!S, pick: hr.pick, order, rank, T, ph: hr.field.map(() => Math.random() * 6.28), k: hr.field.map(() => 1.2 + Math.random() * 1.6), done: false };
       hr.anim = true; hr.t0 = 0;
       playSound("click");
       renderCurrentView();
@@ -20994,7 +21037,7 @@
       r.done = true; hr.anim = false;
       const h = hr.field[r.pick], win = r.order[0] === r.pick;
       const payout = win ? Math.floor(r.w * h.odds) : 0;
-      clPay(payout);
+      clPayS(payout, r.srv);
       logRound("horse", r.w, payout, win ? h.odds : 0, `Backed ${h.n} (${h.odds.toFixed(2)}×) — finished ${["1st", "2nd", "3rd", "4th", "5th", "6th"][r.rank[r.pick]]}${win ? "" : `, ${hr.field[r.order[0]].n} won`}`);
       hr.last = { win, payout, name: h.n, odds: h.odds, place: r.rank[r.pick], winner: hr.field[r.order[0]].n, podium: r.order.slice(0, 3).map((i) => hr.field[i].n) };
       hr.hist.unshift({ win, t: hr.field[r.order[0]].n.split(" ")[0] }); if (hr.hist.length > 10) hr.hist.length = 10;
@@ -21119,14 +21162,17 @@
       const u = CL_RAND();
       return Math.min(LB_MAX, Math.max(1, Math.floor((0.99 / (1 - u)) * 100) / 100));
     }
-    function lbPlay(fromAuto) {
-      if (lb.anim) return;
+    async function lbPlay(fromAuto) {
+      if (lb.anim || lb.wait) return;
       clearTimeout(lb.autoT);
       lb.error = "";
-      const err = clTake(lb.wager);
+      const err = clTakeS(lb.wager);
       if (err) { lb.error = err; lb.autoLeft = 0; renderCurrentView(); return; }
       if (!fromAuto && lb.autoPick) lb.autoLeft = lb.autoPick;
-      const w = Math.floor(lb.wager), t = lb.target, res = lbResult(), win = res >= t;
+      const w = Math.floor(lb.wager), t = lb.target;
+      const S = await wSrv("limbo", w, { t, ...wPr(pred.limbo, Number(pred.limboVal) || 1) }, lb);
+      if (S === false) return;
+      const res = S ? Number(S.r) : lbResult(), win = res >= t;
       lb.anim = true; playSound("spin");
       renderCurrentView();
       const num = document.getElementById("lb-num"), ar = document.getElementById("lb-arena"), t0 = performance.now();
@@ -21141,7 +21187,7 @@
       requestAnimationFrame(step);
       setTimeout(() => {
         const payout = win ? Math.floor(w * t) : 0;
-        clPay(payout);
+        clPayS(payout, S);
         logRound("limbo", w, payout, win ? t : 0, `Hit ${clFix(res)}× — target ${clFix(t)}×`);
         lb.anim = false;
         lb.last = { res, win, payout, t };
@@ -21426,15 +21472,18 @@
       g.lineWidth = 4; g.strokeStyle = "#d4a017"; g.stroke();
     }
     function whPaintSoon() { requestAnimationFrame(whPaint); }
-    function whSpin(fromAuto) {
-      if (wh.spinning) return;
+    async function whSpin(fromAuto) {
+      if (wh.spinning || wh.wait) return;
       clearTimeout(wh.autoT);
       wh.error = "";
-      const err = clTake(wh.wager);
+      const err = clTakeS(wh.wager);
       if (err) { wh.error = err; wh.autoLeft = 0; renderCurrentView(); return; }
       if (!fromAuto && wh.autoPick) wh.autoLeft = wh.autoPick;
       const tab = whTable(wh.risk, wh.segs), n = tab.length, seg = (Math.PI * 2) / n;
-      const w = Math.floor(wh.wager), idx = whPickIdx(tab), m = tab[idx];
+      const w = Math.floor(wh.wager);
+      const S = await wSrv("wheel", w, { risk: wh.risk, n: wh.segs, ...wPr(pred.wheel) }, wh);
+      if (S === false) return;
+      const idx = S ? Number(S.i) : whPickIdx(tab), m = tab[idx];
       const jit = 0.15 + CL_RAND() * 0.7;
       let end = -(idx + jit) * seg;
       const base = wh.angle + Math.PI * 2 * (fromAuto ? 3 : 5);
@@ -21455,7 +21504,7 @@
         wh.angle = end % (Math.PI * 2);
         wh.spinning = false; wh.hit = idx;
         const payout = Math.floor(w * m);
-        clPay(payout);
+        clPayS(payout, S);
         logRound("wheel", w, payout, m, `Landed on ${m}× (${wh.segs} segments, ${wh.risk} risk)`);
         wh.last = { m, payout, win: payout > w };
         wh.hist.unshift({ win: m > 1, t: m + "×" }); if (wh.hist.length > 12) wh.hist.length = 12;
@@ -23007,14 +23056,17 @@
       if (m < 50) return "#fb923c";
       return "#facc15";
     }
-    function dtThrow(fromAuto) {
-      if (dt.anim) return;
+    async function dtThrow(fromAuto) {
+      if (dt.anim || dt.wait) return;
       clearTimeout(dt.autoT);
       dt.error = "";
-      const err = clTake(dt.wager);
+      const err = clTakeS(dt.wager);
       if (err) { dt.error = err; dt.autoLeft = 0; renderCurrentView(); return; }
       if (!fromAuto && dt.autoPick) dt.autoLeft = dt.autoPick;
-      const w = Math.floor(dt.wager), risk = dt.risk, ring = dtRing(risk), m = DT_TAB[risk].m[ring], spot = dtSpot(ring);
+      const w = Math.floor(dt.wager), risk = dt.risk;
+      const S = await wSrv("darts", w, { risk, ...wPr(pred.darts) }, dt);
+      if (S === false) return;
+      const ring = S ? Number(S.i) : dtRing(risk), m = DT_TAB[risk].m[ring], spot = dtSpot(ring);
       dt.anim = true;
       dt.darts.push({ id: ++dt.seq, ...spot, ring, fresh: true });
       if (dt.darts.length > 7) dt.darts.shift();
@@ -23023,7 +23075,7 @@
       renderCurrentView();
       setTimeout(() => {
         const pay = Math.floor(w * m);
-        clPay(pay);
+        clPayS(pay, S);
         logRound("darts", w, pay, m, `${["Bullseye", "Inner ring", "Middle ring", "Outer ring", "Edge", "Missed the board"][ring]} — ${m}× (${risk} risk)`);
         dt.anim = false;
         dt.darts.forEach((d) => (d.fresh = false));
@@ -23145,13 +23197,17 @@
       for (let i = cells.length - 1; i > 0; i--) { const j = secureRandomInt(i + 1); [cells[i], cells[j]] = [cells[j], cells[i]]; }
       return cells;
     }
-    function scBuy() {
+    async function scBuy() {
+      if (sc.wait) return;
       if (sc.card && !sc.card.shown) scReveal(true);
       sc.error = "";
-      const err = clTake(sc.wager);
+      const err = clTakeS(sc.wager);
       if (err) { sc.error = err; renderCurrentView(); return; }
-      const w = Math.floor(sc.wager), tier = scTier(), m = tier >= 0 ? SC_PRIZES[tier][0] : 0, pay = Math.floor(w * m);
-      clPay(pay); saveState();           // paid now so it's never lost, but kept hidden until the foil is off
+      const w = Math.floor(sc.wager);
+      const S = await wSrv("scratch", w, { ...wPr(pred.scratch) }, sc);
+      if (S === false) return;
+      const tier = S ? Number(S.i) : scTier(), m = tier >= 0 ? SC_PRIZES[tier][0] : 0, pay = Math.floor(w * m);
+      clPayS(pay, S); saveState();           // paid now so it's never lost, but kept hidden until the foil is off
       sc.card = { w, tk: sc.tk, tier, m, pay, cells: scGrid(tier), shown: false, at: Date.now() };
       sc.strokes = [];
       playSound("chip");
@@ -23597,17 +23653,19 @@
       }, CF_ANIM);
     }
     // instant flip against the house
-    function cfQuick() {
-      if (cf.anim && Date.now() - cf.anim.t0 < CF_ANIM) return;
+    async function cfQuick() {
+      if ((cf.anim && Date.now() - cf.anim.t0 < CF_ANIM) || cf.wait) return;
       cf.error = "";
-      const w = Math.floor(cf.wager), err = clTake(w);
+      const w = Math.floor(cf.wager), err = clTakeS(w);
       if (err) { cf.error = err; renderCurrentView(); return; }
-      const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)], res = cfRes(cf.side), won = res === cf.side, me = cfMe();
+      const S = await wSrv("flipq", w, { side: cf.side, ...wPr(pred.flip) }, cf);
+      if (S === false) return;
+      const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)], res = S ? S.res : cfRes(cf.side), won = res === cf.side, me = cfMe();
       const rec = { id: "q" + Date.now(), bot: true, by: me.uid, name: me.name, color: me.color, cos: me.cos, amt: w, side: cf.side, status: "done", opp: { uid: b.id, name: b.username, color: b.avatarColor, cos: botCos(b.id), house: true }, res, win: won ? me.uid : b.id, done: Date.now() };
       cfAnimate({ a: { ...me, side: cf.side, me: true }, b: { name: b.username, color: b.avatarColor, cos: botCos(b.id), side: cfOther(cf.side), bot: true }, res, amt: w });
       setTimeout(() => {
         const pay = won ? w * 2 : 0;
-        clPay(pay);
+        clPayS(pay, S);
         logRound("flip", w, pay, won ? 2 : 0, `${won ? "Won" : "Lost"} a coinflip vs ${b.username} (${cfSideName(rec.side)})`);
         cf.botDone.unshift(rec); if (cf.botDone.length > 12) cf.botDone.length = 12;
         saveState(); updateHeaderUI();
