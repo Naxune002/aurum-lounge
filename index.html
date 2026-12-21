@@ -1565,6 +1565,22 @@
     .hr-cv { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: #14532d; }
     .hr-call { text-align: center; font-weight: 800; font-size: 15px; color: #fef3c7; min-height: 22px; }
     .hr-podium { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: #e4e4e7; }
+    .club-tag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 5px; font-size: 9.5px; font-weight: 900; letter-spacing: .06em; line-height: 15px; vertical-align: middle; color: #0b0b14; background: var(--cc, #facc15); font-family: var(--font-mono); }
+    .club-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); border-left: 4px solid var(--cc); background: rgba(255,255,255,.03); }
+    .club-ic { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(255,255,255,.06); border: 1px solid var(--cc, rgba(255,255,255,.1)); }
+    .club-ic.big { width: 64px; height: 64px; font-size: 36px; }
+    .club-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .club-info b { font-size: 15px; } .club-info em { font-style: normal; font-size: 11.5px; color: var(--muted); } .club-info span:not(.club-tag) { font-size: 12.5px; color: #d4d4d8; }
+    .club-mine { padding: 18px; margin-bottom: 18px; border-color: var(--cc) !important; box-shadow: 0 0 0 1px var(--cc), 0 10px 40px rgba(0,0,0,.4); }
+    .club-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .club-mem { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin-top: 14px; }
+    .club-m { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.04); }
+    .club-mn { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .club-mn em { font-style: normal; color: var(--muted); font-weight: 500; }
+    .club-mb { font-size: 11.5px; color: #fde68a; }
+    .club-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; } @media (max-width: 900px) { .club-grid { grid-template-columns: 1fr; } }
+    .club-h { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #d4d4d8; margin: 0 0 8px; }
+    .club-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; } .club-form label { font-size: 11.5px; font-weight: 700; color: #a1a1aa; display: flex; flex-direction: column; gap: 4px; }
+    .club-f2 { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
+    .club-icons { display: flex; flex-wrap: wrap; gap: 5px; } .club-icons button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); font-size: 17px; cursor: pointer; } .club-icons button.on { box-shadow: 0 0 0 2px #fff; }
     .ck-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; }
     .ck-layout > * { min-width: 0; }
     .ck-diff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -4297,6 +4313,12 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21c", date: "Dec 21, 2026", title: "Clubs are here", tag: "new", credit: "glorytoisrael", items: [
+        "👥 Clubs: team up with up to 25 players. Every club has a leader, an icon, a tag and a minimum balance you need to join.",
+        "🏷️ Your club's tag shows next to your name in chat.",
+        "🎁 Daily club bonus: claim 2,500 VC for every member in your club, once a day. Bigger club, bigger bonus.",
+        "👑 Leaders can change settings, remove members, hand over leadership or disband the club. Starting a club costs 100K VC.",
+      ] },
       { id: "2026-12-21b", date: "Dec 21, 2026", title: "Horse Racing, Coin Rain every 1–2 hours, Bar changes", tag: "new", credit: "jewmonkey, NotKaasle_, kaasle_", items: [
         "🏇 Horse Racing (new Original): six runners with fresh odds every race. Back the favourite or chase a long shot, then watch them race to the line.",
         "💸 Coin Rain now falls on its own every 1–2 hours. Tap the falling coins for free chips — you'll get a heads-up when it starts.",
@@ -4425,6 +4447,7 @@
       crash: '<path d="M3 20h18" opacity=".5"/><path d="M4 18c5 0 9-3 12-11" /><circle cx="17" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
       pusher: '<ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M5 15v2.5c0 1.7 3.1 3 7 3s7-1.3 7-3V15"/><path d="M4 8h16M6 4h12v4H6z"/>',
+      clubs: '<circle cx="9" cy="8" r="3.4" fill="currentColor" stroke="none"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.4a5 5 0 0 1 6 5.1h-4"/>',
       horse: '<path d="M5 19l2-6c-1-1-1.5-2.6-1-4l3-1 2-3 2 1 4 .5 2.5 2.5-1 1.5-2-.5-1 2.5 1.5 6.5"/><path d="M9 13h6"/>',
       heist: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/>',
       uno: '<rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/><path d="M15 8.5v5M12.5 11h5"/>',
@@ -4482,6 +4505,7 @@
       { id: "horse", label: "Horse Racing", icon: "🏇" },
       { id: "bar", label: "Bar", icon: "🎱" },
       { id: "cases", label: "Loot", icon: "▣" },
+      { id: "clubs", label: "Clubs", icon: "👥" },
       { id: "shop", label: "Shop", icon: "🛍️" },
       { id: "leaderboard", label: "Leaderboard", icon: "🏆" },
       { id: "changelog", label: "Changelog", icon: "📜" },
@@ -4523,7 +4547,7 @@
         `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "vpoker" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         `<button class="nav-btn ${inSlots ? "active" : ""}" onclick="navigate('slotlist')">${icon("slots")}Slots</button>` +
         `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
-        NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
+        NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "clubs" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.filter((n) => n.id !== "bar" || barOpen()).map(btn).join("");
       if (typeof clNavDot === "function") clNavDot();
@@ -7426,6 +7450,7 @@
       else if (currentView === "elevator") root.innerHTML = renderElevator();
       else if (currentView === "jackpot") root.innerHTML = renderJackpot();
       else if (currentView === "horse") root.innerHTML = renderHorse();
+      else if (currentView === "clubs") root.innerHTML = renderClubs();
       else if (currentView === "bar") root.innerHTML = renderBar();
       else if (currentView === "pool" || currentView === "d501" || currentView === "hockey") root.innerHTML = renderBarGame(currentView);
       else if (currentView === "sky") root.innerHTML = renderSky();
@@ -7823,7 +7848,7 @@
         cloud.db = sbReady() ? sbDb : cloud.fs;   // all game data lives on Supabase now (Firestore only for moving old data)
         cloud.sb = cloud.db === sbDb;
         cloud.enabled = true;
-        setTimeout(evtListen, 0); setTimeout(busListen, 0); setTimeout(chatListen, 0);
+        setTimeout(evtListen, 0); setTimeout(busListen, 0); setTimeout(chatListen, 0); setTimeout(clubListen, 0);
         setTimeout(() => { if (typeof crCtlListen === "function") crCtlListen(); }, 0);
       } catch (err) {
         console.warn("Firebase failed to start:", err);
@@ -14701,7 +14726,7 @@
         return `<div class="chat-m${m.uid === me ? " mine" : ""}${same ? " same" : ""}${mention ? " ping" : ""}">
           ${same ? `<span class="chat-av ghost"></span>` : `<button class="chat-av" style="background:${esc(m.color || "#64748b")}" onclick="chatToggle(false);openPlayer('${esc(m.uid)}')" title="View profile">${esc((m.name || "?")[0].toUpperCase())}</button>`}
           <div class="chat-b">
-            ${same ? "" : `<div class="chat-meta"><button class="chat-n${owner ? " own" : ""}" onclick="chatMention('${esc(m.name || "")}')" title="Mention">${owner ? "👑 " : ""}${esc(m.name || "Player")}</button><span>${chatTime(m.t)}</span></div>`}
+            ${same ? "" : `<div class="chat-meta"><button class="chat-n${owner ? " own" : ""}" onclick="chatMention('${esc(m.name || "")}')" title="Mention">${owner ? "👑 " : ""}${esc(m.name || "Player")}</button>${clubTag(m.uid)}<span>${chatTime(m.t)}</span></div>`}
             <div class="chat-t">${text}</div>
           </div>
           ${predIsOwner ? `<button class="chat-del" onclick="chatDelete('${esc(m.id)}')" title="Delete message">🗑</button>` : ""}
@@ -14798,6 +14823,162 @@
         const old = snap.docs.filter((d) => (d.data().t || 0) < Date.now() - 3 * 86400000);
         for (let i = 0; i < old.length; i += 40) { const b = cloud.db.batch(); old.slice(i, i + 40).forEach((d) => b.delete(d.ref || cloud.db.collection("chat").doc(d.id))); await b.commit(); }
       } catch (e) { console.warn("chat tidy", e); }
+    }
+
+    // =========================================================================
+    // 👥 CLUBS (player suggestion) — groups with a leader, a join requirement and perks.
+    // A club is one doc in "clubs": { name, tag, icon, color, desc, leader, leaderName, minBal, members:[{uid,name,color}] }.
+    // The database checks: one club per player, you join/leave only yourself, you need the
+    // club's minimum balance to join, and only the leader edits settings or removes members.
+    // Perks: a [TAG] next to your name in chat, and a daily club bonus that grows with the club.
+    // =========================================================================
+    const CLUB_COST = 100000, CLUB_MAX = 25, CLUB_BONUS_PER = 2500;
+    const CLUB_ICONS = ["🦁", "🐉", "🦅", "🐺", "🦈", "👑", "💎", "🔥", "⚡", "🍀", "🎲", "🃏", "🚀", "🌙", "☠️", "🐍"];
+    const CLUB_COLORS = ["#facc15", "#ef4444", "#3b82f6", "#22c55e", "#a855f7", "#ec4899", "#f97316", "#06b6d4"];
+    const club = { list: [], unsub: null, loaded: false, busy: false, form: { name: "", tag: "", icon: "🦁", color: "#facc15", desc: "", minBal: "100000" }, edit: false, err: "" };
+    const clubMe = () => (cloud.user ? cloud.user.uid : null);
+    function clubOf(uid) { return uid ? club.list.find((c) => (c.members || []).some((m) => m.uid === uid)) || null : null; }
+    function clubTag(uid) { const c = clubOf(uid); return c ? `<span class="club-tag" style="--cc:${esc(c.color || "#facc15")}" title="${esc(c.name)}">${esc(c.tag)}</span>` : ""; }
+    function clubListen() {
+      if (club.unsub || !cloud.enabled || !cloud.db) return;
+      club.unsub = cloud.db.collection("clubs").limit(300).onSnapshot((snap) => {
+        club.list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((c) => c && c.name && Array.isArray(c.members) && c.members.length);
+        club.loaded = true;
+        if (currentView === "clubs") renderCurrentView();
+        try { chatRender(); } catch (_) {}
+      }, (err) => { console.warn("Clubs:", err); club.unsub = null; setTimeout(clubListen, 30000); });
+    }
+    function clubBonusKey() { return "aurum_club_bonus_" + (clubMe() || "x"); }
+    function clubBonusLeft() { try { return Math.max(0, Number(localStorage.getItem(clubBonusKey()) || 0) + 86400000 - Date.now()); } catch (_) { return 0; } }
+    function clubClaim() {
+      const c = clubOf(clubMe()); if (!c || clubBonusLeft() > 0) return;
+      const amt = CLUB_BONUS_PER * c.members.length;
+      try { localStorage.setItem(clubBonusKey(), String(Date.now())); } catch (_) {}
+      state.user.balance += amt; state.user.totalWon += amt; saveState(); updateHeaderUI();
+      playSound("bigwin"); notify(`${c.icon} Club bonus: +${fmt(amt)} VC`, "emerald");
+      renderCurrentView();
+    }
+    function clubMember() { return { uid: clubMe(), name: state.user.username || "Player", color: state.user.avatarColor || "#64748b" }; }
+    async function clubCreate() {
+      const f = club.form; club.err = "";
+      const name = f.name.replace(/\s+/g, " ").trim(), tag = f.tag.replace(/[^A-Za-z0-9]/g, "").toUpperCase(), minBal = Math.max(0, Math.floor(parseAmount(f.minBal) || 0));
+      if (!cloud.user || !state.user) { openAuthModal("login"); return; }
+      if (clubOf(clubMe())) club.err = "You're already in a club. Leave it first.";
+      else if (name.length < 3 || name.length > 24) club.err = "Club name must be 3–24 characters.";
+      else if (tag.length < 2 || tag.length > 4) club.err = "Tag must be 2–4 letters or numbers.";
+      else if (club.list.some((c) => c.tag.toUpperCase() === tag)) club.err = "Another club already uses that tag.";
+      else if (state.user.balance < CLUB_COST) club.err = `Starting a club costs ${fmt(CLUB_COST)} VC.`;
+      if (club.err) { renderCurrentView(); return; }
+      club.busy = true; renderCurrentView();
+      try {
+        await cloud.db.collection("clubs").doc(sbAutoId().replace(/[^A-Za-z0-9]/g, "").slice(0, 16)).set({ name, tag, icon: f.icon, color: f.color, desc: f.desc.trim().slice(0, 140), leader: clubMe(), leaderName: state.user.username, minBal, members: [clubMember()], at: Date.now() });
+        state.user.balance -= CLUB_COST; saveState(); updateHeaderUI();
+        playSound("bigwin"); notify(`${f.icon} ${name} [${tag}] is open! Invite your friends.`, "emerald");
+        club.form.name = ""; club.form.tag = ""; club.form.desc = "";
+      } catch (e) { console.warn("club create", e); club.err = "Couldn't create the club. Try again."; }
+      club.busy = false; renderCurrentView();
+    }
+    async function clubTx(id, fn, okMsg) {
+      if (club.busy) return; club.busy = true; club.err = "";
+      try {
+        const ref = cloud.db.collection("clubs").doc(id);
+        await cloud.db.runTransaction(async (tx) => { const d = await tx.get(ref); if (!d.exists) throw new Error("gone"); const next = fn(d.data()); if (next === "delete") tx.delete(ref); else if (next) tx.update(ref, next); });
+        if (okMsg) notify(okMsg, "emerald");
+      } catch (e) { console.warn("club", e); notify(/permission/i.test(String(e && (e.code || e.message))) ? "Not allowed — check the club's requirements." : "Couldn't update the club. Try again.", "red"); }
+      club.busy = false; renderCurrentView();
+    }
+    function clubJoin(id) {
+      const c = club.list.find((x) => x.id === id); if (!c || !cloud.user) { if (!cloud.user) openAuthModal("login"); return; }
+      if (clubOf(clubMe())) { notify("Leave your club first.", "red"); return; }
+      if (state.user.balance < (c.minBal || 0)) { notify(`You need at least ${fmt(c.minBal)} VC to join ${c.name}.`, "red"); return; }
+      if (c.members.length >= CLUB_MAX) { notify("That club is full.", "red"); return; }
+      if (typeof cloudSaveNow === "function") try { cloudSaveNow(); } catch (_) {}   // so the database sees your current balance
+      setTimeout(() => clubTx(id, (d) => (d.members.some((m) => m.uid === clubMe()) ? null : { members: d.members.concat([clubMember()]) }), `${c.icon} You joined ${c.name}!`), 600);
+    }
+    function clubLeave() {
+      const c = clubOf(clubMe()); if (!c) return;
+      if (c.leader === clubMe()) {
+        if (c.members.length > 1) { notify("Make someone else leader first, or disband the club.", "red"); return; }
+        if (!confirm(`Close ${c.name}? It's the only member left.`)) return;
+        clubTx(c.id, () => "delete", "Club closed."); return;
+      }
+      if (!confirm(`Leave ${c.name}?`)) return;
+      clubTx(c.id, (d) => ({ members: d.members.filter((m) => m.uid !== clubMe()) }), `You left ${c.name}.`);
+    }
+    function clubKick(uid) {
+      const c = clubOf(clubMe()); if (!c || c.leader !== clubMe() || uid === clubMe()) return;
+      const m = c.members.find((x) => x.uid === uid); if (!m || !confirm(`Remove ${m.name} from ${c.name}?`)) return;
+      clubTx(c.id, (d) => ({ members: d.members.filter((x) => x.uid !== uid) }), `${m.name} was removed.`);
+    }
+    function clubPromote(uid) {
+      const c = clubOf(clubMe()); if (!c || c.leader !== clubMe()) return;
+      const m = c.members.find((x) => x.uid === uid); if (!m || !confirm(`Make ${m.name} the leader of ${c.name}? You'll stay as a member.`)) return;
+      clubTx(c.id, () => ({ leader: m.uid, leaderName: m.name }), `${m.name} now leads ${c.name}.`);
+    }
+    function clubDisband() {
+      const c = clubOf(clubMe()); if (!c || c.leader !== clubMe()) return;
+      if (!confirm(`Disband ${c.name} for everyone? This can't be undone.`)) return;
+      clubTx(c.id, () => "delete", "Club disbanded.");
+    }
+    function clubSaveSettings() {
+      const c = clubOf(clubMe()); if (!c || c.leader !== clubMe()) return;
+      const f = club.form, name = f.name.replace(/\s+/g, " ").trim(), tag = f.tag.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      if (name.length < 3 || name.length > 24 || tag.length < 2 || tag.length > 4) { notify("Name must be 3–24 characters and tag 2–4 letters.", "red"); return; }
+      if (club.list.some((x) => x.id !== c.id && x.tag.toUpperCase() === tag)) { notify("Another club already uses that tag.", "red"); return; }
+      club.edit = false;
+      clubTx(c.id, () => ({ name, tag, icon: f.icon, color: f.color, desc: f.desc.trim().slice(0, 140), minBal: Math.max(0, Math.floor(parseAmount(f.minBal) || 0)) }), "Club settings saved.");
+    }
+    function clubEditOpen() { const c = clubOf(clubMe()); if (!c) return; club.form = { name: c.name, tag: c.tag, icon: c.icon, color: c.color, desc: c.desc || "", minBal: String(c.minBal || 0) }; club.edit = true; renderCurrentView(); }
+    function clubForm(isEdit) {
+      const f = club.form;
+      return `<div class="club-form">
+        <div class="club-f2"><label>Name<input class="input-dark" maxlength="24" value="${esc(f.name)}" oninput="club.form.name=this.value" placeholder="High Rollers" /></label>
+        <label>Tag<input class="input-dark font-mono" maxlength="4" value="${esc(f.tag)}" oninput="club.form.tag=this.value.toUpperCase()" placeholder="HR" /></label></div>
+        <label>Icon</label><div class="club-icons">${CLUB_ICONS.map((i) => `<button class="${f.icon === i ? "on" : ""}" onclick="club.form.icon='${i}';renderCurrentView()">${i}</button>`).join("")}</div>
+        <label>Color</label><div class="club-icons">${CLUB_COLORS.map((c) => `<button class="${f.color === c ? "on" : ""}" style="background:${c}" onclick="club.form.color='${c}';renderCurrentView()"></button>`).join("")}</div>
+        <label>Minimum balance to join (VC)<input class="input-dark font-mono" value="${esc(f.minBal)}" oninput="club.form.minBal=this.value" placeholder="100000" /></label>
+        <label>Description<input class="input-dark" maxlength="140" value="${esc(f.desc)}" oninput="club.form.desc=this.value" placeholder="What's your club about?" /></label>
+        ${isEdit ? `<div class="m2-row"><button class="btn-subtle" onclick="club.edit=false;renderCurrentView()">Cancel</button><button class="btn-gold" ${club.busy ? "disabled" : ""} onclick="clubSaveSettings()">Save</button></div>`
+          : `<button class="btn-gold cl-big" ${club.busy ? "disabled" : ""} onclick="clubCreate()">Start club — ${fmtShort(CLUB_COST)} VC</button>`}
+      </div>`;
+    }
+    function renderClubs() {
+      clubListen();
+      const me = clubMe(), mine = clubOf(me), lead = mine && mine.leader === me;
+      const bal = (uid) => { const p = (cloud.players || []).find((x) => x.id === uid); return uid === me ? state.user.balance : p ? p.balance : null; };
+      const left = clubBonusLeft();
+      const others = club.list.filter((c) => !mine || c.id !== mine.id).sort((a, b) => b.members.length - a.members.length);
+      const card = (c) => `<div class="club-card" style="--cc:${esc(c.color)}">
+          <div class="club-ic">${esc(c.icon)}</div>
+          <div class="club-info"><b>${esc(c.name)} <span class="club-tag" style="--cc:${esc(c.color)}">${esc(c.tag)}</span></b>
+            <em>👑 ${esc(c.leaderName || "Leader")} · ${c.members.length}/${CLUB_MAX} members · needs ${fmtShort(c.minBal || 0)} VC</em>
+            ${c.desc ? `<span>${esc(c.desc)}</span>` : ""}</div>
+          ${mine ? "" : `<button class="btn-gold" ${club.busy || c.members.length >= CLUB_MAX || state.user.balance < (c.minBal || 0) ? "disabled" : ""} onclick="clubJoin('${esc(c.id)}')">${c.members.length >= CLUB_MAX ? "Full" : state.user.balance < (c.minBal || 0) ? "Need " + fmtShort(c.minBal) : "Join"}</button>`}
+        </div>`;
+      return `
+        <div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Up to ${CLUB_MAX} members • daily club bonus</span></div>
+          <h1 class="page-title">👥 Clubs</h1>
+          <p class="page-sub">Team up with other players. Each club has a leader and a minimum balance to join. Members get a club tag in chat and a daily bonus of ${fmt(CLUB_BONUS_PER)} VC for every member in the club.</p>
+        </div></div>
+        ${!cloud.user ? `<div class="card" style="padding:18px;text-align:center"><button class="btn-gold" onclick="openAuthModal('login')">Log in to join a club</button></div>` : ""}
+        ${mine ? `<div class="card club-mine" style="--cc:${esc(mine.color)}">
+          <div class="club-top"><div class="club-ic big">${esc(mine.icon)}</div>
+            <div class="club-info"><b style="font-size:20px">${esc(mine.name)} <span class="club-tag" style="--cc:${esc(mine.color)}">${esc(mine.tag)}</span></b>
+            <em>👑 ${esc(mine.leaderName || "")} · ${mine.members.length}/${CLUB_MAX} members · needs ${fmt(mine.minBal || 0)} VC to join</em>${mine.desc ? `<span>${esc(mine.desc)}</span>` : ""}</div>
+            <div class="club-bonus"><button class="btn-gold" ${left ? "disabled" : ""} onclick="clubClaim()">${left ? `Bonus in ${fmtLeft(left)}` : `🎁 Claim ${fmtShort(CLUB_BONUS_PER * mine.members.length)} VC`}</button></div></div>
+          ${club.edit && lead ? clubForm(true) : ""}
+          <div class="club-mem">${mine.members.map((m) => `<div class="club-m"><span class="avatar" style="width:28px;height:28px;font-size:12px;background:${esc(m.color || "#64748b")}">${esc((m.name || "?")[0].toUpperCase())}</span>
+            <span class="club-mn">${m.uid === mine.leader ? "👑 " : ""}${esc(m.name || "Player")}${m.uid === me ? " <em>(you)</em>" : ""}</span>
+            ${bal(m.uid) != null ? `<span class="font-mono club-mb">${fmtShort(bal(m.uid))}</span>` : ""}
+            ${lead && m.uid !== me ? `<button class="m2-chip" onclick="clubPromote('${esc(m.uid)}')" title="Make leader">👑</button><button class="m2-chip bad" onclick="clubKick('${esc(m.uid)}')" title="Remove">✕</button>` : ""}</div>`).join("")}</div>
+          <div class="m2-row" style="margin-top:12px">${lead && !club.edit ? `<button class="btn-subtle" onclick="clubEditOpen()">⚙️ Settings</button><button class="btn-subtle" style="color:#fca5a5" onclick="clubDisband()">Disband</button>` : ""}<button class="btn-subtle" onclick="clubLeave()">Leave club</button></div>
+        </div>` : ""}
+        <div class="club-grid">
+          <div><div class="club-h">${mine ? "Other clubs" : "Join a club"}</div>
+            ${!club.loaded ? `<div class="card" style="padding:16px;color:var(--muted)">Loading clubs…</div>` : others.length ? others.map(card).join("") : `<div class="card" style="padding:16px;color:var(--muted)">No ${mine ? "other " : ""}clubs yet.${mine ? "" : " Start the first one!"}</div>`}</div>
+          ${mine || !cloud.user ? "" : `<div><div class="club-h">Start your own</div><div class="card" style="padding:16px">${club.err ? `<div class="alert-err">${esc(club.err)}</div>` : ""}${clubForm(false)}</div></div>`}
+        </div>`;
     }
 
     // =========================================================================
@@ -16036,7 +16217,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122142; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122143; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
