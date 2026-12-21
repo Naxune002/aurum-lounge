@@ -4487,6 +4487,10 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21g", date: "Dec 21, 2026", title: "Crash and Elevator crash points are secret now", tag: "fix", items: [
+        "🚀 Crash and 🛗 Elevator rounds now come from the server, which keeps where each round crashes hidden until it happens.",
+        "💸 Bets and cash-outs are checked by the server against its own clock. Auto cash-outs still pay even if you close the tab.",
+      ] },
       { id: "2026-12-21f", date: "Dec 21, 2026", title: "Step and table games now run on the server", tag: "fix", items: [
         "💣 Mines, Chicken, Penalty, Pump, Glass Steps, Vault Heist and Hi-Lo: the server now keeps where the mines, cars and alarms are, and pays your cash-out.",
         "🃏 Blackjack, Video Poker and Baccarat are dealt by the server too. The dealer's hidden card really is hidden now.",
@@ -16465,7 +16469,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122147; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122148; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16502,7 +16506,61 @@
       h = (h ^ (h >>> 16)) >>> 0;
       return h / 4294967296;
     }
+    // Signed-in or not, Crash and Elevator follow the server's schedule. The server keeps the seed secret and
+    // only tells a round's crash point once it has crashed (the owner and admins see it early for Menu V2).
+    const CS = { crash: { k: 0, s: 0, p: null, nx: null, hist: [], at: 0, busy: false, ok: false }, elevator: { k: 0, s: 0, p: null, nx: null, hist: [], at: 0, busy: false, ok: false } };
+    function csOn() { return !!(cloud.enabled && cloud.sb && typeof sbClient === "function"); }
+    async function csPoll(g) {
+      const c = CS[g];
+      if (c.busy) return;
+      c.busy = true; c.at = Date.now();
+      try {
+        const t0 = Date.now(), r = await sbClient().rpc("crash_state", { g }), t1 = Date.now();
+        if (r.error) throw r.error;
+        const d = r.data || {};
+        if (typeof d.k !== "number" || typeof d.s !== "number") throw new Error("bad round state");
+        if (typeof d.now === "number" && t1 - t0 < 3000) {
+          const off = d.now - (t0 + t1) / 2;
+          if (crSt.clock !== "server" || Math.abs(off - crOff) > 150) crOff = off;
+          crSt.clock = "server";
+        }
+        Object.assign(c, { k: d.k, s: d.s, p: typeof d.p === "number" ? d.p : null, nx: typeof d.nx === "number" ? d.nx : null, hist: Array.isArray(d.hist) ? d.hist : [], at: Date.now(), ok: true });
+      } catch (e) { console.warn("Round sync:", e); }
+      finally { c.busy = false; }
+    }
+    // a round's crash point as far as this page knows it: Infinity while it hasn't crashed yet
+    function csPoint(g, k) {
+      const c = CS[g];
+      if (k === c.k) return c.p != null ? c.p : Infinity;
+      if (k === c.k + 1) return c.nx != null ? c.nx : Infinity;
+      if (k < c.k) { const v = c.hist[c.k - 1 - k]; return typeof v === "number" ? v : 1; }
+      return Infinity;
+    }
+    function csSync(g, clock) {   // copy the server's round into the page's clock; the page then runs ahead on its own
+      const c = CS[g];
+      clock.k = c.k; clock.S = c.s; clock.hist = c.hist.slice(0, 30);
+    }
+    // ask often while a round climbs with an unknown point, slower otherwise; only while it's on screen or you have a bet
+    setInterval(() => {
+      if (!csOn() || document.hidden) return;
+      for (const g of ["crash", "elevator"]) {
+        const R = g === "crash" ? cr : ev, c = CS[g];
+        const mine = (R.bet && !R.bet.cashedAt) || R.queued;
+        if (c.ok && currentView !== g && !mine) continue;
+        const running = R.k === c.k && R.phase === "running" && c.p == null;
+        if (Date.now() - c.at >= (running ? 450 : c.ok ? 2000 : 1500)) csPoll(g);
+      }
+    }, 150);
+    async function csOp(st, op) {
+      st.wait = true;
+      try { return await wNow(op); }
+      catch (e) { W.need = true; wFlush(); return { err: String((e && (e.code || e.message)) || "error") }; }
+      finally { st.wait = false; }
+    }
+    function crSrvBets() { return wOn() && csOn(); }
+
     function crPointOf(k) {
+      if (csOn()) return csPoint("crash", k);
       const c = crCtl;
       if (c.ov && c.ov[k] != null && Number(c.ov[k]) >= 1) return Math.round(Number(c.ov[k]) * 100) / 100;
       if (c.always >= 1 && k >= c.alwaysFrom) return c.always;
@@ -16512,8 +16570,9 @@
     }
     const crDur = (p) => CR_WAIT + crTimeFor(p) + CR_AFTER;
     const crClock = { k: 0, S: 0, hist: [] }; // round k starts at time S
-    function crResetClock() { crClock.k = crCtl.k0; crClock.S = crCtl.t0; crClock.hist = []; crAdvance(crNow()); }
+    function crResetClock() { if (csOn()) CS.crash.at = 0; crClock.k = crCtl.k0; crClock.S = crCtl.t0; crClock.hist = []; crAdvance(crNow()); }
     function crAdvance(now) {
+      if (csOn()) { if (!CS.crash.ok) return; csSync("crash", crClock); }
       for (let guard = 0; guard < 5e6; guard++) {
         const p = crPointOf(crClock.k);
         const end = crClock.S + crDur(p);
@@ -16630,7 +16689,58 @@
       crWriteCtl(() => {});
     }
 
+    async function crPlaceS() {
+      if (cr.wait) return;
+      if (!CS.crash.ok) { notify("Crash is still syncing with the server. Try again in a moment.", "red"); return; }
+      if (cr.bet && !cr.bet.cashedAt && cr.phase === "waiting") {   // cancel: the server hands the chips back
+        const b = cr.bet, r = await csOp(cr, { k: "crundo", g: "crash" });
+        if (r && r.err) { notify(/no-round/.test(r.err) ? "Too late to cancel, the round started." : "Couldn't reach the server. Try again.", "red"); return; }
+        if (cr.bet === b) { cr.bet = null; crPullBet(); crUpdate(); }
+        return;
+      }
+      if (cr.queued) { cr.queued = null; crUpdate(); return; }   // a next-round bet isn't on the server yet
+      const w = Math.floor(crUI.wager), err = clCheck(w);
+      if (err) { notify(err, "red"); return; }
+      const auto = crUI.autoOn && crUI.auto >= 1.01 ? Math.round(crUI.auto * 100) / 100 : null;
+      const b = { amount: w, auto, cashedAt: null, payout: 0, srv: true };
+      playSound("chip");
+      if (cr.phase !== "waiting" || cr.bet) { cr.queued = b; crUpdate(); return; }
+      await crBetS(b);
+    }
+    async function crBetS(b) {
+      const r = await csOp(cr, { k: "crbet", g: "crash", a: b.amount, ...(b.auto ? { auto: b.auto } : {}) });
+      if (r && r.err) {
+        if (/too-late/.test(r.err)) { if (!cr.queued) { cr.queued = b; notify("That round already started, so you're in the next one.", "gold"); } }
+        else notify(/no-chips/.test(r.err) ? "Not enough chips for that bet." : /already-bet/.test(r.err) ? "You already have a bet in this round." : "Couldn't reach the server, so that bet wasn't placed. Try again.", "red");
+        crUpdate(); return;
+      }
+      b.k = r.k;
+      if (cr.k === r.k && !cr.bet) { cr.bet = b; crPushBet(); }
+      crUpdate();
+    }
+    async function crCashS(atMult) {
+      const b = cr.bet;
+      if (!b || b.cashedAt || b.cashing || b.done) return;
+      b.cashing = true;
+      const m0 = Math.max(1, Math.floor(Math.min(atMult || cr.mult, cr.point) * 100) / 100);
+      const r = await csOp(cr, { k: "crcash", g: "crash", m: m0, ...(admOn() ? { f: m0 } : {}) });
+      b.cashing = false;
+      if (r && r.err) {
+        if (/no-round/.test(r.err)) { b.done = true; crUpdate(); }
+        else if (!/not-running/.test(r.err)) notify("Couldn't reach the server. Try again.", "red");
+        return;
+      }
+      b.done = true;
+      if (r.ok) {
+        b.cashedAt = r.m; b.payout = r.pay;
+        logRound("crash", b.amount, r.pay, r.m, `Cashed out at ${r.m.toFixed(2)}×`);
+        playSound(r.m >= 10 ? "bigwin" : "win");
+        crPushBet();
+      } else logRound("crash", b.amount, 0, 0, `Crashed at ${Number(r.p || cr.point).toFixed(2)}× before cash out`);
+      crUpdate();
+    }
     function crPlace() {
+      if (crSrvBets()) return crPlaceS();
       if (cr.bet && !cr.bet.cashedAt && cr.phase === "waiting") { // cancel
         state.user.balance += cr.bet.amount; state.user.totalWagered -= cr.bet.amount; cr.bet = null; saveState(); crPullBet(); crUpdate(); return;
       }
@@ -16649,6 +16759,7 @@
     }
 
     function crCashout(atMult) {
+      if (cr.bet && cr.bet.srv) return crCashS(atMult);
       if (W.ctxG !== "crash") return wAs("crash", () => crCashout(atMult));
       const b = cr.bet;
       if (!b || b.cashedAt || cr.phase !== "running") return;
@@ -16684,13 +16795,15 @@
     }
     // the round is truly over (the next one started): book a lost bet and settle the bots
     function crFinalize() {
-      if (cr.bet && !cr.bet.cashedAt) logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`);
+      if (cr.bet && !cr.bet.cashedAt && !cr.bet.cashing && !cr.bet.done) logRound("crash", cr.bet.amount, 0, 0, `Crashed at ${cr.point.toFixed(2)}× before cash out`);
       crSettleBots();
       cr.revivable = false;
     }
 
     function crTick() {
       const now = crNow();
+      if (csOn() !== !!cr.srvMode) { cr.srvMode = csOn(); cr.k = null; cr.bet = null; cr.queued = null; }
+      if (cr.srvMode && !CS.crash.ok) return;
       crAdvance(now);
       if (crClock.k !== cr.k) {
         if (cr.k != null && cr.phase !== "crashed") {
@@ -16701,7 +16814,9 @@
         if (cr.k != null) crFinalize();
         const first = cr.k == null;
         cr.k = crClock.k;
-        cr.bet = first ? null : cr.queued; cr.queued = null;
+        const q = first ? null : cr.queued;
+        cr.bet = q && q.srv ? null : q; cr.queued = null;
+        if (q && q.srv) setTimeout(() => crBetS(q), 0);
         cr.phase = "waiting"; cr.mult = 1;
         cr.hist = crClock.hist.slice();
         crNewBots();
@@ -24378,6 +24493,7 @@
     let evCtl = { ...EV_DEFAULT };
     const evSt = { ctl: "default", lastErr: "" };
     function evPointOf(k) {
+      if (csOn()) return csPoint("elevator", k);
       const c = evCtl;
       if (c.ov && c.ov[k] != null && Number(c.ov[k]) >= 1) return Math.round(Number(c.ov[k]) * 100) / 100;
       if (c.always >= 1 && k >= c.alwaysFrom) return c.always;
@@ -24387,8 +24503,9 @@
     }
     const evDur = (p) => EV_WAIT + evTimeFor(p) + EV_AFTER;
     const evClock = { k: 0, S: 0, hist: [] };
-    function evResetClock() { evClock.k = evCtl.k0; evClock.S = evCtl.t0; evClock.hist = []; evAdvance(crNow()); }
+    function evResetClock() { if (csOn()) CS.elevator.at = 0; evClock.k = evCtl.k0; evClock.S = evCtl.t0; evClock.hist = []; evAdvance(crNow()); }
     function evAdvance(now) {
+      if (csOn()) { if (!CS.elevator.ok) return; csSync("elevator", evClock); }
       for (let guard = 0; guard < 5e6; guard++) {
         const p = evPointOf(evClock.k), end = evClock.S + evDur(p);
         if (now < end) break;
@@ -24480,7 +24597,60 @@
     }
 
     // ---- betting ----
+    async function evPlaceS() {
+      if (ev.wait) return;
+      if (!CS.elevator.ok) { notify("The elevator is still syncing with the server. Try again in a moment.", "red"); return; }
+      if (ev.bet && !ev.bet.cashedAt && ev.phase === "waiting") {
+        const b = ev.bet, r = await csOp(ev, { k: "crundo", g: "elevator" });
+        if (r && r.err) { notify(/no-round/.test(r.err) ? "Too late to get off, the doors closed." : "Couldn't reach the server. Try again.", "red"); return; }
+        if (ev.bet === b) { ev.bet = null; evPullBet(); evUpdate(); }
+        return;
+      }
+      if (ev.queued) { ev.queued = null; evUpdate(); return; }
+      const w = Math.floor(evUI.wager), err = clCheck(w);
+      if (err) { notify(err, "red"); return; }
+      const auto = evUI.autoOn && evUI.auto >= 1.01 ? Math.round(evUI.auto * 100) / 100 : null;
+      const b = { amount: w, auto, cashedAt: null, payout: 0, srv: true };
+      playSound("chip");
+      if (ev.phase !== "waiting" || ev.bet) { ev.queued = b; evUpdate(); return; }
+      await evBetS(b);
+    }
+    async function evBetS(b) {
+      const r = await csOp(ev, { k: "crbet", g: "elevator", a: b.amount, ...(b.auto ? { auto: b.auto } : {}) });
+      if (r && r.err) {
+        if (/too-late/.test(r.err)) { if (!ev.queued) { ev.queued = b; notify("The doors already closed, so you're on the next ride.", "gold"); } }
+        else notify(/no-chips/.test(r.err) ? "Not enough chips for that bet." : /already-bet/.test(r.err) ? "You're already on this ride." : "Couldn't reach the server, so that bet wasn't placed. Try again.", "red");
+        evUpdate(); return;
+      }
+      b.k = r.k;
+      if (ev.k === r.k && !ev.bet) { ev.bet = b; evPushBet(); }
+      evUpdate();
+    }
+    async function evJumpS(atMult) {
+      const b = ev.bet;
+      if (!b || b.cashedAt || b.cashing || b.done) return;
+      b.cashing = true;
+      const m0 = Math.max(1, Math.floor(Math.min(atMult || ev.mult, ev.point) * 100) / 100);
+      const r = await csOp(ev, { k: "crcash", g: "elevator", m: m0, ...(admOn() ? { f: m0 } : {}) });
+      b.cashing = false;
+      if (r && r.err) {
+        if (/no-round/.test(r.err)) { b.done = true; evUpdate(); }
+        else if (!/not-running/.test(r.err)) notify("Couldn't reach the server. Try again.", "red");
+        return;
+      }
+      b.done = true;
+      if (r.ok) {
+        const m = r.m;
+        b.cashedAt = m; b.payout = r.pay;
+        logRound("elevator", b.amount, r.pay, m, `Jumped out on floor ${evFloorOf(m)} at ${m.toFixed(2)}×`);
+        playSound(m >= 10 ? "bigwin" : "win");
+        evPop({ name: state.user.username, color: state.user.avatarColor, m, amount: b.amount, me: true });
+        evPushBet();
+      } else { const p = Number(r.p || ev.point); logRound("elevator", b.amount, 0, 0, `Cable snapped on floor ${evFloorOf(p)} (${p.toFixed(2)}×) before jumping out`); }
+      evUpdate();
+    }
     function evPlace() {
+      if (crSrvBets()) return evPlaceS();
       if (ev.bet && !ev.bet.cashedAt && ev.phase === "waiting") {
         state.user.balance += ev.bet.amount; state.user.totalWagered -= ev.bet.amount; ev.bet = null; saveState(); evPullBet(); evUpdate(); return;
       }
@@ -24495,6 +24665,7 @@
       saveState(); playSound("chip"); evUpdate();
     }
     function evJump(atMult) {
+      if (ev.bet && ev.bet.srv) return evJumpS(atMult);
       if (W.ctxG !== "elevator") return wAs("elevator", () => evJump(atMult));
       const b = ev.bet;
       if (!b || b.cashedAt || ev.phase !== "running") return;
@@ -24522,7 +24693,7 @@
       evUpdate();
     }
     function evFinalize() {
-      if (ev.bet && !ev.bet.cashedAt) logRound("elevator", ev.bet.amount, 0, 0, `Cable snapped on floor ${evFloorOf(ev.point)} (${ev.point.toFixed(2)}×) before jumping out`);
+      if (ev.bet && !ev.bet.cashedAt && !ev.bet.cashing && !ev.bet.done) logRound("elevator", ev.bet.amount, 0, 0, `Cable snapped on floor ${evFloorOf(ev.point)} (${ev.point.toFixed(2)}×) before jumping out`);
       evSettleBots(); ev.revivable = false;
     }
     function evSettleBots() {
@@ -24544,6 +24715,8 @@
 
     function evTick() {
       const now = crNow();
+      if (csOn() !== !!ev.srvMode) { ev.srvMode = csOn(); ev.k = null; ev.bet = null; ev.queued = null; }
+      if (ev.srvMode && !CS.elevator.ok) return;
       evAdvance(now);
       if (evClock.k !== ev.k) {
         if (ev.k != null && ev.phase !== "snapped") {
@@ -24554,7 +24727,9 @@
         if (ev.k != null) evFinalize();
         const first = ev.k == null;
         ev.k = evClock.k;
-        ev.bet = first ? null : ev.queued; ev.queued = null;
+        const q = first ? null : ev.queued;
+        ev.bet = q && q.srv ? null : q; ev.queued = null;
+        if (q && q.srv) setTimeout(() => evBetS(q), 0);
         ev.phase = "waiting"; ev.mult = 1; ev.pops = [];
         ev.hist = evClock.hist.slice();
         evNewBots();
