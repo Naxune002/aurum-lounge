@@ -4171,10 +4171,7 @@
         payout = it.value; // they sell it right away
         summary = `${c.name}: ${itemFullName(it)} (${RARITIES[it.rarity].label})`;
       } else {
-        // The real slots machine pays out more than it takes in (~135%), so bots
-        // keep only ~76% of their wins to stay near a normal 97% return.
-        let res = evalSlots(w);
-        if (res.totalPayout > 0 && Math.random() > 0.76) { for (let i = 0; i < 50 && res.totalPayout > 0; i++) res = evalSlots(w); }
+        const res = evalSlots(w);   // slots pays back about 97%
         payout = res.totalPayout;
         if (res.lineWins.length) {
           const top = [...res.lineWins].sort((a, b) => b.payout - a.payout)[0];
@@ -4491,6 +4488,9 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21i", date: "Dec 21, 2026", title: "Slots paytable rebalanced", tag: "fix", items: [
+        "🎰 Slots paid back about 135% of every bet on average. The paytable is now set to about 97%, like the other games.",
+      ] },
       { id: "2026-12-21h", date: "Dec 21, 2026", title: "Slots, Sky Ace and Penny Pusher run on the server", tag: "fix", items: [
         "🎰 Slots reels and ✈ Sky Ace flights are now decided by the server.",
         "🪙 Penny Pusher: the server keeps count of your coins on each table and rolls the bonus reel and jackpot wheel.",
@@ -6255,13 +6255,13 @@
     // 5. AURUM ROYALE 5-REEL SLOTS ENGINE & VIEW
     // =========================================================================
     const SLOT_SYMS = [
-      { id: "diamond", label: "Diamond Wild", glyph: "💎", badge: "WILD", badgeBg: "#22d3ee", badgeFg: "#09090b", bg: "radial-gradient(circle at 50% 40%,rgba(103,232,249,0.55),rgba(14,116,144,0.55) 55%,rgba(8,47,73,0.9))", win: "#22d3ee", weight: 5, p: { 2: 3, 3: 45, 4: 180, 5: 750 } },
-      { id: "seven", label: "Lucky 7", glyph: `<span class="font-display" style="font-size:44px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#fff7ae,#facc15 35%,#f97316 70%,#dc2626);-webkit-background-clip:text;color:transparent">7</span>`, badge: "JACKPOT", badgeBg: "#fbbf24", badgeFg: "#09090b", bg: "radial-gradient(circle at 50% 40%,rgba(252,211,77,0.5),rgba(220,38,38,0.5) 55%,rgba(69,10,10,0.9))", win: "#f97316", weight: 8, p: { 3: 28, 4: 90, 5: 350 } },
-      { id: "crown", label: "Royal Crown", glyph: "👑", badge: "SCATTER", badgeBg: "rgba(245,158,11,0.25)", badgeFg: "#fde68a", bg: "radial-gradient(circle at 50% 40%,rgba(216,180,254,0.5),rgba(126,34,206,0.55) 55%,rgba(46,16,101,0.9))", win: "#a855f7", weight: 12, p: { 3: 16, 4: 50, 5: 175 } },
-      { id: "bell", label: "Gold Bell", glyph: "🔔", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(253,224,71,0.5),rgba(202,138,4,0.5) 55%,rgba(66,32,6,0.9))", win: "#facc15", weight: 16, p: { 3: 10, 4: 30, 5: 90 } },
-      { id: "clover", label: "Emerald Clover", glyph: "🍀", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(110,231,183,0.5),rgba(5,150,105,0.5) 55%,rgba(2,44,34,0.9))", win: "#10b981", weight: 20, p: { 3: 6, 4: 18, 5: 50 } },
-      { id: "cherry", label: "Ruby Cherry", glyph: "🍒", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(253,164,175,0.5),rgba(225,29,72,0.55) 55%,rgba(76,5,25,0.9))", win: "#f43f5e", weight: 24, p: { 2: 1.5, 3: 4.5, 4: 12, 5: 35 } },
-      { id: "lemon", label: "Gold Citrus", glyph: "🍋", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(217,249,157,0.5),rgba(132,204,22,0.45) 55%,rgba(26,46,5,0.9))", win: "#a3e635", weight: 26, p: { 3: 3, 4: 8, 5: 25 } },
+      { id: "diamond", label: "Diamond Wild", glyph: "💎", badge: "WILD", badgeBg: "#22d3ee", badgeFg: "#09090b", bg: "radial-gradient(circle at 50% 40%,rgba(103,232,249,0.55),rgba(14,116,144,0.55) 55%,rgba(8,47,73,0.9))", win: "#22d3ee", weight: 5, p: { 2: 2, 3: 32, 4: 130, 5: 540 } },
+      { id: "seven", label: "Lucky 7", glyph: `<span class="font-display" style="font-size:44px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#fff7ae,#facc15 35%,#f97316 70%,#dc2626);-webkit-background-clip:text;color:transparent">7</span>`, badge: "JACKPOT", badgeBg: "#fbbf24", badgeFg: "#09090b", bg: "radial-gradient(circle at 50% 40%,rgba(252,211,77,0.5),rgba(220,38,38,0.5) 55%,rgba(69,10,10,0.9))", win: "#f97316", weight: 8, p: { 3: 20, 4: 65, 5: 250 } },
+      { id: "crown", label: "Royal Crown", glyph: "👑", badge: "SCATTER", badgeBg: "rgba(245,158,11,0.25)", badgeFg: "#fde68a", bg: "radial-gradient(circle at 50% 40%,rgba(216,180,254,0.5),rgba(126,34,206,0.55) 55%,rgba(46,16,101,0.9))", win: "#a855f7", weight: 12, p: { 3: 11, 4: 36, 5: 125 } },
+      { id: "bell", label: "Gold Bell", glyph: "🔔", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(253,224,71,0.5),rgba(202,138,4,0.5) 55%,rgba(66,32,6,0.9))", win: "#facc15", weight: 16, p: { 3: 7, 4: 21, 5: 65 } },
+      { id: "clover", label: "Emerald Clover", glyph: "🍀", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(110,231,183,0.5),rgba(5,150,105,0.5) 55%,rgba(2,44,34,0.9))", win: "#10b981", weight: 20, p: { 3: 4.3, 4: 13, 5: 36 } },
+      { id: "cherry", label: "Ruby Cherry", glyph: "🍒", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(253,164,175,0.5),rgba(225,29,72,0.55) 55%,rgba(76,5,25,0.9))", win: "#f43f5e", weight: 24, p: { 2: 1.1, 3: 3.2, 4: 8.5, 5: 25 } },
+      { id: "lemon", label: "Gold Citrus", glyph: "🍋", badge: "", bg: "radial-gradient(circle at 50% 40%,rgba(217,249,157,0.5),rgba(132,204,22,0.45) 55%,rgba(26,46,5,0.9))", win: "#a3e635", weight: 26, p: { 3: 2, 4: 5.5, 5: 18 } },
     ];
     const SYM_MAP = Object.fromEntries(SLOT_SYMS.map((s) => [s.id, s]));
     const PAYLINES = [
@@ -6321,7 +6321,7 @@
       }
       let scatterCount = 0;
       for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) if (grid[c][r] === "crown") scatterCount++;
-      const scatterPayout = scatterCount >= 5 ? Math.round(totalBet * 12) : scatterCount === 4 ? Math.round(totalBet * 4) : scatterCount === 3 ? Math.round(totalBet * 1.5) : 0;
+      const scatterPayout = scatterCount >= 5 ? Math.round(totalBet * 8.5) : scatterCount === 4 ? Math.round(totalBet * 3) : scatterCount === 3 ? Math.round(totalBet * 1.1) : 0;
       const totalPayout = lineWins.reduce((s, w) => s + w.payout, 0) + scatterPayout;
       const multiplier = Math.round((totalPayout / totalBet) * 100) / 100;
       return { grid, lineWins, scatterCount, scatterPayout, totalPayout, multiplier };
@@ -7242,7 +7242,7 @@
           <div class="card anim-pop" style="padding:18px;margin-bottom:20px;border-color:rgba(245,158,11,0.24)">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px">
               <strong class="font-display" style="font-size:13px;text-transform:uppercase;color:var(--gold)">Symbol Multipliers (Per Line Bet • 5 Lines)</strong>
-              <span style="font-size:12px;color:var(--muted)">3+ ${esc(slLabel("crown"))} anywhere = 1.5× / 4× / 12× Scatter Bonus</span>
+              <span style="font-size:12px;color:var(--muted)">3+ ${esc(slLabel("crown"))} anywhere = 1.1× / 3× / 8.5× Scatter Bonus</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
               ${SLOT_SYMS.map(s => `
@@ -16485,7 +16485,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122149; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122150; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
