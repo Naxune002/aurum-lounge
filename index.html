@@ -4284,6 +4284,11 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21a", date: "Dec 21, 2026", title: "Air Hockey: no more stuck pucks", tag: "fix", credit: "glorytoisrael", items: [
+        "The rink's corners are now cut at 45°, so the puck can't get trapped in them.",
+        "The bot no longer pins the puck against its wall — it plays it down the wall or knocks it into a corner instead.",
+        "If the puck ever sits still on the bot's side for a few seconds, a puff of air sends it back into play.",
+      ] },
       { id: "2026-12-20a", date: "Dec 20, 2026", title: "The Bar: Pool, Darts and Air Hockey", tag: "new", credit: "kaasle_", items: [
         "🎱 New Bar tab with head-to-head skill games — not just gambling anymore. Both players bet the same amount and the winner takes it all.",
         "8-Ball Pool: aim, set your power and play real 8-ball rules — solids or stripes, fouls, ball in hand and the 8 to finish.",
@@ -12107,7 +12112,17 @@
     // The host runs the puck. The guest sends where their mallet is and draws what the host sends.
     // Everything is in the host's view (host defends the bottom goal); the guest sees it flipped.
     const AH = (() => {
-      const W = 480, H = 800, PR = 17, MR = 31, GW = 160, WIN = 7, DT = 1 / 240, LW = W + 40, LH = H + 40, O = 20;
+      const W = 480, H = 800, PR = 17, MR = 31, GW = 160, WIN = 7, DT = 1 / 240, LW = W + 40, LH = H + 40, O = 20, CH = 70, S2 = Math.SQRT1_2;
+      // the four corners are cut at 45° so the puck can't get trapped in them: [normal x, normal y, distance from the corner]
+      const CORNERS = [[1, 1, 0, 0], [-1, 1, W, 0], [1, -1, 0, H], [-1, -1, W, H]];
+      // keep a circle of radius r out of the cut corners; returns the wall normal if it was pushed
+      function corner(o, r) {
+        for (const [nx, ny, cx, cy] of CORNERS) {
+          const d = ((o.x - cx) * nx + (o.y - cy) * ny) * S2, lim = CH * S2 + r;
+          if (d < lim) { o.x += nx * S2 * (lim - d); o.y += ny * S2 * (lim - d); return [nx * S2, ny * S2]; }
+        }
+        return null;
+      }
       let raf = 0, last = 0;
       function start(m) {
         m.A = { p: { x: W / 2, y: H / 2, vx: 0, vy: 0 }, mine: { x: W / 2, y: H - 110, tx: W / 2, ty: H - 110, vx: 0, vy: 0 }, them: { x: W / 2, y: 110, tx: W / 2, ty: 110, vx: 0, vy: 0 },
@@ -12126,6 +12141,7 @@
         if (d <= step) { k.x = k.tx; k.y = k.ty; } else { k.x += (dx / d) * step; k.y += (dy / d) * step; }
         k.x = Math.max(MR, Math.min(W - MR, k.x));
         k.y = top ? Math.max(MR, Math.min(H / 2 - MR, k.y)) : Math.max(H / 2 + MR, Math.min(H - MR, k.y));
+        corner(k, MR);
         k.vx = (k.x - ox) / dt; k.vy = (k.y - oy) / dt;
       }
       function hit(p, k) {
@@ -12145,6 +12161,8 @@
         moveMallet(A.them, dt, m.bot ? 1250 : 2800, true);
         if (Date.now() < A.pause) return -1;
         p.x += p.vx * dt; p.y += p.vy * dt;
+        const cn = corner(p, PR);
+        if (cn) { const vn = p.vx * cn[0] + p.vy * cn[1]; if (vn < 0) { p.vx -= 1.9 * vn * cn[0]; p.vy -= 1.9 * vn * cn[1]; wall(A); } }
         const inMouth = Math.abs(p.x - W / 2) < GW / 2 - PR * 0.3;
         if (p.x < PR) { p.x = PR; p.vx = Math.abs(p.vx) * 0.9; wall(A); } else if (p.x > W - PR) { p.x = W - PR; p.vx = -Math.abs(p.vx) * 0.9; wall(A); }
         if (!inMouth) {
@@ -12163,6 +12181,7 @@
         const mouth = Math.abs(p.x - W / 2) < GW / 2 - PR * 0.3;
         const onX = p.x <= PR || p.x >= W - PR, onY = !mouth && (p.y <= PR || p.y >= H - PR);
         p.x = Math.max(PR, Math.min(W - PR, p.x)); if (!mouth) p.y = Math.max(PR, Math.min(H - PR, p.y));
+        const onC = corner(p, PR);
         for (const [k, top] of [[A.mine, false], [A.them, true]]) {
           const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy) || 1;
           if (d >= PR + MR - 0.5) continue;
@@ -12171,9 +12190,14 @@
           k.y = top ? Math.max(MR, Math.min(H / 2 - MR, p.y - ny * (PR + MR))) : Math.max(H / 2 + MR, Math.min(H - MR, p.y - ny * (PR + MR)));
           if (onX) p.vy += (dy >= 0 ? 1 : -1) * 240;
           if (onY) p.vx += (dx >= 0 ? 1 : -1) * 240;
-          if (!onX && !onY) { p.vx += nx * 120; p.vy += ny * 120; }
+          if (onC) { const tx = -onC[1], ty = onC[0], s = dx * tx + dy * ty >= 0 ? 1 : -1; p.vx += tx * s * 260; p.vy += ty * s * 260; }
+          if (!onX && !onY && !onC) { p.vx += nx * 120; p.vy += ny * 120; }
         }
         const f = 1 - 0.12 * dt; p.vx *= f; p.vy *= f;
+        if (m.bot) {
+          if (p.y < H / 2 && Math.hypot(p.vx, p.vy) < 60) A.slow = (A.slow || 0) + dt; else A.slow = 0;
+          if (A.slow > 3) { A.slow = 0; p.vx += (W / 2 - p.x > 0 ? 1 : -1) * 160; p.vy += 320; A.them.tx = W / 2; A.them.ty = 70; A.botWait = Date.now() + 700; }
+        }
         return -1;
       }
       function wall(A) { if (Date.now() - (A.clackAt || 0) > 90 && Math.hypot(A.p.vx, A.p.vy) > 200) { A.clackAt = Date.now(); playSound("pop"); } }
@@ -12219,6 +12243,22 @@
         if (now - (A.botAt || 0) < 40) return;
         A.botAt = now;
         const home = { x: W / 2 + Math.max(-70, Math.min(70, (p.x - W / 2) * 0.5)), y: 85 };
+        if (now < (A.botWait || 0)) { k.tx = home.x; k.ty = home.y; return; }
+        const side = p.x < PR + 50 ? 1 : p.x > W - PR - 50 ? -1 : 0, nearTop = p.y < PR + 50;
+        if (p.y < H / 2 + 20 && (side || nearTop) && Math.hypot(p.vx, p.vy) < 500) {
+          // never squash the puck into a wall: along a side wall, get above it and push it down the wall;
+          // along the top wall, come from the middle and knock it into the cut corner, which sends it down
+          if (side && !nearTop) {
+            const above = k.y < p.y - (PR + MR) * 0.7;
+            if (!above) { k.tx = p.x + side * (PR + MR + 10); k.ty = p.y - (PR + MR + 16); }
+            else { k.tx = p.x + side * 6; k.ty = p.y + 60; }
+          } else {
+            const s = p.x < W / 2 ? 1 : -1, ready = Math.abs(k.y - p.y) < 22 && (k.x - p.x) * s > 0;
+            if (!ready) { k.tx = p.x + s * (PR + MR + 14); k.ty = p.y; }
+            else { k.tx = p.x - s * 60; k.ty = p.y + 18; }
+          }
+          return;
+        }
         if (p.y < H / 2 + 20 && (p.vy < 260 || p.y < k.y + 10)) {
           // go behind the puck and drive it at the bottom goal
           const nearWall = p.x < PR + 40 || p.x > W - PR - 40 || p.y < PR + 40;
@@ -12275,6 +12315,8 @@
         // rink
         ctx.save(); ctx.translate(O, O);
         const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0e1a3a"); g.addColorStop(0.5, "#13224a"); g.addColorStop(1, "#0e1a3a");
+        const rink = () => { ctx.beginPath(); ctx.moveTo(CH, 0); ctx.lineTo(W - CH, 0); ctx.lineTo(W, CH); ctx.lineTo(W, H - CH); ctx.lineTo(W - CH, H); ctx.lineTo(CH, H); ctx.lineTo(0, H - CH); ctx.lineTo(0, CH); ctx.closePath(); };
+        ctx.save(); rink(); ctx.clip();
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = "rgba(255,255,255,.05)";
         for (let x = 20; x < W; x += 28) for (let y = 20; y < H; y += 28) ctx.fillRect(x, y, 1.6, 1.6);
@@ -12283,9 +12325,11 @@
         ctx.strokeStyle = "rgba(56,189,248,.45)";
         ctx.beginPath(); ctx.arc(W / 2, 0, 95, 0, Math.PI); ctx.stroke();
         ctx.beginPath(); ctx.arc(W / 2, H, 95, Math.PI, 0); ctx.stroke();
+        ctx.restore();
         // walls & goals
         ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 16; ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(W / 2 - GW / 2, 0); ctx.lineTo(0, 0); ctx.lineTo(0, H); ctx.lineTo(W / 2 - GW / 2, H); ctx.moveTo(W / 2 + GW / 2, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W / 2 + GW / 2, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W / 2 - GW / 2, 0); ctx.lineTo(CH, 0); ctx.lineTo(0, CH); ctx.lineTo(0, H - CH); ctx.lineTo(CH, H); ctx.lineTo(W / 2 - GW / 2, H);
+        ctx.moveTo(W / 2 + GW / 2, 0); ctx.lineTo(W - CH, 0); ctx.lineTo(W, CH); ctx.lineTo(W, H - CH); ctx.lineTo(W - CH, H); ctx.lineTo(W / 2 + GW / 2, H); ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.fillStyle = "#020617"; ctx.fillRect(W / 2 - GW / 2, -O, GW, O - 2); ctx.fillRect(W / 2 - GW / 2, H + 2, GW, O);
         // goal flash
@@ -14732,10 +14776,12 @@
       const focused = document.activeElement && document.activeElement.id;
       const caret = focused && document.activeElement.selectionStart;
       if (owner) {
-        const counts = { all: sug.list.length }; Object.keys(SUG_STATUS).forEach((k) => (counts[k || "new"] = sug.list.filter((x) => (x.status || "") === k).length));
-        const shown = sug.list.filter((x) => sug.filter === "all" || (x.status || "new") === sug.filter || (sug.filter === "new" && !x.status));
+        // "Added" suggestions are done: they leave the lists and only show in the Added tab (so a misclick can be undone)
+        const open = sug.list.filter((x) => x.status !== "added");
+        const counts = { all: open.length }; Object.keys(SUG_STATUS).forEach((k) => (counts[k || "new"] = sug.list.filter((x) => (x.status || "") === k).length));
+        const shown = sug.filter === "added" ? sug.list.filter((x) => x.status === "added") : open.filter((x) => sug.filter === "all" || (x.status || "new") === sug.filter || (sug.filter === "new" && !x.status));
         p.innerHTML = `
-          <div class="chat-head"><div><b>💡 Suggestion Forum</b><span class="sug-sub">${sug.list.length} total • only you can see these</span></div><button class="chat-x" onclick="sugToggle(false)">✕</button></div>
+          <div class="chat-head"><div><b>💡 Suggestion Forum</b><span class="sug-sub">${open.length} open${counts.added ? ` • ${counts.added} added` : ""} • only you can see these</span></div><button class="chat-x" onclick="sugToggle(false)">✕</button></div>
           <div class="sug-filters">${[["all", "All"], ["new", "New"], ["seen", "Seen"], ["planned", "Planned"], ["added", "Added"], ["declined", "Declined"]].map(([k, l]) => `<button class="${sug.filter === k ? "on" : ""}" onclick="sug.filter='${k}';sugRender()">${l} <i>${counts[k] || 0}</i></button>`).join("")}</div>
           <div class="chat-list sug-list">${shown.length ? shown.map((x) => `
             <div class="sug-item ${(x.t || 0) > sug.seen - 1 && !x.status ? "fresh" : ""}">
@@ -14745,7 +14791,7 @@
               <div class="sug-text">${esc(chatClean(x.text))}</div>
               <div class="sug-acts">${["seen", "planned", "added", "declined"].map((k) => `<button class="${x.status === k ? "on" : ""}" style="--sc:${SUG_STATUS[k][1]}" onclick="sugSet('${esc(x.id)}','${x.status === k ? "" : k}')">${SUG_STATUS[k][0]}</button>`).join("")}</div>
               <div class="sug-reply"><input id="sug-r-${esc(x.id)}" maxlength="200" placeholder="${x.reply ? "" : "Reply to " + esc(x.name || "them") + "…"}" value="${esc(sug.reply[x.id] !== undefined ? sug.reply[x.id] : x.reply || "")}" oninput="sug.reply['${esc(x.id)}']=this.value" onkeydown="if(event.key==='Enter')sugReply('${esc(x.id)}')" /><button onclick="sugReply('${esc(x.id)}')">Reply</button></div>
-            </div>`).join("") : `<div class="chat-empty">${sug.list.length ? "Nothing here." : "No suggestions yet."}</div>`}</div>`;
+            </div>`).join("") : `<div class="chat-empty">${sug.filter === "added" ? "Nothing marked as added yet." : sug.list.length ? "Nothing here — all caught up! 🎉" : "No suggestions yet."}</div>`}</div>`;
       } else {
         const mine = sugMine(), can = !!(cloud.user && state.user && !state.user.banned);
         p.innerHTML = `
@@ -14801,7 +14847,11 @@
     }
     async function sugSet(id, status) {
       if (!predIsOwner) return;
-      try { await cloud.db.collection("suggestions").doc(id).set({ status }, { merge: true }); } catch (e) { notify("Couldn't update that suggestion.", "red"); }
+      const x = sug.list.find((y) => y.id === id), was = x ? x.status : undefined;
+      if (x) { x.status = status; sugRender(); }   // show it right away (the list only refreshes every few seconds)
+      if (status === "added") notify("✅ Marked as added — it's off your list. Find it again in the Added tab.", "emerald");
+      try { await cloud.db.collection("suggestions").doc(id).set({ status }, { merge: true }); }
+      catch (e) { if (x) { x.status = was; sugRender(); } notify("Couldn't update that suggestion.", "red"); }
     }
     async function sugReply(id) {
       if (!predIsOwner) return;
@@ -15895,7 +15945,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122038; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122139; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
