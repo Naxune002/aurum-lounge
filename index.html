@@ -4260,7 +4260,120 @@
       updateHeaderUI();
     }
 
+    // =========================================================================
+    // SERVER WALLET (anti-cheat phase 1) — the database owns every balance.
+    // The page still updates the balance on screen instantly, but each change is also sent to the
+    // database's wallet() function as a move (bet / pay / refund / spend / credit). The wallet checks
+    // each move and answers with the true balance, which replaces the number on screen.
+    // Game wins can't exceed the bet times that game's top multiplier; credits are checked against
+    // their source (event, gift, sale, faucet, club...). The owner's own moves are never capped.
+    // =========================================================================
+    const W = { on: false, q: [], busy: false, mute: 0, ctxG: null, lastG: null, lastGAt: 0, need: false, fail: 0, rejAt: 0, seq: 0 };
+    function wGames() { return W._g || (W._g = new Set([...GAME_VIEWS, "pool", "d501", "hockey"])); }
+    function wOn() { return !!(W.on && cloud.sb && cloud.user); }
+    function wQuiet(fn) { W.mute++; try { return fn(); } finally { W.mute--; } }
+    function wAs(g, fn) { const p = W.ctxG; W.ctxG = g; try { return fn(); } finally { W.ctxG = p; } }
+    function wPush(op, d) {
+      if (!wOn()) return;
+      W.q.push({ op, d: d || 0 });
+      clearTimeout(W.t); W.t = setTimeout(wFlush, W.q.length > 40 ? 0 : 350);
+    }
+    // a balance change the code made directly: work out what kind of move it was
+    function wAuto(d) {
+      if (!wOn() || W.mute || !d) return;
+      const view = wGames().has(currentView) ? currentView : null;
+      if (d < 0) {
+        const g = W.ctxG || view;
+        if (g) { W.lastG = g; W.lastGAt = Date.now(); wPush({ k: "bet", g, a: Math.round(-d) }, d); }
+        else wPush({ k: "spend", a: Math.round(-d) }, d);
+      } else {
+        const g = W.ctxG || view || (W.lastG && Date.now() - W.lastGAt < 600000 ? W.lastG : "?");
+        wPush({ k: "pay", g, a: Math.round(d) }, d);
+      }
+    }
+    // explicit moves for chips that don't come from a game
+    function wCredit(src, a, id) { a = Math.floor(Number(a) || 0); if (a <= 0) return; wQuiet(() => { state.user.balance += a; }); wPush({ k: "credit", g: src, a, ...(id != null ? { id: String(id) } : {}) }, a); }
+    function wSpend(a, extra) { a = Math.floor(Number(a) || 0); if (a <= 0) return; wQuiet(() => { state.user.balance -= a; }); wPush({ k: "spend", a, ...(extra || {}) }, -a); }
+    function wRefund(g, a) { a = Math.floor(Number(a) || 0); if (a <= 0) return; wQuiet(() => { state.user.balance += a; }); wPush({ k: "refund", g, a }, a); }
+    // the balance on screen watches itself, so every existing "balance += / -=" line becomes a move
+    function wInstall() {
+      const u = state && state.user; if (!u || u.__w) return;
+      let v = Number(u.balance) || 0;
+      Object.defineProperty(u, "__w", { value: true, enumerable: false });
+      Object.defineProperty(u, "balance", { configurable: true, enumerable: true, get: () => v, set: (n) => { n = Number(n); if (!Number.isFinite(n)) return; const d = n - v; v = n; if (d) wAuto(d); } });
+    }
+    setInterval(wInstall, 400);
+    async function wCall(ops) {
+      const { data, error } = await sbClient().rpc("wallet", { ops });
+      if (error) throw error;
+      return data;
+    }
+    function wApply(s) {
+      if (!s || typeof s.b !== "number") return;
+      const pend = W.q.reduce((t, x) => t + (x.d || 0), 0);
+      wQuiet(() => {
+        state.user.balance = Math.max(0, Math.floor(s.b + pend));
+        state.user.totalWagered = s.tw; state.user.totalWon = s.tn; state.user.biggestWin = s.bw; state.user.gamesPlayed = s.gp;
+      });
+      if (s.vip && typeof shopS === "function") { const sh = shopS(); if (!sh.vipUntil || sh.vipUntil < s.vip) sh.vipUntil = s.vip; }
+      updateHeaderUI();
+      saveState();
+    }
+    function wBid() { return cloud.user.uid.slice(0, 6) + Date.now().toString(36) + (W.seq++).toString(36) + Math.random().toString(36).slice(2, 6); }
+    function wRejected(rej, ops) {
+      if (!rej.length) return;
+      console.warn("Wallet refused:", rej.map((r) => [ops[r.i], r.e]));
+      if (Date.now() - W.rejAt > 60000) { W.rejAt = Date.now(); notify("The server couldn't confirm a result, so your balance was corrected.", "gold"); }
+    }
+    async function wFlush() {
+      clearTimeout(W.t);
+      if (W.busy || !wOn() || (!W.q.length && !W.need && !W.pb)) return;
+      W.busy = true; W.need = false;
+      // a batch that didn't get an answer is resent as it was, with the same id, so it can't count twice
+      if (!W.pb) W.pb = { bid: wBid(), batch: W.q.splice(0, 250) };
+      const pb = W.pb, ops = [{ k: "batch", id: pb.bid }].concat(pb.batch.map((x) => x.op));
+      try {
+        const s = await wCall(ops);
+        W.fail = 0; W.pb = null;
+        wRejected((s.rej || []).filter((r) => r.i > 0), ops);
+        wApply(s);
+      } catch (e) { console.warn("Wallet:", e); W.fail++; }
+      W.busy = false;
+      if (W.q.length || W.need || W.pb) W.t = setTimeout(wFlush, W.fail ? Math.min(15000, 1000 * W.fail) : 60);
+    }
+    // the wallet does these in one step on the server (send a gift, open a gift, collect owner grants)
+    async function wNow(op) {
+      if (!wOn()) throw new Error("offline");
+      for (let n = 0; (W.busy || W.pb) && n < 200; n++) { if (!W.busy && W.pb) wFlush(); await new Promise((r) => setTimeout(r, 80)); }
+      if (W.busy || W.pb) throw new Error("offline");
+      W.busy = true;
+      const batch = W.q.splice(0, 250), ops = [{ k: "batch", id: wBid() }].concat(batch.map((x) => x.op), [op]), idx = ops.length - 1;
+      try {
+        const s = await wCall(ops);
+        wRejected((s.rej || []).filter((r) => r.i > 0 && r.i < idx), ops);
+        wApply(s);
+        const mine = (s.rej || []).find((r) => r.i === idx);
+        if (mine) { const e = new Error(mine.e); e.code = mine.e; throw e; }
+        const out = (s.out || []).find((o) => o.i === idx);
+        return out ? out.r : null;
+      } catch (e) { if (!e.code) W.q = batch.concat(W.q); throw e; }
+      finally { W.busy = false; if (W.q.length) W.t = setTimeout(wFlush, 60); }
+    }
+    const W_STATS = ["balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"];
+    // owner/admin money changes waiting for this player: the server applies the chips, the page does the rest
+    async function wGrants() {
+      if (W.gBusy) return; W.gBusy = true;
+      try { const d = await wNow({ k: "grants" }); if (d) wQuiet(() => applyOps(d)); }
+      catch (e) { console.warn("Grants:", e); }
+      W.gBusy = false; W.need = true; wFlush();
+    }
+    function wStart() { W.on = !!(cloud.sb && cloud.user); W.q = []; W.pb = null; W.need = true; wInstall(); if (W.on) wFlush(); }
+    function wStop() { W.on = false; W.q = []; W.pb = null; }
+    setInterval(() => { if (wOn() && !W.busy && document.visibilityState === "visible") { W.need = true; wFlush(); } }, 30000);
+    window.addEventListener("pagehide", () => { if (wOn() && W.q.length) { try { wFlush(); } catch (_) {} } });
+
     function logRound(game, wager, payout, multiplier, summary) {
+      if (W.ctxG !== game) return wAs(game, () => logRound(game, wager, payout, multiplier, summary));
       const u = state.user;
       if (typeof vipOnBet === "function") vipOnBet(wager);
       const bonus = typeof eventBonus === "function" ? eventBonus(game, wager, payout) : 0;
@@ -4302,7 +4415,7 @@
       }
       const fa = faucetAmt() * (typeof boostLeft === "function" && boostLeft("reload") > 0 ? 2 : 1);
       if (fa > faucetAmt()) boostUse("reload");
-      state.user.balance += fa;
+      wCredit("faucet", fa);
       state.user.lastFaucetAt = Date.now();
       saveState();
       playSound("win");
@@ -4323,6 +4436,10 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21d", date: "Dec 21, 2026", title: "Balances now live on the server", tag: "fix", items: [
+        "🔒 Your chips are now kept by the server. Every bet, win and bonus is checked there, so balances can't be edited from the browser.",
+        "🎮 Games play exactly the same. If the server ever disagrees with a result, your balance is corrected and you'll see a short note.",
+      ] },
       { id: "2026-12-21c", date: "Dec 21, 2026", title: "Clubs are here", tag: "new", credit: "glorytoisrael", items: [
         "👥 Clubs: team up with up to 25 players. Every club has a leader, an icon, a tag and a minimum balance you need to join.",
         "🏷️ Your club's tag shows next to your name in chat.",
@@ -7901,6 +8018,7 @@
       if (restored.length) setTimeout(() => sysPopup("🛟", "Recovered your items", `An old copy of the site had wiped ${restored.length === 1 ? "an item" : restored.length + " items"} from your inventory. ${restored.length === 1 ? "It's" : "They're"} back: <b>${restored.slice(0, 5).map((it) => esc(itemFullName(it))).join(", ")}${restored.length > 5 ? "…" : ""}</b>`), 600);
       if (typeof sessClaim === "function") sessClaim(u.uid);
       predCheckOwner();
+      if (typeof wStart === "function") wStart();
       if (typeof grantsListen === "function") setTimeout(() => { grantsListen(); checkBanned(); evtApply(); if (typeof giftsListen === "function") giftsListen(); if (typeof skinApply === "function") skinApply(); }, 0);
       if (typeof casesCloudSync === "function") setTimeout(casesCloudSync, 0);
       if (typeof crSyncClock === "function") setTimeout(crSyncClock, 1500);
@@ -7998,9 +8116,11 @@
       if (typeof sess !== "undefined" && sess.sid && !sess.ready) { cloudScheduleSave(); return Promise.resolve(); }   // still claiming this session
       const uid = cloud.user.uid, db = cloud.db;
       const priv = { ...pick(state.user, PROFILE_FIELDS), ...(typeof rareMap === "function" ? { rare: rareMap() } : {}) };
+      if (wOn()) for (const k of W_STATS) delete priv[k];   // the server wallet owns these
       if (typeof saveSizeCheck === "function") saveSizeCheck(priv);
       const withCos = !cloud.noCos && typeof myCos === "function";
       const pub = { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: sbServerTs() };
+      if (wOn()) for (const k of W_STATS) delete pub[k];
       // public copy of the inventory so other players can pick items when trading
       const invDoc = {
         username: state.user.username, avatarColor: state.user.avatarColor,
@@ -8047,6 +8167,7 @@
     }
 
     function cloudSignedOut() {
+      if (typeof wStop === "function") wStop();
       if (typeof sessStop === "function") sessStop();
       cloud.user = null;
       cloud.profile = null;
@@ -8474,7 +8595,10 @@
           cur = d.exists ? (d.data().balance || 0) : 0;
         }
         const next = Math.max(0, mode === "set" ? amt : mode === "add" ? cur + amt : cur - amt);
-        if (me) {
+        if (me && wOn()) {
+          wQuiet(() => { state.user.balance = next; });
+          await wNow({ k: "set", a: next });
+        } else if (me) {
           state.user.balance = next;
           saveState();
           await cloudSaveNow();
@@ -10700,7 +10824,7 @@
       if (!sold.length) return;
       const total = invValue(sold);
       invRemove(sold.map((e) => e.u));
-      state.user.balance += total;
+      wCredit("sell", total);
       state.user.totalWon += total;
       saveState();
       if (!quiet) { playSound("win"); notify(`Sold ${sold.length} item${sold.length > 1 ? "s" : ""} for ${fmt(total)} VC`, "emerald"); }
@@ -10839,7 +10963,7 @@
         if (!mine) { jp.done.delete(k); jpSaveDone(); }   // network trouble: try again later
         return false;
       }
-      state.user.balance += res.total; state.user.totalWon += res.total;
+      wCredit("jackpot", res.total, k); state.user.totalWon += res.total;
       logRound("jackpot", myAmt, res.total, Math.round((res.total / myAmt) * 100) / 100, `Won the ${fmt(res.total)} VC pot with a ${chance}% chance`);
       saveState(); updateHeaderUI();
       return true;
@@ -11182,6 +11306,7 @@
 
     // ---------- a match starts ----------
     function barBegin(s, isHost, bot) {
+      if (W.ctxG !== s.game) return wAs(s.game, () => barBegin(s, isHost, bot));
       clearTimeout(bm.joinT); bm.joining = null;
       if (isHost && bm.host) { barUntrack(); bm.host = null; }
       const me = barMe(), opp = bot ? s.guest : isHost ? s.guest : s.host;
@@ -11210,6 +11335,7 @@
     function barEnd(winnerUid, why, note) {
       const m = bm.m;
       if (!m || m.over) return;
+      if (W.ctxG !== m.game) return wAs(m.game, () => barEnd(winnerUid, why, note));
       m.over = true; m.winner = winnerUid; m.why = why; m.note = note || "";
       clearInterval(bm.hbI);
       const won = winnerUid === m.me.uid;
@@ -13219,7 +13345,7 @@
       for (const l of sold) {
         try {
           await cloud.db.collection("market").doc(l.id).delete();
-          state.user.balance += l.price;
+          wCredit("sale", l.price, l.id);
           state.user.totalWon += l.price;
           notify(`${l.buyerName || "Someone"} bought your ${itemFullName(ITEMS[l.itemId] || { name: "item" })} for ${fmt(l.price)} VC!`, "emerald");
         } catch (err) { console.warn(err); }
@@ -13584,6 +13710,7 @@
         const ref = cloud.db.collection("grants").doc(cloud.user.uid);
         const d = await ref.get();
         if (!d.exists) return;
+        if (wOn()) return wGrants();
         const data = d.data();
         await ref.delete();
         applyOps(data);
@@ -14558,7 +14685,7 @@
           won = true;
         } catch (_) {}
         if (won) {
-          state.user.balance += Math.floor(op.prize); state.user.totalWon += Math.floor(op.prize); saveState(); updateHeaderUI();
+          wCredit("qd", op.prize, op.id); state.user.totalWon += Math.floor(op.prize); saveState(); updateHeaderUI();
           playSound("bigwin"); confettiBurst(2000);
           finish(`<div class="qd-res win">🏆 YOU WON!<br><b>+${fmt(op.prize)} VC</b></div>`);
         } else {
@@ -14861,7 +14988,7 @@
       const c = clubOf(clubMe()); if (!c || clubBonusLeft() > 0) return;
       const amt = CLUB_BONUS_PER * c.members.length;
       try { localStorage.setItem(clubBonusKey(), String(Date.now())); } catch (_) {}
-      state.user.balance += amt; state.user.totalWon += amt; saveState(); updateHeaderUI();
+      wCredit("club", amt); saveState(); updateHeaderUI();
       playSound("bigwin"); notify(`${c.icon} Club bonus: +${fmt(amt)} VC`, "emerald");
       renderCurrentView();
     }
@@ -15689,7 +15816,7 @@
     // AUTO COIN RAIN (player suggestion): one 60-second money rain in every 90-minute block (so 1–2 hours apart), at a random-looking
     // minute that every browser works out the same way from the clock, so it needs no server and no owner online.
     const AUTO_RAIN = { block: 90 * 60000, dur: 60000, coin: 1000, max: 25000 };
-    function autoRainAt(k) { let h = (k * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return k * AUTO_RAIN.block + (h % (30 * 60000)); }   // 60–120 min apart
+    function autoRainAt(k) { let h = (k * 2654435761) >>> 0; h = (h ^ (h >>> 15)) >>> 0; h = Math.imul(h, 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return k * AUTO_RAIN.block + (h % (30 * 60000)); }   // 60–120 min apart
     function autoRainEvt(now) {
       const k = Math.floor(now / AUTO_RAIN.block), start = autoRainAt(k);
       if (now < start || now >= start + AUTO_RAIN.dur) return null;
@@ -15864,7 +15991,7 @@
         if (e.type === "gift" && !evt.claimed.has(key)) {
           evt.claimed.add(key); evtSaveClaimed();
           const amt = Math.max(0, Math.floor(e.params.amount || 0));
-          state.user.balance += amt; state.user.totalWon += amt; saveState();
+          wCredit("event", amt, e.id); state.user.totalWon += amt; saveState();
           playSound("bigwin");
           sysPopup("🎁", "Gift Drop!", `You received <strong style="color:var(--gold-light)">${fmt(amt)} VC</strong> from the Aurum Lounge team.`);
         }
@@ -15979,7 +16106,7 @@
         try { localStorage.removeItem(`aurum_piggy_${x.id}_${who}`); } catch (_) {}
         if (amt > 0) {
           const pay = amt * 2;
-          state.user.balance += pay; state.user.totalWon += pay; saveState(); updateHeaderUI();
+          wCredit("event", pay, x.id); state.user.totalWon += pay; saveState(); updateHeaderUI();
           playSound("bigwin"); confettiBurst(1500);
           sysPopup("🐷", "Piggy bank smashed!", `You saved <strong>${fmt(amt)} VC</strong> during the Piggy Bank event. It pays back doubled: <strong style="color:var(--gold-light)">+${fmt(pay)} VC</strong>`);
         }
@@ -16030,7 +16157,7 @@
         if (!ev || evtCount("tr", ev) >= (ev.params.max || 0)) return;
         evtCountAdd("tr", ev);
         const amt = Math.floor(ev.params.amount || 0);
-        state.user.balance += amt; state.user.totalWon += amt; saveState();
+        wCredit("event", amt, ev.id); state.user.totalWon += amt; saveState();
         playSound("bigwin");
         const r = c.getBoundingClientRect();
         const pop = document.createElement("div"); pop.className = "rain-pop"; pop.textContent = "+" + fmt(amt);
@@ -16050,7 +16177,7 @@
       evt.claimed.add(key); evtSaveClaimed();
       const lo = Math.max(0, Math.floor(e.params.min || 0)), hi = Math.max(lo, Math.floor(e.params.max || 0));
       const r = Math.random(), prize = Math.round((lo + (hi - lo) * Math.pow(r, 3.2)) / 10) * 10;
-      state.user.balance += prize; state.user.totalWon += prize; saveState();
+      wCredit("event", prize, id); state.user.totalWon += prize; saveState();
       evtRenderBar();
       sysPopup("", "Mystery Box", `<div class="mbox"><div class="mbox-box">${mysteryBoxSvg()}</div><div class="mbox-prize" id="mbox-prize">+${fmt(prize)} VC</div></div>`, `<button class="btn-gold" id="mbox-ok" style="visibility:hidden" onclick="sysNext()">Nice!</button>`);
       playSound("spin");
@@ -16104,7 +16231,7 @@
       el.remove();
       if (!add) return;
       try { localStorage.setItem(evtRainKey(e), String(got + add)); } catch (_) {}
-      state.user.balance += add; state.user.totalWon += add; saveState();
+      wCredit("event", add, e.id); state.user.totalWon += add; saveState();
       playSound("chip");
       const pop = document.createElement("div");
       pop.className = "rain-pop"; pop.textContent = "+" + fmt(add);
@@ -16203,6 +16330,7 @@
       const ref = cloud.db.collection("grants").doc(cloud.user.uid);
       const handle = async (d) => {
         if (!d || !d.exists) return;
+        if (wOn()) return wGrants();
         const data = d.data();
         try { await ref.delete(); } catch (_) { return; }
         applyOps(data);
@@ -16224,7 +16352,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122144; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122145; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -16408,6 +16536,7 @@
     }
 
     function crCashout(atMult) {
+      if (W.ctxG !== "crash") return wAs("crash", () => crCashout(atMult));
       const b = cr.bet;
       if (!b || b.cashedAt || cr.phase !== "running") return;
       const m = Math.min(cr.point, Math.floor((atMult || cr.mult) * 100) / 100);
@@ -20860,6 +20989,7 @@
       return Math.min(1, Math.max(0, ease / 0.96 + wob));
     }
     function hrFinish() {
+      if (W.ctxG !== "horse") return wAs("horse", () => hrFinish());
       const r = hr.race; if (!r || r.done) return;
       r.done = true; hr.anim = false;
       const h = hr.field[r.pick], win = r.order[0] === r.pick;
@@ -21758,7 +21888,7 @@
       const p = VIP_PLANS.find((x) => x[0] === planId); if (!p) return;
       if (p[3] > state.user.balance) { notify(`You need ${fmt(p[3])} VC for VIP ${p[1]}.`, "red"); return; }
       const s = shopS(), from = Math.max(Date.now(), s.vipUntil || 0);
-      state.user.balance -= p[3];
+      wSpend(p[3], { tag: "vip", days: p[2] });
       s.vipUntil = from + p[2] * 86400000;
       playSound("bigwin"); if (typeof confettiBurst === "function") confettiBurst(1800);
       sysPopup("👑", "Welcome to VIP!", `Your VIP pass runs until <strong>${new Date(s.vipUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</strong>. Bigger reloads, a daily VIP chest, 1% rakeback, 10% off the shop and VIP-only cosmetics are all unlocked.`);
@@ -21772,7 +21902,7 @@
       let r = secureRandomInt(100), win = VIP_CHEST[0][0];
       for (const [v, w] of VIP_CHEST) { if (r < w) { win = v; break; } r -= w; }
       s.vipChestAt = Date.now();
-      state.user.balance += win; state.user.totalWon += win;
+      wCredit("vipchest", win); state.user.totalWon += win;
       playSound(win >= 250000 ? "bigwin" : "win"); if (win >= 250000 && typeof confettiBurst === "function") confettiBurst(1600);
       sysPopup("🎁", "VIP chest opened!", `You got <strong style="color:var(--gold-light)">+${fmt(win)} VC</strong>. Come back in 20 hours for the next one.`);
       saveState(); updateHeaderUI(); renderCurrentView();
@@ -21780,7 +21910,7 @@
     function vipRakeClaim() {
       const s = shopS(), v = Math.floor(s.rake || 0);
       if (v < 1) { notify("No rakeback yet — play some games first.", "gold"); return; }
-      s.rake = 0; state.user.balance += v; state.user.totalWon += v;
+      s.rake = 0; wCredit("rake", v); state.user.totalWon += v;
       playSound("win"); notify(`+${fmt(v)} VC rakeback claimed!`, "emerald");
       saveState(); updateHeaderUI(); renderCurrentView();
     }
@@ -21811,6 +21941,12 @@
         if (!u.exists) throw new Error("No player with that username.");
         const to = u.data().uid;
         if (to === cloud.user.uid) throw new Error("You can't send a gift to yourself.");
+        if (wOn()) {
+          // the server takes the chips and posts the gift in one step
+          await wNow({ k: "gift", id: "g" + wBid(), to, a: amount, items: items.map((e) => e.i), msg: gift.msg.trim().slice(0, 140), fromName: state.user.username, fromColor: state.user.avatarColor, toName: name })
+            .catch((err) => { throw new Error(err.code === "no-chips" ? "You don't have that much VC." : "Couldn't send the gift. Try again in a moment."); });
+          invRemove(items.map((e) => e.u));
+        } else {
         // take it from this account first, then post the gift
         state.user.balance -= amount;
         invRemove(items.map((e) => e.u));
@@ -21819,6 +21955,7 @@
         } catch (err) {
           state.user.balance += amount; items.forEach((e) => inv().unshift(e));
           throw new Error(quotaHit(err) ? "Can't send gifts right now — the site hit today's free database limit. Try again after 3 AM." : /permission/i.test(String(err && (err.code || err.message))) ? "Gifts aren't switched on yet (the site's Firebase rules need updating)." : "Couldn't send the gift — try again.");
+        }
         }
         shopLog({ dir: "out", name, amount, n: items.length });
         playSound("chip");
@@ -21835,12 +21972,15 @@
       if (typeof q.onSnapshot !== "function") return;
       gift.unsub = q.onSnapshot(async (snap) => {
         for (const d of snap.docs) {
-          const g = d.data();
-          try { await d.ref.delete(); } catch (_) { continue; }   // delete first so it can never be applied twice
+          let g = d.data();
+          if (wOn()) {
+            // the server credits the gift and removes it in one step
+            try { g = (await wNow({ k: "claimgift", id: d.id })) || g; } catch (_) { continue; }
+          } else try { await d.ref.delete(); } catch (_) { continue; }   // delete first so it can never be applied twice
           const amount = typeof g.amount === "number" && g.amount > 0 && g.amount <= 1e12 ? Math.floor(g.amount) : 0;
           const ids = (Array.isArray(g.items) ? g.items : []).filter((i) => ITEMS[i]).slice(0, 50);
           if (!amount && !ids.length) continue;
-          state.user.balance += amount;
+          if (!wOn()) state.user.balance += amount;
           ids.forEach((i) => invAdd(i));
           shopLog({ dir: "in", name: String(g.fromName || "A player").slice(0, 20), amount, n: ids.length });
           playSound("bigwin");
@@ -23298,7 +23438,7 @@
       if (admOn() && pred.flip && pred.flip !== "off") return pred.flip === "win" ? mySide : cfOther(mySide);
       return secureRandomInt(2) ? "h" : "t";
     }
-    function cfRefund(w) { state.user.balance += w; state.user.totalWagered = Math.max(0, state.user.totalWagered - w); saveState(); updateHeaderUI(); }
+    function cfRefund(w) { if (W.ctxG !== "flip") return wAs("flip", () => cfRefund(w)); state.user.balance += w; state.user.totalWagered = Math.max(0, state.user.totalWagered - w); saveState(); updateHeaderUI(); }
     const cfMe = () => ({ uid: cloud.user ? cloud.user.uid : "me", name: state.user.username, color: state.user.avatarColor, cos: myCos() });
 
     // ---- house players keep a few flips open so there's always someone to play ----
@@ -23362,7 +23502,7 @@
           const won = f.win === uid, pay = won ? f.amt * 2 : 0, opp = (f.opp && f.opp.name) || "someone";
           const fresh = currentView === "flip" && Date.now() - (f.done || 0) < 20000;
           const finish = () => {
-            if (pay) clPay(pay);
+            if (pay) wAs("flip", () => clPay(pay));
             logRound("flip", f.amt, pay, won ? 2 : 0, `${won ? "Won" : "Lost"} a coinflip vs ${opp} (${cfSideName(f.side)})`);
             saveState(); updateHeaderUI();
             if (!fresh) notify(won ? `🪙 You won your coinflip vs ${opp}! +${fmt(pay)} VC` : `🪙 You lost your ${fmt(f.amt)} VC coinflip vs ${opp}.`, won ? "emerald" : "red");
@@ -24125,6 +24265,7 @@
       saveState(); playSound("chip"); evUpdate();
     }
     function evJump(atMult) {
+      if (W.ctxG !== "elevator") return wAs("elevator", () => evJump(atMult));
       const b = ev.bet;
       if (!b || b.cashedAt || ev.phase !== "running") return;
       const m = Math.min(ev.point, Math.floor((atMult || ev.mult) * 100) / 100);
