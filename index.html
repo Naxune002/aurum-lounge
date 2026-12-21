@@ -298,23 +298,25 @@
       position: relative; overflow: hidden;
       border-radius: 26px; border: 1px solid rgba(245, 158, 11, 0.22);
       background: linear-gradient(135deg, #161924 0%, #10131c 55%, #0b0d12 100%);
-      padding: 36px; margin-bottom: 32px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px;
+      padding: 28px 32px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     }
     .hero h1 {
-      font-family: var(--font-display); font-size: clamp(28px, 4vw, 46px);
-      font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; margin: 14px 0;
+      font-family: var(--font-display); font-size: clamp(26px, 3.2vw, 38px);
+      font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 10px;
     }
     .hero h1 span {
       background: linear-gradient(90deg, #fde68a, #f59e0b);
       -webkit-background-clip: text; color: transparent;
     }
     .hero-copy { max-width: 610px; position: relative; z-index: 2; }
-    .hero-copy p { color: #d4d4d8; font-size: 15px; line-height: 1.6; margin-bottom: 22px; }
+    .hero-copy p { color: #d4d4d8; font-size: 14.5px; line-height: 1.55; margin-bottom: 18px; }
+    .hero-fine { margin-top: 14px; font-size: 11.5px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+    .hero-fine:hover { color: #fde68a; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .hero-wallet {
-      width: 100%; max-width: 340px; padding: 22px; border-radius: 18px;
+      width: 100%; max-width: 320px; padding: 18px 20px; border-radius: 18px;
       border: 1px solid var(--border); background: rgba(11, 13, 18, 0.9);
       position: relative; z-index: 2;
     }
@@ -793,7 +795,8 @@
     }
     @media (max-width: 760px) {
       .games-grid, .split-2, .podium-grid { grid-template-columns: 1fr; }
-      .hero { padding: 24px; }
+      .hero { padding: 22px; }
+      .hero-wallet { display: none; }
       .brand-sub { display: none; }
       .playing-card { width: 76px; height: 112px; padding: 6px 8px; }
       .slot-cell { font-size: 26px; }
@@ -3350,7 +3353,9 @@
     .sug-ownreply { margin-top: 8px; padding: 7px 9px; border-radius: 9px; font-size: 12.5px; background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.25); color: #fef3c7; }
     .sug-ownreply b { color: #facc15; }
     /* ---------- top items ---------- */
-    .lobby-topbox { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-end; gap: 8px; margin: 0 0 12px auto; max-width: 760px; }
+    .lobby-topbox { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 0 0 22px; }
+    .lobby-topbox .ltb-main { flex: 1 1 380px; } .lobby-topbox .ltb-txt { flex: 1; } .lobby-topbox .ltb-txt b { max-width: none; }
+    .lobby-topbox .ltb-sub { flex: 0 1 auto; }
     .ltb-main { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; cursor: pointer; background: linear-gradient(120deg, rgba(250,204,21,.16), rgba(168,85,247,.14)); border: 1px solid rgba(250,204,21,.4); box-shadow: 0 0 22px rgba(250,204,21,.12); transition: transform .15s; }
     .ltb-main:hover { transform: translateY(-2px); }
     .ltb-art { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(0,0,0,.35); overflow: hidden; }
@@ -3398,6 +3403,10 @@
     .auto-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: chatPulse 1s infinite; margin-right: 4px; }
     .auto-hint { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
     /* ---------- changelog ---------- */
+    .hdr-cl { position: relative; font-size: 15px; }
+    .hdr-cl.on { border-color: rgba(250,204,21,.5); background: rgba(250,204,21,.12); }
+    .hdr-cl .hdr-dot { display: none; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px #0b0d12; animation: chatPulse 1.6s ease-in-out infinite; }
+    .hdr-cl.new .hdr-dot { display: block; }
     .nav-new { margin-left: 5px; font-size: 9px; font-weight: 900; letter-spacing: .06em; padding: 1px 5px; border-radius: 99px; background: #ef4444; color: #fff; vertical-align: 1px; animation: chatPulse 1.6s ease-in-out infinite; }
     .cl-wrap { max-width: 820px; margin: 0 auto; }
     .cl-hero { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 18px; margin-bottom: 22px; background: linear-gradient(120deg, rgba(250,204,21,.14), rgba(168,85,247,.16)); border: 1px solid rgba(255,255,255,.08); }
@@ -3643,6 +3652,7 @@
           <button class="faucet-mini" id="header-faucet-btn" style="display:none" onclick="claimFaucet()">+5K</button>
         </div>
 
+        <button class="icon-btn hdr-cl" id="hdr-cl" onclick="navigate('changelog')" title="What's new">📜<span class="hdr-dot"></span></button>
         <button class="icon-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound"></button>
 
         <button class="login-pill" id="header-login-btn" style="display:none" onclick="openAuthModal('login')">Log In</button>
@@ -4398,6 +4408,7 @@
     function clSeen() { try { return localStorage.getItem("aurum_cl_seen") || ""; } catch (_) { return ""; } }
     function clUnread() { return CHANGELOG.length && clSeen() !== CHANGELOG[0].id; }
     function clNavDot() {
+      const h = document.getElementById("hdr-cl"); if (h) { h.classList.toggle("new", !!clUnread()); h.classList.toggle("on", currentView === "changelog"); }
       document.querySelectorAll('.nav-btn[onclick="navigate(\'changelog\')"]').forEach((b) => { if (clUnread() && !b.querySelector(".nav-new")) b.insertAdjacentHTML("beforeend", `<span class="nav-new">NEW</span>`); });
     }
     function renderChangelog() {
@@ -4543,11 +4554,11 @@
       const btn = (n) => `<button class="nav-btn ${currentView === n.id || (n.id === "slots" && currentView === "slotlist") || (n.id === "bar" && BAR_VIEWS.includes(currentView)) ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${go(n.id)}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.id === "slots" ? "Slots" : n.label}</button>`;
       const inSlots = currentView === "slots" || currentView === "slotlist";
       const inGame = GAME_VIEWS.includes(currentView) && !isOriginal(currentView) && !inSlots, inOrig = isOriginal(currentView);
-      const desktop = btn(NAV_ITEMS[0]) +
+      const desktop =
         `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "vpoker" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         `<button class="nav-btn ${inSlots ? "active" : ""}" onclick="navigate('slotlist')">${icon("slots")}Slots</button>` +
         `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
-        NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "clubs" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
+        NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "clubs" || n.id === "shop" || n.id === "leaderboard").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.filter((n) => n.id !== "bar" || barOpen()).map(btn).join("");
       if (typeof clNavDot === "function") clNavDot();
@@ -5101,21 +5112,16 @@
         }
       ];
 
-      return `${lobbyTopBox()}
+      return `
         <section class="hero">
           <div class="hero-copy">
-            <button class="policy-pill" style="display:inline-flex" onclick="openPolicyModal()">
-              ⚠ 100% Virtual Currency • Fun Only • Cannot Be Withdrawn To Real Money
-            </button>
-            <h1>The Velvet Lounge for <span>High-Stakes Fun</span></h1>
-            <p>
-              Play Mines, European Roulette, Blackjack, and 5-Reel Slots with free Virtual Chips.
-              Stack multipliers and climb the Hall of Fame — zero real-money risk.
-            </p>
+            <h1>Welcome to <span>Aurum Lounge</span></h1>
+            <p>Casino classics, Originals you won't find anywhere else, cases, clubs and live events — all with free Virtual Chips.</p>
             <div class="hero-actions">
-              <button class="btn-gold" onclick="navigate('mines')">Start Playing Now →</button>
-              <button class="btn-subtle" style="padding:13px 20px;font-size:14px" onclick="navigate('leaderboard')"><span style="display:inline-flex;align-items:center;gap:8px">${icon("leaderboard")}View Leaderboard</span></button>
+              <button class="btn-gold" onclick="lobbySetTab('all');document.querySelector('.lobby-tabs-row').scrollIntoView({behavior:'smooth'})">Start Playing →</button>
+              <button class="btn-subtle" style="padding:13px 20px;font-size:14px" onclick="navigate('leaderboard')"><span style="display:inline-flex;align-items:center;gap:8px">${icon("leaderboard")}Leaderboard</span></button>
             </div>
+            <button class="hero-fine" onclick="openPolicyModal()">⚠ 100% virtual currency, for fun only. Chips can't be withdrawn or exchanged for real money.</button>
           </div>
 
           <div class="hero-wallet">
@@ -5144,6 +5150,7 @@
         </section>
 
         <div id="active-users">${activeUsersHtml()}</div>
+        ${lobbyTopBox()}
 
         <div class="lobby-tabs-row">
           <div>
@@ -16217,7 +16224,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122143; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122144; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
