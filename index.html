@@ -4502,9 +4502,9 @@
         `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "vpoker" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
         `<button class="nav-btn ${inSlots ? "active" : ""}" onclick="navigate('slotlist')">${icon("slots")}Slots</button>` +
         `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
-        NAV_ITEMS.filter((n) => n.id === "bar" || n.id === "cases" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
+        NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "shop" || n.id === "leaderboard" || n.id === "changelog").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
-      document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.map(btn).join("");
+      document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.filter((n) => n.id !== "bar" || barOpen()).map(btn).join("");
       if (typeof clNavDot === "function") clNavDot();
       if (typeof barNavDot === "function") { document.querySelectorAll(".nav-btn").forEach((b) => { if (/navigate\('bar'\)/.test(b.getAttribute("onclick") || "") && !b.querySelector(".nav-bar-dot")) b.insertAdjacentHTML("beforeend", `<span class="nav-bar-dot" style="display:none"></span>`); }); barNavDot(); if (typeof barLobbyOn === "function") barLobbyOn(); }
     }
@@ -5091,17 +5091,17 @@
         <div class="lobby-tabs-row">
           <div>
             <h2 class="font-display" style="font-size:22px;font-weight:700">${lobbyTab === "orig" ? "✦ Aurum Originals" : "Featured Casino Floor"}</h2>
-            <p style="font-size:12.5px;color:var(--muted)">${lobbyTab === "orig" ? "Games designed here at Aurum Lounge — you won't find them at any other casino." : `Cryptographically fair browser RNG across all ${gameCards.filter((g) => !g.orig).length} casino games`}</p>
+            <p style="font-size:12.5px;color:var(--muted)">${lobbyTab === "orig" ? "Games designed here at Aurum Lounge — you won't find them at any other casino." : `Cryptographically fair browser RNG across all ${gameCards.filter((g) => (g.id !== "bar" || barOpen()) && !g.orig).length} casino games`}</p>
           </div>
           <div class="lobby-tabs">
-            <button class="${lobbyTab !== "orig" ? "on" : ""}" onclick="lobbySetTab('all')">🎰 Casino Games <span>${gameCards.filter((g) => !g.orig).length}</span></button>
-            <button class="orig ${lobbyTab === "orig" ? "on" : ""}" onclick="lobbySetTab('orig')">✦ Originals <span>${gameCards.filter((g) => g.orig).length}</span></button>
+            <button class="${lobbyTab !== "orig" ? "on" : ""}" onclick="lobbySetTab('all')">🎰 Casino Games <span>${gameCards.filter((g) => (g.id !== "bar" || barOpen()) && !g.orig).length}</span></button>
+            <button class="orig ${lobbyTab === "orig" ? "on" : ""}" onclick="lobbySetTab('orig')">✦ Originals <span>${gameCards.filter((g) => (g.id !== "bar" || barOpen()) && g.orig).length}</span></button>
           </div>
         </div>
         ${lobbyTab === "orig" ? `<div class="orig-banner"><div class="orig-banner-t">✦ AURUM ORIGINALS</div><div class="orig-banner-s">Brand-new games invented for this lounge. More are on the way.</div></div>` : ""}
 
         <section class="games-grid">
-          ${gameCards.filter((g) => (lobbyTab === "orig") === !!g.orig).map(g => `
+          ${gameCards.filter((g) => (g.id !== "bar" || barOpen()) && (lobbyTab === "orig") === !!g.orig).map(g => `
             <button class="game-card ${g.orig ? "is-orig" : ""}" onclick="navigate('${g.id === "slots" ? "slotlist" : g.id}')">
               ${g.orig ? `<span class="orig-ribbon">✦ ORIGINAL</span>` : ""}
               <div class="game-art" style="background:${g.artBg}">
@@ -10948,6 +10948,9 @@
       hockey: { name: "Air Hockey", icon: "🏒", short: "Hockey", desc: "Fast, live and loud. Smash the puck into their goal — first to 7 wins.", tip: "Move your mouse or finger to move your mallet. You can only play in your half. Hit the puck while moving for a harder shot." },
     };
     const BAR_VIEWS = ["bar", "pool", "d501", "hockey"];
+    // ON/OFF SWITCH: false = the Bar is closed for players (the owner can still open it to test). Set to true to reopen.
+    const BAR_OPEN = false;
+    const barOpen = () => BAR_OPEN || (typeof predIsOwner !== "undefined" && !!predIsOwner);
     const BAR_MIN = 100;
     const BAR_BOTS = [["Big Lou", "#f97316"], ["Shark Sally", "#06b6d4"], ["Neon Nick", "#a855f7"], ["Lucky Lucy", "#22c55e"], ["Rusty", "#ef4444"], ["Ace Ramirez", "#eab308"]];
     const bm = { stake: "1000", lobby: [], lch: null, host: null, m: null, ch: null, joining: null, joinT: 0, hbI: 0, seen: new Set(), ready: false, rm: 0 };
@@ -10958,6 +10961,7 @@
 
     // ---------- the lobby: who is waiting for an opponent ----------
     function barLobbyOn() {
+      if (!barOpen()) return;
       if (bm.lch || !cloud.sb || !cloud.user || typeof sbRt !== "function") return;
       try {
         const ch = sbRt().channel("bar-lobby", { config: { presence: { key: cloud.user.uid } } });
@@ -11018,6 +11022,7 @@
 
     // ---------- hosting & joining ----------
     function barHost(game) {
+      if (!barOpen()) { notify("🎱 The Bar is closed for now — check back soon!", "gold"); return; }
       if (!cloud.user || !cloud.sb) { notify("Log in to play against other players.", "red"); return; }
       if (bm.m && !bm.m.over) { notify("Finish your match first.", "red"); return; }
       if (bm.host || bm.joining) return;
@@ -11036,6 +11041,7 @@
       barRender();
     }
     function barJoin(mid) {
+      if (!barOpen()) { notify("🎱 The Bar is closed for now — check back soon!", "gold"); return; }
       if (!cloud.user || !cloud.sb) { notify("Log in to play against other players.", "red"); return; }
       const c = bm.lobby.find((x) => x.mid === mid);
       if (!c) { notify("That challenge is gone.", "red"); return; }
@@ -11057,6 +11063,7 @@
       barRender();
     }
     function barPlayBot(game) {
+      if (!barOpen()) { notify("🎱 The Bar is closed for now — check back soon!", "gold"); return; }
       if (bm.m && !bm.m.over) { notify("Finish your match first.", "red"); return; }
       const stake = parseAmount(bm.stake);
       if (!barStakeOk(stake)) return;
@@ -11230,6 +11237,7 @@
     }
 
     function renderBar() {
+      if (!barOpen()) return `<section class="bar-page"><div class="bar-hero"><div class="bar-neon" style="animation:none;opacity:.55">CLOSED</div><p>The Bar is closed for a little while. Pool, Darts and Air Hockey will be back soon!</p><button class="btn-gold" onclick="navigate('lobby')">Back to the lobby</button></div></section>`;
       setTimeout(() => { barLobbyOn(); barDrawLobby(); }, 0);
       const cards = Object.entries(BAR_GAMES).map(([id, g]) => {
         const n = bm.lobby.filter((p) => p.game === id).length;
@@ -11251,6 +11259,7 @@
     }
 
     function renderBarGame(game) {
+      if (!barOpen()) return `<section class="bar-page"><div class="bar-hero"><div class="bar-neon" style="animation:none;opacity:.55">CLOSED</div><p>The Bar is closed for a little while. Pool, Darts and Air Hockey will be back soon!</p><button class="btn-gold" onclick="navigate('lobby')">Back to the lobby</button></div></section>`;
       const g = BAR_GAMES[game], m = bm.m;
       setTimeout(() => { barLobbyOn(); if (bm.m && bm.m.game === game) { const E = barEng(game); if (E && E.mount) E.mount(bm.m); barDrawResult(); } else barDrawLobby(); }, 0);
       if (m && m.game === game) {
@@ -15945,7 +15954,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122139; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122140; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
