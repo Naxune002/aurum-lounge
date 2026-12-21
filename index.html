@@ -4380,6 +4380,34 @@
         st.autoLeft = 0; W.need = true; wFlush(); renderCurrentView(); return false;
       } finally { st.wait = false; }
     }
+    // PHASE 3: step games (Mines, Chicken, Penalty, Pump, Glass, Heist, Hi-Lo) keep each round on the server.
+    // The server knows where the mines / cars / alarms are and pays the cash-out; the page only shows it.
+    async function wRound(op, st, R) {
+      st.wait = true;
+      try { return await wNow(op); }
+      catch (e) {
+        const c = String((e && (e.code || e.message)) || "");
+        if (/no-round|round-done|no-steps/.test(c) && R) { R.lost = true; notify("That round already ended on the server.", "gold"); }
+        else notify(/no-chips/.test(c) ? "Not enough chips for that bet." : "Couldn't reach the server. Try again.", "red");
+        W.need = true; wFlush(); return null;
+      } finally { st.wait = false; }
+    }
+    // start a server round: the result object, null when this page runs the game itself (guest), false if it failed
+    async function wRStart(g, a, p, st, f) {
+      if (!wOn()) return null;
+      const r = await wRound({ k: "rstart", g, a, p, ...(f !== undefined && admOn() ? { f } : {}) }, st);
+      return r || false;
+    }
+    async function wCashS(g, R, st) {
+      if (!R || !R.srv) return true;
+      if (R.cashing) return false;
+      R.cashing = true;
+      const c = await wRound({ k: "rcash", g }, st, R);
+      R.cashing = false;
+      if (c && Array.isArray(c.mines)) R.srvMines = c.mines;
+      return !!c;
+    }
+    function clCheck(w) { w = Math.floor(w); if (!(w >= 10) || w > BET_CAP) return "Bet must be 10 – 5,000,000,000 VC."; if (w > state.user.balance) return "Not enough chips for that bet."; return ""; }
     function clTakeS(w) { return wOn() ? wQuiet(() => clTake(w)) : clTake(w); }
     function clPayS(p, srv) { return srv ? wQuiet(() => clPay(p)) : clPay(p); }
     const W_STATS = ["balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"];
@@ -5396,15 +5424,18 @@
       return Math.max(1.01, Math.floor((0.99 / prob) * 100) / 100);
     }
 
-    function minesStart() {
-      if (minesState.active) return;
+    async function minesStart() {
+      if (minesState.active || minesState.wait) return;
       minesState.error = "";
       const w = Math.floor(Number(minesState.wager) || 0);
       if (w < 10 || w > BET_CAP) { minesState.error = "Wager must be 10 – 5,000,000,000 VC."; renderCurrentView(); return; }
       if (w > state.user.balance) { minesState.error = "Insufficient virtual chips."; renderCurrentView(); return; }
 
       playSound("chip");
-      state.user.balance -= w;
+      const mc = minesState.mineCount;
+      const srv = await wRStart("mines", w, { c: mc }, minesState);
+      if (srv === false) return;
+      if (!srv) state.user.balance -= w;
       state.user.totalWagered += w;
       saveState();
 
@@ -5414,14 +5445,22 @@
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
       minesState.settled = null;
-      minesState.active = { wager: w, mineCount: minesState.mineCount, minePositions: pool.slice(0, minesState.mineCount), revealed: [] };
+      // on a server round only the owner/admins keep a local copy of the mines (for Menu V2); players learn them at the end
+      minesState.active = { wager: w, mineCount: mc, minePositions: srv && !admOn() ? [] : pool.slice(0, mc), revealed: [], srv: !!srv };
       renderCurrentView();
     }
 
-    function minesReveal(idx) {
+    async function minesReveal(idx) {
       const g = minesState.active;
-      if (!g || g.revealed.includes(idx)) return;
+      if (!g || g.revealed.includes(idx) || minesState.wait) return;
       minesState.error = "";
+      if (g.srv) {
+        const o = await wRound({ k: "rstep", g: "mines", x: idx, ...(admOn() ? { f: !g.minePositions.includes(idx) } : {}) }, minesState, g);
+        if (!o) { if (g.lost) { minesState.active = null; renderCurrentView(); } return; }
+        if (minesState.active !== g || g.revealed.includes(idx)) return;
+        if (!o.ok) { if (Array.isArray(o.mines) && !admOn()) g.minePositions = o.mines.slice(); if (!g.minePositions.includes(idx)) g.minePositions.push(idx); }
+        else g.minePositions = g.minePositions.filter((i) => i !== idx);
+      }
 
       if (g.minePositions.includes(idx)) {
         playSound("mine");
@@ -5441,8 +5480,9 @@
       const payout = Math.floor(g.wager * mult);
 
       if (g.revealed.length >= safeTotal) {
+        if (g.srv) { if (!(await wCashS("mines", g, minesState)) || minesState.active !== g) { renderCurrentView(); return; } if (g.srvMines && !admOn()) g.minePositions = g.srvMines; }
         playSound("bigwin");
-        state.user.balance += payout;
+        if (!g.srv) state.user.balance += payout;
         state.user.totalWon += payout;
         minesState.settled = {
           outcome: "cleared", revealed: [...g.revealed],
@@ -5457,13 +5497,14 @@
       renderCurrentView();
     }
 
-    function minesCashout() {
+    async function minesCashout() {
       const g = minesState.active;
-      if (!g || g.revealed.length === 0) return;
+      if (!g || g.revealed.length === 0 || minesState.wait) return;
+      if (g.srv) { if (!(await wCashS("mines", g, minesState)) || minesState.active !== g) return; if (g.srvMines && !admOn()) g.minePositions = g.srvMines; }
       const mult = calcMinesMult(g.mineCount, g.revealed.length);
       const payout = Math.floor(g.wager * mult);
       playSound(mult >= 3 ? "bigwin" : "win");
-      state.user.balance += payout;
+      if (!g.srv) state.user.balance += payout;
       state.user.totalWon += payout;
       minesState.settled = {
         outcome: "cashout", revealed: [...g.revealed],
@@ -5954,15 +5995,15 @@
       return { total, soft: aces > 0, isBJ: hand.length === 2 && total === 21, isBust: total > 21 };
     }
 
-    function bjDeal() {
-      if (bjState.active) return;
+    async function bjDeal() {
+      if (bjState.active || bjState.wait) return;
       bjState.error = "";
       const w = Math.floor(Number(bjState.wager) || 0);
       if (w < 10 || w > BET_CAP) { bjState.error = "Wager must be 10 – 5,000,000,000 VC."; renderCurrentView(); return; }
       if (w > state.user.balance) { bjState.error = "Insufficient virtual chips."; renderCurrentView(); return; }
 
       playSound("card");
-      state.user.balance -= w;
+      if (!wOn()) state.user.balance -= w;   // on a server round the server takes it
       state.user.totalWagered += w;
 
       const shoe = createShoe();
@@ -5972,6 +6013,14 @@
         // No dealer blackjack while "Always 21" is on
         while (evalBJ(dealer).isBJ) dealer[1] = shoe.splice(4 + secureRandomInt(20), 1)[0];
       }
+      // server rounds: players get the server's cards (the dealer's hole card stays on the server until the end);
+      // the owner/admins deal on the page as before (Menu V2 tricks) and the server settles the hands they send
+      let S = null;
+      if (wOn()) {
+        S = await wRStart("blackjack", w, {}, bjState, admOn() ? { player, dealer } : undefined);
+        if (S === false || bjState.active) return;
+        if (!admOn()) { player.splice(0, player.length, ...S.player); dealer.splice(0, dealer.length, ...(S.dealer || [S.up, { r: "2", s: "spades" }])); }
+      }
       const deck = shoe.slice(4);
       const pe = evalBJ(player), de = evalBJ(dealer);
 
@@ -5979,7 +6028,7 @@
         let outcome = "dealer_blackjack", payout = 0, summary = "Dealer Blackjack";
         if (pe.isBJ && de.isBJ) { outcome = "push"; payout = w; summary = "Push • Both Blackjack 21"; }
         else if (pe.isBJ) { outcome = "blackjack"; payout = Math.floor(w * 2.5); summary = "Natural Blackjack 21 (3:2)"; }
-        state.user.balance += payout;
+        if (!S) state.user.balance += payout;
         state.user.totalWon += payout;
         bjState.settled = { outcome, wager: w, payout, player, pTot: pe.total, dealer, dTot: de.total };
         logRound("blackjack", w, payout, Math.round((payout / w) * 100) / 100, summary);
@@ -5987,13 +6036,14 @@
         else playSound(outcome === "push" ? "chip" : "mine");
       } else {
         bjState.settled = null;
-        bjState.active = { wager: w, deck, player, dealer, doubled: false };
+        bjState.active = { wager: w, deck, player, dealer, doubled: false, srv: !!S };
         saveState();
       }
       renderCurrentView();
     }
 
-    function bjResolveDealer(g, doubledAction) {
+    async function bjResolveDealer(g, doubledAction) {
+      if (g.settling) return;
       const pe = evalBJ(g.player);
       let outcome = "loss", payout = 0, summary = "";
       if (pe.isBust) {
@@ -6015,7 +6065,13 @@
         else { outcome = "loss"; payout = 0; summary = `Dealer ${de.total} beat ${pe.total}`; }
       }
       const deFinal = evalBJ(g.dealer);
-      state.user.balance += payout;
+      if (g.srv && admOn() && !g.fromSrv) {   // owner/admin round: the server settles the final hands
+        g.settling = true;
+        const o = await wRound({ k: "rstep", g: "blackjack", x: "final", f: { player: g.player, dealer: g.dealer, doubled: !!g.doubled } }, bjState, g);
+        g.settling = false;
+        if (!o) { if (g.lost) { bjState.active = null; renderCurrentView(); } return; }
+      }
+      if (!g.srv) state.user.balance += payout;
       state.user.totalWon += payout;
       bjState.settled = { outcome, wager: g.wager, payout, player: g.player, pTot: pe.total, dealer: g.dealer, dTot: deFinal.total };
       bjState.active = null;
@@ -6025,15 +6081,28 @@
       renderCurrentView();
     }
 
-    function bjAction(act) {
+    async function bjAction(act) {
       const g = bjState.active;
-      if (!g) return;
+      if (!g || bjState.wait || g.settling) return;
       bjState.error = "";
+      if (g.srv && !admOn()) {   // player server round: the server deals every card
+        if (act === "double" && (g.player.length !== 2 || g.doubled)) return;
+        if (act === "double" && state.user.balance < g.wager) { bjState.error = "Insufficient chips to double down."; renderCurrentView(); return; }
+        const o = await wRound({ k: "rstep", g: "blackjack", x: act }, bjState, g);
+        if (!o) { if (g.lost) { bjState.active = null; renderCurrentView(); } return; }
+        if (bjState.active !== g) return;
+        playSound(act === "double" ? "chip" : "card");
+        if (act === "double") { state.user.totalWagered += g.wager; g.wager *= 2; g.doubled = true; }
+        g.player = o.player.slice();
+        if (o.done) { g.dealer = o.dealer.slice(); g.deck = []; g.fromSrv = true; bjResolveDealer(g, act === "double"); }
+        else renderCurrentView();
+        return;
+      }
       if (act === "double") {
         if (g.player.length !== 2 || g.doubled) return;
         if (state.user.balance < g.wager) { bjState.error = "Insufficient chips to double down."; renderCurrentView(); return; }
         playSound("chip");
-        state.user.balance -= g.wager;
+        if (g.srv) wQuiet(() => { state.user.balance -= g.wager; }); else state.user.balance -= g.wager;
         state.user.totalWagered += g.wager;
         g.wager *= 2;
         g.doubled = true;
@@ -13791,19 +13860,21 @@
       </svg>`;
     }
 
-    function ckStart() {
-      if (ckState.active || ckState.busy) return;
+    async function ckStart() {
+      if (ckState.active || ckState.busy || ckState.wait) return;
       ckState.error = "";
       const w = Math.floor(ckState.wager);
       if (w < 10 || w > BET_CAP) { ckState.error = "Bet must be 10 – 5,000,000,000 VC."; renderCurrentView(); return; }
       if (w > state.user.balance) { ckState.error = "Not enough chips for that bet."; renderCurrentView(); return; }
-      const d = CK_DIFF[ckState.diff];
-      state.user.balance -= w;
+      const d = CK_DIFF[ckState.diff], diff = ckState.diff;
+      const srv = await wRStart("chicken", w, { diff }, ckState);
+      if (srv === false) return;
+      if (!srv) state.user.balance -= w;
       state.user.totalWagered += w;
       let deathLane = Infinity;
       for (let n = 1; n <= d.lanes; n++) { if (Math.random() < d.p) { deathLane = n; break; } }
       if (admOn() && pred.ckSafe) deathLane = Infinity;
-      ckState.active = { wager: w, diff: ckState.diff, lane: 0, deathLane };
+      ckState.active = { wager: w, diff, lane: 0, deathLane, srv: !!srv };
       ckState.settled = null;
       ckUI.cars = ckGenCars(d.lanes);
       ckUI.x = null; ckUI.tx = 0;
@@ -13812,11 +13883,18 @@
       renderCurrentView();
     }
 
-    function ckGo() {
+    async function ckGo() {
       const g = ckState.active;
       if (!g) { ckStart(); return; }
-      if (ckState.busy) return;
+      if (ckState.busy || ckState.wait) return;
       const next = g.lane + 1;
+      if (g.srv) {
+        const o = await wRound({ k: "rstep", g: "chicken", ...(admOn() ? { f: !(next === g.deathLane && !pred.ckSafe) } : {}) }, ckState, g);
+        if (!o) { if (g.lost) { ckState.active = null; renderCurrentView(); } return; }
+        if (ckState.active !== g || g.lane + 1 !== next) return;
+        if (!admOn()) g.deathLane = o.ok ? Infinity : next;
+        else if (!o.ok) g.deathLane = next;
+      }
       if (next === g.deathLane && !(admOn() && pred.ckSafe)) {
         ckState.busy = true;
         g.dying = next;
@@ -13840,12 +13918,13 @@
       renderCurrentView();
     }
 
-    function ckCashout() {
+    async function ckCashout() {
       const g = ckState.active;
       if (!g || ckState.busy || g.lane < 1) return;
+      if (g.srv && (!(await wCashS("chicken", g, ckState)) || ckState.active !== g)) return;
       const mult = ckMult(g.diff, g.lane);
       const payout = Math.floor(g.wager * mult);
-      state.user.balance += payout;
+      if (!g.srv) state.user.balance += payout;
       state.user.totalWon += payout;
       ckState.settled = { outcome: "cash", lane: g.lane, wager: g.wager, diff: g.diff, payout, mult, finished: g.lane >= CK_DIFF[g.diff].lanes };
       ckState.active = null;
@@ -17640,22 +17719,31 @@
       return { hx: gx - PEN_REACH * Math.sin(a), hy, a };
     }
 
-    function penShoot(tx, ty) {
-      if (pen.anim) return;
+    async function penShoot(tx, ty) {
+      if (pen.anim || pen.wait) return;
       if (!pen.round) {
         const w = Math.floor(pen.wager);
         if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
         if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
-        state.user.balance -= w;
+        const srv = await wRStart("penalty", w, {}, pen);
+        if (srv === false || pen.round) return;
+        if (!srv) state.user.balance -= w;
         state.user.totalWagered += w;
         saveState();
-        pen.round = { wager: w, level: 0 };
+        pen.round = { wager: w, level: 0, srv: !!srv };
         pen.last = null;
         updateHeaderUI();
       }
       tx = Math.max(PEN_GOAL.x0 + 18, Math.min(PEN_GOAL.x1 - 18, tx));
       ty = Math.max(PEN_GOAL.y0 + 18, Math.min(PEN_GOAL.y1 - 14, ty));
-      const goal = penDecide(pen.round.level);
+      let goal = penDecide(pen.round.level);
+      if (pen.round.srv) {
+        const R = pen.round;
+        const o = await wRound({ k: "rstep", g: "penalty", ...(admOn() ? { f: goal } : {}) }, pen, R);
+        if (!o) { if (R.lost) { pen.round = null; penUpdateUI(); } return; }
+        if (pen.round !== R || pen.anim) return;
+        goal = !!o.ok;
+      }
       pen.next = null;
       const side = Math.random() < 0.5 ? -1 : 1;
       let dive;
@@ -17689,12 +17777,13 @@
     }
     function penAnimEnd() { if (pen.anim && !pen.anim.resolved) penResolve(); pen.anim = null; penUpdateUI(); }
 
-    function penCashout(auto) {
+    async function penCashout(auto) {
       const r = pen.round;
       if (!r || r.level < 1 || (pen.anim && !auto)) return;
+      if (r.srv && (!(await wCashS("penalty", r, pen)) || pen.round !== r)) return;
       const m = PEN_LADDER[r.level - 1];
       const payout = Math.floor(r.wager * m);
-      state.user.balance += payout;
+      if (!r.srv) state.user.balance += payout;
       state.user.totalWon += payout;
       logRound("penalty", r.wager, payout, m, `Cashed out at ×${m} after ${r.level} goal${r.level > 1 ? "s" : ""}`);
       pen.last = { win: true, wager: r.wager, level: r.level, mult: m, payout };
@@ -18712,22 +18801,27 @@
     const glMult = (risk, k) => (k <= 0 ? 1 : Math.floor(Math.pow(GL_RISK[risk].step, k) * 100) / 100);
 
     function glBusy() { return !!(gl.round && !gl.round.over) || !!(gl.round && gl.round.anim); }
-    function glStart() {
-      const w = Math.floor(gl.wager);
+    async function glStart() {
+      if (gl.wait) return false;
+      const w = Math.floor(gl.wager), risk = gl.risk;
       if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return false; }
       if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return false; }
-      state.user.balance -= w; state.user.totalWagered += w; saveState();
-      const R = GL_RISK[gl.risk];
+      const srv = await wRStart("glass", w, { risk }, gl);
+      if (srv === false) return false;
+      if (!srv) state.user.balance -= w;
+      state.user.totalWagered += w; saveState();
+      const R = GL_RISK[risk];
       const rows = [];
       for (let r = 0; r < GL_ROWS; r++) { const idx = [...Array(R.tiles).keys()].sort(() => Math.random() - 0.5); rows.push(new Set(idx.slice(0, R.breaks))); }
-      gl.round = { wager: w, risk: gl.risk, broken: rows, step: 0, picks: [], over: false, fell: null, anim: null };
+      gl.round = { wager: w, risk, srv: !!srv, broken: rows, step: 0, picks: [], over: false, fell: null, anim: null };
       if (gl.camTo !== 0) glCamGo(0, 500);
       gl.last = null;
       updateHeaderUI();
       return true;
     }
-    function glPick(tile) {
-      if (!gl.round || gl.round.over) { if (!glStart()) return; }
+    async function glPick(tile) {
+      if (gl.wait) return;
+      if (!gl.round || gl.round.over) { if (!(await glStart())) return; }
       const G = gl.round;
       if (G.anim) return;
       const row = G.step, R = GL_RISK[G.risk];
@@ -18741,6 +18835,16 @@
           const set = new Set();
           if (wantBreak) { set.add(tile); others.slice(0, R.breaks - 1).forEach((i) => set.add(i)); }
           else others.slice(0, R.breaks).forEach((i) => set.add(i));
+          G.broken[row] = set;
+        }
+      }
+      if (G.srv) {
+        const o = await wRound({ k: "rstep", g: "glass", ...(admOn() ? { f: !G.broken[row].has(tile) } : {}) }, gl, G);
+        if (!o) { if (G.lost) { gl.round = null; glUpdateUI(); } return; }
+        if (gl.round !== G || G.anim || G.over || G.step !== row) return;
+        if (!admOn()) {   // lay the panels out to match what the server decided
+          const others = [...Array(R.tiles).keys()].filter((i) => i !== tile).sort(() => Math.random() - 0.5), set = new Set();
+          if (!o.ok) { set.add(tile); others.slice(0, R.breaks - 1).forEach((i) => set.add(i)); } else others.slice(0, R.breaks).forEach((i) => set.add(i));
           G.broken[row] = set;
         }
       }
@@ -18763,11 +18867,13 @@
       }, breaks ? 380 : 260);
       glUpdateUI();
     }
-    function glCashout(auto) {
+    async function glCashout(auto) {
       const G = gl.round;
       if (!G || G.over || G.step < 1 || (G.anim && !auto)) return;
+      if (G.srv && (!(await wCashS("glass", G, gl)) || gl.round !== G || G.over)) return;
       const m = glMult(G.risk, G.step), payout = Math.floor(G.wager * m);
-      state.user.balance += payout; state.user.totalWon += payout;
+      if (!G.srv) state.user.balance += payout;
+      state.user.totalWon += payout;
       logRound("glass", G.wager, payout, m, `Cashed out at ×${m} after ${G.step} step${G.step > 1 ? "s" : ""} (${GL_RISK[G.risk].label})`);
       gl.last = { win: true, wager: G.wager, payout, mult: m, steps: G.step };
       G.over = true; G.cashed = performance.now();
@@ -19722,20 +19828,24 @@
     const he = { wager: 100, risk: "easy", round: null, hover: -1, drawing: false, fx: [], seq: 0 };
 
     function heNewDoors(n) { return Array.from({ length: n }, () => ({ st: "closed", t0: 0 })); }
-    function heStart() {
-      if (he.round && !he.round.over) return;
+    async function heStart() {
+      if ((he.round && !he.round.over) || he.wait) return;
       const w = Math.floor(Number(he.wager) || 0);
       if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
       if (w > state.user.balance) { notify("Insufficient virtual chips.", "red"); return; }
-      state.user.balance -= w; state.user.totalWagered += w; saveState(); updateHeaderUI();
-      const R = HE_RISK[he.risk];
+      const risk = he.risk;
+      const srv = await wRStart("heist", w, { risk }, he);
+      if (srv === false || (he.round && !he.round.over)) return;
+      if (!srv) state.user.balance -= w;
+      state.user.totalWagered += w; saveState(); updateHeaderUI();
+      const R = HE_RISK[risk];
       const alarms = [];
       for (let f = 0; f < HE_FLOORS; f++) {
         const row = Array(R.n).fill(false); let k = 0;
         while (k < R.a) { const i = secureRandomInt(R.n); if (!row[i]) { row[i] = true; k++; } }
         alarms.push(row);
       }
-      he.round = { token: ++he.seq, wager: w, risk: he.risk, n: R.n, a: R.a, floor: 0, alarms, doors: heNewDoors(R.n), busy: false, over: false, won: false, payout: 0, mult: 1, transT0: 0, endT0: 0, shown: 0, startT0: performance.now() };
+      he.round = { token: ++he.seq, srv: !!srv, wager: w, risk, n: R.n, a: R.a, floor: 0, alarms, doors: heNewDoors(R.n), busy: false, over: false, won: false, payout: 0, mult: 1, transT0: 0, endT0: 0, shown: 0, startT0: performance.now() };
       he.fx = [];
       playSound("chip");
       heUpdateUI();
@@ -19751,10 +19861,16 @@
       const j = L.findIndex((v, k) => k !== i && v === want);
       if (j >= 0) { L[j] = L[i]; L[i] = want; }
     }
-    function hePick(i) {
+    async function hePick(i) {
       const r = he.round;
-      if (!r || r.over || r.busy || i < 0 || i >= r.n || r.doors[i].st !== "closed") return;
+      if (!r || r.over || r.busy || he.wait || i < 0 || i >= r.n || r.doors[i].st !== "closed") return;
       heRigged(r, i);
+      if (r.srv) {
+        const o = await wRound({ k: "rstep", g: "heist", ...(admOn() ? { f: !r.alarms[r.floor][i] } : {}) }, he, r);
+        if (!o) { if (r.lost) { he.round = null; heUpdateUI(); } return; }
+        if (he.round !== r || r.over || r.busy || r.doors[i].st !== "closed") return;
+        if (!admOn()) { const L = r.alarms[r.floor], want = !o.ok; if (L[i] !== want) { const j = L.findIndex((v, k) => k !== i && v === want); if (j >= 0) { L[j] = L[i]; L[i] = want; } } }
+      }
       const tok = r.token, alarm = r.alarms[r.floor][i];
       r.busy = true; r.pick = i;
       r.doors[i] = { st: "crack", t0: performance.now(), kind: alarm ? "alarm" : "loot" };
@@ -19793,13 +19909,15 @@
       logRound("heist", r.wager, 0, 0, `Tripped the alarm on floor ${r.floor + 1} (${HE_RISK[r.risk].label})`);
       saveState(); updateHeaderUI(); heUpdateUI();
     }
-    function heEscape(all) {
+    async function heEscape(all) {
       const r = he.round;
       if (!r || r.over || (r.busy && !all) || r.floor < 1) return;
+      if (r.srv && (!(await wCashS("heist", r, he)) || he.round !== r || r.over)) return;
       r.over = true; r.won = true; r.busy = false; r.endT0 = performance.now();
       const pay = Math.floor(r.wager * r.mult);
       r.payout = pay;
-      state.user.balance += pay; state.user.totalWon += pay;
+      if (!r.srv) state.user.balance += pay;
+      state.user.totalWon += pay;
       logRound("heist", r.wager, pay, r.mult, all ? `Cleaned out The Grand Vault (${HE_RISK[r.risk].label})` : `Escaped from floor ${r.floor} (${HE_RISK[r.risk].label})`);
       saveState(); updateHeaderUI();
       if (!all) heRevealRest(r);
@@ -21271,22 +21389,32 @@
       for (let i = 0; i < 400 && guessTest(c.r) !== want; i++) c = hlCard();
       return c;
     }
-    function hlStart() {
-      if (hl.run || hl.anim) return;
+    async function hlStart() {
+      if (hl.run || hl.anim || hl.wait) return;
       hl.error = "";
-      const err = clTake(hl.wager);
+      const w = Math.floor(hl.wager);
+      const err = wOn() ? clCheck(w) : clTake(hl.wager);
       if (err) { hl.error = err; renderCurrentView(); return; }
-      hl.run = { wager: Math.floor(hl.wager), mult: 1, wins: 0, trail: [] };
-      hl.cur = hl.next || hlCard(); hl.next = hlCard();
+      const first = hl.next || hlCard();
+      const srv = await wRStart("hilo", w, {}, hl, first);
+      if (srv === false || hl.run) return;
+      hl.run = { wager: w, mult: 1, wins: 0, trail: [], srv: !!srv };
+      hl.cur = srv && srv.cur ? { r: srv.cur.r, s: srv.cur.s } : first; hl.next = hlCard();
       hl.run.trail.push({ c: hl.cur, g: "start" });
       hl.last = null; hl.anim = "deal";
       playSound("chip"); renderCurrentView();
       setTimeout(() => { hl.anim = ""; if (currentView === "hilo") renderCurrentView(); if (admShowing("hilo")) admRefresh(); }, 380);
     }
-    function hlGuess(id) {
-      const run = hl.run; if (!run || hl.anim) return;
+    async function hlGuess(id) {
+      const run = hl.run; if (!run || hl.anim || hl.wait) return;
       const ch = hlChoices(hl.cur.r).find((c) => c[0] === id); if (!ch) return;
-      const c = hlDrawFor(ch[3]);
+      let c = hlDrawFor(ch[3]);
+      if (run.srv) {
+        const o = await wRound({ k: "rstep", g: "hilo", x: id, ...(admOn() ? { f: c } : {}) }, hl, run);
+        if (!o) { if (run.lost) { hl.run = null; renderCurrentView(); } return; }
+        if (hl.run !== run || hl.anim) return;
+        c = { r: o.card.r, s: o.card.s };
+      }
       const ok = ch[3](c.r);
       hl.anim = "flip"; hl.flipTo = c;
       playSound("click"); renderCurrentView();
@@ -21310,10 +21438,17 @@
         if (admShowing("hilo")) admRefresh();
       }, 520);
     }
-    function hlSkip() {
-      const run = hl.run; if (!run || hl.anim) return;
+    async function hlSkip() {
+      const run = hl.run; if (!run || hl.anim || hl.wait) return;
       if (run.trail.filter((t) => t.g === "skip").length >= 52) { notify("That's enough skips for one round.", "gold"); return; }
-      hl.anim = "flip"; hl.flipTo = hl.next;
+      let nx = hl.next;
+      if (run.srv) {
+        const o = await wRound({ k: "rstep", g: "hilo", x: "skip", ...(admOn() ? { f: hl.next } : {}) }, hl, run);
+        if (!o) { if (run.lost) { hl.run = null; renderCurrentView(); } return; }
+        if (hl.run !== run || hl.anim) return;
+        nx = { r: o.card.r, s: o.card.s };
+      }
+      hl.anim = "flip"; hl.flipTo = nx;
       renderCurrentView();
       setTimeout(() => {
         hl.anim = ""; hl.cur = hl.flipTo; hl.next = hlCard();
@@ -21323,10 +21458,11 @@
         if (admShowing("hilo")) admRefresh();
       }, 420);
     }
-    function hlCashout() {
+    async function hlCashout() {
       const run = hl.run; if (!run || hl.anim || run.wins < 1) return;
+      if (run.srv && (!(await wCashS("hilo", run, hl)) || hl.run !== run)) return;
       const payout = Math.floor(run.wager * run.mult);
-      clPay(payout);
+      if (!run.srv) clPay(payout);
       logRound("hilo", run.wager, payout, run.mult, `Cashed out at ${clFix(run.mult)}× after ${run.wins} right`);
       hl.last = { win: true, mult: run.mult, payout, wins: run.wins };
       hl.hist.unshift({ win: true, t: clFix(run.mult) + "×" }); if (hl.hist.length > 12) hl.hist.length = 12;
@@ -21614,24 +21750,32 @@
       const [s, col] = HL_SUITS[c.s];
       return `<div class="vp-card ${opts.cls || ""}" style="color:${col};animation-delay:${opts.delay || 0}ms"><b>${VP_RANK[c.r]}</b><i>${s}</i><b class="rb">${VP_RANK[c.r]}</b></div>`;
     }
-    function vpDeal() {
-      if (vp.anim || vp.phase === "hold") return;
+    async function vpDeal() {
+      if (vp.anim || vp.phase === "hold" || vp.wait) return;
       vp.error = "";
-      const err = clTake(vp.wager);
+      const bet = Math.floor(vp.wager);
+      const err = wOn() ? clCheck(bet) : clTake(vp.wager);
       if (err) { vp.error = err; renderCurrentView(); return; }
-      vp.bet = Math.floor(vp.wager);
-      vp.deck = vpDeck();
+      const deck = vpDeck();
       let hand = null;
-      if (admOn() && pred.vp && pred.vp !== "off") hand = vpRiggedHand(pred.vp, vp.deck);
-      vp.hand = hand || vp.deck.splice(0, 5);
+      if (admOn() && pred.vp && pred.vp !== "off") hand = vpRiggedHand(pred.vp, deck);
+      hand = hand || deck.splice(0, 5);
+      let S = null;
+      if (wOn()) {
+        S = await wRStart("vpoker", bet, {}, vp, admOn() ? hand : undefined);
+        if (S === false || vp.phase === "hold") return;
+        if (!admOn()) hand = S.hand.map((c) => ({ r: c.r, s: c.s }));
+      }
+      vp.srv = !!S; vp.bet = bet; vp.deck = deck;
+      vp.hand = hand;
       vp.held = [false, false, false, false, false]; vp.drawn = [0, 1, 2, 3, 4];
       vp.phase = "hold"; vp.last = null; vp.anim = true; vp.dealSeq++;
       playSound("chip"); renderCurrentView();
       setTimeout(() => { vp.anim = false; if (currentView === "vpoker") renderCurrentView(); if (admShowing("vpoker")) admRefresh(); }, 650);
     }
     function vpHold(i) { if (vp.phase !== "hold" || vp.anim) return; vp.held[i] = !vp.held[i]; playSound("click"); renderCurrentView(); }
-    function vpDraw() {
-      if (vp.phase !== "hold" || vp.anim) return;
+    async function vpDraw() {
+      if (vp.phase !== "hold" || vp.anim || vp.wait) return;
       const swap = vp.held.map((h, i) => (h ? -1 : i)).filter((i) => i >= 0);
       let repl = vp.deck.slice(0, swap.length);
       const mode = admOn() ? pred.vpDraw || "off" : "off";
@@ -21644,11 +21788,18 @@
           repl = d.slice(0, swap.length);
         }
       }
-      repl.forEach((c) => vp.deck.splice(vp.deck.indexOf(c), 1));
-      swap.forEach((p, k) => (vp.hand[p] = repl[k]));
+      let nh = vp.hand.slice(); swap.forEach((p, k) => (nh[p] = repl[k]));
+      if (vp.srv) {
+        const o = await wRound({ k: "rstep", g: "vpoker", held: vp.held.slice(), ...(admOn() ? { f: nh } : {}) }, vp, vp);
+        if (!o) { if (vp.lost) { vp.lost = false; vp.phase = "idle"; renderCurrentView(); } return; }
+        if (vp.phase !== "hold") return;
+        nh = o.hand.map((c) => ({ r: c.r, s: c.s }));
+      }
+      repl.forEach((c) => { const i = vp.deck.indexOf(c); if (i >= 0) vp.deck.splice(i, 1); });
+      vp.hand = nh;
       vp.drawn = swap;
       const k = vpEval(vp.hand), m = vpMult(k), payout = Math.floor(vp.bet * m);
-      clPay(payout);
+      if (!vp.srv) clPay(payout);
       logRound("vpoker", vp.bet, payout, m, k ? `${VP_PAY.find((p) => p[0] === k)[1]} (${m}×)` : "No paying hand");
       vp.phase = "done"; vp.anim = true; vp.dealSeq++;
       vp.last = { k, m, payout };
@@ -22902,28 +23053,38 @@
       }
       return secureRandomInt(PM_N - run.n) < PM_DIFF[run.dk].k;
     }
-    function pmStart() {
-      if (pm.run || pm.anim) return;
+    async function pmStart() {
+      if (pm.run || pm.anim || pm.wait) return;
       pm.error = "";
-      const err = clTake(pm.wager);
+      const w = Math.floor(pm.wager), dk = pm.diff;
+      const err = wOn() ? clCheck(w) : clTake(pm.wager);
       if (err) { pm.error = err; renderCurrentView(); return; }
-      pm.run = { w: Math.floor(pm.wager), dk: pm.diff, n: 0 };
+      const srv = await wRStart("pump", w, { dk }, pm);
+      if (srv === false || pm.run) return;
+      pm.run = { w, dk, n: 0, srv: !!srv };
       pm.last = null;
       playSound("chip");
       renderCurrentView();
       if (admShowing("pump")) admRefresh();
     }
-    function pmPump() {
+    async function pmPump() {
       const r = pm.run;
       if (!r) { pmStart(); return; }
-      if (pm.anim) return;
+      if (pm.anim || pm.wait) return;
+      let pop = null;
+      if (r.srv) {
+        const o = await wRound({ k: "rstep", g: "pump", ...(admOn() ? { f: !pmPops(r) } : {}) }, pm, r);
+        if (!o) { if (r.lost) { pm.run = null; renderCurrentView(); } return; }
+        if (pm.run !== r || pm.anim) return;
+        pop = !o.ok;
+      }
       pm.anim = true;
       const st = document.getElementById("pm-stage"); if (st) { st.classList.remove("pumping"); void st.offsetWidth; st.classList.add("pumping"); }
       playSound("pump");
       setTimeout(() => {
         pm.anim = false;
         if (!pm.run) return;
-        if (pmPops(r)) {
+        if (pop === null ? pmPops(r) : pop) {
           pm.run = null;
           pm.last = { pop: true, n: r.n, dk: r.dk, w: r.w };
           logRound("pump", r.w, 0, 0, `Popped on pump ${r.n + 1} (${PM_DIFF[r.dk].label})`);
@@ -22939,12 +23100,13 @@
         if (admShowing("pump")) admRefresh();
       }, 280);
     }
-    function pmCash() {
+    async function pmCash() {
       const r = pm.run;
       if (!r || r.n < 1 || pm.anim) return;
+      if (r.srv && (!(await wCashS("pump", r, pm)) || pm.run !== r)) return;
       const m = pmMult(r.dk, r.n), pay = Math.floor(r.w * m);
       pm.run = null;
-      clPay(pay);
+      if (!r.srv) clPay(pay);
       logRound("pump", r.w, pay, m, `Cashed out at ${clFix(m)}× after ${r.n} pump${r.n > 1 ? "s" : ""} (${PM_DIFF[r.dk].label})`);
       pm.last = { pop: false, n: r.n, dk: r.dk, w: r.w, m, pay };
       pm.hist.unshift({ win: true, t: clFix(m) + "×" }); if (pm.hist.length > 12) pm.hist.length = 12;
@@ -23375,14 +23537,19 @@
       playSound("chip"); renderCurrentView();
     }
     function bcRebet() { if (bc.anim || !bc.prev) return; bc.bets = { ...bc.prev }; renderCurrentView(); }
-    function bcPlay() {
-      if (bc.anim) return;
+    async function bcPlay() {
+      if (bc.anim || bc.wait) return;
       const total = bcSum();
       if (!total) { if (bc.prev) { bc.bets = { ...bc.prev }; return bcPlay(); } bc.error = "Put chips on Player, Banker or Tie first."; renderCurrentView(); return; }
-      const err = clTake(total);
+      const err = clTakeS(total);
       if (err) { bc.error = err; renderCurrentView(); return; }
       bc.error = ""; bc.prev = { ...bc.bets };
-      const h = bcHand(), bets = { ...bc.bets };
+      let h = bcHand(); const bets = { ...bc.bets };
+      if (wOn()) {   // the server deals; the owner/admins' Menu V2 hand travels with the bet
+        const S = await wSrv("baccarat", total, { bets, ...(admOn() && pred.bacc && pred.bacc !== "off" ? { f: { P: h.P, B: h.B } } : {}) }, bc);
+        if (S === false) return;
+        h = { P: S.h.P.map((c) => ({ r: c.r, s: c.s })), B: S.h.B.map((c) => ({ r: c.r, s: c.s })), srv: true };
+      }
       // deal order: P, B, P, B, then any third cards
       const order = [["P", 0], ["B", 0], ["P", 1], ["B", 1]];
       if (h.P[2]) order.push(["P", 2]);
@@ -23408,7 +23575,7 @@
       if (ppair) pay += bets.pp * 12;
       if (bpair) pay += bets.bp * 12;
       pay = Math.floor(pay);
-      clPay(pay);
+      clPayS(pay, h.srv);
       const nm = { p: "Player", b: "Banker", t: "Tie" }[w];
       logRound("baccarat", total, pay, total ? Math.round((pay / total) * 100) / 100 : 0, `${nm} ${w === "t" ? pt + "–" + bt : "wins " + Math.max(pt, bt) + "–" + Math.min(pt, bt)}${ppair ? " • Player pair" : ""}${bpair ? " • Banker pair" : ""}`);
       bc.anim = false; bc.shown = 99;
