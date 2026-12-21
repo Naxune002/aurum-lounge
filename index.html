@@ -3282,6 +3282,8 @@
     body.has-sug .toast-stack { bottom: 160px; }
     .sug-fab { width: 50px !important; height: 50px !important; font-size: 22px !important; margin-right: 4px; background: radial-gradient(circle at 35% 30%, #4a3a10, #1c1405) !important; border-color: rgba(250,204,21,.55) !important; box-shadow: 0 10px 24px rgba(0,0,0,.5), 0 0 16px rgba(250,204,21,.3) !important; }
     .chat-w.open:not(.sug-open) .sug-panel { display: none; }
+    body.chat-off .chat-w > .chat-fab:not(.sug-fab), body.chat-off .chat-w > .chat-panel:not(.sug-panel) { display: none !important; }
+    .chat-offbar { padding: 6px 12px; font-size: 11.5px; font-weight: 700; text-align: center; color: #fecaca; background: rgba(239,68,68,.18); border-bottom: 1px solid rgba(239,68,68,.3); }
     .chat-w.sug-open .sug-panel { display: flex; animation: chatIn .22s cubic-bezier(.2,1.3,.4,1); }
     .chat-w.sug-open .sug-fab { transform: scale(.9); }
     body.has-sug .chat-panel { height: min(520px, calc(100vh - 190px)); }
@@ -8206,6 +8208,7 @@
       if (!predOwner) closePredictor();
       else if (predIsOpen()) renderPredictorGUI();
       if (typeof admEnsure === "function") admEnsure();
+      try { chatOffApply(); } catch (_) {}
     }
     function predAdminListen() {
       const uid = cloud.user ? cloud.user.uid : null;
@@ -14087,6 +14090,8 @@
       const tile = (e, l, v, c) => `<div class="m2-stat"><div class="m2-stat-l">${e} ${l}</div><div class="m2-stat-v font-mono" style="color:${c}">${v}</div></div>`;
       const row = (x, v) => `<div class="m2-rank"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${esc(x.avatarColor || "#71717a")}">${esc((x.username || "?")[0].toUpperCase())}</span><span class="m2-rank-n">${esc(x.username || "Player")}</span><span class="font-mono">${v}</span></div>`;
       return `
+        <div class="m2-h">Live chat</div>
+        <div class="m2-card">${m2Switch(chatCfg.off ? "🔇 Chat is OFF" : "💬 Chat is ON", chatCfg.off ? "Players can't see or use chat. Flip it back to turn chat on." : "Turn this off to hide chat for every player. You and Menu V2 staff can still see it.", !chatCfg.off, "chatSetOff(!this.checked)")}</div>
         <div class="m2-h">Right now ${adm.loading ? `<span style="text-transform:none;letter-spacing:0;color:var(--muted)">updating…</span>` : `<button class="m2-chip" onclick="adm.loaded=0;admLoad()">↻</button>`}</div>
         <div class="m2-live-stats">
           ${tile("🟢", "Online", online.length, "#6ee7b7")}
@@ -14673,9 +14678,35 @@
       const i = document.getElementById("chat-in"); if (!i || i.disabled || !name) return;
       i.value = (i.value.trim() ? i.value.trim() + " " : "") + "@" + name + " "; i.focus();
     }
+    // ---- owner switch (Menu V2 → Live): events/chat {off} turns chat off for every player ----
+    const chatCfg = { off: false, unsub: null };
+    function chatStaff() { return !!(cloud.user && (predIsOwner || predGranted)); }
+    function chatCfgListen() {
+      if (chatCfg.unsub || !cloud.enabled || !cloud.db) return;
+      const ref = cloud.db.collection("events").doc("chat");
+      const apply = (d) => { const was = chatCfg.off; chatCfg.off = !!(d && d.exists && d.data().off); chatOffApply(); if (was !== chatCfg.off && typeof predIsOpen === "function" && predIsOpen()) renderPredictorGUI(); };
+      if (typeof ref.onSnapshot === "function") chatCfg.unsub = ref.onSnapshot(apply, (err) => console.warn("Chat switch:", err));
+      else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); chatCfg.unsub = setInterval(poll, 15000); }
+    }
+    function chatOffApply() {
+      const hide = chatCfg.off && !chatStaff();
+      document.body.classList.toggle("chat-off", hide);
+      if (hide && chat.open) chatToggle(false);
+      const p = document.querySelector("#chat-w > .chat-panel:not(.sug-panel)");
+      if (p) {
+        let bar = p.querySelector(".chat-offbar");
+        if (chatCfg.off && !bar) { bar = document.createElement("div"); bar.className = "chat-offbar"; bar.textContent = "🔇 Chat is OFF for players — only staff can see this"; p.insertBefore(bar, p.children[1]); }
+        else if (!chatCfg.off && bar) bar.remove();
+      }
+    }
+    async function chatSetOff(off) {
+      if (!chatStaff()) return;
+      try { await cloud.db.collection("events").doc("chat").set({ off: !!off, at: Date.now() }); notify(off ? "Chat turned off for players." : "Chat is back on.", off ? "gold" : "emerald"); }
+      catch (e) { console.warn("chat switch", e); notify("Couldn't change the chat switch.", "red"); renderPredictorGUI(); }
+    }
     function chatListen() {
       if (chat.unsub || !cloud.enabled || !cloud.db) return;
-      chatMount();
+      chatMount(); chatCfgListen(); chatOffApply();
       chat.unsub = cloud.db.collection("chat").orderBy("t", "desc").limit(60).onSnapshot((snap) => {
         const me = cloud.user ? cloud.user.uid : null;
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m && m.text).sort((a, b) => (a.t || 0) - (b.t || 0));
@@ -14699,6 +14730,7 @@
       const text = inp.value.replace(/\s+/g, " ").trim().slice(0, CHAT_MAX);
       if (!text) return;
       if (!cloud.user || !state.user) { openAuthModal("login"); return; }
+      if (chatCfg.off && !chatStaff()) { chatNote("Chat is turned off right now."); return; }
       const wait = 2100 - (Date.now() - chat.last);
       if (wait > 0 && !predIsOwner) { chatNote(`Slow down — wait ${Math.ceil(wait / 1000)}s.`); return; }
       chat.sending = true;
@@ -15954,7 +15986,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122140; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122141; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
