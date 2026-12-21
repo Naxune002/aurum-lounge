@@ -11009,7 +11009,7 @@
     };
     const BAR_VIEWS = ["bar", "pool", "d501", "hockey"];
     // ON/OFF SWITCH: false = the Bar is closed for players (the owner can still open it to test). Set to true to reopen.
-    const BAR_OPEN = false;
+    const BAR_OPEN = true;
     const barOpen = () => BAR_OPEN || (typeof predIsOwner !== "undefined" && !!predIsOwner);
     const BAR_MIN = 100;
     const BAR_MAX = 100000; // bar bets are capped small (player suggestion); bots are practice only, no chips
