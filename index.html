@@ -4273,9 +4273,9 @@
     function wOn() { return !!(W.on && cloud.sb && cloud.user); }
     function wQuiet(fn) { W.mute++; try { return fn(); } finally { W.mute--; } }
     function wAs(g, fn) { const p = W.ctxG; W.ctxG = g; try { return fn(); } finally { W.ctxG = p; } }
-    function wPush(op, d) {
+    function wPush(op, d, cb) {
       if (!wOn()) return;
-      W.q.push({ op, d: d || 0 });
+      W.q.push({ op, d: d || 0, ...(cb ? { cb } : {}) });
       clearTimeout(W.t); W.t = setTimeout(wFlush, W.q.length > 40 ? 0 : 350);
     }
     // a balance change the code made directly: work out what kind of move it was
@@ -4320,6 +4320,8 @@
       saveState();
     }
     function wBid() { return cloud.user.uid.slice(0, 6) + Date.now().toString(36) + (W.seq++).toString(36) + Math.random().toString(36).slice(2, 6); }
+    // queued moves can ask for the server's answer (Penny Pusher bonus reels and jackpot wheel)
+    function wCbs(s, batch) { for (const o of s.out || []) { const x = batch[o.i - 1]; if (x && x.cb) { try { x.cb(o.r); } catch (e) { console.warn(e); } } } }
     function wRejected(rej, ops) {
       if (!rej.length) return;
       console.warn("Wallet refused:", rej.map((r) => [ops[r.i], r.e]));
@@ -4337,6 +4339,7 @@
         W.fail = 0; W.pb = null;
         wRejected((s.rej || []).filter((r) => r.i > 0), ops);
         wApply(s);
+        wCbs(s, pb.batch);
       } catch (e) { console.warn("Wallet:", e); W.fail++; }
       W.busy = false;
       if (W.q.length || W.need || W.pb) W.t = setTimeout(wFlush, W.fail ? Math.min(15000, 1000 * W.fail) : 60);
@@ -4353,6 +4356,7 @@
         const s = await wCall(ops);
         wRejected((s.rej || []).filter((r) => r.i > 0 && r.i < idx), ops);
         wApply(s);
+        wCbs(s, batch);
         if (many) return extra.map((_, j) => { const o = (s.out || []).find((x) => x.i === idx + j); return o ? o.r : null; });
         const mine = (s.rej || []).find((r) => r.i === idx);
         if (mine) { const e = new Error(mine.e); e.code = mine.e; throw e; }
@@ -4487,6 +4491,10 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-21h", date: "Dec 21, 2026", title: "Slots, Sky Ace and Penny Pusher run on the server", tag: "fix", items: [
+        "🎰 Slots reels and ✈ Sky Ace flights are now decided by the server.",
+        "🪙 Penny Pusher: the server keeps count of your coins on each table and rolls the bonus reel and jackpot wheel.",
+      ] },
       { id: "2026-12-21g", date: "Dec 21, 2026", title: "Crash and Elevator crash points are secret now", tag: "fix", items: [
         "🚀 Crash and 🛗 Elevator rounds now come from the server, which keeps where each round crashes hidden until it happens.",
         "💸 Bets and cash-outs are checked by the server against its own clock. Auto cash-outs still pay even if you close the tab.",
@@ -7119,17 +7127,26 @@
       else SL.lever = { a, mode: "return", t0: performance.now(), from: a, drag: false };
     }
 
-    function slotsSpin() {
-      if (slotsState.spinning) return;
+    async function slotsSpin() {
+      if (slotsState.spinning || slotsState.wait) return;
       const ss = slotsState;
       ss.error = "";
       const w = Math.floor(Number(ss.wager) || 0);
       if (w < 10 || w > BET_CAP) { ss.error = "Wager must be 10 – 5,000,000,000 VC."; ss.autoLeft = 0; slotsCtlUpdate(); return; }
       if (w > state.user.balance) { ss.error = "Insufficient virtual chips."; ss.autoLeft = 0; slotsCtlUpdate(); return; }
-      state.user.balance -= w;
-      state.user.totalWagered += w;
-      saveState();
-      const res = predSlotsResult(w);
+      let res;
+      if (wOn()) {   // the server spins the reels; owner/admin picks travel with the bet
+        const pr = admOn() && pred.slots && pred.slots !== "off" ? { pr: { m: "grid", v: predSlotsResult(w).grid } } : {};
+        const S = await wSrv("slots", w, pr, ss);
+        if (!S) { slotsCtlUpdate(); return; }
+        res = evalSlots(w, S.grid); res.srv = true;
+        if (res.totalPayout !== Number(S.pay)) { res.totalPayout = Number(S.pay) || 0; res.multiplier = Math.round((res.totalPayout / w) * 100) / 100; }
+      } else {
+        state.user.balance -= w;
+        state.user.totalWagered += w;
+        saveState();
+        res = predSlotsResult(w);
+      }
       const prev = ss.grid.map((c) => c.slice());
       const now = performance.now();
       // each reel: a strip of symbols; it rolls from the old 3 to the new 3 (A[k+3] is symbol k)
@@ -7157,8 +7174,7 @@
             ss.spinning = false;
             ss.reels = null;
             ss.lastSpin = { ...res, wager: w };
-            state.user.balance += res.totalPayout;
-            state.user.totalWon += res.totalPayout;
+            clPayS(res.totalPayout, res.srv);
             let summary = "No matching paylines";
             if (res.lineWins.length) {
               const top = [...res.lineWins].sort((a, b) => b.payout - a.payout)[0];
@@ -16469,7 +16485,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122148; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122149; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -17184,22 +17200,30 @@
     const sky = { v: 230, timer: 0, wager: 100, mode: "normal", flight: null, last: null, busy: false, drawing: false, clouds: [], trail: [] };
     for (let i = 0; i < 18; i++) sky.clouds.push({ x: Math.random() * 3000, y: 0.12 + Math.random() * 0.45, s: 0.6 + Math.random() * 0.9 });
 
-    function skyStart() {
-      if (sky.busy) return;
+    async function skyStart() {
+      if (sky.busy || sky.wait) return;
       const w = Math.floor(sky.wager);
       if (w < 10 || w > BET_CAP) { notify("Bet must be 10 – 5,000,000,000 VC.", "red"); return; }
       if (w > state.user.balance) { notify("Not enough chips for that bet.", "red"); return; }
-      state.user.balance -= w;
-      state.user.totalWagered += w;
-      saveState();
       const M = SKY_MODES[sky.mode];
-      const events = []; let m = 1;
-      for (let k = 0; k < M.n; k++) { const ev = skyPickEvent(sky.mode); m = skyApply(m, ev); events.push({ t: 1.8 + k * M.gap, ev, after: m }); }
-      let land = Math.random() < M.pLand;
-      if (admOn() && pred.sky === "land") land = true;
-      if (admOn() && pred.sky === "miss") land = false;
+      const events = []; let m = 1, land, S = null;
+      if (wOn()) {   // the server picks the bonuses and whether the plane lands
+        S = await wSrv("sky", w, { mode: sky.mode, ...(admOn() && (pred.sky === "land" || pred.sky === "miss") ? { pr: { m: pred.sky } } : {}) }, sky);
+        if (!S) { if (sky.error) { notify(sky.error, "red"); sky.error = ""; } return; }
+        if (sky.busy) return;
+        S.ev.forEach((ev, k) => events.push({ t: 1.8 + k * M.gap, ev, after: Number(S.after[k]) }));
+        m = Number(S.fin); land = !!S.land;
+      } else {
+        state.user.balance -= w;
+        state.user.totalWagered += w;
+        saveState();
+        for (let k = 0; k < M.n; k++) { const ev = skyPickEvent(sky.mode); m = skyApply(m, ev); events.push({ t: 1.8 + k * M.gap, ev, after: m }); }
+        land = Math.random() < M.pLand;
+        if (admOn() && pred.sky === "land") land = true;
+        if (admOn() && pred.sky === "miss") land = false;
+      }
       const tLand = 1.8 + M.n * M.gap + 0.4;
-      sky.flight = { wager: w, mode: sky.mode, events, final: m, land, tLand, tEnd: tLand + 2.6, start: performance.now(), done: false, popped: new Set() };
+      sky.flight = { wager: w, mode: sky.mode, events, final: m, land, tLand, srv: !!S, pay: S ? Number(S.pay) || 0 : null, tEnd: tLand + 2.6, start: performance.now(), done: false, popped: new Set() };
       skyBuildPath(sky.flight);
       sky.busy = true;
       sky.trail = [];
@@ -17214,8 +17238,8 @@
       const f = sky.flight;
       if (!f || f.done) return;
       f.done = true;
-      const payout = f.land ? Math.floor(f.wager * f.final) : 0;
-      if (payout) { state.user.balance += payout; state.user.totalWon += payout; }
+      const payout = f.srv ? f.pay : f.land ? Math.floor(f.wager * f.final) : 0;
+      clPayS(payout, f.srv);
       logRound("sky", f.wager, payout, f.land ? f.final : 0, f.land ? `Landed with ×${f.final.toFixed(2)} (${SKY_MODES[f.mode].label})` : `Missed the carrier at ×${f.final.toFixed(2)} (${SKY_MODES[f.mode].label})`);
       sky.last = { land: f.land, mult: f.final, payout, wager: f.wager };
       sky.busy = false;
@@ -20540,7 +20564,7 @@
         const d = JSON.parse(localStorage.getItem(k) || "null");
         if (d && Array.isArray(d.c)) pp.B = { t: d.t || 0, coins: d.c.filter((a) => Array.isArray(a) && Number.isFinite(a[0]) && Number.isFinite(a[1]) && PP_ITEM[a[3]]).map((a) => { const c = ppNewCoin(a[0], a[1], a[2] ? 1 : 0, a[3]); return c; }) };
       } catch (_) {}
-      if (!pp.B || pp.B.coins.length < 20) pp.B = ppFresh();
+      if (!pp.B || pp.B.coins.length < 20) { pp.B = ppFresh(); if (wOn()) wPush({ k: "ppfresh", t: pp.table }, 0); }
     }
     function ppSave(force) {
       if (!pp.B || !pp.key || (!pp.dirty && !force)) return;
@@ -20573,13 +20597,18 @@
       const v = pp.table;
       if (!free) {
         if (v > state.user.balance) { notify("Not enough chips for this table — pick a smaller one.", "red"); pp.auto = false; pp.holding = false; ppUpdateUI(); return false; }
-        state.user.balance -= v; state.user.totalWagered += v;
+        if (wOn()) {   // the server takes the coin and decides lucky shots
+          let lk = false;
+          if (admOn() && (pred.ppBonusAll || pred.ppBonusNext > 0)) { lk = true; if (pred.ppBonusNext > 0) { pred.ppBonusNext--; predSave(); } }
+          wQuiet(() => { state.user.balance -= v; });
+          wPush({ k: "ppfire", t: v, ...(lk ? { lk: true } : {}) }, -v, (r) => { if (r && r.reel) ppReelQ(r.reel); });
+        } else { state.user.balance -= v; state.user.totalWagered += v; }
         pp.batch.in += v; pp.batch.n++; if (!pp.batch.at) pp.batch.at = performance.now();
         pp.sess.in += v; pp.sess.n++;
         updateHeaderUI();
       }
       let lucky = false;
-      if (!free) {
+      if (!free && !wOn()) {
         if (admOn() && (pred.ppBonusAll || pred.ppBonusNext > 0)) { lucky = true; if (pred.ppBonusNext > 0) { pred.ppBonusNext--; predSave(); } }
         else lucky = secureRandomInt(PP_LUCKY) === 0;
       }
@@ -20604,8 +20633,12 @@
       if (performance.now() - pp.sndAt > 60) { playSound("chip"); pp.sndAt = performance.now(); }
       if (a.lucky) ppReelStart();
     }
-    function ppReelStart() {
-      pp.reel = { t0: performance.now(), res: ppPick(PP_REEL, secureRandomInt), done: false };
+    function ppReelQ(kind) {   // a server-picked reel waits for the one on screen to finish
+      if (pp.reel && !pp.reel.done) { setTimeout(() => ppReelQ(kind), 700); return; }
+      if (currentView === "pusher" && pp.B) ppReelStart(kind);
+    }
+    function ppReelStart(kind) {
+      pp.reel = { t0: performance.now(), res: (kind && PP_REEL.find((r) => r[0] === kind)) || ppPick(PP_REEL, secureRandomInt), done: false };
       pp.sess.bonus++; playSound("spin");
     }
     function ppReelPay() {
@@ -20617,20 +20650,25 @@
     }
     function ppPay(c) {
       const I = PP_ITEM[c.k] || PP_ITEM.coin, v = pp.table * I.pay;
-      state.user.balance += v; state.user.totalWon += v;
+      if (wOn()) { wQuiet(() => { state.user.balance += v; }); wPush({ k: "pppay", t: pp.table, n: I.pay }, v); }
+      else { state.user.balance += v; state.user.totalWon += v; }
       pp.batch.out += v; pp.batch.off++; if (!pp.batch.at) pp.batch.at = performance.now();
       pp.sess.out += v; pp.tray = Math.min(pp.tray + 1, 400);
       updateHeaderUI();
       const now = performance.now();
       if (now - pp.sndAt > 65) { playSound(I.pay > 1 ? "bigwin" : "win"); pp.sndAt = now; }
-      if (c.k === "chip") pp.wheels.push({ t0: 0, res: null });
+      if (c.k === "chip") {
+        const Wh = { t0: 0, res: null, srv: wOn(), at: performance.now() };
+        pp.wheels.push(Wh);
+        if (Wh.srv) wPush({ k: "ppwheel", t: pp.table }, 0, (r) => { if (r && r.m) Wh.res = PP_WHEEL.find((x) => x[0] === Number(r.m)) || [Number(r.m), 0]; });
+      }
       return v;
     }
-    function ppWheelStart(W) { W.t0 = performance.now(); W.res = ppPick(PP_WHEEL, secureRandomInt); W.idx = PP_WHEEL.indexOf(W.res); playSound("spin"); }
+    function ppWheelStart(W) { W.t0 = performance.now(); if (!W.srv) W.res = ppPick(PP_WHEEL, secureRandomInt); W.idx = PP_WHEEL.indexOf(W.res); playSound("spin"); }
     function ppWheelPay(W) {
       W.paid = true; W.t1 = performance.now();
       const v = pp.table * W.res[0];
-      state.user.balance += v; state.user.totalWon += v;
+      if (!W.srv) { state.user.balance += v; state.user.totalWon += v; }   // a server wheel already paid
       pp.batch.out += v; if (!pp.batch.at) pp.batch.at = performance.now();
       pp.sess.out += v; updateHeaderUI();
       playSound("bigwin"); if (W.res[0] >= 25) confettiBurst(1800);
@@ -20669,7 +20707,7 @@
       if (pp.reel && !pp.reel.done && now - pp.reel.t0 > 1700) ppReelPay();
       if (pp.reel && pp.reel.done && now - pp.reel.t1 > 2200) pp.reel = null;
       const W = pp.wheels[0];
-      if (W) { if (!W.t0) ppWheelStart(W); else if (!W.paid && now - W.t0 > 2600) ppWheelPay(W); else if (W.paid && now - W.t1 > 1500) pp.wheels.shift(); }
+      if (W) { if (!W.t0) { if (!W.srv || W.res) ppWheelStart(W); else if (now - W.at > 10000) pp.wheels.shift(); } else if (!W.paid && now - W.t0 > 2600) ppWheelPay(W); else if (W.paid && now - W.t1 > 1500) pp.wheels.shift(); }
       // holding / auto fire
       if ((pp.holding || pp.auto) && now - pp.fireAt > (pp.auto ? 320 : 200)) { pp.fireAt = now; if (!ppFire()) { pp.holding = false; pp.auto = false; } }
       if (pp.batch.at && now - pp.batch.at > 6000) ppFlushBatch();
@@ -21028,7 +21066,7 @@
     function ppAdmShove() { if (!pp.B) return; for (const c of pp.B.coins) if (c.lv === 0) c.vy += 260 + Math.random() * 80; pp.dirty = true; pp.shake = performance.now() + 350; playSound("mine"); }
     function ppAdmQuake() { if (!pp.B) return; for (const c of pp.B.coins) { c.vx += (Math.random() - 0.5) * 260; c.vy += Math.random() * 160; c.z += Math.random() * 6; c.vz = 120 + Math.random() * 120; } pp.dirty = true; pp.shake = performance.now() + 900; playSound("spin"); }
     function ppAdmRain() { for (let k = 0; k < 20; k++) ppDropFree(30 + Math.random() * 540, "coin", k * 70); }
-    function ppAdmReset() { pp.B = ppFresh(); pp.air = []; pp.dirty = true; ppSave(true); ppUpdateUI(); notify("Table reset to a fresh machine.", "gold"); }
+    function ppAdmReset() { if (wOn()) wPush({ k: "ppfresh", t: pp.table, f: true }, 0); pp.B = ppFresh(); pp.air = []; pp.dirty = true; ppSave(true); ppUpdateUI(); notify("Table reset to a fresh machine.", "gold"); }
 
     window.addEventListener("pagehide", () => { const G = gl.round; if (G && !G.over && G.step > 0 && !G.anim) { glCashout(true); try { cloudSaveNow(); } catch (_) {} } });
 
