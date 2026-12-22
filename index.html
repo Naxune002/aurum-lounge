@@ -5316,7 +5316,7 @@
       const lv = ["hf1", "hf2", "hf3", "hf4", "hf5"];
       h.classList.remove(...lv);
       if (bal) bal.textContent = fmt(state.user.balance);
-      const over = () => inner.scrollWidth > inner.clientWidth + 1 || document.documentElement.scrollWidth > window.innerWidth + 1;
+      const over = () => inner.scrollWidth > inner.clientWidth + 1 || h.scrollWidth > window.innerWidth + 1;   // only the header itself (wide page content used to hide the menu)
       for (let i = 0; i < lv.length && over(); i++) {
         h.classList.add(lv[i]);
         if (lv[i] === "hf2" && bal && state.user.balance >= 1e6 && typeof fmtShort === "function") bal.textContent = fmtShort(state.user.balance);
@@ -18234,7 +18234,7 @@
       try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
     }
     try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
-    const APP_BUILD = 2026122175; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122176; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
