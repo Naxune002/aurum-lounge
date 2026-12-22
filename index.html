@@ -18224,7 +18224,13 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122172; // bump on every release; older tabs are told to refresh
+    // reload past any cached copy of the page (adds ?v=<build>, removed again once loaded)
+    function appHardReload(b) {
+      try { sessionStorage.setItem("aurum_rl_" + b, String((Number(sessionStorage.getItem("aurum_rl_" + b)) || 0) + 1)); } catch (_) {}
+      try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
+    }
+    try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
+    const APP_BUILD = 2026122173; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -18397,8 +18403,11 @@
         crSt.ctl = "server";
         if (data && data.build > APP_BUILD && !crSt.refreshShown) {
           crSt.refreshShown = true;
-          sysPopup("🔄", "New version available", "Aurum Lounge was just updated. Refresh to stay in sync with everyone else (Crash rounds won't line up until you do).",
-            `<button class="btn-gold" onclick="try{window.top.location.reload()}catch(e){location.reload()}">Refresh now</button>`);
+          // already reloaded once for this version and still got the old page? The new one is still
+          // rolling out to the web host, so don't nag in a loop — it'll load on a later visit.
+          let tried = 0; try { tried = Number(sessionStorage.getItem("aurum_rl_" + data.build)) || 0; } catch (_) {}
+          if (tried < 1) sysPopup("🔄", "New version available", "Aurum Lounge was just updated. Refresh to stay in sync with everyone else (Crash rounds won't line up until you do).",
+            `<button class="btn-gold" onclick="appHardReload(${Number(data.build) || 0})">Refresh now</button>`);
         }
         crResetClock();
         crTick();
