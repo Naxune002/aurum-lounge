@@ -1566,6 +1566,28 @@
     .hr-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; } .hr-nm b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hr-nm em { font-style: normal; font-size: 10.5px; color: var(--muted); }
     .hr-od { font-weight: 800; color: #fde68a; font-size: 13px; }
     .hr-cv { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: #14532d; }
+    /* Loot tab: 4 groups, then the tabs inside the chosen group */
+    .cs-head { margin-bottom: 14px !important; }
+    .cs-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; max-width: 760px; }
+    .cs-group { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); font-weight: 800; font-size: 14px; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+    .cs-group:hover { color: #fff; }
+    .cs-group.active { background: linear-gradient(180deg, rgba(245,158,11,0.22), rgba(245,158,11,0.08)); color: var(--gold-light); border-color: rgba(245,158,11,0.5); }
+    .cs-group .nav-new { margin-left: 2px; }
+    .cs-tabs { margin-bottom: 18px !important; }
+    .cs-cnt { opacity: .6; font-family: var(--font-mono); font-size: 11px; }
+    .cs-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; display: inline-block; margin-left: 2px; box-shadow: 0 0 6px #ef4444; }
+    .case-cats { flex-wrap: nowrap !important; scrollbar-width: none; }
+    .case-cats::-webkit-scrollbar { display: none; }
+    .case-cat { flex: 0 0 auto; }
+    .sp-tabs button { padding: 7px 14px; font-size: 12.5px; }
+    @media (max-width: 760px) {
+      .cs-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cs-group { padding: 10px 8px; font-size: 13px; }
+      .cs-tabs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+      .cs-tabs .cs-tab { flex: 0 0 auto; }
+      .case-sec-h .btn-subtle { display: inline-flex !important; }
+      .case-prev > :nth-child(n+5) { display: none; }
+    }
     /* ⚽ Soccer Packs */
     .sp-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .sp-tabs button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
@@ -4710,6 +4732,11 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22f", date: "Dec 22, 2026", title: "Tidier Loot tab", tag: "improve", items: [
+        "🧹 The Loot tab is sorted into four groups: Open (cases, packs, Soccer Packs), Play (battles, upgrader, merger), My Stuff (inventory, collection, market, trades) and Browse (top items, item index).",
+        "📦 All cases now shows one row per category. Tap See all to view the rest.",
+        "⚽ Soccer Packs moved into the Loot tab, under Open.",
+      ] },
       { id: "2026-12-22e", date: "Dec 22, 2026", title: "Soccer Packs", tag: "new", items: [
         "⚽ New Original: Soccer Packs. Open Bronze, Silver or Gold packs to sign 3 random players each, from bronze up to legends.",
         "✨ Big pulls get a walkout: the nation, position and rating are revealed one by one before the card flips in.",
@@ -4946,7 +4973,6 @@
       { id: "elevator", label: "Elevator Drop", icon: "🛗" },
       { id: "jackpot", label: "Jackpot", icon: "🎰" },
       { id: "horse", label: "Horse Racing", icon: "🏇" },
-      { id: "soccer", label: "Soccer Packs", icon: "⚽" },
       { id: "bar", label: "Bar", icon: "🎱" },
       { id: "cases", label: "Loot", icon: "▣" },
       { id: "clubs", label: "Clubs", icon: "👥" },
@@ -4957,6 +4983,7 @@
     let currentView = "lobby";
 
     function navigate(view) {
+      if (view === "soccer") { if (!(typeof casesBusy === "function" && casesBusy())) csUI.tab = "soccer"; view = "cases"; }   // Soccer Packs live in the Loot tab
       if (rouletteState.spinning || slotsState.spinning || (typeof casesBusy === "function" && casesBusy()) || (typeof ckState !== "undefined" && (ckState.busy || rpsState.anim || (typeof sky !== "undefined" && sky.busy) || (typeof pen !== "undefined" && pen.anim) || (typeof cups !== "undefined" && cupsBusy()) || (typeof uno !== "undefined" && uno.anim) || (typeof he !== "undefined" && heBusy()) || (typeof clBusy === "function" && clBusy())))) {
         notify("Wait for the current spin to finish!", "gold");
         return;
@@ -4980,7 +5007,7 @@
     const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot", "horse"];
     const GAME_NAMES = { soccer: "Soccer Packs", horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["soccer", "horse", "elevator", "jackpot", "heist", "pusher"];
+    const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     // NEW badges: add every new game here with the day it went live. The badge shows on its menu category (and on the game) for NEW_DAYS days.
     const NEW_GAMES = { horse: "2026-12-21", soccer: "2026-12-22" };
@@ -4995,7 +5022,7 @@
       document.querySelectorAll("#desktop-nav .nav-btn, #mobile-nav .nav-btn").forEach((b) => {
         const m = (b.getAttribute("onclick") || "").match(/navigate\('(\w+)'\)/); if (!m) return;
         const id = m[1] === "slotlist" ? "slots" : m[1];
-        const ids = id === "bar" ? ["bar"].concat(typeof BAR_VIEWS !== "undefined" ? BAR_VIEWS : []) : id === "slots" ? ["slots"].concat(typeof SL_THEMES !== "undefined" ? SL_THEMES.map((t) => "slot:" + t.id) : []) : [id];
+        const ids = id === "cases" ? ["cases", "soccer"] : id === "bar" ? ["bar"].concat(typeof BAR_VIEWS !== "undefined" ? BAR_VIEWS : []) : id === "slots" ? ["slots"].concat(typeof SL_THEMES !== "undefined" ? SL_THEMES.map((t) => "slot:" + t.id) : []) : [id];
         tag(b, anyNew(ids));
       });
     }
@@ -5508,7 +5535,7 @@
           </svg>`
         },
         {
-          id: "soccer", orig: true, title: "Soccer Packs", badge: "⚽ New Original • Collect players",
+          id: "soccer", title: "Soccer Packs", badge: "⚽ New • In the Loot tab",
           desc: "Rip open packs to sign random players, from bronze to legends. Big pulls get a full walkout reveal. Build your club or quick sell for chips.",
           artBg: "radial-gradient(circle at 50% 30%, rgba(250,204,21,0.3), #0d1408 72%)",
           svg: `<svg width="190" height="120" viewBox="0 0 190 120">
@@ -7975,7 +8002,6 @@
       else if (currentView === "elevator") root.innerHTML = renderElevator();
       else if (currentView === "jackpot") root.innerHTML = renderJackpot();
       else if (currentView === "horse") root.innerHTML = renderHorse();
-      else if (currentView === "soccer") root.innerHTML = renderSoccer();
       else if (currentView === "clubs") root.innerHTML = renderClubs();
       else if (currentView === "bar") root.innerHTML = renderBar();
       else if (currentView === "pool" || currentView === "d501" || currentView === "hockey") root.innerHTML = renderBarGame(currentView);
@@ -13193,6 +13219,7 @@
     function csGo(tab) {
       if (casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
       csUI.tab = tab;
+      const g = CS_GROUPS.find((x) => x[2].some((t) => t[0] === tab)); if (g) csUI["last_" + g[0]] = tab;
       csUI.openCase = null; csUI.spin = null;
       if (tab === "market") mkRefresh();
       if (tab === "trades") trRefresh();
@@ -13292,21 +13319,31 @@
     }
 
     // ---- page ----
+    const CS_GROUPS = [
+      ["open", "🎁 Open", [["cases", "📦 Cases"], ["packs", "🃏 Packs"], ["soccer", "⚽ Soccer Packs"]]],
+      ["play", "⚔️ Play", [["battles", "⚔️ Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"]]],
+      ["mine", "🎒 My Stuff", [["inventory", "Inventory"], ["book", "📖 Collection"], ["market", "🛒 Market"], ["trades", "🤝 Trades"]]],
+      ["browse", "🔎 Browse", [["top", "🏆 Top Items"], ["index", "🔎 Item Index"]]],
+    ];
     function renderCases() {
-      const tabs = [["cases", "📦 Cases"], ["packs", "🃏 Packs"], ["book", "📖 Collection" + (bookUnclaimed() ? " 🔴" : "")], ["top", "🏆 Top Items"], ["index", "🔎 Item Index"], ["battles", "Battles"], ["upgrader", "⬆ Upgrader"], ["merger", "🔥 Merger"], ["inventory", "Inventory"], ["market", "Market"], ["trades", "Trades"]];
       const incoming = trIncomingCount();
+      const badge = (id) => id === "inventory" ? ` <span class="cs-cnt">${inv().length}</span>${cinvTotal() ? `<span class="cs-badge" style="background:#f59e0b;color:#1c1103">📦${cinvTotal()}</span>` : ""}`
+        : id === "trades" && incoming ? `<span class="cs-badge">${incoming}</span>` : id === "book" && bookUnclaimed() ? `<span class="cs-dot"></span>` : id === "soccer" && isNewGame("soccer") ? NEW_TAG : "";
+      const grp = CS_GROUPS.find((g) => g[2].some((t) => t[0] === csUI.tab)) || CS_GROUPS[0];
       const head = `
-        <div class="page-head">
+        <div class="page-head cs-head">
           <div>
-            <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">Cases • Battles • Market</span><span style="font-size:12px;color:var(--muted)">Inventory value: <strong class="font-mono" style="color:var(--gold-light)">${fmt(invValue())} VC</strong> • ${inv().length} items</span></div>
-            <h1 class="page-title">Aurum Cases</h1>
-            <p class="page-sub">Open cases, battle other players, and sell or trade what you pull. Items are virtual and have no real-world value.</p>
+            <h1 class="page-title">Loot</h1>
+            <p class="page-sub">Open cases and packs, battle other players, and trade what you pull. <span style="white-space:nowrap">Inventory: <strong class="font-mono" style="color:var(--gold-light)">${fmt(invValue())} VC</strong> • ${inv().length} items</span></p>
           </div>
         </div>
-        <div class="cs-tabs">${tabs.map(([id, l]) => `<button class="cs-tab ${csUI.tab === id ? "active" : ""}" onclick="csGo('${id}')">${l}${id === "inventory" ? ` <span style="opacity:.6;font-family:var(--font-mono);font-size:11px">${inv().length}</span>${cinvTotal() ? `<span class="cs-badge" style="background:#f59e0b;color:#1c1103">📦${cinvTotal()}</span>` : ""}` : ""}${id === "trades" && incoming ? `<span class="cs-badge">${incoming}</span>` : ""}</button>`).join("")}</div>`;
+        <div class="cs-groups">${CS_GROUPS.map(([gid, gl, ts]) => { const dot = ts.some(([id]) => (id === "trades" && incoming) || (id === "book" && bookUnclaimed())), nw = ts.some(([id]) => id === "soccer" && isNewGame("soccer"));
+          return `<button class="cs-group ${grp[0] === gid ? "active" : ""}" onclick="csGo(csUI.last_${gid} && ${JSON.stringify(ts.map((t) => t[0])).replace(/"/g, "'")}.includes(csUI.last_${gid}) ? csUI.last_${gid} : '${ts[0][0]}')">${gl}${dot ? `<span class="cs-dot"></span>` : ""}${nw && grp[0] !== gid ? NEW_TAG : ""}</button>`; }).join("")}</div>
+        <div class="cs-tabs">${grp[2].map(([id, l]) => `<button class="cs-tab ${csUI.tab === id ? "active" : ""}" onclick="csGo('${id}')">${l}${badge(id)}</button>`).join("")}</div>`;
       let body = "";
       if (csUI.tab === "cases") body = csUI.openCase ? renderOpenCase() : renderCaseList();
       else if (csUI.tab === "packs") body = renderPacks();
+      else if (csUI.tab === "soccer") body = renderSoccer(true);
       else if (csUI.tab === "top") body = renderTopItems();
       else if (csUI.tab === "index") body = renderItemIndex();
       else if (csUI.tab === "book") body = renderBook();
@@ -13416,7 +13453,7 @@
       else if (sel === "all" && !q) {
         grid = CASE_CATS.map((k) => { const l = list.filter((c) => caseCat(c).id === k.id); return l.length ? `
           <div class="case-sec"><div class="case-sec-h"><span class="cs-i">${k.icon}</span><div><b>${k.name}</b><span>${k.desc}</span></div><button class="btn-subtle" onclick="csUI.caseCat='${k.id}';renderCurrentView()">See all ${l.length} →</button></div>
-          <div class="case-grid">${l.map((c) => caseCardHtml(c, "", open(c))).join("")}</div></div>` : ""; }).join("");
+          <div class="case-grid case-prev">${l.slice(0, 5).map((c) => caseCardHtml(c, "", open(c))).join("")}</div></div>` : ""; }).join("");
       } else grid = `<div class="case-grid">${list.map((c) => caseCardHtml(c, "", open(c))).join("")}</div>`;
       return `${caseCatChips(sel, "csUI.caseCat")}
         ${cat ? `<div class="case-banner cs-${cat.style}"><span class="cb-i">${cat.icon}</span><div><b>${cat.name} cases</b><span>${cat.desc}</span></div></div>` : ""}
@@ -17087,7 +17124,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122157; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122158; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -22230,7 +22267,7 @@
         if (r && Array.isArray(r.cards)) { sp.cards = r.cards.filter((c) => SP[c.p]).map((c) => ({ u: c.u, p: c.p, t: c.t || 0 })); sp.ok = true; sp.synced = Date.now(); }
       } catch (e) { sp.err = spErr(String((e && (e.code || e.message)) || "")); }
       sp.busy = false;
-      if (currentView === "soccer") renderCurrentView();
+      if (spHere()) renderCurrentView();
     }
     async function spBuy(id) {
       const pk = SP_PACKS.find((x) => x.id === id);
@@ -22268,7 +22305,7 @@
         updateHeaderUI();
       }
       if (spw) spwPaint();
-      if (currentView === "soccer") renderCurrentView();
+      if (spHere()) renderCurrentView();
     }
     // sell every copy past the first of each player
     function spDupes() { const seen = new Set(), out = []; [...sp.cards].sort((a, b) => b.t - a.t).reverse().forEach((c) => { if (seen.has(c.p)) out.push(c.u); else seen.add(c.p); }); return out; }
@@ -22314,7 +22351,7 @@
       if (spw) spw.timers.forEach(clearTimeout);
       spw = null;
       const el = document.getElementById("sp-walk"); if (el) el.remove();
-      if (currentView === "soccer") renderCurrentView();
+      if (spHere()) renderCurrentView();
     }
     function spwAgain() { const id = spw && spw.pk.id; spwClose(); if (id) spBuy(id); }
     function spwPaint() {
@@ -22349,7 +22386,8 @@
       el.querySelector(".sp-walk-skip").style.display = spw.step < spw.seq.length - 1 ? "" : "none";
     }
 
-    function renderSoccer() {
+    function spHere() { return currentView === "cases" && csUI.tab === "soccer"; }
+    function renderSoccer(inLoot) {
       if (wOn() && !sp.ok && !sp.busy) setTimeout(() => spSync(), 0);
       const signed = !!(state.user && wOn());
       const tabs = `<div class="sp-tabs"><button class="${sp.tab === "packs" ? "on" : ""}" onclick="sp.tab='packs';renderCurrentView()">🎁 Packs</button><button class="${sp.tab === "club" ? "on" : ""}" onclick="sp.tab='club';renderCurrentView()">👕 My Club <span>${sp.cards.length}</span></button></div>`;
@@ -22389,7 +22427,7 @@
             `<div class="sp-grid">${list.slice(0, 300).map((c) => `<div class="sp-gc ${sp.sel.has(c.u) ? "on" : ""}" onclick="sp.sel.has('${c.u}')?sp.sel.delete('${c.u}'):sp.sel.add('${c.u}');renderCurrentView()" title="${esc(c.pl.name)} • ${SP_RAR[c.pl.r][1]} • ${fmt(c.pl.v)} VC">${spCard(c.pl, "sm")}<div class="sp-gc-v">${fmt(c.pl.v)} VC</div><span class="sp-gc-ck">✓</span></div>`).join("")}</div>
              ${list.length > 300 ? `<div class="sp-note">Showing the first 300. Use the filters to find the rest.</div>` : ""}`}`;
       }
-      return `${head}${tabs}${sp.err ? `<div class="alert-err" style="margin-bottom:12px">${esc(sp.err)}</div>` : ""}${body}`;
+      return `${inLoot ? "" : head}${tabs}${sp.err ? `<div class="alert-err" style="margin-bottom:12px">${esc(sp.err)}</div>` : ""}${body}`;
     }
 
     // =========================================================================
@@ -26133,6 +26171,7 @@
 
     // Boot
     const initialHash = window.location.hash.replace("#", "");
+    if (initialHash === "soccer") { csUI.tab = "soccer"; currentView = "cases"; }
     if (NAV_ITEMS.some((n) => n.id === initialHash) || initialHash === "slotlist" || BAR_VIEWS.includes(initialHash)) currentView = initialHash;
     renderNav();
     renderCurrentView();
