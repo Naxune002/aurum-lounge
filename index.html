@@ -3915,6 +3915,32 @@
     .ah-cv { width: 100%; display: block; border-radius: 16px; touch-action: none; cursor: none; }
     .ah-sc { font-size: 24px; font-weight: 900; color: #fff; }
     .bar-m-hockey .bar-stage .bar-result { max-width: 420px; margin: 0 auto; }
+    /* beer pong + skee-ball */
+    .bp-wrap, .sk-wrap { max-width: 440px; margin: 0 auto; position: relative; }
+    .bp-cv, .sk-cv { width: 100%; display: block; border-radius: 16px; touch-action: none; }
+    .sk-cv { cursor: pointer; }
+    .bp-big { font-size: 22px; font-weight: 900; color: #fff; }
+    .bar-m-bpong .bar-pl > div > span, .bar-m-skee .bar-pl > div > span { flex-direction: column; align-items: flex-start; gap: 0; }
+    .bar-m-bpong .bar-pl.opp > div > span, .bar-m-skee .bar-pl.opp > div > span { align-items: flex-end; }
+    .bar-m-bpong .bar-stage .bar-result, .bar-m-skee .bar-stage .bar-result { max-width: 470px; margin: 0 auto; }
+    .sk-ctl { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+    .sk-tg { display: flex; gap: 6px; flex: 1; }
+    .sk-tg button { flex: 1; padding: 7px 4px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #e5e7eb; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+    .sk-tg button b { font-size: 13px; } .sk-tg button span { font-size: 11px; color: var(--muted); }
+    .sk-tg button.on { border-color: #e879f9; background: rgba(232,121,249,.14); box-shadow: 0 0 14px rgba(232,121,249,.25); }
+    .sk-tg button:disabled { opacity: .45; cursor: default; }
+    .sk-roll { padding: 0 18px; }
+    .sk-odds { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px; font-size: 12px; align-items: center; }
+    .sk-ol { color: var(--muted); font-weight: 700; margin-right: 2px; }
+    .sk-o { padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.06); color: #e5e7eb; font-family: ui-monospace, monospace; }
+    .sk-o b { margin-right: 4px; color: #fff; } .sk-o.hi b { color: #fde047; } .sk-o.lo b { color: #fca5a5; }
+    .sk-ev { color: #c4b5fd; font-weight: 800; margin-left: 4px; }
+    .sk-frames { margin-top: 8px; display: grid; gap: 4px; }
+    .sk-fr { display: flex; gap: 3px; align-items: center; font-size: 12px; }
+    .sk-fr em { width: 74px; font-style: normal; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sk-fr span { flex: 1; min-width: 0; text-align: center; padding: 3px 0; border-radius: 6px; background: rgba(255,255,255,.04); font-weight: 800; color: #e5e7eb; }
+    .sk-fr span:nth-of-type(3n) { margin-right: 4px; }
+    .sk-fr span.hi { color: #fde047; background: rgba(250,204,21,.12); }
     .nav-bar-dot { margin-left: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: #ec4899; color: #fff; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
     /* ---------- jackpot ---------- */
     .jp-head { margin-bottom: 14px; } .jp-head h1 { margin: 0; font-size: 26px; font-weight: 900; } .jp-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; max-width: 720px; }
@@ -4637,7 +4663,7 @@
     // their source (event, gift, sale, faucet, club...). The owner's own moves are never capped.
     // =========================================================================
     const W = { on: false, q: [], busy: false, mute: 0, ctxG: null, lastG: null, lastGAt: 0, need: false, fail: 0, rejAt: 0, seq: 0 };
-    function wGames() { return W._g || (W._g = new Set([...GAME_VIEWS, "pool", "d501", "hockey"])); }
+    function wGames() { return W._g || (W._g = new Set([...GAME_VIEWS, "pool", "d501", "hockey", "bpong", "skee"])); }
     function wOn() { return !!(W.on && cloud.sb && cloud.user); }
     function wQuiet(fn) { W.mute++; try { return fn(); } finally { W.mute--; } }
     function wAs(g, fn) { const p = W.ctxG; W.ctxG = g; try { return fn(); } finally { W.ctxG = p; } }
@@ -4908,6 +4934,11 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22i", date: "Dec 22, 2026", title: "Beer Pong and Skee-Ball at the Bar", tag: "new", items: [
+        "🍺 Beer Pong: six cups a side, two throws a turn. Your timing sets the hit chance, then the odds decide. Sink both for balls back, and two in a row heats you up.",
+        "🎳 Skee-Ball: nine balls each. Aim Safe, Center or Corner, stop the power meter, and watch the live odds. Highest score wins, ties go to sudden death.",
+        "Both play 1v1 for up to 100K chips, or practice free against the bar regulars.",
+      ] },
       { id: "2026-12-22h", date: "Dec 22, 2026", title: "All Games page and bigger packs", tag: "new", items: [
         "🎮 The Games tab now opens a full page of every game with thumbnails, a search box and groups (Originals, Casino classics, Cards, Instant wins, Play with others).",
         "✦ Elevator Drop, Jackpot and Soccer Packs now count as Aurum Originals, so all 6 show up there.",
@@ -5196,12 +5227,12 @@
     }
 
     const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot", "horse"];
-    const GAME_NAMES = { soccer: "Soccer Packs", horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_NAMES = { soccer: "Soccer Packs", horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", bpong: "Beer Pong", skee: "Skee-Ball", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
     const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher", "soccer"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     // NEW badges: add every new game here with the day it went live. The badge shows on its menu category (and on the game) for NEW_DAYS days.
-    const NEW_GAMES = { horse: "2026-12-21", soccer: "2026-12-22" };
+    const NEW_GAMES = { horse: "2026-12-21", soccer: "2026-12-22", bpong: "2026-12-22", skee: "2026-12-22" };
     const NEW_DAYS = 14;
     const isNewGame = (id) => !!NEW_GAMES[id] && Date.now() - Date.parse(NEW_GAMES[id] + "T00:00:00") < NEW_DAYS * 86400000;
     const NEW_TAG = `<span class="nav-new">NEW</span>`;
@@ -8049,7 +8080,7 @@
 
     // ---- live board of all betting activity (you + the house players) ----
     const liveFeed = { list: [], seq: 0, filter: "all", seeded: false };
-    const FEED_GAMES = { horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
+    const FEED_GAMES = { horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", bpong: "Beer Pong", skee: "Skee-Ball", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip", upgrader: "Upgrader", merger: "Merger", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", slots: "Slots", chicken: "Chicken", rps: "RPS", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cups", glass: "Glass", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher", cases: "Cases", packs: "Packs", battle: "Battle" };
     function feedSeed() {
       if (liveFeed.seeded) return;
       liveFeed.seeded = true;
@@ -8245,7 +8276,7 @@
       else if (currentView === "horse") root.innerHTML = renderHorse();
       else if (currentView === "clubs") root.innerHTML = renderClubs();
       else if (currentView === "bar") root.innerHTML = renderBar();
-      else if (currentView === "pool" || currentView === "d501" || currentView === "hockey") root.innerHTML = renderBarGame(currentView);
+      else if (currentView === "pool" || currentView === "d501" || currentView === "hockey" || currentView === "bpong" || currentView === "skee") root.innerHTML = renderBarGame(currentView);
       else if (currentView === "sky") root.innerHTML = renderSky();
       else if (currentView === "penalty") root.innerHTML = renderPenalty();
       else if (currentView === "plinko") root.innerHTML = renderPlinko();
@@ -11887,8 +11918,10 @@
       pool: { name: "8-Ball Pool", icon: "🎱", short: "Pool", desc: "Classic 8-ball. Sink your group — solids or stripes — then the 8 to win the pot.", tip: "Move your mouse (or drag) to aim, then pull the power bar and let go to shoot. Arrow keys fine-tune your aim. Hold Space to charge a shot." },
       d501: { name: "Darts 501", icon: "🎯", short: "Darts", desc: "Race from 501 to zero. Three darts a turn, and you have to finish on a double.", tip: "Your hand sways — click when the crosshair is on target. Going below zero, to 1, or hitting zero without a double is a bust and your turn's score doesn't count." },
       hockey: { name: "Air Hockey", icon: "🏒", short: "Hockey", desc: "Fast, live and loud. Smash the puck into their goal — first to 7 wins.", tip: "Move your mouse or finger to move your mallet. You can only play in your half. Hit the puck while moving for a harder shot." },
+      bpong: { name: "Beer Pong", icon: "🍺", short: "Pong", desc: "Six cups a side, two throws a turn. Your timing sets the hit chance — then it's up to the bounce. Clear their cups to win.", tip: "Point at one of their cups and click while the meter is in the green. Better timing = higher hit chance, but every throw is a roll of the odds. Sink both balls for balls back, and two in a row heats you up (+10%)." },
+      skee: { name: "Skee-Ball", icon: "🎳", short: "Skee", desc: "Nine balls each. Pick Safe, Center or Corner, stop the power meter, and the odds decide where it drops. Highest score wins.", tip: "Choose what to aim for, then click (or press Space) when the power meter is in the green band. The odds under the lane update live — risky Corner shots can hit 100 but gutter more often." },
     };
-    const BAR_VIEWS = ["bar", "pool", "d501", "hockey"];
+    const BAR_VIEWS = ["bar", "pool", "d501", "hockey", "bpong", "skee"];
     // ON/OFF SWITCH: false = the Bar is closed for players (the owner can still open it to test). Set to true to reopen.
     const BAR_OPEN = true;
     const barOpen = () => BAR_OPEN || (typeof predIsOwner !== "undefined" && !!predIsOwner);
@@ -11897,7 +11930,7 @@
     const BAR_BOTS = [["Big Lou", "#f97316"], ["Shark Sally", "#06b6d4"], ["Neon Nick", "#a855f7"], ["Lucky Lucy", "#22c55e"], ["Rusty", "#ef4444"], ["Ace Ramirez", "#eab308"]];
     const bm = { stake: "1000", lobby: [], lch: null, host: null, m: null, ch: null, joining: null, joinT: 0, hbI: 0, seen: new Set(), ready: false, rm: 0 };
     const barMe = () => ({ uid: cloud.user ? cloud.user.uid : "me", name: state.user.username || "You", color: state.user.avatarColor || "#64748b" });
-    const barEng = (g) => ({ pool: typeof POOL !== "undefined" ? POOL : null, d501: typeof D5 !== "undefined" ? D5 : null, hockey: typeof AH !== "undefined" ? AH : null })[g];
+    const barEng = (g) => ({ pool: typeof POOL !== "undefined" ? POOL : null, d501: typeof D5 !== "undefined" ? D5 : null, hockey: typeof AH !== "undefined" ? AH : null, bpong: typeof BPG !== "undefined" ? BPG : null, skee: typeof SKB !== "undefined" ? SKB : null })[g];
     // tiny seeded random, so both players can share a match seed
     function barRng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
@@ -12188,13 +12221,13 @@
         return `<button class="bar-card bar-card-${id}" onclick="navigate('${id}')">
           <div class="bar-card-art">${barArt(id)}</div>
           <div class="bar-card-b"><h3>${g.icon} ${g.name}</h3><p>${g.desc}</p>
-          <div class="bar-card-f"><span class="bar-tag">1v1 live • bot practice</span>${n ? `<span class="bar-tag hot">${n} waiting</span>` : ""}</div></div>
+          <div class="bar-card-f"><span class="bar-tag">1v1 live • bot practice</span>${typeof isNewGame === "function" && isNewGame(id) ? `<span class="bar-tag hot">NEW</span>` : ""}${n ? `<span class="bar-tag hot">${n} waiting</span>` : ""}</div></div>
         </button>`;
       }).join("");
       return `<section class="bar-page">
         <div class="bar-hero">
           <div class="bar-neon">THE BAR</div>
-          <p>Skill games, head to head. Put up to 100K chips on the line against another player live — winner takes both bets. Nobody around? Practice against a bar regular for free.</p>
+          <p>Bar games, head to head. Pool, Darts and Hockey are pure skill; Beer Pong and Skee-Ball mix your timing with the odds. Put up to 100K chips on the line against another player live — winner takes both bets. Nobody around? Practice against a bar regular for free.</p>
           ${bm.m && !bm.m.over ? `<button class="btn-gold" onclick="navigate('${bm.m.game}')">▶ Back to your ${BAR_GAMES[bm.m.game].name} match</button>` : ""}
         </div>
         <div class="bar-grid3">${cards}</div>
@@ -12323,6 +12356,20 @@
           ${balls.map(([x, y, c, st]) => `<circle cx="${x}" cy="${y}" r="8" fill="${st ? "#f8fafc" : c}"/>${st ? `<rect x="${x - 8}" y="${y - 4}" width="16" height="8" fill="${c}"/>` : ""}<circle cx="${x - 2.5}" cy="${y - 2.5}" r="2.2" fill="rgba(255,255,255,.6)"/>`).join("")}
           <line x1="78" y1="60" x2="140" y2="60" stroke="#fff" stroke-dasharray="4 4" stroke-opacity=".7"/></svg>`;
       }
+      if (id === "bpong") {
+        const cup = (x, y, r) => `<path d="M${x - r} ${y} L${x - r * 0.72} ${y + r * 1.25} Q${x} ${y + r * 1.45} ${x + r * 0.72} ${y + r * 1.25} L${x + r} ${y} Z" fill="#dc2626"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.42}" fill="#f8fafc"/><ellipse cx="${x}" cy="${y + 0.5}" rx="${r * 0.84}" ry="${r * 0.3}" fill="#b45309"/>`;
+        const tri = (cx, cy, r, sp, up) => [[0, 0], [-0.5, 1], [0.5, 1], [-1, 2], [0, 2], [1, 2]].sort((a, b) => (up ? a[1] - b[1] : b[1] - a[1])).map(([dx, k]) => cup(cx + dx * sp, cy + (up ? k : -k) * sp * 0.8, r)).join("");
+        return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet"><rect width="240" height="120" rx="14" fill="#1c120a"/><path d="M40 10 L200 10 L232 112 L8 112 Z" fill="#15803d" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+          ${tri(70, 34, 9, 19, false)}${tri(170, 34, 9, 19, false)}
+          <path d="M120 104 Q 112 40 70 30" stroke="#fff" stroke-dasharray="3 4" stroke-opacity=".6" fill="none"/><circle cx="96" cy="46" r="5" fill="#fff"/><text x="120" y="96" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900" font-family="sans-serif">42%</text></svg>`;
+      }
+      if (id === "skee") {
+        return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet"><rect width="240" height="120" rx="14" fill="#12081f"/><rect x="62" y="6" width="116" height="66" rx="10" fill="#2b1650" stroke="#f0abfc" stroke-width="2"/>
+          <circle cx="120" cy="42" r="27" fill="#3b1d6e" stroke="#e9d5ff"/><circle cx="120" cy="42" r="20" fill="#4c1d95" stroke="#e9d5ff"/><circle cx="120" cy="42" r="13" fill="#6d28d9" stroke="#e9d5ff"/><circle cx="120" cy="42" r="5" fill="#0a0412" stroke="#f0abfc" stroke-width="2"/>
+          <circle cx="74" cy="17" r="5" fill="#0a0412" stroke="#facc15" stroke-width="2"/><circle cx="166" cy="17" r="5" fill="#0a0412" stroke="#facc15" stroke-width="2"/>
+          <path d="M96 74 L144 74 L166 118 L74 118 Z" fill="#b45309"/><path d="M95 78 Q120 72 145 78 L147 86 Q120 80 93 86 Z" fill="#fbbf24"/>
+          <circle cx="120" cy="104" r="7" fill="#d97706"/><circle cx="134" cy="56" r="5" fill="#d97706"/><text x="200" y="40" text-anchor="middle" fill="#fde047" font-size="15" font-weight="900" font-family="sans-serif">100</text><text x="200" y="56" text-anchor="middle" fill="#e9d5ff" font-size="10" font-weight="700" font-family="sans-serif">ODDS</text></svg>`;
+      }
       if (id === "d501") {
         const segs = Array.from({ length: 20 }, (_, i) => {
           const a0 = ((i * 18 - 99) * Math.PI) / 180, a1 = ((i * 18 - 81) * Math.PI) / 180, P = (r, a) => `${(60 + Math.cos(a) * r).toFixed(1)} ${(60 + Math.sin(a) * r).toFixed(1)}`;
@@ -12341,6 +12388,504 @@
         <circle cx="70" cy="56" r="15" fill="#ec4899"/><circle cx="70" cy="56" r="6" fill="#be185d"/><circle cx="182" cy="66" r="15" fill="#22c55e"/><circle cx="182" cy="66" r="6" fill="#15803d"/>
         <circle cx="132" cy="48" r="8" fill="#facc15"/><path d="M96 52 L124 49" stroke="#facc15" stroke-width="3" stroke-opacity=".4" stroke-linecap="round"/></svg>`;
     }
+
+    // ---------------------------------------------------------------- BEER PONG
+    // Six cups a side. Two throws a turn: click one of their cups while the steady meter is in the green.
+    // Your timing sets the HIT CHANCE, then the throw is rolled against it, so a good throw can still rim out.
+    // The thrower rolls and sends the result; the other player plays the same throw.
+    const BPG = (() => {
+      const LW = 520, LH = 640, PER = 20;
+      const OFF = [[0, 0], [-0.5, 1], [0.5, 1], [-1, 2], [0, 2], [1, 2]];
+      let raf = 0;
+      const myTurn = (m) => m.B.turn === m.me.uid;
+      const other = (m, u) => (u === m.me.uid ? m.opp.uid : m.me.uid);
+      // where a cup sits on screen. "far" = the cups at the top (the other player's, from where you stand)
+      function cupPos(far, i) {
+        const [dx, k] = OFF[i];
+        return far ? { x: 260 + dx * 42, y: 170 - k * 33, r: 18 } : { x: 260 + dx * 48, y: 505 + k * 40, r: 22 };
+      }
+      // steady meter: 0..1, best in the middle
+      const meter = (t) => Math.min(1, Math.max(0, 0.5 + Math.sin(t * 2.3) * 0.42 + Math.sin(t * 5.9 + 0.7) * 0.1));
+      const quality = (p) => Math.pow(Math.max(0, 1 - Math.abs(p - 0.5) / 0.45), 1.15);
+      function chance(m, uid, cup, q) {
+        let c = 8 + 52 * q - (cup >= 3 ? 6 : 0) + ((m.B.streak[uid] || 0) >= 2 ? 10 : 0);
+        return Math.round(Math.min(68, Math.max(5, c)));
+      }
+      function start(m) {
+        m.B = { cups: { [m.me.uid]: [1, 1, 1, 1, 1, 1], [m.opp.uid]: [1, 1, 1, 1, 1, 1] }, turn: m.first, left: 2, hits: 0, streak: {}, made: { [m.me.uid]: 0, [m.opp.uid]: 0 }, thrown: { [m.me.uid]: 0, [m.opp.uid]: 0 }, n: 0, turnAt: Date.now() + 600, fly: null, hover: -1, oppAim: -1, msg: m.first === m.me.uid ? "You shoot first." : `${m.opp.name} shoots first.`, done: false };
+        loop();
+        if (m.bot && m.first === "bot") botLater(m, 1600);
+      }
+      // one throw (same on both sides)
+      function apply(m, uid, cup, hit, ch) {
+        const B = m.B, opp = other(m, uid);
+        if (B.turn !== uid || m.over || B.done) return;
+        if (!(cup >= 0 && cup < 6) || !B.cups[opp][cup]) { if (cup !== -1) return; }
+        B.n++;
+        B.thrown[uid]++;
+        B.fly = { uid, cup, hit: !!hit, at: Date.now(), mx: (Math.random() - 0.5) * 70, my: (Math.random() - 0.3) * 30 };
+        B.turnAt = Date.now() + 1050;
+        const N = uid === m.me.uid ? "You" : m.opp.name;
+        playSound("click");
+        setTimeout(() => { if (m.B === B) playSound(hit ? "gem" : "thud"); }, 780);
+        if (hit) {
+          B.cups[opp][cup] = 0; B.hits++; B.made[uid]++;
+          B.streak[uid] = (B.streak[uid] || 0) + 1;
+          const left = B.cups[opp].filter(Boolean).length;
+          B.msg = `${N} sank it${ch ? ` (${ch}% shot)` : ""}!${B.streak[uid] === 2 ? " 🔥 Heating up — +10% on the next shot." : ""}${left === 1 ? " Last cup!" : ""}`;
+          if (!left) {
+            B.done = true;
+            B.msg = `${N} sank the last cup!`;
+            setTimeout(() => barEnd(uid, "", `${N} cleared every cup, ${B.made[uid]} for ${B.thrown[uid]}.`), 1000);
+            return;
+          }
+        } else {
+          B.streak[uid] = 0;
+          B.msg = cup === -1 ? `${N} ran out of time.` : `${N} missed${ch ? ` (${ch}% shot)` : ""}.`;
+        }
+        B.left--;
+        if (B.left > 0) return;
+        if (B.hits === 2) { B.left = 2; B.hits = 0; B.msg += " Both balls in — balls back!"; if (m.bot && uid === "bot") botLater(m, 1700); return; }
+        B.turn = opp; B.left = 2; B.hits = 0; B.turnAt = Date.now() + 1300; B.oppAim = -1;
+        if (m.bot && B.turn === "bot") botLater(m, 1900);
+      }
+      function shoot(m, cup) {
+        const B = m.B;
+        if (!B || m.over || B.done || !myTurn(m) || Date.now() < B.turnAt) return;
+        if (!B.cups[m.opp.uid][cup]) return;
+        const q = quality(meter(Date.now() / 1000)), ch = chance(m, m.me.uid, cup, q);
+        const hit = Math.random() * 100 < ch;
+        if (!m.bot) barSend("shot", { n: B.n + 1, cup, hit: hit ? 1 : 0, ch });
+        apply(m, m.me.uid, cup, hit, ch);
+      }
+      function onMsg(m, t, d) {
+        const B = m.B;
+        if (!B) return;
+        if (t === "aim") { B.oppAim = Number(d.cup); return; }
+        if (t === "shot" && !myTurn(m) && Number(d.n) === B.n + 1) apply(m, m.opp.uid, Number(d.cup), !!d.hit, Number(d.ch) || 0);
+      }
+      function tick(m) {
+        const B = m.B;
+        if (m.over || B.done || !myTurn(m) || Date.now() < B.turnAt) return;
+        if ((Date.now() - B.turnAt) / 1000 > PER) {
+          if (!m.bot) barSend("shot", { n: B.n + 1, cup: -1, hit: 0, ch: 0 });
+          apply(m, m.me.uid, -1, false, 0);
+        }
+      }
+      function botLater(m, ms) { clearTimeout(m.B.botT); m.B.botT = setTimeout(() => botShot(m), ms || 1400); }
+      function botShot(m) {
+        const B = m.B;
+        if (m.over || B.done || B.turn !== "bot") return;
+        if (Date.now() < B.turnAt) return botLater(m, B.turnAt - Date.now() + 60);
+        const alive = B.cups[m.me.uid].map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+        const cup = alive[Math.floor(Math.random() * alive.length)];
+        B.oppAim = cup;
+        setTimeout(() => {
+          if (m.over || B.done || B.turn !== "bot") return;
+          const ch = chance(m, "bot", cup, 0.3 + Math.random() * 0.55);
+          apply(m, "bot", cup, Math.random() * 100 < ch, ch);
+          if (B.turn === "bot" && !m.over && !B.done && B.left > 0) botLater(m, 1500);
+        }, 700);
+      }
+      // ---------- drawing ----------
+      function drawCup(ctx, x, y, r, rimCol, alpha, glow) {
+        ctx.save(); ctx.globalAlpha = alpha;
+        if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 18; }
+        const h = r * 1.25, g = ctx.createLinearGradient(x - r, 0, x + r, 0);
+        g.addColorStop(0, "#7f1d1d"); g.addColorStop(0.35, "#ef4444"); g.addColorStop(0.6, "#dc2626"); g.addColorStop(1, "#7f1d1d");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.72, y + h); ctx.quadraticCurveTo(x, y + h + r * 0.18, x + r * 0.72, y + h); ctx.lineTo(x + r, y); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - r * 0.9, y + h * 0.32); ctx.quadraticCurveTo(x, y + h * 0.42, x + r * 0.9, y + h * 0.32); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.42, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = "#b45309"; ctx.beginPath(); ctx.ellipse(x, y + 0.6, r * 0.84, r * 0.32, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(254,243,199,.55)"; ctx.beginPath(); ctx.ellipse(x - r * 0.2, y - r * 0.05, r * 0.35, r * 0.1, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = rimCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.42, 0, 0, 7); ctx.stroke();
+        ctx.restore();
+      }
+      function drawTable(ctx) {
+        const bg = ctx.createRadialGradient(260, 320, 60, 260, 320, 460);
+        bg.addColorStop(0, "#2a1a0e"); bg.addColorStop(1, "#0c0704");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, LW, LH);
+        ctx.fillStyle = "#1c120a";
+        ctx.beginPath(); ctx.moveTo(104, 52); ctx.lineTo(416, 52); ctx.lineTo(498, 636); ctx.lineTo(22, 636); ctx.closePath(); ctx.fill();
+        const t = ctx.createLinearGradient(0, 60, 0, 630);
+        t.addColorStop(0, "#14532d"); t.addColorStop(0.5, "#15803d"); t.addColorStop(1, "#166534");
+        ctx.fillStyle = t;
+        ctx.beginPath(); ctx.moveTo(112, 60); ctx.lineTo(408, 60); ctx.lineTo(488, 628); ctx.lineTo(32, 628); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(260, 62); ctx.lineTo(260, 626); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(72, 344); ctx.lineTo(448, 344); ctx.stroke();
+        ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = "#fde68a"; ctx.font = "900 46px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("AURUM", 260, 330); ctx.restore();
+      }
+      function draw(m) {
+        const c = barCanvas("bp-cv", LW, LH);
+        if (!c) return;
+        const { ctx } = c, B = m.B, now = Date.now(), f = B.fly, ft = f ? (now - f.at) / 800 : 2;
+        drawTable(ctx);
+        const sides = [[true, m.opp.uid], [false, m.me.uid]];
+        for (const [far, uid] of sides) {
+          const order = [3, 4, 5, 1, 2, 0];
+          for (const i of order) {
+            const p = cupPos(far, i), alive = B.cups[uid][i], sinking = f && f.hit && f.cup === i && other(m, f.uid) === uid && ft < 1.35;
+            if (!alive && !sinking) continue;
+            const a = sinking && ft >= 1 ? Math.max(0, 1 - (ft - 1) / 0.35) : 1;
+            let glow = null;
+            if (far && alive && !m.over && myTurn(m) && B.hover === i) glow = "#fde047";
+            if (!far && alive && !m.over && !myTurn(m) && B.oppAim === i) glow = m.opp.color || "#f472b6";
+            drawCup(ctx, p.x, p.y, p.r, uid === m.me.uid ? m.me.color || "#e5e7eb" : m.opp.color || "#e5e7eb", a, glow);
+          }
+        }
+        // the ball in the air
+        if (f && ft < 1.6) {
+          const fromFar = f.uid !== m.me.uid, s = fromFar ? { x: 260, y: 30 } : { x: 260, y: 640 };
+          const tc = f.cup >= 0 ? cupPos(fromFar ? false : true, f.cup) : { x: 260 + f.mx, y: fromFar ? 470 : 190, r: 18 };
+          const e = f.hit ? { x: tc.x, y: tc.y } : { x: tc.x + f.mx * 0.6, y: tc.y + f.my };
+          const t = Math.min(1, ft), x = s.x + (e.x - s.x) * t, y = s.y + (e.y - s.y) * t, h = Math.sin(Math.PI * t) * 150;
+          const sc = fromFar ? 0.65 + 0.45 * t : 1.1 - 0.45 * t;
+          if (ft < 1 || !f.hit) {
+            let bx = x, by = y - h, al = 1;
+            if (ft >= 1) { const k = ft - 1; bx = e.x + (f.mx >= 0 ? 1 : -1) * k * 120; by = e.y - Math.abs(Math.sin(k * 9)) * 26 * (1 - k); al = Math.max(0, 1 - k / 0.6); }
+            ctx.save(); ctx.globalAlpha = al * 0.35; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(ft >= 1 ? bx : x, ft >= 1 ? e.y + 4 : y + 4, 7 * sc, 3 * sc, 0, 0, 7); ctx.fill();
+            ctx.globalAlpha = al; const bg = ctx.createRadialGradient(bx - 2, by - 2, 1, bx, by, 8 * sc); bg.addColorStop(0, "#fff"); bg.addColorStop(1, "#e2e8f0");
+            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, 7.5 * sc, 0, 7); ctx.fill(); ctx.restore();
+          } else if (ft < 1.5) {
+            ctx.save(); ctx.globalAlpha = 1 - (ft - 1) * 2; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 10 + (ft - 1) * 60, 0, 7); ctx.stroke(); ctx.restore();
+          }
+          if (ft >= 0.95 && ft < 1.6) {
+            ctx.save(); ctx.globalAlpha = Math.max(0, 1 - (ft - 0.95) / 0.65); ctx.font = "900 28px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#000"; ctx.fillStyle = f.hit ? "#fde047" : "#fca5a5";
+            const tx = f.hit ? "SPLASH!" : f.cup === -1 ? "TOO SLOW" : "MISS"; ctx.strokeText(tx, e.x, e.y - 34); ctx.fillText(tx, e.x, e.y - 34); ctx.restore();
+          }
+        }
+        // the steady meter + the live hit chance
+        if (!m.over && !B.done && myTurn(m) && now >= B.turnAt) {
+          const p = meter(now / 1000), X = 26, Y0 = 210, H = 260;
+          ctx.save();
+          ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(X - 14, Y0 - 10, 28, H + 20);
+          const g = ctx.createLinearGradient(0, Y0, 0, Y0 + H);
+          g.addColorStop(0, "#ef4444"); g.addColorStop(0.3, "#f59e0b"); g.addColorStop(0.5, "#22c55e"); g.addColorStop(0.7, "#f59e0b"); g.addColorStop(1, "#ef4444");
+          ctx.fillStyle = g; ctx.fillRect(X - 8, Y0, 16, H);
+          const ny = Y0 + H * p;
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(X + 12, ny); ctx.lineTo(X + 22, ny - 7); ctx.lineTo(X + 22, ny + 7); ctx.closePath(); ctx.fill();
+          ctx.fillRect(X - 10, ny - 1.5, 20, 3);
+          const cup = B.hover >= 0 && B.cups[m.opp.uid][B.hover] ? B.hover : B.cups[m.opp.uid].findIndex(Boolean);
+          const ch = chance(m, m.me.uid, cup, quality(p));
+          ctx.textAlign = "center"; ctx.font = "900 30px system-ui, sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.7)";
+          ctx.fillStyle = ch >= 50 ? "#86efac" : ch >= 30 ? "#fde047" : "#fca5a5";
+          ctx.strokeText(`${ch}% hit chance`, 260, 392); ctx.fillText(`${ch}% hit chance`, 260, 392);
+          ctx.font = "700 14px system-ui, sans-serif"; ctx.fillStyle = "#e5e7eb"; ctx.lineWidth = 4;
+          const sub = B.hover >= 0 ? "Click the cup to throw" : "Point at one of their cups and click";
+          ctx.strokeText(sub, 260, 414); ctx.fillText(sub, 260, 414);
+          ctx.restore();
+        }
+        barDrawEmote(ctx, m, LW / 2, LH / 2 - 20, true);
+      }
+      function hud(m) {
+        const B = m.B;
+        const pl = (u) => {
+          const left = B.cups[u === m.me.uid ? m.opp.uid : m.me.uid].filter(Boolean).length;
+          return `<span class="bp-big font-mono">${6 - left}/6</span><span class="pl-g">${B.made[u]} of ${B.thrown[u]}${B.streak[u] >= 2 ? " 🔥" : ""}</span>`;
+        };
+        barScore(pl(m.me.uid), pl(m.opp.uid));
+        barTurnGlow(m.over || B.done ? null : myTurn(m));
+        const secs = Math.max(0, Math.ceil(PER - Math.max(0, Date.now() - B.turnAt) / 1000));
+        const head = m.over || B.done ? "" : myTurn(m) ? `<b>Your throw</b> — ball ${3 - B.left} of 2${B.streak[m.me.uid] >= 2 ? " • 🔥 +10%" : ""}` : `${esc(m.opp.name)} is throwing…`;
+        barStatus(`${head ? `<span>${head}</span>` : ""}${!m.over && !B.done && myTurn(m) && Date.now() >= B.turnAt ? `<span class="bar-timer ${secs <= 6 ? "low" : ""}">⏱ ${secs}s</span>` : ""}${B.msg ? `<em>${esc(B.msg)}</em>` : ""}`);
+      }
+      function loop() {
+        cancelAnimationFrame(raf);
+        const fr = () => {
+          const m = bm.m;
+          if (!m || m.game !== "bpong" || !m.B) { raf = 0; return; }
+          tick(m);
+          if (currentView === "bpong") { draw(m); hud(m); }
+          raf = requestAnimationFrame(fr);
+        };
+        raf = requestAnimationFrame(fr);
+      }
+      function cupAt(m, p) {
+        let best = -1, bd = 1e9;
+        m.B.cups[m.opp.uid].forEach((v, i) => { if (!v) return; const c = cupPos(true, i), d = Math.hypot(p.x - c.x, p.y - (c.y + 6)); if (d < c.r * 1.5 && d < bd) { bd = d; best = i; } });
+        return best;
+      }
+      function mount(m) {
+        const cv = document.getElementById("bp-cv");
+        if (!cv || cv.dataset.on) return;
+        cv.dataset.on = "1";
+        const hov = (e) => {
+          const B = m.B, i = cupAt(m, barPt(e, cv, LW));
+          if (i !== B.hover) { B.hover = i; if (!m.bot && myTurn(m) && i >= 0) barSend("aim", { cup: i }); }
+          cv.style.cursor = i >= 0 && myTurn(m) ? "pointer" : "default";
+        };
+        cv.addEventListener("pointermove", hov);
+        cv.addEventListener("pointerdown", (e) => { hov(e); if (m.B.hover >= 0) shoot(m, m.B.hover); });
+        if (!raf) loop();
+      }
+      function html() { return `<div class="bp-wrap"><canvas id="bp-cv" class="bp-cv"></canvas></div>`; }
+      function stop() { cancelAnimationFrame(raf); raf = 0; }
+      return { start, onMsg, mount, html, stop, end() {}, _t: { apply, shoot, chance, quality, meter, botShot, cupPos } };
+    })();
+
+    // ---------------------------------------------------------------- SKEE-BALL
+    // Nine balls each, rolled in frames of three. Pick what you're aiming for, then stop the power
+    // meter. Your timing moves the ODDS (shown live), and the roll lands by those odds.
+    const SKB = (() => {
+      const LW = 520, LH = 640, PER = 20, BALLS = 9, C = { x: 260, y: 178 };
+      const PTS = [0, 10, 20, 30, 40, 50, 100];
+      const TG = {
+        safe: { name: "Safe", sub: "40 ring", good: [0.02, 0.05, 0.13, 0.30, 0.40, 0.08, 0.02], bad: [0.10, 0.35, 0.30, 0.15, 0.08, 0.02, 0] },
+        mid: { name: "Center", sub: "the 50", good: [0.05, 0.08, 0.10, 0.15, 0.22, 0.35, 0.05], bad: [0.25, 0.30, 0.20, 0.12, 0.08, 0.05, 0] },
+        corner: { name: "Corner", sub: "the 100s", good: [0.15, 0.15, 0.10, 0.10, 0.10, 0.10, 0.30], bad: [0.45, 0.25, 0.12, 0.08, 0.05, 0.03, 0.02] },
+      };
+      const RING = { 10: 114, 20: 87, 30: 62, 40: 35 };
+      const HOLES = [{ x: 104, y: 58 }, { x: 416, y: 58 }];
+      let raf = 0;
+      const myTurn = (m) => m.K.turn === m.me.uid;
+      const other = (m, u) => (u === m.me.uid ? m.opp.uid : m.me.uid);
+      const meter = (t) => (Math.sin(t * 2.9 - Math.PI / 2) + 1) / 2;
+      const quality = (p) => Math.max(0, 1 - Math.abs(p - 0.8) / 0.42);
+      function odds(tg, q) { const T = TG[tg] || TG.safe; return T.bad.map((b, i) => b + (T.good[i] - b) * q); }
+      function pick(pr) { let r = Math.random(), i = 0; for (; i < pr.length - 1; i++) { r -= pr[i]; if (r < 0) break; } return PTS[i]; }
+      function start(m) {
+        m.K = { score: { [m.me.uid]: 0, [m.opp.uid]: 0 }, done: { [m.me.uid]: 0, [m.opp.uid]: 0 }, rolls: { [m.me.uid]: [], [m.opp.uid]: [] }, turn: m.first, left: 3, sd: false, tg: "safe", n: 0, turnAt: Date.now() + 600, fly: null, flies: [], over: false, msg: m.first === m.me.uid ? "You roll first. Three balls a frame, nine balls each." : `${m.opp.name} rolls first.`, oppTg: "" };
+        loop();
+        if (m.bot && m.first === "bot") botLater(m, 1600);
+      }
+      function apply(m, uid, s, tg) {
+        const K = m.K;
+        if (K.turn !== uid || m.over || K.over) return;
+        if (!PTS.includes(s)) s = 0;
+        K.n++;
+        K.done[uid]++;
+        K.score[uid] += s;
+        K.rolls[uid].push(s);
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.3;
+        K.fly = { uid, s, tg, at: Date.now(), a, hole: Math.random() < 0.5 ? 0 : 1, side: Math.random() < 0.5 ? -1 : 1 };
+        K.turnAt = Date.now() + 1500;
+        playSound("click");
+        setTimeout(() => { if (m.K === K) playSound(s >= 50 ? "gem" : s ? "chip" : "thud"); }, 1150);
+        const N = uid === m.me.uid ? "You" : m.opp.name;
+        K.msg = s === 100 ? `${N} hit the 100! 💯` : s === 0 ? `${N} rolled a gutter ball.` : `${N} scored ${s}.`;
+        K.left--;
+        if (K.left > 0) return;
+        const a1 = K.done[m.me.uid], b1 = K.done[m.opp.uid];
+        if (a1 === b1 && a1 >= BALLS) {
+          const sa = K.score[m.me.uid], sb = K.score[m.opp.uid];
+          if (sa !== sb) {
+            K.over = true;
+            const w = sa > sb ? m.me.uid : m.opp.uid, wn = w === m.me.uid ? "You" : m.opp.name;
+            setTimeout(() => barEnd(w, "", `${wn} won ${Math.max(sa, sb)} to ${Math.min(sa, sb)}${K.sd ? " in sudden death" : ""}.`), 1600);
+            return;
+          }
+          K.sd = true; K.turn = m.first; K.left = 1; K.turnAt = Date.now() + 1800;
+          K.msg += ` Tied at ${sa}! Sudden death — one ball each.`;
+        } else { K.turn = other(m, uid); K.left = K.sd ? 1 : 3; K.turnAt = Date.now() + 1800; }
+        K.oppTg = "";
+        if (m.bot && K.turn === "bot") botLater(m, 2100);
+      }
+      function roll(m) {
+        m = m || bm.m;
+        const K = m && m.K;
+        if (!K || m.game !== "skee" || m.over || K.over || !myTurn(m) || Date.now() < K.turnAt) return;
+        const s = pick(odds(K.tg, quality(meter(Date.now() / 1000))));
+        if (!m.bot) barSend("roll", { n: K.n + 1, s, tg: K.tg });
+        apply(m, m.me.uid, s, K.tg);
+      }
+      function setTg(tg) {
+        const m = bm.m;
+        if (!m || !m.K || !TG[tg]) return;
+        m.K.tg = tg;
+        if (!m.bot && myTurn(m)) barSend("tg", { tg });
+        playSound("click");
+      }
+      function onMsg(m, t, d) {
+        const K = m.K;
+        if (!K) return;
+        if (t === "tg") { K.oppTg = TG[d.tg] ? d.tg : ""; return; }
+        if (t === "roll" && !myTurn(m) && Number(d.n) === K.n + 1) apply(m, m.opp.uid, Number(d.s), String(d.tg || ""));
+      }
+      function tick(m) {
+        const K = m.K;
+        if (m.over || K.over || !myTurn(m) || Date.now() < K.turnAt) return;
+        if ((Date.now() - K.turnAt) / 1000 > PER) {
+          if (!m.bot) barSend("roll", { n: K.n + 1, s: 0, tg: "late" });
+          apply(m, m.me.uid, 0, "late");
+          K.msg = "Too slow — that ball rolled into the gutter.";
+        }
+      }
+      function botLater(m, ms) { clearTimeout(m.K.botT); m.K.botT = setTimeout(() => botRoll(m), ms || 1500); }
+      function botRoll(m) {
+        const K = m.K;
+        if (m.over || K.over || K.turn !== "bot") return;
+        if (Date.now() < K.turnAt) return botLater(m, K.turnAt - Date.now() + 60);
+        const r = Math.random(), tg = r < 0.5 ? "safe" : r < 0.8 ? "mid" : "corner";
+        K.oppTg = tg;
+        setTimeout(() => {
+          if (m.over || K.over || K.turn !== "bot") return;
+          apply(m, "bot", pick(odds(tg, 0.3 + Math.random() * 0.55)), tg);
+          if (K.turn === "bot" && !m.over && !K.over) botLater(m, 1700);
+        }, 650);
+      }
+      // ---------- drawing ----------
+      function landing(f) {
+        if (f.s === 100) return HOLES[f.hole];
+        if (f.s === 50) return { x: C.x, y: C.y };
+        const r = RING[f.s] || 60;
+        return { x: C.x + Math.cos(f.a) * r, y: C.y + Math.sin(f.a) * r };
+      }
+      function drawLane(ctx, m) {
+        const bg = ctx.createLinearGradient(0, 0, 0, LH);
+        bg.addColorStop(0, "#160b26"); bg.addColorStop(1, "#07030d");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, LW, LH);
+        // backboard
+        ctx.fillStyle = "#2b1650"; ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(56, 18, 408, 300, 22); ctx.fill(); ctx.stroke();
+        // the 100 holes
+        for (const h of HOLES) {
+          ctx.fillStyle = "#0a0412"; ctx.beginPath(); ctx.arc(h.x, h.y, 17, 0, 7); ctx.fill();
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = "#fde047"; ctx.font = "900 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("100", h.x, h.y + 34);
+        }
+        // the rings
+        const rings = [[128, "#3b1d6e"], [100, "#4c1d95"], [74, "#5b21b6"], [50, "#6d28d9"]];
+        for (const [r, col] of rings) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(C.x, C.y, r, 0, 7); ctx.fill(); ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.fillStyle = "#0a0412"; ctx.beginPath(); ctx.arc(C.x, C.y, 20, 0, 7); ctx.fill(); ctx.strokeStyle = "#f0abfc"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#fdf4ff"; ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        [[10, 114], [20, 87], [30, 62], [40, 35]].forEach(([n, r]) => { ctx.fillText(String(n), C.x, C.y + r); });
+        ctx.fillText("50", C.x, C.y - 32); ctx.textBaseline = "alphabetic";
+        // neon trim
+        ctx.save(); ctx.shadowColor = "#e879f9"; ctx.shadowBlur = 14; ctx.strokeStyle = "#f0abfc"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(56, 18, 408, 300, 22); ctx.stroke(); ctx.restore();
+        // the lane
+        const lg = ctx.createLinearGradient(0, 330, 0, 640);
+        lg.addColorStop(0, "#92400e"); lg.addColorStop(1, "#b45309");
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(190, 326); ctx.lineTo(330, 326); ctx.lineTo(392, 640); ctx.lineTo(128, 640); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 8; i++) { const t = i / 8; ctx.beginPath(); ctx.moveTo(190 + 140 * t, 326); ctx.lineTo(128 + 264 * t, 640); ctx.stroke(); }
+        // the ramp hump
+        const rg = ctx.createLinearGradient(0, 330, 0, 372); rg.addColorStop(0, "#fbbf24"); rg.addColorStop(1, "#b45309");
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(186, 344); ctx.quadraticCurveTo(260, 322, 334, 344); ctx.lineTo(340, 372); ctx.quadraticCurveTo(260, 352, 180, 372); ctx.closePath(); ctx.fill();
+        // rails
+        ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(186, 326); ctx.lineTo(122, 640); ctx.moveTo(334, 326); ctx.lineTo(398, 640); ctx.stroke();
+        // balls waiting in the tray
+        const K = m.K, left = myTurn(m) ? K.left : 0;
+        for (let i = 0; i < left; i++) ballAt(ctx, 228 + i * 32, 616, 12, 1);
+      }
+      function ballAt(ctx, x, y, r, a) {
+        ctx.save(); ctx.globalAlpha = a;
+        const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 1, x, y, r); g.addColorStop(0, "#fef3c7"); g.addColorStop(0.5, "#d97706"); g.addColorStop(1, "#78350f");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+      }
+      function draw(m) {
+        const c = barCanvas("sk-cv", LW, LH);
+        if (!c) return;
+        const { ctx } = c, K = m.K, now = Date.now(), f = K.fly;
+        drawLane(ctx, m);
+        if (f) {
+          const t = (now - f.at) / 1200;
+          if (t < 1.6) {
+            const L = landing(f);
+            let x, y, r = 13, a = 1;
+            if (t < 0.5) { const k = t / 0.5, e = k * (2 - k); x = 260; y = 610 - e * 262; r = 13 - e * 2; }
+            else if (f.s === 0) {
+              const k = Math.min(1, (t - 0.5) / 0.7);
+              x = 260 + f.side * k * 150; y = 348 - Math.sin(k * Math.PI) * 90 + k * 140; r = 11 - k * 2; a = t > 1.2 ? Math.max(0, 1 - (t - 1.2) / 0.4) : 1;
+            } else {
+              const k = Math.min(1, (t - 0.5) / 0.45);
+              x = 260 + (L.x - 260) * k; y = 348 + (L.y - 348) * k - Math.sin(k * Math.PI) * 70; r = 11 - k * 3;
+              if (t > 0.95) { a = Math.max(0, 1 - (t - 0.95) / 0.25); r = 8 * a + 1; }
+            }
+            if (a > 0) ballAt(ctx, x, y, r, a);
+            if (t > 0.95) {
+              ctx.save(); ctx.globalAlpha = Math.max(0, 1 - (t - 0.95) / 0.65);
+              const p = f.s ? L : { x: 260 + f.side * 150, y: 420 };
+              if (f.s >= 50) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, 12 + (t - 0.95) * 80, 0, 7); ctx.stroke(); }
+              ctx.font = `900 ${f.s >= 50 ? 36 : 28}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#000"; ctx.fillStyle = f.s >= 50 ? "#fde047" : f.s ? "#fff" : "#fca5a5";
+              const tx = f.s ? "+" + f.s : "GUTTER"; ctx.strokeText(tx, p.x, p.y - 24); ctx.fillText(tx, p.x, p.y - 24);
+              ctx.restore();
+            }
+          }
+        }
+        // the power meter
+        if (!m.over && !K.over && myTurn(m) && now >= K.turnAt) {
+          const p = meter(now / 1000), X = 470, Y0 = 360, H = 250;
+          ctx.save();
+          ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(X - 16, Y0 - 12, 34, H + 24);
+          ctx.fillStyle = "#334155"; ctx.fillRect(X - 8, Y0, 16, H);
+          const zt = Y0 + H * (1 - 0.92), zb = Y0 + H * (1 - 0.68);
+          ctx.fillStyle = "rgba(34,197,94,.55)"; ctx.fillRect(X - 8, zt, 16, zb - zt);
+          const fh = H * p, g = ctx.createLinearGradient(0, Y0 + H, 0, Y0); g.addColorStop(0, "#22c55e"); g.addColorStop(0.7, "#facc15"); g.addColorStop(1, "#ef4444");
+          ctx.fillStyle = g; ctx.fillRect(X - 5, Y0 + H - fh, 10, fh);
+          ctx.fillStyle = "#fff"; ctx.fillRect(X - 11, Y0 + H - fh - 1.5, 22, 3);
+          ctx.font = "800 11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("POWER", X + 1, Y0 + H + 24);
+          ctx.restore();
+        }
+        barDrawEmote(ctx, m, LW / 2, 470, false);
+      }
+      function hud(m) {
+        const K = m.K;
+        const pl = (u) => `<span class="bp-big font-mono">${K.score[u]}</span><span class="pl-g">ball ${Math.min(K.done[u], BALLS)}/${BALLS}${K.sd ? " • sudden death" : ""}</span>`;
+        barScore(pl(m.me.uid), pl(m.opp.uid));
+        barTurnGlow(m.over || K.over ? null : myTurn(m));
+        const secs = Math.max(0, Math.ceil(PER - Math.max(0, Date.now() - K.turnAt) / 1000));
+        const head = m.over || K.over ? "" : myTurn(m) ? `<b>Your roll</b> — ${K.sd ? "sudden death ball" : `ball ${4 - K.left} of 3 this frame`}` : `${esc(m.opp.name)} is rolling${K.oppTg ? ` for the ${TG[K.oppTg].sub}` : "…"}`;
+        barStatus(`${head ? `<span>${head}</span>` : ""}${!m.over && !K.over && myTurn(m) && Date.now() >= K.turnAt ? `<span class="bar-timer ${secs <= 6 ? "low" : ""}">⏱ ${secs}s</span>` : ""}${K.msg ? `<em>${esc(K.msg)}</em>` : ""}`);
+        // aim buttons + live odds
+        const mine = !m.over && !K.over && myTurn(m), ready = mine && Date.now() >= K.turnAt;
+        const tgEl = document.getElementById("sk-tg");
+        if (tgEl) {
+          const h = Object.entries(TG).map(([id, T]) => `<button class="${K.tg === id ? "on" : ""}" ${mine ? "" : "disabled"} onclick="SKB.tg('${id}')"><b>${T.name}</b><span>${T.sub}</span></button>`).join("");
+          if (tgEl.dataset.h !== h) { tgEl.dataset.h = h; tgEl.innerHTML = h; }
+        }
+        const oEl = document.getElementById("sk-odds");
+        if (oEl) {
+          const q = ready ? quality(meter(Date.now() / 1000)) : 0.6, pr = odds(K.tg, q), ev = pr.reduce((s, p, i) => s + p * PTS[i], 0);
+          const h = `<span class="sk-ol">${ready ? "Odds right now" : "Odds"}</span>` + PTS.map((p, i) => ({ p, v: Math.round(pr[i] * 100) })).filter((o) => o.v > 0).reverse().map((o) => `<span class="sk-o ${o.p >= 50 ? "hi" : !o.p ? "lo" : ""}"><b>${o.p || "Gutter"}</b>${o.v}%</span>`).join("") + `<span class="sk-ev">avg ${ev.toFixed(0)}</span>`;
+          if (oEl.innerHTML !== h) oEl.innerHTML = h;
+        }
+        const rb = document.getElementById("sk-roll");
+        if (rb) { const d = !ready; if (rb.disabled !== d) rb.disabled = d; }
+        const fr = document.getElementById("sk-frames");
+        if (fr) {
+          const row = (u) => `<div class="sk-fr"><em>${u === m.me.uid ? "You" : esc(m.opp.name)}</em>${Array.from({ length: Math.max(BALLS, K.rolls[u].length) }, (_, i) => `<span class="${K.rolls[u][i] === undefined ? "" : K.rolls[u][i] >= 50 ? "hi" : "on"}">${K.rolls[u][i] === undefined ? "" : K.rolls[u][i] || "–"}</span>`).join("")}</div>`;
+          const h = row(m.me.uid) + row(m.opp.uid);
+          if (fr.innerHTML !== h) fr.innerHTML = h;
+        }
+      }
+      function loop() {
+        cancelAnimationFrame(raf);
+        const fr = () => {
+          const m = bm.m;
+          if (!m || m.game !== "skee" || !m.K) { raf = 0; return; }
+          tick(m);
+          if (currentView === "skee") { draw(m); hud(m); }
+          raf = requestAnimationFrame(fr);
+        };
+        raf = requestAnimationFrame(fr);
+      }
+      let keysOn = false;
+      function mount(m) {
+        const cv = document.getElementById("sk-cv");
+        if (!cv || cv.dataset.on) return;
+        cv.dataset.on = "1";
+        cv.addEventListener("pointerdown", () => roll(m));
+        if (!keysOn) {
+          keysOn = true;
+          window.addEventListener("keydown", (e) => {
+            const m2 = bm.m;
+            if (e.key !== " " || e.repeat || currentView !== "skee" || !m2 || m2.game !== "skee" || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+            e.preventDefault(); roll(m2);
+          });
+        }
+        if (!raf) loop();
+      }
+      function html() {
+        return `<div class="sk-wrap"><canvas id="sk-cv" class="sk-cv"></canvas>
+          <div class="sk-ctl"><div class="sk-tg" id="sk-tg"></div><button class="btn-gold sk-roll" id="sk-roll" onclick="SKB.roll()">🎳 Roll</button></div>
+          <div class="sk-odds" id="sk-odds"></div><div class="sk-frames" id="sk-frames"></div></div>`;
+      }
+      function stop() { cancelAnimationFrame(raf); raf = 0; }
+      return { start, onMsg, mount, html, stop, end() {}, roll: () => roll(), tg: setTg, _t: { apply, odds, pick, quality, meter, botRoll, TG, PTS } };
+    })();
 
     // ---------------------------------------------------------------- 8-BALL POOL
     // The player who shoots runs the physics and the rules, then sends where every ball ended up.
@@ -17339,7 +17884,7 @@
     // win bonuses (called from logRound)
     let evtToastAt = 0;
     function eventBonus(game, wager, payout) {
-      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs" || game === "jackpot" || game === "pool" || game === "d501" || game === "hockey") return 0;   // pusher returns your own coins — no event boosts
+      if (game === "cases" || game === "battle" || game === "pusher" || game === "packs" || game === "jackpot" || game === "pool" || game === "d501" || game === "hockey" || game === "bpong" || game === "skee") return 0;   // pusher returns your own coins — no event boosts
       let bonus = 0;
       const d = evtActive("double")[0];
       if (d && payout > wager) bonus += Math.floor((payout - wager) * ((d.params.mult || 2) - 1));
@@ -17660,7 +18205,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122170; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122171; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
