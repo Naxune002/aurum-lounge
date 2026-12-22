@@ -18234,7 +18234,7 @@
       try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
     }
     try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
-    const APP_BUILD = 2026122174; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122175; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -18410,8 +18410,9 @@
           // already reloaded once for this version and still got the old page? The new one is still
           // rolling out to the web host, so don't nag in a loop — it'll load on a later visit.
           let tried = 0; try { tried = Number(sessionStorage.getItem("aurum_rl_" + data.build)) || 0; } catch (_) {}
-          if (tried < 1) sysPopup("🔄", "New version available", "Aurum Lounge was just updated. Refresh to stay in sync with everyone else (Crash rounds won't line up until you do).",
-            `<button class="btn-gold" onclick="appHardReload(${Number(data.build) || 0})">Refresh now</button>`);
+          // spread the nudge over ~10 minutes so players don't all reload at once
+          if (tried < 1) setTimeout(() => sysPopup("🔄", "New version available", "Aurum Lounge was just updated. Refresh to stay in sync with everyone else (Crash rounds won't line up until you do).",
+            `<button class="btn-gold" onclick="appHardReload(${Number(data.build) || 0})">Refresh now</button><button class="btn-subtle" onclick="sysNext()">Later</button>`), 20000 + Math.random() * 600000);
         }
         crResetClock();
         crTick();
@@ -18432,7 +18433,9 @@
       for (const [k, v] of Object.entries(crCtl.ov || {})) if (Number(k) >= crClock.k) c.ov[k] = v;
       if (c.always >= 1 && c.alwaysFrom < c.k0) c.alwaysFrom = c.k0;
       mut(c);
-      c.build = APP_BUILD;
+      // the build number is NOT bumped here any more: an automatic bump told every player to refresh at
+      // the same moment, and ~120 page loads in one minute overloaded the server (Dec 22)
+      c.build = crCtl.build || 0;
       if (cloud.enabled && cloud.db && cloud.user) {
         try { await cloud.db.collection("crash").doc("live").set(c); }
         catch (err) {
@@ -18453,7 +18456,7 @@
     function crOwnerStamp() {
       if (crStamped || typeof predOn !== "function" || !predOn() || !cloud.user || crSt.clock !== "server" || crSt.ctl === "error") return;
       crStamped = true;
-      if ((crCtl.build || 0) >= APP_BUILD && crClock.k - crCtl.k0 < 20000) return;
+      if (crClock.k - crCtl.k0 < 20000) return;
       crWriteCtl(() => {});
     }
 
