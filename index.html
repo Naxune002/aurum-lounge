@@ -2073,6 +2073,13 @@
     .m2-evt .big { font-size: 28px; line-height: 1; width: 40px; text-align: center; flex-shrink: 0; }
     .m2-live { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 11px; background: linear-gradient(90deg, rgba(34,197,94,0.15), rgba(34,197,94,0.04)); border: 1px solid rgba(34,197,94,0.35); }
     .m2-live + .m2-live { margin-top: 6px; }
+    .m2-lt { grid-template-columns: repeat(3, 1fr); max-height: 340px; }
+    .m2-lt .sel, .m2-lt-sp.sel .spc, .m2-lt-case.sel { outline: 2px solid #facc15; outline-offset: 1px; }
+    .m2-lt-sp { display: grid; place-items: center; cursor: pointer; } .m2-lt-sp .spc.sm { width: 100%; } .m2-lt-sp .spc-st { display: none; }
+    .m2-lt-case { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 9px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); cursor: pointer; text-align: center; }
+    .m2-lt-case b { font-size: 10.5px; line-height: 1.2; } .m2-lt-case span { font-size: 10px; color: var(--muted); }
+    .m2-lt-art { width: 56px !important; height: 56px !important; }
+    .m2-lt-pick { margin-top: 10px; font-size: 12.5px; } .m2-lt-pick span { color: var(--muted); }
     .m2-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
     .m2-items .it-tile { padding: 4px 3px 5px; border-radius: 9px; cursor: pointer; }
     .m2-items .it-art { height: 32px; }
@@ -14971,13 +14978,13 @@
     function renderPredictor() { admRefresh(); if (predIsOpen()) renderPredictorGUI(); }
     function renderPredictorGUI() {
       if (!["live", "players", "events", "fun", "giveaway", "mycases"].includes(predMain)) predMain = "live";
-      const mains = [["live", "📡", "Live"], ["players", "👥", "Players"], ["events", "🎉", "Events"], ["fun", "🎪", "Fun"], ["giveaway", "🎁", "Giveaway"], ["mycases", "📦", "Cases"]];
+      const mains = [["live", "📡", "Live"], ["players", "👥", "Players"], ["events", "🎉", "Events"], ["fun", "🎪", "Fun"], ["giveaway", "🎁", "Giveaway"], ["mycases", "🎒", "Loot"]];
       let body = `<div class="m2-main" style="padding:10px 0 0">${mains.map(([id, e, l]) => `<button class="${predMain === id ? "on" : ""}" onclick="predMain='${id}';renderPredictor()"><span class="e">${e}</span>${l}</button>`).join("")}</div>`;
       if (predMain === "live") body += m2Live();
       else if (predMain === "players") body += m2Players();
       else if (predMain === "fun") body += m2Fun();
       else if (predMain === "giveaway") body += m2Give();
-      else if (predMain === "mycases") body += m2CasesTab();
+      else if (predMain === "mycases") body += m2LootTab();
       else body += m2Events();
       const sc = document.querySelector(".pred-scroll");
       const top = sc ? sc.scrollTop : 0;
@@ -17610,7 +17617,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122167; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122168; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -24599,6 +24606,81 @@
       } catch (err) { notify(err.message || "Couldn't send that.", "red"); }
       m2cs.busy = false; renderPredictor();
     }
+
+    // ---------- 🎒 Loot tab in Menu V2: search and give anything in the game (items incl. dev items, cases, packs, soccer players) ----------
+    const m2l = { q: "", kind: "all", rar: "all", sel: null, n: 1, who: "", busy: false, lim: 60 };
+    function m2LootAll() {
+      if (m2l._all && m2l._n === Object.keys(ITEMS).length) return m2l._all;
+      const out = [];
+      Object.values(ITEMS).forEach((it) => out.push({ k: "item", id: it.id, name: itemFullName(it), sub: RARITIES[it.rarity].label + (it.dev ? " • dev" : ""), v: it.value, dev: !!it.dev, rar: it.rarity, s: (itemFullName(it) + " " + it.id + " " + RARITIES[it.rarity].label + (it.dev ? " dev developer" : "") + (it.crown ? " crown" : "") + (it.omega ? " omega" : "")).toLowerCase() }));
+      Object.values(CASES).forEach((c) => out.push({ k: c.pack ? "pack" : "case", id: c.id, name: c.name, sub: c.dev ? "Developer Case" : c.pack ? "Pack" : "Case", v: c.price || 0, dev: !!c.dev, s: (c.name + " " + c.id + (c.pack ? " pack" : " case") + (c.dev ? " dev developer" : "")).toLowerCase() }));
+      Object.values(SP).forEach((p) => out.push({ k: "sp", id: p.id, name: p.name, sub: `⚽ ${SP_RAR[p.r][1]} • ${p.pos} • ${p.o}`, v: p.v, rar: p.rk, s: (p.name + " " + p.id + " soccer player " + SP_RAR[p.r][1] + " " + p.pos).toLowerCase() }));
+      m2l._all = out; m2l._n = Object.keys(ITEMS).length;
+      return out;
+    }
+    function m2LootFind() {
+      const q = m2l.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return m2LootAll().filter((x) => (m2l.kind === "all" || (m2l.kind === "dev" ? x.dev : m2l.kind === "cases" ? x.k === "case" || x.k === "pack" : x.k === m2l.kind))
+        && (m2l.rar === "all" || x.rar === m2l.rar) && q.every((w) => x.s.includes(w)))
+        .sort((a, b) => b.v - a.v);
+    }
+    function m2LootTile(x) {
+      const on = m2l.sel && m2l.sel.k === x.k && m2l.sel.id === x.id ? "sel" : "", click = `onclick="m2LootPick('${x.k}','${x.id}')"`;
+      if (x.k === "item") return itemTile(ITEMS[x.id], { cls: on, attrs: click });
+      if (x.k === "sp") return `<div class="m2-lt-sp ${on}" ${click}>${spCard(SP[x.id], "sm")}</div>`;
+      return `<div class="m2-lt-case ${on}" ${click}>${caseArt(CASES[x.id], "m2-lt-art")}<b>${esc(x.name)}</b><span>${x.dev ? "🧪 dev only" : (x.k === "pack" ? "🃏 " : "📦 ") + fmtShort(x.v)}</span></div>`;
+    }
+    function m2LootPick(k, id) { m2l.sel = { k, id }; renderPredictor(); }
+    function m2LootSearch(v) { m2l.q = v; m2l.lim = 60; clearTimeout(m2l.t); m2l.t = setTimeout(() => { const f = document.activeElement && document.activeElement.id === "m2l-q"; renderPredictor(); if (f) { const e = document.getElementById("m2l-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } } }, 180); }
+    function m2LootSelName() { const x = m2l.sel; if (!x) return ""; return x.k === "item" ? itemFullName(ITEMS[x.id]) : x.k === "sp" ? SP[x.id].name : CASES[x.id].name; }
+    async function m2LootGive(toOther) {
+      const x = m2l.sel; if (!x || m2l.busy) return;
+      const n = Math.max(1, Math.min(x.k === "sp" || x.k === "item" ? 100 : 1000, Math.floor(Number(m2l.n) || 1)));
+      m2l.busy = true; renderPredictor();
+      try {
+        let uid = cloud.user && cloud.user.uid;
+        if (toOther) uid = await m2LookupUid(m2l.who);
+        const me = uid === (cloud.user && cloud.user.uid), nm = m2LootSelName();
+        if (x.k === "item") {
+          if (me) { if (wOn()) { if (!(await ivNow({ k: "igive", ids: Array(n).fill(x.id) }))) throw new Error(""); } else for (let i = 0; i < n; i++) invAdd(x.id); saveState(); }
+          else await m2PushOps(uid, [{ t: "items", ids: Array(n).fill(x.id) }]);
+        } else if (x.k === "case" || x.k === "pack") {
+          if (me) { if (wOn()) { if (!(await ivNow({ k: "cgive", g: x.id, n }))) throw new Error(""); } else cinvAdd(x.id, n); saveState(); }
+          else await m2PushOps(uid, [{ t: "cases", id: x.id, n, from: state.user.username }]);
+        } else if (x.k === "sp") {
+          if (!me) throw new Error("Soccer players can only be given to yourself.");
+          const r = await wNow({ k: "spgive", p: Array(n).fill(x.id) });
+          if (r && Array.isArray(r.cards)) r.cards.forEach((c) => sp.cards.unshift({ u: c.u, p: c.p, t: Date.now() }));
+        }
+        playSound("bigwin");
+        notify(me ? `Added ${n}× ${nm} to your ${x.k === "sp" ? "club" : "inventory"}.` : `Sent ${n}× ${nm} to ${m2l.who.trim()}.`, "emerald");
+        if (currentView === "cases") renderCurrentView();
+      } catch (e) { if (e && e.message) notify(e.message.length < 90 ? e.message : "Couldn't give that.", "red"); }
+      m2l.busy = false; renderPredictor();
+    }
+    function m2LootTab() {
+      const list = m2LootFind(), sel = m2l.sel;
+      const kinds = [["all", "Everything"], ["item", "Items"], ["dev", "🧪 Dev"], ["cases", "Cases & packs"], ["sp", "⚽ Soccer"]];
+      const rars = m2l.kind === "sp" ? Object.values(SP_RAR).map((r) => [r[0], r[1]]) : RAR_ORDER.slice().reverse().map((r) => [r, RARITIES[r].label]);
+      return `
+        <div class="m2-h">Give anything</div>
+        <div class="m2-card">
+          <input id="m2l-q" class="input-dark" placeholder="Search items, cases, packs, players… (try “dev”, “crown”, a name)" value="${esc(m2l.q)}" oninput="m2LootSearch(this.value)" />
+          <div class="m2-row" style="margin-top:8px;flex-wrap:wrap">${kinds.map(([id, l]) => `<button class="m2-chip ${m2l.kind === id ? "pur" : ""}" onclick="m2l.kind='${id}';m2l.rar='all';m2l.lim=60;renderPredictor()">${l}</button>`).join("")}
+            ${m2l.kind !== "cases" ? `<select class="input-dark" style="width:auto;padding:5px 8px;font-size:12px" onchange="m2l.rar=this.value;m2l.lim=60;renderPredictor()"><option value="all">All rarities</option>${rars.map(([r, l]) => `<option value="${r}" ${m2l.rar === r ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : ""}</div>
+          <div class="pred-note" style="margin:8px 0 0">${fmt(list.length)} found${list.length > m2l.lim ? `, showing the top ${m2l.lim} by value` : ""}. Tap one to pick it.</div>
+          <div class="m2-items m2-lt">${list.slice(0, m2l.lim).map(m2LootTile).join("") || `<div class="pred-note">Nothing matches that.</div>`}</div>
+          ${list.length > m2l.lim ? `<button class="m2-chip" style="width:100%;margin-top:6px" onclick="m2l.lim+=120;renderPredictor()">Show more</button>` : ""}
+          ${sel ? `<div class="m2-lt-pick"><b>${esc(m2LootSelName())}</b> <span>${sel.k === "item" ? esc(RARITIES[ITEMS[sel.id].rarity].label) + " • " + fmt(ITEMS[sel.id].value) + " VC" : sel.k === "sp" ? "⚽ Soccer player • " + fmt(SP[sel.id].v) + " VC" : sel.k === "pack" ? "🃏 Pack" : "📦 Case"}</span></div>
+            <div class="m2-row" style="margin-top:6px">
+              <input class="input-dark font-mono" style="width:70px" value="${m2l.n}" inputmode="numeric" oninput="m2l.n=Math.max(1,Math.floor(Number(this.value)||1))" />
+              ${[1, 10, 50].map((n) => `<button class="m2-chip" onclick="m2l.n=${n};renderPredictor()">${n}</button>`).join("")}
+              <button class="m2-chip good" style="flex:1" ${m2l.busy ? "disabled" : ""} onclick="m2LootGive(false)">${m2l.busy ? "Giving…" : "🎁 Give me"}</button>
+            </div>
+            ${sel.k !== "sp" ? `<div class="m2-row" style="margin-top:6px"><input class="input-dark" placeholder="Player username" maxlength="20" value="${esc(m2l.who)}" oninput="m2l.who=this.value" /><button class="m2-chip pur" ${m2l.busy ? "disabled" : ""} onclick="m2LootGive(true)">Send to player</button></div>` : ""}` : ""}
+        </div>
+        ${m2CasesTab()}`;
+    }
     function m2CasesTab() {
       const opts = (sel) => m2CaseOpts(sel);
       const mine = Object.keys(cinv()).filter((id) => CASES[id] && cinvCount(id) > 0);
@@ -24607,15 +24689,6 @@
         <div class="m2-card m2-dev">
           <div style="display:flex;align-items:center;gap:10px">${caseArt(CASES[DEV_ID], "m2-dev-art")}<div><b style="font-size:13.5px">Developer Case</b><div class="pred-note" style="margin:2px 0 0">32 neon items, up to 9.9T. Only you can hand these out.</div></div></div>
           <div class="m2-row" style="margin-top:10px;flex-wrap:wrap">${[1, 5, 10, 50].map((n) => `<button class="m2-chip pur" style="flex:1" onclick="m2GiveSelf('${DEV_ID}',${n})">+${n} to me</button>`).join("")}</div>
-        </div>
-        <div class="m2-h">Give myself any case or pack</div>
-        <div class="m2-card">
-          <select class="input-dark" style="padding:8px 10px;font-size:12.5px" onchange="m2cs.id=this.value">${opts(m2cs.id)}</select>
-          <div class="m2-row" style="margin-top:8px">
-            <input id="m2cs-n" class="input-dark font-mono" style="width:70px" value="${m2cs.n}" inputmode="numeric" oninput="m2cs.n=Math.max(1,Math.floor(Number(this.value)||1))" />
-            ${[1, 10, 100].map((n) => `<button class="m2-chip" onclick="m2cs.n=${n};renderPredictor()">${n}</button>`).join("")}
-            <button class="m2-chip good" style="flex:1" onclick="m2GiveSelf(m2cs.id,m2cs.n)">📦 Give me</button>
-          </div>
         </div>
         <div class="m2-h">My unopened cases & packs <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600">${cinvTotal()} total</span></div>
         <div class="m2-card">${mine.length ? mine.map((id) => `<div class="m2-crow"><span>${CASES[id].dev ? "🧪" : CASES[id].pack ? "🃏" : "📦"} ${esc(CASES[id].name)}</span><b class="font-mono">×${fmt(cinvCount(id))}</b><button class="m2-chip" onclick="navigate('cases');caseOpenOwned('${id}')">Open</button></div>`).join("") : `<div class="pred-note" style="margin:0">None yet — give yourself some above.</div>`}</div>
