@@ -8325,10 +8325,34 @@
         document.addEventListener("visibilitychange", vis);
         return () => { alive = false; clearInterval(iv); document.removeEventListener("visibilitychange", vis); };
       }
-      const ch = sbRt().channel("rt-" + sbAutoId())
-        .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter }, (p) => { if (p && p.new && p.new.path) onRow(p.new); })
-        .subscribe((status, e) => { if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && onErr) onErr(e || new Error(status)); });
-      return () => { try { sbRt().removeChannel(ch); } catch (_) {} };
+      // every live listener shares ONE server subscription (one per player instead of ~15), which keeps the server light
+      const L = { fk, fv, onRow };
+      sbHub.subs.add(L); sbHubOpen();
+      return () => { sbHub.subs.delete(L); };
+    }
+    // the collections the server streams live (must match the database's realtime publication filter)
+    const SB_LIVE_COLS = ["chat", "events", "clubs", "flips", "jackpot", "elevbets", "crashbets", "crash", "claims", "votes"];
+    const sbHub = { subs: new Set(), ch: null, lost: false };
+    function sbHubRow(row) {
+      if (!row || !row.path) return;
+      sbHub.subs.forEach((L) => { try { if (L.fk === "path" ? row.path === L.fv : row.col === L.fv) L.onRow(row); } catch (e) { console.warn("live", e); } });
+    }
+    function sbHubOpen() {
+      if (sbHub.ch) return;
+      sbHub.ch = sbRt().channel("rt-hub")
+        .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter: "col=in.(" + SB_LIVE_COLS.join(",") + ")" }, (p) => { if (p && p.new && p.new.path) sbHubRow(p.new); })
+        .subscribe((status) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") sbHub.lost = true;
+          else if (status === "SUBSCRIBED" && sbHub.lost) { sbHub.lost = false; sbHubResync(); }   // back after a drop: catch up on anything missed
+        });
+    }
+    async function sbHubResync() {
+      const paths = new Set(), cols = new Set();
+      sbHub.subs.forEach((L) => (L.fk === "path" ? paths : cols).add(L.fv));
+      try {
+        if (paths.size) { const { data } = await sbClient().from("docs").select("path,id,col,data,v,gone").in("path", [...paths]); (data || []).forEach(sbHubRow); }
+        for (const c of cols) { const { data } = await sbClient().from("docs").select("path,id,col,data,v,gone").eq("col", c).limit(300); (data || []).forEach(sbHubRow); }
+      } catch (e) { console.warn("live resync", e); }
     }
     // our own writes show up right away in our own listeners, without waiting for the round trip
     function sbLocalEcho(writes) {
@@ -17238,7 +17262,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122161; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122162; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
