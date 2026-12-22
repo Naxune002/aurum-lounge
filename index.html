@@ -15306,7 +15306,7 @@
       if (note && !can) note.innerHTML = cloud.user ? "" : `<button class="chat-login" onclick="openAuthModal('login')">Log in to chat</button>`;
       else if (note && note.querySelector(".chat-login")) note.innerHTML = "";
       try { sugListen(); } catch (_) {}
-      if (mod) mod.innerHTML = predIsOwner ? `<button class="chat-modbtn" onclick="chatClear()" title="Delete the last 60 messages">🧹 Clear</button>` : "";
+      if (mod) mod.innerHTML = predIsOwner ? `<button class="chat-modbtn" onclick="chatClear()" title="Delete every chat message">🧹 Clear</button>` : "";
     }
     function chatRender(scroll) {
       const list = document.getElementById("chat-list"); if (!list) return;
@@ -15432,7 +15432,12 @@
     }
     async function chatClear() {
       if (!predIsOwner) return;
-      if (!confirm("Delete the last 60 chat messages for everyone?")) return;
+      if (!confirm("Delete ALL live chat messages for everyone?")) return;
+      if (cloud.sb && typeof sbClient === "function") {   // the server wipes every message in one step
+        try { const { data, error } = await sbClient().rpc("chat_clear"); if (error) throw error; chat.msgs = []; chatRender(); notify(`Chat cleared (${fmt(data || 0)} messages deleted).`, "emerald"); }
+        catch (e) { console.warn(e); notify("Couldn't clear chat.", "red"); }
+        return;
+      }
       const b = cloud.db.batch(); chat.msgs.forEach((m) => b.delete(cloud.db.collection("chat").doc(m.id)));
       try { await b.commit(); notify("Chat cleared.", "emerald"); } catch (e) { notify("Couldn't clear chat.", "red"); }
     }
@@ -16922,7 +16927,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122153; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122154; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
