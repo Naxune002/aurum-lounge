@@ -8427,8 +8427,24 @@
       sbLocalEcho(writes);
       return data;
     }
+    // single-document reads made close together (e.g. the ~15 the page makes while loading) go out as ONE request
+    const sbBatch = { q: new Map(), t: 0 };
+    function sbRowBatched(path) {
+      return new Promise((res) => {
+        if (!sbBatch.q.has(path)) sbBatch.q.set(path, []);
+        sbBatch.q.get(path).push(res);
+        if (!sbBatch.t) sbBatch.t = setTimeout(async () => {
+          const q = sbBatch.q; sbBatch.q = new Map(); sbBatch.t = 0;
+          const paths = [...q.keys()];
+          let out;
+          try { out = await sbClient().from("docs").select("path,id,data,v,gone").in("path", paths); } catch (e) { out = { data: null, error: e }; }
+          const by = new Map(((out && out.data) || []).map((r) => [r.path, r]));
+          q.forEach((list, p) => list.forEach((r) => r(out && out.error ? { data: null, error: out.error } : { data: by.get(p) || null, error: null })));
+        }, 30);
+      });
+    }
     async function sbRow(path) {
-      const { data, error } = await sbClient().from("docs").select("id,data,v,gone").eq("path", path).maybeSingle();
+      const { data, error } = await sbRowBatched(path);
       if (error) throw sbErr(error);
       return data && !data.gone ? data : null;
     }
@@ -8543,8 +8559,17 @@
         .on("broadcast", { event: "row" }, (m) => { const r = m && m.payload; if (r && r.path) sbHubRow(r); })
         .subscribe((status) => {
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") sbHub.lost = true;
-          else if (status === "SUBSCRIBED" && sbHub.lost) { sbHub.lost = false; sbHubResync(); }   // back after a drop: catch up on anything missed
+          else if (status === "SUBSCRIBED" && sbHub.lost) { sbHub.lost = false; sbHubResyncSoon(); }   // back after a drop: catch up on anything missed
         });
+    }
+    // after a drop, catch up — but spread out (a server hiccup drops everyone at once) and at most every 90 s
+    function sbHubResyncSoon() {
+      clearTimeout(sbHub.rsT);
+      sbHub.rsT = setTimeout(function go() {
+        if (document.hidden) { sbHub.rsT = setTimeout(go, 5000); return; }
+        if (Date.now() - (sbHub.rsAt || 0) < 90000) { sbHub.rsT = setTimeout(go, 90000 - (Date.now() - sbHub.rsAt)); return; }
+        sbHub.rsAt = Date.now(); sbHubResync();
+      }, 2000 + Math.random() * 25000);
     }
     async function sbHubResync() {
       const paths = new Set(), cols = new Set();
@@ -8575,7 +8600,7 @@
       sbLive.add(L);
       const unsub = sbSub("path=eq." + ref.path, deliver, err);
       const stop = () => { alive = false; sbLive.delete(L); unsub(); };
-      sbClient().from("docs").select("id,data,v,gone").eq("path", ref.path).maybeSingle().then(({ data, error }) => {
+      sbRowBatched(ref.path).then(({ data, error }) => {
         if (error) { if (!alive) return; stop(); if (err) err(sbErr(error)); return; }   // the caller listens again later: drop this one so they don't pile up
         if (data && data.v <= lastV) return;
         deliver(data || null);
@@ -8861,7 +8886,7 @@
     const SAVE_EVERY = 15000;
     function cloudScheduleSave() {
       if (cloud.saveTimer) return;   // a save is already on its way and will include this change
-      const wait = Math.max(1500, (cloud.sb ? 20000 : SAVE_EVERY) - (Date.now() - (cloud.lastSave || 0)));
+      const wait = Math.max(1500, (cloud.sb ? 60000 : SAVE_EVERY) - (Date.now() - (cloud.lastSave || 0)));   // balances live on the server now, so profile saves can be rare (also saved on leaving the page)
       cloud.saveTimer = setTimeout(cloudSaveNow, wait);
     }
     const quotaHit = (err) => /resource-exhausted|quota/i.test(String(err && (err.code || err.message)));
@@ -18236,7 +18261,7 @@
       try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
     }
     try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
-    const APP_BUILD = 2026122177; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122178; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
