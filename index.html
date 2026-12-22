@@ -1816,6 +1816,17 @@
     #pred-win .m2-chip.pur { color: var(--gold-light); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
     #pred-win .pred-switch input:checked + .pred-knob { background: var(--gold); }
     @media (max-width: 760px) { #pred-win.pred-win { width: 100vw; border-radius: 0; border-left: 0; } }
+    /* site closed screen (owner switch in Menu V2) */
+    #site-closed { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 50% 30%, rgba(245,158,11,0.12), transparent 55%), var(--bg); }
+    body.site-closed #site-closed { display: flex; }
+    body.site-closed.site-peek #site-closed { display: none; }
+    body.site-closed { overflow: hidden; }
+    #site-closed .sc-logo { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: 0.04em; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    #site-closed .sc-logo span { color: var(--gold-light); }
+    #site-closed h1 { font-family: var(--font-display); font-size: clamp(30px, 6vw, 52px); font-weight: 800; color: var(--text); }
+    #site-closed p { color: var(--muted); font-size: 16px; }
+    #site-closed button { margin-top: 18px; font-size: 12px; color: var(--dim); text-decoration: underline; }
     /* player activity + live feed */
     .m2-act { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-dark); padding: 10px; }
     .m2-act-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
@@ -3780,6 +3791,7 @@
     </div>
   </div>
 
+  <div id="site-closed" role="alert"><div class="sc-logo">👑 AURUM <span>LOUNGE</span></div><h1>Currently closed</h1><p>Come back soon.</p><button onclick="siteOwnerLogin()">Owner log in</button></div>
   <!-- Owner control panel (only shown to one account) -->
   <button class="pred-fab" id="pred-fab" onclick="openPredictor()" title="Menu V2 (press M)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="fab-txt"> Menu V2</span></button>
   <div class="pred-win" id="pred-win" role="dialog" aria-label="Menu V2">
@@ -4584,6 +4596,9 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22c", date: "Dec 22, 2026", title: "Site closed screen", tag: "new", items: [
+        "🔒 The owner can now close the site from Menu V2. While it's closed, everyone else sees “Currently closed, come back soon.”",
+      ] },
       { id: "2026-12-22b", date: "Dec 22, 2026", title: "Safe chat", tag: "improve", items: [
         "💬 Live chat now stars out bad words, including tricks like f.u.c.k, f u c k, sh1t, $hit or fuuuck.",
       ] },
@@ -8417,6 +8432,7 @@
       setTimeout(() => document.getElementById(authMode === "signup" ? "auth-username" : "auth-email").focus(), 50);
     }
     function closeAuthModal() {
+      document.body.classList.remove("site-peek");
       document.getElementById("auth-modal").classList.remove("open");
       if (!cloud.user) { try { sessionStorage.setItem("aurum_guest_ok", "1"); } catch (_) {} }
     }
@@ -14689,6 +14705,7 @@
       const row = (x, v) => `<div class="m2-rank"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${esc(x.avatarColor || "#71717a")}">${esc((x.username || "?")[0].toUpperCase())}</span><span class="m2-rank-n">${esc(x.username || "Player")}</span><span class="font-mono">${v}</span></div>`;
       return `
         ${cloud.sb && !m2a.feed.length ? (setTimeout(m2FeedLoad, 0), "") : ""}${cloud.sb ? `<div class="m2-h">Happening now <span class="m2-livetag">● LIVE</span></div><div class="m2-card m2-log" id="m2-feed" style="max-height:300px">${m2FeedHtml()}</div>` : ""}
+        ${predIsOwner ? `<div class="m2-h">Site</div><div class="m2-card">${m2Switch(site.closed ? "🔒 Site is CLOSED" : "🟢 Site is OPEN", site.closed ? "Everyone except you sees “Currently closed, come back soon.” and can't play. Flip it back to open the site." : "Turn this on to close the site for everyone except you.", site.closed, "siteSetClosed(this.checked)")}</div>` : ""}
         <div class="m2-h">Live chat</div>
         <div class="m2-card">${m2Switch(chatCfg.off ? "🔇 Chat is OFF" : "💬 Chat is ON", chatCfg.off ? "Players can't see or use chat. Flip it back to turn chat on." : "Turn this off to hide chat for every player. You and Menu V2 staff can still see it.", !chatCfg.off, "chatSetOff(!this.checked)")}</div>
         <div class="m2-h">Right now ${adm.loading ? `<span style="text-transform:none;letter-spacing:0;color:var(--muted)">updating…</span>` : `<button class="m2-chip" onclick="adm.loaded=0;admLoad()">↻</button>`}</div>
@@ -15322,6 +15339,29 @@
     // ---- owner switch (Menu V2 → Live): events/chat {off} turns chat off for every player ----
     const chatCfg = { off: false, unsub: null };
     function chatStaff() { return !!(cloud.user && (predIsOwner || predGranted)); }
+    // ---- owner switch: events/site {closed} shuts the site for everyone but the owner (the wallet refuses them too) ----
+    const site = { closed: false, unsub: null };
+    function siteApply() {
+      const shut = site.closed && !predIsOwner;
+      document.body.classList.toggle("site-closed", shut);
+      if (!shut) document.body.classList.remove("site-peek");
+    }
+    function siteListen() {
+      if (site.unsub || !cloud.enabled || !cloud.db) return;
+      const ref = cloud.db.collection("events").doc("site");
+      const apply = (d) => { const was = site.closed; site.closed = !!(d && d.exists && d.data().closed); siteApply(); if (was !== site.closed && typeof predIsOpen === "function" && predIsOpen()) renderPredictorGUI(); };
+      if (typeof ref.onSnapshot === "function") site.unsub = ref.onSnapshot(apply, (err) => console.warn("Site switch:", err));
+      else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); site.unsub = setInterval(poll, 15000); }
+    }
+    setInterval(() => { siteListen(); siteApply(); }, 1000);
+    function siteOwnerLogin() { document.body.classList.add("site-peek"); openAuthModal("login"); }
+    async function siteSetClosed(on) {
+      if (!predIsOwner) return;
+      if (on && !confirm("Close the site? Everyone except you will see “Currently closed, come back soon.”")) { renderPredictorGUI(); return; }
+      try { await cloud.db.collection("events").doc("site").set({ closed: !!on, at: Date.now() }); site.closed = !!on; siteApply(); notify(on ? "The site is closed. Only you can get in." : "The site is open again.", on ? "gold" : "emerald"); }
+      catch (e) { console.warn("site switch", e); notify("Couldn't change the site switch.", "red"); }
+      renderPredictorGUI();
+    }
     function chatCfgListen() {
       if (chatCfg.unsub || !cloud.enabled || !cloud.db) return;
       const ref = cloud.db.collection("events").doc("chat");
@@ -16882,7 +16922,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122152; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122153; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
