@@ -1688,7 +1688,7 @@
     .sp-odds { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
     .sp-odd { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.05); color: var(--muted); }
     .sp-odd b { color: #fff; } .sp-odd i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .sp-odd-common i { background: #c08552; } .sp-odd-rare i { background: #cbd5e1; } .sp-odd-gold i { background: #facc15; } .sp-odd-elite i { background: #a855f7; } .sp-odd-legend i { background: linear-gradient(135deg,#f0abfc,#67e8f9,#fde68a); }
+    .sp-odd-common i { background: #c08552; } .sp-odd-rare i { background: #cbd5e1; } .sp-odd-gold i { background: #facc15; } .sp-odd-elite i { background: #a855f7; } .sp-odd-legend i { background: linear-gradient(135deg,#f0abfc,#67e8f9,#fde68a); } .sp-odd-icon i { background: conic-gradient(#34d399,#fde047,#f472b6,#60a5fa,#34d399); box-shadow: 0 0 6px #fde047; }
     .sp-buy { width: 100%; margin-top: 4px; }
     .sp-note { font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center; }
     .sp-empty { padding: 40px 10px; text-align: center; color: var(--muted); }
@@ -1700,6 +1700,11 @@
     .sp-pack-bronze { background: linear-gradient(160deg, #e0a774, #8a5a32 60%, #5b3a1f); }
     .sp-pack-silver { background: linear-gradient(160deg, #f1f5f9, #94a3b8 60%, #475569); }
     .sp-pack-gold { background: linear-gradient(160deg, #fff3b0, #eab308 55%, #8a6a04); }
+    .sp-pack-emerald { background: linear-gradient(160deg, #a7f3d0, #10b981 50%, #064e3b); }
+    .sp-pack-diamond { background: linear-gradient(160deg, #ffffff, #bae6fd 35%, #38bdf8 65%, #6366f1); }
+    .sp-pack-obsidian { background: radial-gradient(circle at 30% 20%, #4c1d95, transparent 55%), linear-gradient(160deg, #27272a, #09090b 60%, #000); box-shadow: 0 14px 34px rgba(124,58,237,.45), inset 0 0 0 2px rgba(250,204,21,.7); }
+    .sp-pack-obsidian .sp-pack-in, .sp-pack-diamond .sp-pack-in { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+    .sp-pack-emerald .sp-pack-in { color: #022c22; }
     .sp-pack-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1a1204; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
     .sp-pack-in span { font-size: 44px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
     .sp-pack-in b { font-size: 13px; font-weight: 900; letter-spacing: .08em; text-align: center; }
@@ -1714,6 +1719,8 @@
     .spc-elite { background: linear-gradient(160deg, #3b0764, #6d28d9 50%, #1e1b4b); color: #fde68a; box-shadow: 0 10px 28px rgba(109,40,217,.5), inset 0 0 0 2px rgba(253,230,138,.6); }
     .spc-legend { background: linear-gradient(135deg, #fdf4ff, #f0abfc 25%, #a5f3fc 50%, #fde68a 75%, #fdf4ff); background-size: 300% 300%; animation: spHolo 5s linear infinite; box-shadow: 0 10px 30px rgba(240,171,252,.55), inset 0 0 0 2px rgba(255,255,255,.8); }
     @keyframes spHolo { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+    .spc-icon { background: linear-gradient(135deg, #064e3b, #10b981 30%, #fde047 50%, #10b981 70%, #064e3b); background-size: 260% 260%; animation: spHolo 6s linear infinite; color: #fffbeb; text-shadow: 0 1px 3px rgba(0,0,0,.55); box-shadow: 0 10px 34px rgba(16,185,129,.6), 0 0 0 2px #fde047, inset 0 0 0 2px rgba(255,255,255,.5); }
+    .spc-icon .spc-name { border-color: rgba(253,224,71,.5); }
     .spc-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 45%, transparent 55%); pointer-events: none; }
     .spc-top { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; position: absolute; top: 10px; left: 10px; z-index: 2; }
     .spc.lg .spc-top { top: 16px; left: 16px; }
@@ -17264,7 +17271,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122163; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122164; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -22319,7 +22326,7 @@
       DE: ["Germany", "GER", "#111827", "#ef4444"], EN: ["England", "ENG", "#ffffff", "#dc2626"], IT: ["Italy", "ITA", "#2563eb", "#ffffff"], PT: ["Portugal", "POR", "#b91c1c", "#15803d"],
       NL: ["Netherlands", "NED", "#f97316", "#ffffff"], NG: ["Nigeria", "NGA", "#16a34a", "#ffffff"], US: ["United States", "USA", "#1e3a8a", "#ef4444"], JP: ["Japan", "JPN", "#1e40af", "#ffffff"],
       MA: ["Morocco", "MAR", "#b91c1c", "#15803d"], KR: ["South Korea", "KOR", "#dc2626", "#1e3a8a"], MX: ["Mexico", "MEX", "#15803d", "#ffffff"] };
-    const SP_RAR = { c: ["common", "Bronze", 0], r: ["rare", "Silver", 1], g: ["gold", "Gold", 2], e: ["elite", "Elite", 3], l: ["legend", "Legend", 4] };
+    const SP_RAR = { c: ["common", "Bronze", 0], r: ["rare", "Silver", 1], g: ["gold", "Gold", 2], e: ["elite", "Elite", 3], l: ["legend", "Legend", 4], i: ["icon", "Icon", 5] };
     const SP_STATS = { out: ["PAC", "SHO", "PAS", "DRI", "DEF", "PHY"], GK: ["DIV", "HAN", "KIC", "REF", "SPD", "POS"] };
     const SP_POS = { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" };
     const SP_RAW = [
@@ -22363,14 +22370,22 @@
       ["149","Théo Lacombe","FWD","FR",84,"e",35280,[90,87,79,89,47,78]],["150","Iker Olano","MID","ES",88,"e",50400,[84,86,89,87,71,83]],["151","Tobias Brandt","FWD","DE",83,"e",31500,[85,85,81,89,45,81]],["152","Leandro Calixto","DEF","BR",88,"e",50400,[81,65,77,77,95,89]],
       ["153","Bram de Ruijter","MID","NL",83,"e",31500,[80,82,89,83,70,75]],["154","Min-jun Yoon","MID","KR",88,"e",50400,[82,81,96,94,77,79]],["155","Tiago Sampaio","FWD","PT",92,"l",380800,[92,99,90,91,56,89]],["156","Tyler Whitaker","DEF","US",89,"l",280000,[88,63,83,81,92,94]],
       ["157","Matteo Gualtieri","MID","IT",94,"l",448000,[96,93,97,95,79,89]],["158","Bryce Delgado","MID","US",95,"l",481600,[91,88,97,99,84,87]],["159","Rúben Figueiró","DEF","PT",93,"l",414400,[87,71,85,79,94,98]],["160","Nicolò Bellandi","DEF","IT",95,"l",481600,[94,69,89,88,99,94]],
-      ["161","Youssef Zerouali","DEF","MA",93,"l",414400,[86,71,84,87,95,94]],["162","Min-jun Han","MID","KR",95,"l",481600,[89,92,99,99,83,91]]
+      ["161","Youssef Zerouali","DEF","MA",93,"l",414400,[86,71,84,87,95,94]],["162","Min-jun Han","MID","KR",95,"l",481600,[89,92,99,99,83,91]],
+      // Icons: the rarest cards, only in the top packs
+      ["163","Aurelio Vantini","GK","IT",94,"i",1500000,[95,93,88,97,70,96]],["164","Baptiste Leclair","DEF","FR",95,"i",2000000,[88,62,86,85,97,93]],
+      ["165","Kwame Asante-Bello","MID","NG",95,"i",2500000,[90,88,96,95,84,92]],["166","Mateus Valadares","FWD","BR",96,"i",3000000,[96,95,88,98,40,85]],
+      ["167","Henrik Stahlberg","DEF","DE",96,"i",3500000,[86,70,88,84,98,96]],["168","Rodrigo Albarrán","MID","ES",97,"i",4000000,[88,91,99,98,80,86]],
+      ["169","Tomás Arcángel","FWD","AR",97,"i",5000000,[93,98,94,99,38,80]],["170","Gabriel Solano","FWD","MX",98,"i",6500000,[97,99,91,98,45,92]]
     ];
     const SP = {};
     SP_RAW.forEach(([n, name, pos, nat, o, r, v, s]) => { SP["sp" + n] = { id: "sp" + n, name, pos, nat, o, r, rk: SP_RAR[r][0], tier: SP_RAR[r][2], v, s }; });
     const SP_PACKS = [
-      { id: "bronze", name: "Bronze Pack", price: 5000, n: 3, odds: { c: 62, r: 30, g: 7, e: 0.95, l: 0.05 }, blurb: "Mostly bronze and silver, with a shot at gold." },
-      { id: "silver", name: "Silver Pack", price: 25000, n: 3, odds: { c: 20, r: 45, g: 28, e: 6.5, l: 0.5 }, blurb: "Better odds of gold and elite players." },
-      { id: "gold", name: "Gold Pack", price: 100000, n: 3, odds: { r: 18, g: 53.5, e: 25, l: 3.5 }, blurb: "No bronze. A 1 in 4 shot at an elite in every slot." },
+      { id: "b2", cls: "bronze", name: "Bronze Pack", price: 25000, n: 3, odds: { c: 20, r: 45, g: 28, e: 6.5, l: 0.5 }, blurb: "A solid start, with a real shot at gold and elite." },
+      { id: "s2", cls: "silver", name: "Silver Pack", price: 100000, n: 3, odds: { r: 18, g: 53.5, e: 25, l: 3.5 }, blurb: "No bronze. A 1 in 4 shot at an elite in every slot." },
+      { id: "g2", cls: "gold", name: "Gold Pack", price: 400000, n: 3, odds: { g: 10, e: 70, l: 20 }, blurb: "Mostly elites, and a 1 in 5 shot at a legend per slot." },
+      { id: "emerald", cls: "emerald", name: "Emerald Pack", price: 1500000, n: 4, odds: { e: 42, l: 56, i: 2 }, blurb: "4 players, over half of them legends, and a chance at an Icon." },
+      { id: "diamond", cls: "diamond", name: "Diamond Pack", price: 5000000, n: 4, odds: { l: 79, i: 21 }, blurb: "Legends only, with a 1 in 5 shot at an Icon per slot." },
+      { id: "obsidian", cls: "obsidian", name: "Obsidian Pack", price: 20000000, n: 5, odds: { l: 3, i: 97 }, blurb: "5 players, almost all Icons. The biggest hits in the game." },
     ];
     let sp = { tab: "packs", cards: [], sq: null, sqd: null, pick: -1, lob: null, stake: 0, ok: false, busy: false, wait: false, sort: "ovr", rar: "all", pos: "all", sel: new Set(), err: "", synced: 0 };
     let spw = null;   // the walkout overlay
@@ -22380,11 +22395,41 @@
       const n = SP_NAT[nat]; if (!n) return "";
       return `<span class="sp-flag ${big ? "big" : ""}" title="${esc(n[0])}"><i style="background:linear-gradient(90deg,${n[2]} 0 50%,${n[3]} 50% 100%)"></i>${n[1]}</span>`;
     }
+    // every player gets their own look (skin, hair colour and style, facial hair), picked from their id
+    function spLook(p) {
+      let h = 2166136261; for (const ch of p.id + p.name) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+      const pick = (arr) => { const v = arr[h % arr.length]; h = Math.imul(h ^ (h >>> 13), 2246822519) >>> 0; return v; };
+      return {
+        skin: pick(["#fbe0c4", "#f2c9a0", "#e0ac7e", "#c68a5a", "#a86f43", "#7a4b2a", "#5c3720"]),
+        hair: pick(["#1c1917", "#3f2a1a", "#6b4423", "#a16207", "#d6a536", "#f3dc8b", "#b4441c", "#9ca3af", "#1c1917", "#3f2a1a"]),
+        style: pick(["short", "buzz", "curly", "long", "mohawk", "bald", "quiff", "bun", "short", "curly"]),
+        face: pick(["none", "none", "stubble", "beard", "tache", "none", "goatee"]),
+        band: pick([0, 0, 0, 0, 1]),
+      };
+    }
     function spArt(p) {
-      const [a, b] = spKit(p), skin = ["#f2c9a0", "#d9a574", "#a86f43", "#7a4b2a"][parseInt(p.id.slice(2), 10) % 4], hair = ["#1c1917", "#3f2a1a", "#78350f", "#a16207"][parseInt(p.id.slice(2), 10) % 3];
+      const [a, b] = spKit(p), L = spLook(p), hc = L.hair, sk = L.skin;
+      const hair = {
+        short: `<path d="M35 30 Q36 14 50 14 Q65 14 65 30 Q60 22 50 22 Q40 22 35 30Z" fill="${hc}"/>`,
+        buzz: `<path d="M35.5 29 Q37 16 50 16 Q63 16 64.5 29 Q58 23 50 23 Q42 23 35.5 29Z" fill="${hc}" opacity=".75"/>`,
+        curly: `<g fill="${hc}"><circle cx="38" cy="24" r="7"/><circle cx="46" cy="18" r="8"/><circle cx="55" cy="18" r="8"/><circle cx="62" cy="25" r="7"/><circle cx="50" cy="15" r="7"/></g>`,
+        long: `<path d="M33 46 Q31 14 50 13 Q69 14 67 46 L63 46 Q64 26 50 23 Q36 26 37 46Z" fill="${hc}"/>`,
+        mohawk: `<path d="M45 26 Q46 6 50 5 Q54 6 55 26 Q50 22 45 26Z" fill="${hc}"/>`,
+        bald: `<ellipse cx="45" cy="22" rx="5" ry="3" fill="rgba(255,255,255,.25)"/>`,
+        quiff: `<path d="M35 30 Q34 12 52 9 Q68 10 65 30 Q62 20 52 20 Q42 21 35 30Z" fill="${hc}"/><path d="M46 12 Q56 4 64 14 Q56 10 48 16Z" fill="${hc}"/>`,
+        bun: `<path d="M35 30 Q36 14 50 14 Q65 14 65 30 Q60 22 50 22 Q40 22 35 30Z" fill="${hc}"/><circle cx="50" cy="10" r="6" fill="${hc}"/>`,
+      }[L.style];
+      const face = {
+        none: "",
+        stubble: `<path d="M38 40 Q40 52 50 53 Q60 52 62 40 Q60 47 50 48 Q40 47 38 40Z" fill="${hc}" opacity=".28"/>`,
+        beard: `<path d="M36 36 Q37 54 50 55 Q63 54 64 36 Q61 47 55 46 Q50 49 45 46 Q39 47 36 36Z" fill="${hc}"/>`,
+        tache: `<path d="M44 41.5 Q50 39 56 41.5 Q50 42.5 44 41.5Z" fill="${hc}"/>`,
+        goatee: `<path d="M46 45 Q50 53 54 45 Q50 47 46 45Z" fill="${hc}"/>`,
+      }[L.face];
       return `<svg viewBox="0 0 100 90" class="sp-art"><path d="M8 90 Q10 62 34 57 L66 57 Q90 62 92 90 Z" fill="${a}"/><path d="M40 57 L50 70 L60 57" fill="${b}"/><path d="M8 90 Q10 62 34 57 L38 57 L30 90Z" fill="rgba(0,0,0,.18)"/>
-        <rect x="43" y="46" width="14" height="14" rx="5" fill="${skin}"/><ellipse cx="50" cy="34" rx="15" ry="18" fill="${skin}"/><path d="M35 30 Q36 14 50 14 Q65 14 65 30 Q60 22 50 22 Q40 22 35 30Z" fill="${hair}"/>
-        <circle cx="44.5" cy="35" r="1.6" fill="#1c1917"/><circle cx="55.5" cy="35" r="1.6" fill="#1c1917"/><path d="M45 43 Q50 46 55 43" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+        <rect x="43" y="46" width="14" height="14" rx="5" fill="${sk}"/><ellipse cx="34.5" cy="35" rx="2.5" ry="4" fill="${sk}"/><ellipse cx="65.5" cy="35" rx="2.5" ry="4" fill="${sk}"/><ellipse cx="50" cy="34" rx="15" ry="18" fill="${sk}"/>${hair}${L.band ? `<path d="M35.5 25 Q50 19 64.5 25 L64.5 28.5 Q50 22.5 35.5 28.5Z" fill="${b}"/>` : ""}
+        <path d="M42 30.5 L47 30" stroke="${L.style === "bald" ? "#3f2a1a" : hc}" stroke-width="1.4" stroke-linecap="round"/><path d="M53 30 L58 30.5" stroke="${L.style === "bald" ? "#3f2a1a" : hc}" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="44.5" cy="35" r="1.6" fill="#1c1917"/><circle cx="55.5" cy="35" r="1.6" fill="#1c1917"/>${face}<path d="M45 44 Q50 47 55 44" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
     }
     // one player card. size: "sm" (club grid), "md", "lg" (walkout)
     function spCard(p, size, extra) {
@@ -22780,14 +22825,14 @@
       else if (sp.tab === "matches") body = !signed ? `<div class="sp-empty">Sign in to play club matches.</div>` : spMatchesHtml();
       else if (sp.tab === "packs") {
         body = `<div class="sp-packs">${SP_PACKS.map((pk) => `<div class="card sp-pk">
-            <div class="sp-pack sp-pack-${pk.id}"><div class="sp-pack-in"><span>⚽</span><b>${esc(pk.name.toUpperCase())}</b><em>${pk.n} PLAYERS</em></div></div>
+            <div class="sp-pack sp-pack-${pk.cls || pk.id}"><div class="sp-pack-in"><span>⚽</span><b>${esc(pk.name.toUpperCase())}</b><em>${pk.n} PLAYERS</em></div></div>
             <div class="sp-pk-b">
               <div class="sp-pk-t">${esc(pk.name)}</div>
               <div class="sp-pk-d">${esc(pk.blurb)}</div>
               <div class="sp-odds">${Object.entries(pk.odds).map(([r, v]) => `<span class="sp-odd sp-odd-${SP_RAR[r][0]}"><i></i>${SP_RAR[r][1]}<b>${v}%</b></span>`).join("")}</div>
               <button class="btn-gold sp-buy" ${sp.wait || !signed ? "disabled" : ""} onclick="spBuy('${pk.id}')">${sp.wait ? "Opening…" : signed ? `Open • ${fmt(pk.price)} VC` : "Sign in to open"}</button>
             </div></div>`).join("")}</div>
-          <div class="sp-note">Odds are per player slot. Quick sell values: Bronze 80 to 230 VC, Silver 630 to 1,310, Gold 4,200 to 7,730, Elite 31,500 to 50,400, Legend 280,000 to 481,600.</div>`;
+          <div class="sp-note">Odds are per player slot. Quick sell values: Bronze 80 to 230 VC, Silver 630 to 1,310, Gold 4,200 to 7,730, Elite 31,500 to 50,400, Legend 280,000 to 481,600, Icon 1.5M to 6.5M.</div>`;
       } else {
         let list = sp.cards.map((c) => ({ ...c, pl: SP[c.p] })).filter((c) => c.pl && (sp.rar === "all" || c.pl.rk === sp.rar) && (sp.pos === "all" || c.pl.pos === sp.pos));
         const by = { ovr: (a, b) => b.pl.o - a.pl.o || b.t - a.t, new: (a, b) => b.t - a.t, val: (a, b) => b.pl.v - a.pl.v || b.pl.o - a.pl.o };
@@ -22798,7 +22843,7 @@
         body = `<div class="card sp-club-bar">
             <div class="sp-club-st"><span><b>${sp.cards.length}</b> players</span><span><b>${own.size}</b> / ${Object.keys(SP).length} collected</span><span><b>${fmt(total)}</b> VC value</span></div>
             <div class="sp-club-f">
-              ${sel("rar", sp.rar, [["all", "All rarities"], ["legend", "Legend"], ["elite", "Elite"], ["gold", "Gold"], ["rare", "Silver"], ["common", "Bronze"]])}
+              ${sel("rar", sp.rar, [["all", "All rarities"], ["icon", "Icon"], ["legend", "Legend"], ["elite", "Elite"], ["gold", "Gold"], ["rare", "Silver"], ["common", "Bronze"]])}
               ${sel("pos", sp.pos, [["all", "All positions"], ["GK", "Goalkeepers"], ["DEF", "Defenders"], ["MID", "Midfielders"], ["FWD", "Forwards"]])}
               ${sel("sort", sp.sort, [["ovr", "Best rating"], ["new", "Newest"], ["val", "Highest value"]])}
               <button class="btn-subtle sp-mini" ${!dupes.length || sp.wait ? "disabled" : ""} onclick="spSellDupes()">Sell duplicates (${dupes.length})</button>
