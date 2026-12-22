@@ -1675,6 +1675,42 @@
       .case-sec-h .btn-subtle { display: inline-flex !important; }
       .case-prev > :nth-child(n+5) { display: none; }
     }
+    /* ✏️ Owner edit mode */
+    .ed-hidden { display: none !important; }
+    .ed-off-link { opacity: .45; position: relative; }
+    .ed-off-link::after { content: "OFF"; position: absolute; top: 2px; right: 2px; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; background: #ef4444; color: #fff; letter-spacing: .05em; }
+    .ed-offpage { max-width: 420px; margin: 80px auto; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .ed-offpage > div { font-size: 54px; } .ed-offpage p { color: var(--muted); }
+    body.ed-mode:not(.ed-use) #app-root *:hover, body.ed-mode:not(.ed-use) header *:hover, body.ed-mode:not(.ed-use) footer *:hover { outline: 1px dashed rgba(250,204,21,.7); outline-offset: 2px; cursor: text; }
+    body.ed-mode:not(.ed-use) img:hover { outline: 2px dashed #facc15 !important; cursor: copy !important; }
+    .ed-pick { outline: 2px solid #facc15 !important; outline-offset: 3px; }
+    body.ed-mode { padding-bottom: 120px; }
+    #ed-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 100000; width: min(760px, calc(100vw - 16px)); background: rgba(12,10,18,.96); border: 1px solid rgba(250,204,21,.45); border-radius: 16px; padding: 10px 12px; box-shadow: 0 18px 50px rgba(0,0,0,.6), 0 0 0 4px rgba(250,204,21,.08); backdrop-filter: blur(10px); }
+    #ed-bar .ed-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #ed-bar .ed-tag { font-weight: 900; font-size: 12px; letter-spacing: .08em; color: #facc15; margin-right: 2px; }
+    #ed-bar .ed-seg { display: inline-flex; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; overflow: hidden; }
+    #ed-bar .ed-seg button { padding: 6px 10px; font-size: 12px; font-weight: 800; color: var(--muted); background: transparent; }
+    #ed-bar .ed-seg button.on { background: rgba(250,204,21,.18); color: #fde68a; }
+    #ed-bar .ed-btn { padding: 6px 10px; font-size: 12px; font-weight: 800; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #e4e4e7; }
+    #ed-bar .ed-btn b { color: #fca5a5; } #ed-bar .ed-btn:disabled { opacity: .4; }
+    #ed-bar .ed-done { margin-left: auto; background: #facc15; color: #1a1204; border-color: #facc15; }
+    #ed-bar .ed-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    #ed-bar .ed-pages { margin-top: 8px; max-height: 38vh; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+    #ed-bar .ed-pg { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 12.5px; }
+    #ed-bar .ed-pg span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ed-bar .ed-pg button { padding: 3px 8px; font-size: 11px; font-weight: 800; border-radius: 8px; background: rgba(255,255,255,.08); color: #e4e4e7; }
+    #ed-bar .ed-pg .ed-sw { min-width: 40px; background: #16a34a; color: #fff; }
+    #ed-bar .ed-pg.off { opacity: .75; } #ed-bar .ed-pg.off .ed-sw { background: #dc2626; }
+    #ed-pop { position: fixed; z-index: 100001; background: #14111c; border: 1px solid rgba(250,204,21,.5); border-radius: 14px; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.65); display: flex; flex-direction: column; gap: 8px; }
+    #ed-pop .ed-pop-h { font-weight: 900; font-size: 13px; color: #fde68a; }
+    #ed-pop textarea, #ed-pop input[type=text] { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 10px; color: #fff; padding: 8px 10px; font-size: 14px; resize: vertical; }
+    #ed-pop .ed-orig { font-size: 11px; color: var(--muted); }
+    #ed-pop .ed-scope { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #d4d4d8; }
+    #ed-pop .ed-scope label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+    #ed-pop .ed-pop-b { display: flex; gap: 6px; flex-wrap: wrap; } #ed-pop .ed-pop-b button { padding: 7px 12px; font-size: 12.5px; }
+    #ed-pop .ed-img-prev { display: grid; place-items: center; background: rgba(0,0,0,.35); border-radius: 10px; padding: 6px; max-height: 140px; overflow: hidden; }
+    #ed-pop .ed-img-prev img { max-height: 128px; max-width: 100%; object-fit: contain; }
+    #ed-pop .ed-up { font-size: 12px; color: #fde68a; cursor: pointer; } #ed-pop .ed-up input { display: none; }
     /* ⚽ Soccer Packs */
     .sp-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .sp-tabs button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
@@ -5091,6 +5127,7 @@
         return;
       }
       if (typeof barNavGuard === "function" && !barNavGuard(view)) return;
+      if (typeof edBlocked === "function" && edBlocked(view)) { notify("That page is turned off right now.", "gold"); return; }
       slotsState.autoLeft = 0;
       if (view !== "profile" && typeof pfStop === "function") { pfStop(); pf.edit = false; }
       if (view !== "scratch" && typeof scReveal === "function" && sc.card && !sc.card.shown) scReveal(true);
@@ -5103,6 +5140,7 @@
       clearTimeout(presence.t); presence.t = setTimeout(() => presencePing(true), 1500);
       renderNav();
       renderCurrentView();
+      if (typeof ed !== "undefined" && ed.on) edBar();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -8090,6 +8128,7 @@
     // =========================================================================
     function renderCurrentView() {
       const root = document.getElementById("app-root");
+      if (typeof edBlocked === "function" && edBlocked(currentView)) { root.innerHTML = `<div class="ed-offpage"><div>🚧</div><h2>This page is turned off</h2><p>It's not available right now. Check back later!</p><button class="btn-gold" onclick="navigate('lobby')">Back to the lobby</button></div>`; return; }
       const focusKeep = typeof admFocusSave === "function" ? admFocusSave() : null;
       if (currentView === "mines") root.innerHTML = renderMines();
       else if (currentView === "roulette") root.innerHTML = renderRoulette();
@@ -15063,7 +15102,8 @@
         <div class="m2-two">
           <div><div class="m2-h">Richest</div><div class="m2-card">${top("balance", 5).map((x) => row(x, fmtShort(x.balance || 0))).join("") || "—"}</div></div>
           <div><div class="m2-h">Most games</div><div class="m2-card">${top("gamesPlayed", 5).map((x) => row(x, fmt(x.gamesPlayed || 0))).join("") || "—"}</div></div>
-        </div>`;
+        </div>
+        ${predIsOwner ? `<div class="m2-h">Edit the site</div><div class="m2-card"><div class="pred-note" style="margin:0 0 10px">Change any text or picture on any page, and turn pages on or off. Only you can do this.${Object.keys(ed.data.off || {}).length ? ` <b>${Object.keys(ed.data.off).length} page${Object.keys(ed.data.off).length > 1 ? "s" : ""} off.</b>` : ""}</div><button class="btn-gold" style="width:100%" onclick="edToggle(true)">✏️ ${ed.on ? "Edit mode is on" : "Edit mode"}</button></div>` : ""}`;
     }
     function fmtShort(n) {
       n = Number(n) || 0; const a = Math.abs(n);
@@ -15699,6 +15739,219 @@
       else { const poll = () => ref.get().then(apply).catch(() => {}); poll(); site.unsub = setInterval(poll, 15000); }
     }
     setInterval(() => { siteListen(); siteApply(); }, 1000);
+    // =========================================================================
+    // ✏️ OWNER EDIT MODE — the owner can change any text or picture on the site, and turn pages off.
+    // Changes live in the public doc events/edits: { t: { scope: { original: new } }, img: { scope: { originalSrc: newSrc } }, off: { view: 1 } }
+    // scope is a page id (only that page) or "*" (everywhere). They're applied to the page as it renders,
+    // so they survive re-renders. Turned-off pages are hidden from everyone but the owner.
+    // =========================================================================
+    const ed = { on: false, use: false, data: { t: {}, img: {}, off: {} }, unsub: null, pop: null, pages: false, obs: null, q: new Set(), raf: 0 };
+    const ED_SKIP = "#ed-bar, #ed-pop, #pred-win, script, style, textarea, input, select, noscript";
+    function edPages() {
+      const seen = new Set(), out = [];
+      const add = (id, label) => { if (!id || id === "lobby" || seen.has(id)) return; seen.add(id); out.push([id, label]); };
+      NAV_ITEMS.forEach((n) => add(n.id, n.label));
+      GAME_VIEWS.forEach((id) => add(id, GAME_NAMES[id] || (NAV_ITEMS.find((n) => n.id === id) || {}).label || id));
+      ORIGINAL_VIEWS.forEach((id) => add(id, GAME_NAMES[id] || id));
+      add("slotlist", "Slot machines list");
+      return out;
+    }
+    function edPageOff(view) { return !!(ed.data.off && ed.data.off[view]); }
+    function edBlocked(view) { return edPageOff(view) && !predIsOwner; }
+    function edListen() {
+      if (ed.unsub || !cloud.enabled || !cloud.db) return;
+      const ref = cloud.db.collection("events").doc("edits");
+      const apply = (d) => {
+        const x = d && d.exists ? d.data() : {};
+        const wasOff = JSON.stringify(ed.data.off || {});
+        ed.data = { t: x.t || {}, img: x.img || {}, off: x.off || {} };
+        edApplyAll();
+        if (wasOff !== JSON.stringify(ed.data.off)) { renderNav(); if (edBlocked(currentView)) navigate("lobby"); else renderCurrentView(); }
+      };
+      if (typeof ref.onSnapshot === "function") ed.unsub = ref.onSnapshot(apply, (err) => { console.warn("Edits:", err); ed.unsub = null; setTimeout(edListen, 30000); });
+    }
+    setInterval(edListen, 2000);
+    // the map of text changes that apply on the current page (page-only ones win over "everywhere" ones)
+    function edMap(kind) { const all = ed.data[kind] || {}; return Object.assign({}, all["*"] || {}, all[currentView] || {}); }
+    function edFixText(node, map) {
+      const v = node.nodeValue; if (!v || !v.trim()) return;
+      if (node.__edOut === v) {   // we changed this one already: undo if its change was removed
+        const o = node.__edIn, now = map[o.trim()];
+        if (now === undefined) { node.nodeValue = o; node.__edOut = null; }
+        else if (now !== v.trim()) { node.nodeValue = o.replace(o.trim(), now); node.__edOut = node.nodeValue; }
+        return;
+      }
+      const k = v.trim(), to = map[k];
+      if (to === undefined || to === k) return;
+      node.__edIn = v; node.nodeValue = v.replace(k, to); node.__edOut = node.nodeValue;
+    }
+    function edFixImg(img, map) {
+      const cur = img.getAttribute("src") || "";
+      if (img.__edOut === cur) { const now = map[img.__edIn]; if (now === undefined) { img.setAttribute("src", img.__edIn); img.__edOut = null; } else if (now !== cur) { img.setAttribute("src", now); img.__edOut = now; } return; }
+      const to = map[cur]; if (!to || to === cur) return;
+      img.__edIn = cur; img.setAttribute("src", to); img.__edOut = to;
+    }
+    function edFixNav(el) {   // hide links to turned-off pages (the owner sees them dimmed)
+      const m = (el.getAttribute("onclick") || "").match(/navigate\('(\w+)'\)/); if (!m) return;
+      const off = edPageOff(m[1]) && m[1] !== "lobby";
+      el.classList.toggle("ed-off-link", off && !!predIsOwner);
+      el.classList.toggle("ed-hidden", off && !predIsOwner);
+    }
+    function edWalk(root, tmap, imap) {
+      if (!root || root.nodeType === 3) { if (root && root.parentElement && !root.parentElement.closest(ED_SKIP)) edFixText(root, tmap); return; }
+      if (root.nodeType !== 1 || root.closest(ED_SKIP)) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest(ED_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+      let n; while ((n = w.nextNode())) edFixText(n, tmap);
+      if (root.tagName === "IMG") edFixImg(root, imap);
+      root.querySelectorAll("img").forEach((i) => edFixImg(i, imap));
+      if (root.hasAttribute("onclick")) edFixNav(root);
+      root.querySelectorAll("[onclick*=\"navigate('\"]").forEach(edFixNav);
+    }
+    function edHasAny() { const d = ed.data; return Object.keys(d.off || {}).length || Object.values(d.t || {}).some((m) => Object.keys(m).length) || Object.values(d.img || {}).some((m) => Object.keys(m).length); }
+    function edApplyAll() { if (edHasAny() || ed.touched) { ed.touched = edHasAny(); edWalk(document.body, edMap("t"), edMap("img")); } }
+    // apply to whatever the site re-draws, once per frame
+    function edObserve() {
+      if (ed.obs || !window.MutationObserver) return;
+      ed.obs = new MutationObserver((recs) => {
+        if (!ed.touched && !edHasAny()) return;
+        for (const r of recs) { if (r.type === "characterData") ed.q.add(r.target); else r.addedNodes.forEach((n) => ed.q.add(n)); }
+        if (!ed.raf) ed.raf = requestAnimationFrame(() => {
+          ed.raf = 0; const tm = edMap("t"), im = edMap("img"), list = [...ed.q]; ed.q.clear();
+          list.forEach((n) => { if (n.isConnected) edWalk(n, tm, im); });
+        });
+      });
+      ed.obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    edObserve();
+    async function edSave(next, msg) {
+      if (!predIsOwner) return;
+      try { await cloud.db.collection("events").doc("edits").set({ ...next, at: Date.now() }); ed.data = next; ed.touched = true; edApplyAll(); if (msg) notify(msg, "gold"); }
+      catch (e) { console.warn("edit save", e); notify("Couldn't save that change.", "red"); }
+    }
+    const edClone = () => JSON.parse(JSON.stringify({ t: ed.data.t || {}, img: ed.data.img || {}, off: ed.data.off || {} }));
+    // ---- the edit-mode toolbar and click-to-edit ----
+    function edToggle(on) {
+      if (!predIsOwner) return;
+      ed.on = on === undefined ? !ed.on : !!on; ed.use = false; ed.pages = false; edClosePop();
+      document.body.classList.toggle("ed-mode", ed.on);
+      if (ed.on && typeof closePredictor === "function") closePredictor();
+      edBar();
+      if (ed.on) notify("✏️ Edit mode is on. Click any text or picture to change it.", "gold");
+      if (typeof renderPredictorGUI === "function" && predIsOpen()) renderPredictorGUI();
+    }
+    function edBar() {
+      let b = document.getElementById("ed-bar");
+      if (!ed.on) { if (b) b.remove(); document.body.classList.remove("ed-use"); return; }
+      if (!b) { b = document.createElement("div"); b.id = "ed-bar"; document.body.appendChild(b); }
+      document.body.classList.toggle("ed-use", ed.use);
+      const pageName = currentView === "lobby" ? "Home" : ((edPages().find((p) => p[0] === currentView) || [0, currentView])[1]);
+      const mine = Object.keys((ed.data.t || {})[currentView] || {}).length + Object.keys((ed.data.img || {})[currentView] || {}).length;
+      b.innerHTML = `<div class="ed-row">
+          <span class="ed-tag">✏️ EDIT MODE</span>
+          <div class="ed-seg"><button class="${ed.use ? "" : "on"}" onclick="ed.use=false;edBar()">Edit clicks</button><button class="${ed.use ? "on" : ""}" onclick="ed.use=true;edBar()">Use the site</button></div>
+          <button class="ed-btn" onclick="ed.pages=!ed.pages;edBar()">📄 Pages${Object.keys(ed.data.off || {}).length ? ` <b>${Object.keys(ed.data.off).length} off</b>` : ""}</button>
+          <button class="ed-btn" ${mine ? "" : "disabled"} onclick="edResetPage()">↺ Undo this page's edits${mine ? ` (${mine})` : ""}</button>
+          <button class="ed-btn ed-done" onclick="edToggle(false)">Done</button>
+        </div>
+        <div class="ed-hint">${ed.use ? "Clicks work normally, so you can move around the site. Switch back to “Edit clicks” to change things." : `Editing <b>${esc(pageName)}</b>. Click any text or picture. Changes save for everyone right away.`}</div>
+        ${ed.pages ? `<div class="ed-pages">${edPages().map(([id, l]) => `<div class="ed-pg ${edPageOff(id) ? "off" : ""}"><span>${esc(l)}</span><button onclick="ed.use=true;navigate('${id}');edBar()">Go</button><button class="ed-sw" onclick="edSetPage('${id}',${edPageOff(id) ? "false" : "true"})">${edPageOff(id) ? "OFF" : "ON"}</button></div>`).join("")}</div>` : ""}`;
+    }
+    async function edSetPage(view, off) {
+      const n = edClone(); if (off) n.off[view] = 1; else delete n.off[view];
+      await edSave(n, off ? "Page turned off. Players can't open it now." : "Page turned back on.");
+      renderNav(); renderCurrentView(); edBar();
+    }
+    async function edResetPage() {
+      if (!confirm("Undo every text and picture change on this page?")) return;
+      const n = edClone(); delete n.t[currentView]; delete n.img[currentView];
+      await edSave(n, "This page's edits were undone."); edBar();
+    }
+    function edClosePop() { const p = document.getElementById("ed-pop"); if (p) p.remove(); ed.pop = null; document.querySelectorAll(".ed-pick").forEach((e) => e.classList.remove("ed-pick")); }
+    function edTextAt(e) {
+      let node = null;
+      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); node = r && r.startContainer; }
+      else if (document.caretPositionFromPoint) { const r = document.caretPositionFromPoint(e.clientX, e.clientY); node = r && r.offsetNode; }
+      if (node && node.nodeType === 3 && node.nodeValue.trim() && e.target.contains(node)) return node;
+      const w = document.createTreeWalker(e.target, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
+      return w.nextNode();
+    }
+    function edPopAt(el, html) {
+      const keep = ed.pop; edClosePop(); ed.pop = keep;
+      const p = document.createElement("div"); p.id = "ed-pop"; p.innerHTML = html; document.body.appendChild(p);
+      const r = el.getBoundingClientRect(), pw = Math.min(360, window.innerWidth - 16);
+      p.style.width = pw + "px";
+      p.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - pw - 8, r.left))) + "px";
+      const below = r.bottom + 8, h = p.offsetHeight;
+      p.style.top = Math.round(below + h < window.innerHeight - 90 ? below : Math.max(8, r.top - h - 8)) + "px";
+      el.classList.add("ed-pick");
+      const f = p.querySelector("textarea, input[type=text]"); if (f) { f.focus(); if (f.select) f.select(); }
+    }
+    function edEditText(node) {
+      const orig = (node.__edOut === node.nodeValue ? node.__edIn : node.nodeValue).trim(), cur = node.nodeValue.trim();
+      const tm = ed.data.t || {}, here = (tm[currentView] || {})[orig] !== undefined ? currentView : (tm["*"] || {})[orig] !== undefined ? "*" : null;
+      ed.pop = { kind: "t", orig };
+      edPopAt(node.parentElement, `<div class="ed-pop-h">Change text</div>
+        <textarea id="ed-val" rows="${Math.min(6, Math.max(2, Math.ceil(cur.length / 38)))}">${esc(cur)}</textarea>
+        ${orig !== cur ? `<div class="ed-orig">Original: “${esc(orig.length > 80 ? orig.slice(0, 80) + "…" : orig)}”</div>` : ""}
+        <div class="ed-scope"><label><input type="radio" name="ed-sc" value="page" ${here !== "*" ? "checked" : ""}> This page only</label><label><input type="radio" name="ed-sc" value="*" ${here === "*" ? "checked" : ""}> Everywhere it appears</label></div>
+        <div class="ed-pop-b"><button class="btn-gold" onclick="edPopSave()">Save</button>${here ? `<button class="btn-subtle" onclick="edPopReset()">Reset to original</button>` : ""}<button class="btn-subtle" onclick="edClosePop()">Cancel</button></div>`);
+    }
+    function edEditImg(img) {
+      const cur = img.getAttribute("src") || "", orig = img.__edOut === cur ? img.__edIn : cur;
+      const im = ed.data.img || {}, here = (im[currentView] || {})[orig] !== undefined ? currentView : (im["*"] || {})[orig] !== undefined ? "*" : null;
+      ed.pop = { kind: "img", orig };
+      edPopAt(img, `<div class="ed-pop-h">Change picture</div>
+        <div class="ed-img-prev"><img src="${esc(cur)}" alt=""></div>
+        <input type="text" id="ed-val" placeholder="Paste an image link (https://…)" value="${cur.startsWith("data:") ? "" : esc(cur)}">
+        <label class="ed-up">📁 Or upload a picture<input type="file" accept="image/*" onchange="edUpload(this)"></label>
+        <div class="ed-scope"><label><input type="radio" name="ed-sc" value="page" ${here !== "*" ? "checked" : ""}> This page only</label><label><input type="radio" name="ed-sc" value="*" ${here === "*" ? "checked" : ""}> Everywhere it appears</label></div>
+        <div class="ed-pop-b"><button class="btn-gold" onclick="edPopSave()">Save</button>${here ? `<button class="btn-subtle" onclick="edPopReset()">Reset to original</button>` : ""}<button class="btn-subtle" onclick="edClosePop()">Cancel</button></div>`);
+    }
+    function edUpload(inp) {   // shrink the picture so it stays small enough to share with everyone
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { const im = new Image(); im.onload = () => {
+        const s = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        const url = c.toDataURL(f.type === "image/png" ? "image/png" : "image/jpeg", 0.82);
+        if (url.length > 400000) { notify("That picture is too big even after shrinking. Try a smaller one.", "red"); return; }
+        ed.upload = url; const pv = document.querySelector("#ed-pop .ed-img-prev img"); if (pv) pv.src = url; const v = document.getElementById("ed-val"); if (v) v.value = "(uploaded picture)";
+      }; im.src = rd.result; };
+      rd.readAsDataURL(f);
+    }
+    async function edPopSave() {
+      const P = ed.pop; if (!P) return;
+      const scope = (document.querySelector('input[name="ed-sc"]:checked') || {}).value === "*" ? "*" : currentView;
+      let val = (document.getElementById("ed-val") || {}).value || "";
+      if (P.kind === "img") { val = ed.upload && val === "(uploaded picture)" ? ed.upload : val.trim(); if (!val) return notify("Paste a link or upload a picture.", "red"); }
+      else { val = val.trim(); if (!val) return notify("The text can't be empty. Use a space-free word or Reset instead.", "red"); }
+      const n = edClone(), k = P.kind;
+      delete (n[k][scope === "*" ? currentView : "*"] || {})[P.orig];   // one place per change
+      (n[k][scope] = n[k][scope] || {})[P.orig] = val;
+      ed.upload = null; edClosePop();
+      await edSave(n, "Saved."); edBar();
+    }
+    async function edPopReset() {
+      const P = ed.pop; if (!P) return;
+      const n = edClone(); [currentView, "*"].forEach((s) => { if (n[P.kind][s]) { delete n[P.kind][s][P.orig]; if (!Object.keys(n[P.kind][s]).length) delete n[P.kind][s]; } });
+      edClosePop(); await edSave(n, "Back to the original."); edBar();
+    }
+    // in edit mode, a click picks what to change instead of pressing it
+    window.addEventListener("click", (e) => {
+      if (!ed.on || ed.use || !predIsOwner) return;
+      const t = e.target; if (!(t instanceof Element) || t.closest("#ed-bar, #ed-pop, #pred-win, #toast-stack")) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (t.tagName === "IMG") return edEditImg(t);
+      const node = edTextAt(e);
+      if (node) edEditText(node); else notify("Nothing to edit there. Click right on some text or a picture.", "gold");
+    }, true);
+    ["mousedown", "pointerdown", "touchstart", "submit"].forEach((ev) => window.addEventListener(ev, (e) => {
+      if (!ed.on || ed.use || !predIsOwner) return;
+      const t = e.target; if (!(t instanceof Element) || t.closest("#ed-bar, #ed-pop, #pred-win")) return;
+      if (ev !== "touchstart") e.preventDefault(); e.stopPropagation();
+    }, true));
+    document.addEventListener("keydown", (e) => { if (ed.on && e.key === "Escape" && ed.pop) edClosePop(); });
     function siteOwnerLogin() { document.body.classList.add("site-peek"); openAuthModal("login"); }
     async function siteSetClosed(on) {
       if (!predIsOwner) return;
@@ -17272,7 +17525,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122165; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122166; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
