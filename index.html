@@ -16952,7 +16952,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122155; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122156; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -21790,58 +21790,168 @@
       if (currentView === "horse") renderCurrentView();
       if (admShowing("horse")) admRefresh();
     }
-    function hrDrawHorse(ctx, x, y, s, coat, silk, num, t, run) {
-      const g = run ? Math.sin(t * 22) : 0;
-      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-      ctx.strokeStyle = coat; ctx.lineWidth = 3.2; ctx.lineCap = "round";
-      const leg = (bx, ph) => { const a = run ? Math.sin(t * 22 + ph) * 0.7 : 0; ctx.beginPath(); ctx.moveTo(bx, 4); ctx.lineTo(bx + Math.sin(a) * 9, 4 + Math.cos(a) * 13); ctx.stroke(); };
-      leg(-13, 0); leg(-9, 2.2); leg(10, 3.1); leg(14, 5.3);
-      ctx.fillStyle = coat;
-      ctx.beginPath(); ctx.ellipse(0, 0 + g * 1.2, 19, 8.5, 0, 0, Math.PI * 2); ctx.fill();                 // body
-      ctx.beginPath(); ctx.moveTo(14, -3 + g); ctx.lineTo(23, -15 + g); ctx.lineTo(28, -12 + g); ctx.lineTo(19, 2 + g); ctx.fill();  // neck
-      ctx.beginPath(); ctx.ellipse(28, -13 + g, 7, 4, 0.35, 0, Math.PI * 2); ctx.fill();               // head
-      ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-18, -2 + g); ctx.quadraticCurveTo(-28, 0 + g * 3, -27, 9 + g * 2); ctx.stroke();  // tail
-      ctx.beginPath(); ctx.moveTo(16, -6 + g); ctx.lineTo(24, -17 + g); ctx.stroke();                   // mane
-      // jockey
-      ctx.fillStyle = silk; ctx.beginPath(); ctx.ellipse(2, -12 + g, 6, 7, -0.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(8, -20 + g, 3.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = silk; ctx.beginPath(); ctx.arc(8, -21.5 + g, 3.8, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.fillRect(-9, -3 + g, 10, 8); ctx.fillStyle = "#111"; ctx.font = "bold 8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(num), -4, 4 + g);
-      ctx.restore();
+    // ---- drawing: a side-on galloping horse with its jockey (nose at x, hooves on y) ----
+    function hrShade(hex, f) {
+      const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))));
+      return `rgb(${c[0]},${c[1]},${c[2]})`;
     }
+    function hrDrawHorse(ctx, x, y, s, coat, silk, num, t, run, mine) {
+      const c = run ? t * 15 : 0, g = run ? Math.sin(c * 2) * 1.6 : Math.sin(t * 2) * 0.4;
+      const dark = hrShade(coat, -0.35), light = hrShade(coat, 0.18), hair = hrShade(coat, -0.65);
+      ctx.save(); ctx.translate(x - 46 * s, y); ctx.scale(s, s);
+      // shadow
+      ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(0, 2, 34, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      const leg = (ax, ay, ph, front, col, w) => {
+        const a = run ? Math.sin(c + ph) : 0, b = run ? Math.max(0, Math.sin(c + ph + (front ? 1.3 : 0.9))) : 0;
+        const t1 = (front ? 0.62 : 0.55) * a, t2 = front ? t1 - 1.05 * b : t1 + 0.85 * b;
+        const kx = ax + Math.sin(t1) * 11, ky = ay + Math.cos(t1) * 11, hx = kx + Math.sin(t2) * 10.5, hy = ky + Math.cos(t2) * 10.5;
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.strokeStyle = "#1c1917"; ctx.lineWidth = w + 0.6; ctx.beginPath(); ctx.moveTo(hx - Math.sin(t2) * 2.2, hy - Math.cos(t2) * 2.2); ctx.lineTo(hx, hy); ctx.stroke();   // hoof
+      };
+      ctx.translate(0, g);
+      // far legs (darker)
+      leg(-21, -22, 0, false, dark, 4.6); leg(15, -21, 2.2, true, dark, 4);
+      // tail
+      const tw = run ? Math.sin(c * 1.3) * 3 : Math.sin(t * 1.5);
+      ctx.strokeStyle = hair; ctx.lineCap = "round";
+      ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(-27, -31); ctx.bezierCurveTo(-36, -31 + tw, -42, -24 + tw, -45, -14 + tw * 1.5); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-28, -30); ctx.bezierCurveTo(-38, -27 + tw, -41, -18 + tw, -41, -9 + tw * 1.6); ctx.stroke();
+      // body
+      const bg = ctx.createLinearGradient(0, -40, 0, -14); bg.addColorStop(0, light); bg.addColorStop(1, dark);
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.moveTo(-22, -35); ctx.quadraticCurveTo(-2, -39, 14, -35);
+      ctx.bezierCurveTo(25, -33, 27, -21, 21, -17); ctx.quadraticCurveTo(0, -13, -18, -17);
+      ctx.bezierCurveTo(-31, -19, -32, -34, -22, -35); ctx.closePath(); ctx.fill();
+      // neck + head
+      ctx.beginPath(); ctx.moveTo(11, -33); ctx.bezierCurveTo(15, -45, 21, -53, 30, -57); ctx.lineTo(35, -58);
+      ctx.quadraticCurveTo(44, -51, 46, -42); ctx.quadraticCurveTo(46.5, -38.5, 42, -38); ctx.quadraticCurveTo(36, -41, 31, -45);
+      ctx.bezierCurveTo(28, -37, 26, -29, 21, -21); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(31, -57); ctx.lineTo(31.5, -63.5); ctx.lineTo(35, -58); ctx.closePath(); ctx.fill();       // ear
+      ctx.fillStyle = "#0c0a09"; ctx.beginPath(); ctx.arc(37.5, -51, 1.3, 0, Math.PI * 2); ctx.fill();                          // eye
+      ctx.beginPath(); ctx.arc(44, -40.5, 0.9, 0, Math.PI * 2); ctx.fill();                                                   // nostril
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(36, -56); ctx.quadraticCurveTo(43, -50, 45, -43); ctx.stroke();   // blaze highlight
+      // bridle + reins
+      ctx.strokeStyle = "#292524"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(33, -56); ctx.lineTo(40, -41); ctx.moveTo(36, -46); ctx.lineTo(45, -44); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(41, -42); ctx.quadraticCurveTo(28, -46, 19, -45); ctx.stroke();
+      // mane
+      ctx.strokeStyle = hair; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(12, -35);
+      for (let k = 0; k <= 6; k++) { const u = k / 6; ctx.lineTo(12 + u * 18 - (run ? 3 + Math.sin(c * 2 + k) * 1.5 : 1.5), -35 - u * 22 - (run ? 1 : 0)); }
+      ctx.stroke();
+      // near legs
+      leg(-17, -22, 0.55, false, coat, 5); leg(19, -21, 2.85, true, coat, 4.4);
+      // saddle cloth with the number
+      ctx.fillStyle = silk; ctx.beginPath(); ctx.roundRect(-10, -37, 17, 15, 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-7.5, -34.5, 12, 10, 1.5); ctx.fill();
+      ctx.fillStyle = "#111"; ctx.font = "800 8.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(num), -1.5, -29.2);
+      ctx.fillStyle = "#3f2a1a"; ctx.beginPath(); ctx.ellipse(1, -37.5, 8, 2.6, 0, 0, Math.PI * 2); ctx.fill();               // saddle
+      // jockey: crouched forward, knees high
+      const jb = run ? Math.sin(c * 2 + 1) * 1.2 : 0;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "#f5f5f4"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(-1, -44 + jb); ctx.lineTo(8, -40 + jb); ctx.lineTo(3, -33); ctx.stroke();   // breeches
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(4, -34.5); ctx.lineTo(2.6, -33); ctx.stroke();                               // boot
+      ctx.strokeStyle = silk; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(-1, -45 + jb); ctx.lineTo(11, -51 + jb); ctx.stroke();                          // torso (silks)
+      ctx.strokeStyle = hrShade(silk.startsWith("#") ? silk : "#888888", -0.25); ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(10, -50 + jb); ctx.lineTo(16, -45 + jb); ctx.lineTo(20, -46 + jb); ctx.stroke();   // arm to the reins
+      ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(15, -55.5 + jb, 3.4, 0, Math.PI * 2); ctx.fill();                                             // face
+      ctx.fillStyle = silk; ctx.beginPath(); ctx.arc(14.5, -56.5 + jb, 3.9, Math.PI * 1.05, Math.PI * 2.05); ctx.fill();                               // cap
+      ctx.fillRect(17, -57.2 + jb, 3.4, 1.4);                                                                                                          // peak
+      if (run && Math.sin(c * 0.5) > 0.6) { ctx.strokeStyle = "#292524"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(17, -47 + jb); ctx.lineTo(4, -60 + jb); ctx.stroke(); }   // whip
+      ctx.restore();
+      if (mine) {   // little marker over your horse
+        ctx.save(); ctx.translate(x - 30 * s, y - 70 * s - 4 + Math.sin(t * 4) * 2);
+        ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.roundRect(-14, -9, 28, 13, 4); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(4, 4); ctx.lineTo(0, 9); ctx.fill();
+        ctx.fillStyle = "#1a1204"; ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("YOU", 0, -2.5);
+        ctx.restore();
+      }
+    }
+    const HR_W = 900, HR_H = 400, HR_TOP = 70, HR_BOT = 16;
+    const hrCrowd = Array.from({ length: 150 }, (_, i) => ({ x: (i % 75) * 12.2 + Math.random() * 5, row: Math.floor(i / 75), c: ["#f87171", "#60a5fa", "#fbbf24", "#a78bfa", "#34d399", "#f472b6", "#e5e7eb", "#fb923c"][Math.floor(Math.random() * 8)], ph: Math.random() * 6.3 }));
     function hrDraw(now) {
       const cv = document.getElementById("hr-cv");
       if (!cv || currentView !== "horse") { hr.raf = 0; if (hr.anim) hrFinish(); return; }
-      const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, r = hr.race;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== HR_W * dpr) { cv.width = HR_W * dpr; cv.height = HR_H * dpr; }
+      const ctx = cv.getContext("2d"), W = HR_W, H = HR_H, r = hr.race;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (!hr.t0 && hr.anim) hr.t0 = now;
-      const tt = hr.anim ? (now - hr.t0) / 1000 : 0, t = tt - 2.2;   // 2.2 s countdown before the gates open
-      const lane = (H - 40) / HR_N, x0 = 70, x1 = W - 60;
-      // turf + stands
-      const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#1f6b33"); gr.addColorStop(1, "#14532d");
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-      const scroll = hr.anim && t > 0 ? (t * 90) % 60 : 0;
-      ctx.fillStyle = "rgba(255,255,255,.04)"; for (let x = -scroll; x < W; x += 60) ctx.fillRect(x, 20, 30, H - 40);
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 14, W, 4); ctx.fillRect(0, H - 18, W, 4);
-      for (let i = 1; i < HR_N; i++) { ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(0, 20 + i * lane, W, 1); }
-      // start + finish
-      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x0, 18, 2, H - 36);
-      for (let y = 18; y < H - 18; y += 8) for (let c = 0; c < 2; c++) { ctx.fillStyle = (Math.floor(y / 8) + c) % 2 ? "#fff" : "#111"; ctx.fillRect(x1 + c * 6, y, 6, 8); }
-      const field = hr.field || [];
+      const tt = hr.anim ? (now - hr.t0) / 1000 : 0, t = tt - 2.2, wall = now / 1000;   // 2.2 s countdown before the gates open
+      const top = HR_TOP, lane = (H - top - HR_BOT) / HR_N, x0 = 136, x1 = W - 58;
+      const racing = hr.anim && r && t > 0;
+      // sky + grandstand
+      const sky = ctx.createLinearGradient(0, 0, 0, top); sky.addColorStop(0, "#0f172a"); sky.addColorStop(1, "#1e293b");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, top);
+      ctx.fillStyle = "#334155"; ctx.fillRect(0, 10, W, 4);
+      for (let k = 0; k < W; k += 60) { ctx.fillStyle = "#475569"; ctx.fillRect(k, 10, 3, 34); }
+      ctx.fillStyle = "#1f2937"; ctx.fillRect(0, 22, W, 26);
+      const cheer = racing ? 2.2 : 0.6;
+      hrCrowd.forEach((p) => { const yy = 30 + p.row * 10 - Math.max(0, Math.sin(wall * (racing ? 9 : 2) + p.ph)) * cheer; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, yy, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(p.x, yy - 4.5, 2.3, 0, Math.PI * 2); ctx.fill(); });
+      // hedge + outer rail
+      ctx.fillStyle = "#14532d"; ctx.fillRect(0, 48, W, top - 52);
+      for (let k = 0; k < W; k += 9) { ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(k, 52, 6, Math.PI, 0); ctx.fill(); }
+      // turf with mowing stripes
+      const gr = ctx.createLinearGradient(0, top, 0, H); gr.addColorStop(0, "#2f8a45"); gr.addColorStop(1, "#1d6b34");
+      ctx.fillStyle = gr; ctx.fillRect(0, top, W, H - top);
+      for (let k = 0; k < W; k += 48) { ctx.fillStyle = "rgba(255,255,255,.035)"; ctx.fillRect(k, top, 24, H - top); }
+      for (let i = 1; i < HR_N; i++) { ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fillRect(0, top + i * lane, W, 1); }
+      const rail = (yy) => { ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, yy, W, 3); for (let k = 8; k < W; k += 36) ctx.fillRect(k, yy, 2.5, 8); };
+      rail(top - 4); rail(H - HR_BOT + 2);
+      // distance poles
+      [[0.25, "3F"], [0.5, "2F"], [0.75, "1F"]].forEach(([f, l]) => { const px = x0 + f * (x1 - x0); ctx.fillStyle = "#ef4444"; ctx.fillRect(px, top - 16, 3, 14); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(px + 1.5, top - 18, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#111"; ctx.font = "800 7px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(l, px + 1.5, top - 17.5); });
+      // finish line, post and banner
+      for (let yy = top; yy < H - HR_BOT + 2; yy += 7) for (let k = 0; k < 2; k++) { ctx.fillStyle = (Math.floor((yy - top) / 7) + k) % 2 ? "#fff" : "#111"; ctx.fillRect(x1 + k * 6, yy, 6, 7); }
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(x1 + 4, 6, 4, top - 4);
+      ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.roundRect(x1 - 30, 2, 64, 16, 4); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("FINISH", x1 + 2, 10.5);
+      const field = hr.field || [], pickI = hr.anim && r ? r.pick : hr.pick;
+      // lane silks + numbers
       field.forEach((h, i) => {
-        const p = r && hr.anim ? hrPos(r, i, Math.max(0, t)) : 0;
-        const x = x0 - 30 + p * (x1 - x0 + 30), y = 20 + i * lane + lane * 0.62;
-        if ((hr.anim && r ? r.pick : hr.pick) === i) { ctx.fillStyle = "rgba(250,204,21,.14)"; ctx.fillRect(0, 20 + i * lane, W, lane); }
-        ctx.fillStyle = h.silk; ctx.fillRect(6, 20 + i * lane + 6, 6, lane - 12);
-        ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left"; ctx.fillText(String(i + 1), 18, 20 + i * lane + lane / 2 + 4);
-        hrDrawHorse(ctx, x, y, Math.min(1.25, lane / 40), h.coat, h.silk, i + 1, tt + i, hr.anim && t > 0 && p < 1);
+        const ly = top + i * lane;
+        if (pickI === i) { const pg = ctx.createLinearGradient(0, 0, W, 0); pg.addColorStop(0, "rgba(250,204,21,.22)"); pg.addColorStop(1, "rgba(250,204,21,.03)"); ctx.fillStyle = pg; ctx.fillRect(0, ly, W, lane); }
+        ctx.fillStyle = h.silk; ctx.beginPath(); ctx.roundRect(6, ly + 6, 20, lane - 12, 4); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(i + 1), 16, ly + lane / 2);
       });
+      // starting stalls: the gates swing open at GO
+      const open = racing ? Math.min(1, t / 0.35) : 0;
+      for (let i = 0; i < HR_N; i++) {
+        const ly = top + i * lane;
+        ctx.fillStyle = "rgba(148,163,184,.55)"; ctx.fillRect(x0 - 2, ly + 2, 4, lane - 4);
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0 + 2, ly + 4); ctx.lineTo(x0 + 2 + Math.sin(open * 1.4) * (lane - 8), ly + 4 + Math.cos(open * 1.4) * (lane - 8)); ctx.stroke();
+      }
+      // dust kicked up behind the runners
+      hr.dust = hr.dust || [];
+      const pos = field.map((h, i) => (r && hr.anim ? hrPos(r, i, Math.max(0, t)) : 0));
+      const s = Math.min(1.05, lane / 58);
+      // draw back lanes first so nearer horses overlap
+      field.forEach((h, i) => {
+        const p = pos[i], x = x0 + 6 + p * (x1 - x0 - 6), y = top + (i + 1) * lane - 6;
+        const run = racing && p < 1;
+        if (run && Math.random() < 0.55) hr.dust.push({ x: x - 70 * s, y: y - 2, vx: -20 - Math.random() * 40, vy: -10 - Math.random() * 14, life: 0.6 + Math.random() * 0.4, a: 0 });
+        hrDrawHorse(ctx, x, y, s, h.coat, h.silk, i + 1, tt + i * 0.37, run, i === pickI);
+      });
+      ctx.save();
+      hr.dust = hr.dust.filter((d) => (d.a += 1 / 60) < d.life);
+      hr.dust.forEach((d) => { const k = d.a / d.life; ctx.fillStyle = `rgba(214,197,160,${0.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(d.x + d.vx * d.a, d.y + d.vy * d.a + 30 * d.a * d.a, 2 + k * 5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
       if (hr.anim && r) {
-        if (t < 0) { ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#fde68a"; ctx.font = "900 46px sans-serif"; ctx.textAlign = "center"; ctx.fillText(t < -1.5 ? "3" : t < -0.8 ? "2" : t < -0.1 ? "1" : "GO!", W / 2, H / 2 + 16); }
-        else {
-          let lead = 0; field.forEach((h, i) => { if (hrPos(r, i, t) > hrPos(r, lead, t)) lead = i; });
-          const c = document.getElementById("hr-call"); if (c) c.textContent = hrPos(r, lead, t) >= 1 ? `🏁 ${field[r.order[0]].n} wins it!` : `${field[lead].n} leads${hrPos(r, r.pick, t) > 0.6 && lead !== r.pick ? ` — ${field[r.pick].n} is chasing!` : ""}`;
+        if (t < 0) {
+          ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#fde68a"; ctx.font = "900 54px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(t < -1.5 ? "3" : t < -0.8 ? "2" : t < -0.1 ? "1" : "GO!", W / 2, H / 2 + 10);
+        } else {
+          // live standings
+          const ord = field.map((h, i) => i).sort((a, b) => pos[b] - pos[a] || r.rank[a] - r.rank[b]);
+          ctx.fillStyle = "rgba(2,6,23,.72)"; ctx.beginPath(); ctx.roundRect(8, 4, 150, 22, 6); ctx.fill();
+          ctx.font = "800 9px sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+          ord.forEach((i, k) => { const bx = 18 + k * 23; ctx.fillStyle = field[i].silk; ctx.beginPath(); ctx.arc(bx + 6, 15, 8, 0, Math.PI * 2); ctx.fill(); if (i === r.pick) { ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2; ctx.stroke(); } ctx.fillStyle = "#fff"; ctx.fillText(String(i + 1), bx + 6, 15.5); });
+          const lead = ord[0];
+          const c2 = document.getElementById("hr-call");
+          if (c2) c2.textContent = pos[lead] >= 1 ? `🏁 ${field[r.order[0]].n} wins it!` : `${field[lead].n} leads${pos[r.pick] > 0.6 && lead !== r.pick ? ` — ${field[r.pick].n} is chasing!` : ""}`;
+          // photo-finish flash when the winner hits the line
+          const tw = r.T[r.order[0]];
+          if (t > tw && t < tw + 0.25) { ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - (t - tw) / 0.25)})`; ctx.fillRect(0, 0, W, H); }
         }
-        if (t > Math.max(...r.T) + 0.4) { hrFinish(); return; }
+        if (t > Math.max(...r.T) + 0.6) { hrFinish(); hr.raf = requestAnimationFrame(hrDraw); return; }
       }
       hr.raf = requestAnimationFrame(hrDraw);
     }
@@ -21875,7 +21985,7 @@
             <button class="btn-gold cl-big" ${lock ? "disabled" : ""} onclick="hrRun()">${lock ? "Race in progress…" : `Back ${esc(pk.n)}`}</button>
           </div>
           <div class="cl-arena hr-arena">
-            <canvas id="hr-cv" width="900" height="380" class="hr-cv"></canvas>
+            <canvas id="hr-cv" width="900" height="400" class="hr-cv"></canvas>
             <div class="hr-call" id="hr-call">${lock ? "Horses are loading into the gates…" : L ? (L.win ? `🏆 ${esc(L.name)} won! You got <b>+${fmt(L.payout)} VC</b> (${L.odds.toFixed(2)}×)` : `${esc(L.winner)} won. ${esc(L.name)} finished ${["1st", "2nd", "3rd", "4th", "5th", "6th"][L.place]}.`) : "Pick a horse and press Back to start the race."}</div>
             ${L && !lock ? `<div class="hr-podium">${L.podium.map((n, i) => `<span>${["🥇", "🥈", "🥉"][i]} ${esc(n)}</span>`).join("")}</div>` : ""}
             ${clHist(hr.hist)}
