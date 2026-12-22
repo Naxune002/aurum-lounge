@@ -1787,6 +1787,54 @@
     .m2-items .it-name1, .m2-items .rar-pill { display: none; }
     .m2-items .it-name2 { font-size: 9.5px; }
     .m2-items .it-val { font-size: 9px; margin-top: 1px; }
+    /* Menu V2 restyle: a docked side panel that matches the site (gold on dark, no neon) */
+    .pred-fab { padding: 10px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--gold-light); background: var(--surface-2); border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+    .pred-fab svg { flex-shrink: 0; }
+    @media (min-width: 761px) { .pred-fab.show { display: none; } }
+    .hdr-m2 { color: var(--gold-light); }
+    #pred-win.pred-win { left: auto !important; right: 0 !important; top: 0 !important; bottom: 0; width: 440px; max-width: 100vw; height: 100vh; height: 100dvh; max-height: none;
+      border-radius: 18px 0 0 18px; border: 0; border-left: 1px solid var(--border-strong); background: rgba(11, 13, 18, 0.97); backdrop-filter: blur(16px);
+      box-shadow: -30px 0 70px rgba(0,0,0,0.6); z-index: 80; }
+    #pred-win.pred-win.open { animation: m2In 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes m2In { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+    #pred-win .pred-head { cursor: default; background: none; border-bottom: 1px solid var(--border); padding: 14px 14px 12px 18px; }
+    #pred-win .m2-logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #1a1204; background: linear-gradient(135deg, var(--gold-light), var(--gold)); }
+    #pred-win .m2-sub-t { font-size: 11px; color: var(--muted); }
+    #pred-win kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); }
+    #pred-win .pred-scroll { padding: 0 16px 24px; flex: 1; }
+    #pred-win .m2-main { position: sticky; top: 0; z-index: 3; grid-template-columns: repeat(6, 1fr) !important; gap: 2px; padding: 10px 0 !important; margin: 0 -16px; padding-left: 16px !important; padding-right: 16px !important;
+      background: linear-gradient(rgba(11,13,18,0.98) 80%, rgba(11,13,18,0)); }
+    #pred-win .m2-main button { padding: 8px 2px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 700; border-color: transparent; background: none; color: var(--muted); }
+    #pred-win .m2-main button .e { font-size: 17px; filter: grayscale(1); opacity: .7; }
+    #pred-win .m2-main button:hover { background: rgba(255,255,255,0.04); }
+    #pred-win .m2-main button.on { color: var(--gold-light); border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.1); box-shadow: none; }
+    #pred-win .m2-main button.on .e { filter: none; opacity: 1; }
+    #pred-win .m2-h { color: var(--muted); letter-spacing: 0.08em; }
+    #pred-win .m2-card, #pred-win .m2-player { background: var(--surface); border-color: var(--border); }
+    #pred-win .m2-player.me { border-color: rgba(245,158,11,0.35); }
+    #pred-win .pred-opt.on, #pred-win .m2-sub button.on { border-color: rgba(245,158,11,0.6); background: rgba(245,158,11,0.12); color: var(--gold-light); }
+    #pred-win .m2-chip.pur { color: var(--gold-light); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
+    #pred-win .pred-switch input:checked + .pred-knob { background: var(--gold); }
+    @media (max-width: 760px) { #pred-win.pred-win { width: 100vw; border-radius: 0; border-left: 0; } }
+    /* player activity + live feed */
+    .m2-act { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-dark); padding: 10px; }
+    .m2-act-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .m2-act-top div { padding: 7px 8px; border-radius: 9px; background: var(--surface-2); font-size: 10.5px; color: var(--muted); line-height: 1.3; min-width: 0; }
+    .m2-act-top b { display: block; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m2-act-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+    .m2-act-tabs button { flex: 1; padding: 5px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); }
+    .m2-act-tabs button.on { color: var(--gold-light); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
+    .m2-log { max-height: 240px; overflow-y: auto; }
+    .m2-lr { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 11.5px; }
+    .m2-lr:last-child { border-bottom: 0; }
+    .m2-lr .w { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d4d4d8; }
+    .m2-lr .w b { color: var(--text); font-weight: 700; }
+    .m2-lr .n { font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
+    .m2-lr .n.p { color: var(--emerald-light); } .m2-lr .n.m { color: var(--red-light); } .m2-lr .n.z { color: var(--dim); }
+    .m2-lr .t { color: var(--dim); font-size: 10.5px; white-space: nowrap; width: 34px; text-align: right; }
+    .m2-lr .who { color: var(--gold-light); font-weight: 700; cursor: pointer; }
+    .m2-lr.fresh { animation: m2Flash 1.2s ease-out; }
+    @keyframes m2Flash { from { background: rgba(245,158,11,0.18); } to { background: transparent; } }
 
     /* ===================== Live events (everyone) ===================== */
     #event-bar { display: none; }
@@ -3652,6 +3700,7 @@
           <button class="faucet-mini" id="header-faucet-btn" style="display:none" onclick="claimFaucet()">+5K</button>
         </div>
 
+        <button class="icon-btn hdr-m2" id="hdr-m2" style="display:none" onclick="openPredictor()" title="Menu V2 (press M)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
         <button class="icon-btn hdr-cl" id="hdr-cl" onclick="navigate('changelog')" title="What's new">📜<span class="hdr-dot"></span></button>
         <button class="icon-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound"></button>
 
@@ -3732,14 +3781,14 @@
   </div>
 
   <!-- Owner control panel (only shown to one account) -->
-  <button class="pred-fab" id="pred-fab" onclick="openPredictor()">🔮<span class="fab-txt"> Menu V2</span></button>
+  <button class="pred-fab" id="pred-fab" onclick="openPredictor()" title="Menu V2 (press M)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="fab-txt"> Menu V2</span></button>
   <div class="pred-win" id="pred-win" role="dialog" aria-label="Menu V2">
     <div class="pred-head" id="pred-head">
       <div style="display:flex;align-items:center;gap:10px">
-        <span class="pred-grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="m2-logo"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
         <div>
-          <div class="font-display" style="font-size:15px;font-weight:700">🔮 Menu V2</div>
-          <div style="font-size:11px;color:#c4b5fd">Drag me around • only on your account</div>
+          <div class="font-display" style="font-size:15px;font-weight:700">Menu V2</div>
+          <div class="m2-sub-t">Owner tools • press <kbd>M</kbd> to open or close</div>
         </div>
       </div>
       <button class="pred-x" onclick="closePredictor()" title="Close">✕</button>
@@ -4535,6 +4584,9 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22b", date: "Dec 22, 2026", title: "Safe chat", tag: "improve", items: [
+        "💬 Live chat now stars out bad words, including tricks like f.u.c.k, f u c k, sh1t, $hit or fuuuck.",
+      ] },
       { id: "2026-12-22a", date: "Dec 22, 2026", title: "Items and cases are kept on the server", tag: "improve", items: [
         "📦 Your items and unopened cases now live on the server. Opening cases and packs, the upgrader, merger, battles and selling are all rolled and paid there.",
         "🛒 Market sales pay the seller right away, and trades and gifts move items on the server, so nothing can get lost or copied.",
@@ -8566,6 +8618,7 @@
     function predApplyAccess() {
       predOwner = !!cloud.user && (predIsOwner || predGranted);
       document.getElementById("pred-fab").classList.toggle("show", predOwner);
+      const hb = document.getElementById("hdr-m2"); if (hb) hb.style.display = predOwner ? "" : "none";
       if (!predOwner) closePredictor();
       else if (predIsOpen()) renderPredictorGUI();
       if (typeof admEnsure === "function") admEnsure();
@@ -8615,6 +8668,13 @@
       if (!pos) pos = { x: window.innerWidth - predWin().offsetWidth - 24, y: 90 };
       predPlace(pos.x, pos.y);
     }
+    // M (or Alt+M) opens and closes Menu V2 from anywhere, unless you're typing
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || !(e.key === "m" || e.key === "M" || (e.altKey && e.code === "KeyM"))) return;
+      const t = e.target; if (!e.altKey && t && (/INPUT|SELECT|TEXTAREA/.test(t.tagName) || t.isContentEditable)) return;
+      if (!predOn()) return;
+      e.preventDefault(); openPredictor();
+    });
     function closePredictor() { predWin().classList.remove("open"); admLiveStop(); if (adm.invOpen) m2InvToggle(null); }
     function predRefresh() {
       if (!predIsOpen()) return;
@@ -14628,6 +14688,7 @@
       const tile = (e, l, v, c) => `<div class="m2-stat"><div class="m2-stat-l">${e} ${l}</div><div class="m2-stat-v font-mono" style="color:${c}">${v}</div></div>`;
       const row = (x, v) => `<div class="m2-rank"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:${esc(x.avatarColor || "#71717a")}">${esc((x.username || "?")[0].toUpperCase())}</span><span class="m2-rank-n">${esc(x.username || "Player")}</span><span class="font-mono">${v}</span></div>`;
       return `
+        ${cloud.sb && !m2a.feed.length ? (setTimeout(m2FeedLoad, 0), "") : ""}${cloud.sb ? `<div class="m2-h">Happening now <span class="m2-livetag">● LIVE</span></div><div class="m2-card m2-log" id="m2-feed" style="max-height:300px">${m2FeedHtml()}</div>` : ""}
         <div class="m2-h">Live chat</div>
         <div class="m2-card">${m2Switch(chatCfg.off ? "🔇 Chat is OFF" : "💬 Chat is ON", chatCfg.off ? "Players can't see or use chat. Flip it back to turn chat on." : "Turn this off to hide chat for every player. You and Menu V2 staff can still see it.", !chatCfg.off, "chatSetOff(!this.checked)")}</div>
         <div class="m2-h">Right now ${adm.loading ? `<span style="text-transform:none;letter-spacing:0;color:var(--muted)">updating…</span>` : `<button class="m2-chip" onclick="adm.loaded=0;admLoad()">↻</button>`}</div>
@@ -15130,7 +15191,49 @@
     const chat = { open: false, msgs: [], unsub: null, sending: false, last: 0, seen: 0, ids: new Set(), first: true };
     try { chat.seen = Number(localStorage.getItem("aurum_chat_seen")) || 0; chat.open = localStorage.getItem("aurum_chat_open") === "1"; } catch (_) {}
     const CHAT_BAD = /\b(f+u+c+k+\w*|sh+i+t+\w*|b+i+t+c+h+\w*|a+s+s+h+o+l+e+\w*|d+i+c+k+s?|c+u+n+t+s?|n+i+g+g+\w*|f+a+g+\w*|r+e+t+a+r+d+\w*|wh+o+r+e+s?|s+l+u+t+s?|p+u+s+s+y+|c+o+c+k+s?|b+a+s+t+a+r+d+s?|d+a+m+n+|motherf\w*)\b/gi;
-    function chatClean(t) { return String(t || "").replace(CHAT_BAD, (w) => w[0] + "*".repeat(Math.max(2, w.length - 1))); }
+    // SAFE CHAT: bad words become *****, including tricks like f.u.c.k, f u c k, fvck, sh1t, $hit, fuuuck, ƒцck or f*ck
+    const CHAT_LEET = { 0: "o", 1: "i", "!": "i", "|": "i", "¡": "i", 3: "e", "€": "e", 4: "a", "@": "a", 5: "s", $: "s", 7: "t", "+": "t", 8: "b", 9: "g", 6: "g", "£": "l",
+      а: "a", е: "e", ё: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ї: "i", к: "k", т: "t", н: "h", м: "m", в: "b", ц: "u", и: "u", п: "n", г: "r", ƒ: "f", ß: "ss", "ph": "f" };
+    // roots caught anywhere inside a word (written with repeated letters squeezed: "pussy" -> "pusy")
+    const CHAT_ROOTS = ["fuck", "fuk", "fuq", "fck", "fvck", "phuck", "shit", "sht", "bitch", "biatch", "btch", "cunt", "niga", "nigr", "niger", "nigur", "whore", "hore", "slut", "pusy", "ashole", "bastard", "retard", "fagot", "motherf", "twat", "wank", "dildo", "porn", "jiz", "cock", "dick", "penis", "vagina", "bolock", "tities", "boob"];
+    // only caught as a whole word (they hide inside normal words)
+    const CHAT_WHOLE = new Set(["dik", "diks", "coks", "cok", "damn", "damit", "fag", "fags", "hoe", "hoes", "tit", "tits", "tity", "cum", "kys", "rape", "raped", "stfu", "wtf", "nig", "nigs", "bish", "azz", "puss", "fk", "fu", "sx", "kill yourself"]);
+    const CHAT_SAFE = ["scunthorpe", "nigeria", "niger", "cocktail", "peacock", "hancock", "shitake", "shiitake", "dickens", "class", "pass", "grass", "glass", "bass", "mass", "assassin", "assess", "hello", "therapist", "cocoa", "cockpit", "cockatoo", "hitchcock", "uranus", "sussex", "essex", "matsushita", "document", "hoeing"];
+    function chatNorm(tok) {
+      let out = "";
+      const s = String(tok).normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, "").toLowerCase();
+      for (const ch of s) { const m = CHAT_LEET[ch]; if (m) out += m; else if (/[a-z]/.test(ch)) out += ch; else if (ch === "*" || ch === "#" || ch === "%") out += "*"; }
+      return out.replace(/ph/g, "f").replace(/vv/g, "w");
+    }
+    const chatSqueeze = (x) => x.replace(/(.)\1+/g, "$1");
+    function chatBadWord(norm) {
+      if (!norm || !/[a-z]/.test(norm)) return false;
+      if (norm.includes("*")) {   // self-censored: f*ck, sh**t
+        const re = new RegExp("^" + norm.replace(/\*+/g, "[a-z]{1,3}") + "$");
+        return CHAT_ROOTS.concat([...CHAT_WHOLE]).some((w) => re.test(w) || re.test(w.length > 3 ? w : "##")) || ["fuck", "shit", "bitch", "cunt", "dick", "cock", "pussy", "whore", "slut", "nigga"].some((w) => re.test(w));
+      }
+      const sq = chatSqueeze(norm);
+      if (CHAT_SAFE.some((w) => norm === w || chatSqueeze(w) === sq)) return false;
+      if (CHAT_WHOLE.has(sq) || CHAT_WHOLE.has(norm) || /^as{2,}(es)?$/.test(norm)) return true;
+      if (sq === "as") return false;
+      return CHAT_ROOTS.some((r) => sq.includes(r)) && !CHAT_SAFE.some((w) => sq.includes(chatSqueeze(w)) && !sq.replace(chatSqueeze(w), "").match(new RegExp(CHAT_ROOTS.join("|"))));
+    }
+    function chatClean(t) {
+      const parts = String(t || "").split(/(\s+)/), words = [];
+      parts.forEach((p, i) => { if (i % 2 === 0 && p) words.push(i); });
+      const star = new Set();
+      for (const i of words) if (chatBadWord(chatNorm(parts[i]))) star.add(i);
+      // letters split up by spaces: "f u c k", "s h i t"
+      for (let a = 0; a < words.length; a++) {
+        if (chatNorm(parts[words[a]]).length > 2) continue;
+        let joined = "", b = a;
+        while (b < words.length && chatNorm(parts[words[b]]).length <= 2 && joined.length < 12) {
+          joined += chatNorm(parts[words[b]]); b++;
+          if (b - a >= 2 && joined.length >= 3 && chatBadWord(joined)) { for (let k = a; k < b; k++) star.add(words[k]); }
+        }
+      }
+      return parts.map((p, i) => (star.has(i) ? "*".repeat(Math.min(12, Math.max(3, [...p].length))) : p)).join("");
+    }
     function chatTime(t) { const d = new Date(t || Date.now()); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${m} ${ap}`; }
     function chatOnline() {
       try { const me = cloud.user ? cloud.user.uid : null; return (cloud.players || []).filter((p) => p.id !== me && !p.banned && !p.hidden && typeof m2Online === "function" && m2Online(p)).length + (me ? 1 : 0); } catch (_) { return 0; }
@@ -15989,6 +16092,85 @@
       } catch (err) { console.warn(err); notify("Couldn't change that. Publish the new database rules first.", "red"); }
     }
 
+    // ---- player activity (from the server's log): last played, wins and losses, gifts — refreshed every few seconds ----
+    const m2a = { data: {}, tab: "recent", feed: [], feedMax: 0, fresh: new Set(), busy: false, fbusy: false };
+    const M2_K = { play: "", rstart: "", rstep: "step", rcash: "cash out", crbet: "bet", crundo: "bet back", crcash: "cash out", bet: "bet", pay: "win", refund: "refund", spend: "spent", credit: "",
+      gift: "sent a gift", claimgift: "got a gift", cbuy: "bought cases", cgive: "got cases", copen: "opened cases", pkrip: "ripped a pack", isell: "sold items", upg: "upgrader", mrg: "merger",
+      battle: "case battle", bookclaim: "book reward", loot: "loot drop", mkbot: "market buy", mkbuy: "market buy", mklist: "listed an item", mkcancel: "cancelled a listing", trsend: "sent a trade",
+      trans: "answered a trade", trcancel: "cancelled a trade", trsettle: "trade done", botrade: "bot trade", igive: "got items", ppfire: "coins", pppay: "win", ppwheel: "wheel", ppfresh: "new board", grants: "owner change", faucet: "faucet", set: "balance set" };
+    function m2Ago(ms) { const s = Math.max(0, (Date.now() - ms) / 1000); return s < 60 ? Math.floor(s) + "s" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d"; }
+    function m2What(r) {
+      const gn = GAME_NAMES[r.g] || (CASES[r.g] && CASES[r.g].name) || (r.g ? r.g[0].toUpperCase() + r.g.slice(1) : "");
+      const what = M2_K[r.k] !== undefined ? M2_K[r.k] : r.k;
+      return `<b>${esc(gn || what)}</b>${gn && what ? " " + esc(what) : ""}${r.a > 0 && !["gift", "claimgift", "isell"].includes(r.k) ? ` • ${fmtShort(r.a)}` : ""}`;
+    }
+    function m2Net(d) { d = Number(d) || 0; return `<span class="n ${d > 0 ? "p" : d < 0 ? "m" : "z"}">${d > 0 ? "+" : d < 0 ? "−" : ""}${fmtShort(Math.abs(d))}</span>`; }
+    // squeeze runs of Penny Pusher coins into one line
+    function m2Group(log) {
+      const out = [];
+      for (const r of log) { const p = out[out.length - 1]; if (p && r.k === "ppfire" && p.k === "ppfire" && p.g === r.g) { p.d += Number(r.d) || 0; p.cnt = (p.cnt || 1) + 1; } else out.push({ ...r, d: Number(r.d) || 0 }); }
+      return out;
+    }
+    function m2GiftRow(r) {
+      const x = String(r.x || ""), f = (k) => { const m = x.match(new RegExp(`"${k}": "([^"]*)"`)); return m ? m[1] : ""; };
+      const items = (x.match(/"items": \[([^\]]*)\]/) || [, ""])[1].split(",").filter((y) => y.trim()).length;
+      const sent = r.k === "gift", amt = sent ? Number(r.a) || 0 : Math.max(0, Number(r.d) || 0);
+      return `<div class="m2-lr"><span>${sent ? "📤" : "📥"}</span><span class="w">${sent ? `Sent to <b>${esc(f("toName") || "?")}</b>` : `From <b>${esc(f("fromName") || "?")}</b>`}${items ? ` • ${items} item${items > 1 ? "s" : ""}` : ""}</span>${amt ? `<span class="n ${sent ? "m" : "p"}">${sent ? "−" : "+"}${fmtShort(amt)}</span>` : ""}<span class="t">${m2Ago(r.at)}</span></div>`;
+    }
+    function m2ActInner(uid, d) {
+      const log = m2Group(d.log || []), plays = log.filter((r) => r.g && !["gift", "claimgift"].includes(r.k));
+      const last = plays[0], recent = log.slice(0, 30), res = plays.slice(0, 20), net = res.reduce((t, r) => t + r.d, 0);
+      const wins = res.filter((r) => r.d > 0).length, losses = res.filter((r) => r.d < 0).length;
+      const big = res.reduce((m, r) => (r.d > (m ? m.d : 0) ? r : m), null);
+      const top = `<div class="m2-act-top">
+        <div>Last played<b>${last ? esc(GAME_NAMES[last.g] || last.g) : "—"}</b>${last ? m2Ago(last.at) + " ago" : ""}</div>
+        <div>Last ${res.length} results<b style="color:${net >= 0 ? "var(--emerald-light)" : "var(--red-light)"}">${net >= 0 ? "+" : "−"}${fmtShort(Math.abs(net))}</b>${wins}W / ${losses}L</div>
+        <div>Best recent win<b style="color:var(--gold-light)">${big ? "+" + fmtShort(big.d) : "—"}</b>${big ? esc(GAME_NAMES[big.g] || big.g || "") : ""}</div></div>`;
+      const tabs = `<div class="m2-act-tabs"><button class="${m2a.tab === "recent" ? "on" : ""}" onclick="m2a.tab='recent';m2ActPaint('${uid}')">Recent activity</button><button class="${m2a.tab === "gifts" ? "on" : ""}" onclick="m2a.tab='gifts';m2ActPaint('${uid}')">Gifts (${(d.gifts || []).length + (d.pending || []).length})</button></div>`;
+      let body;
+      if (m2a.tab === "gifts") {
+        const pend = (d.pending || []).map((g) => `<div class="m2-lr"><span>⏳</span><span class="w">${g.from === uid ? `Waiting for <b>${esc(g.toName || "?")}</b>` : `Unopened from <b>${esc(g.fromName || "?")}</b>`}${(g.items || []).length ? ` • ${(g.items || []).length} items` : ""}</span>${g.amount ? `<span class="n z">${fmtShort(g.amount)}</span>` : ""}<span class="t">${g.at ? m2Ago(Number(g.at)) : ""}</span></div>`).join("");
+        body = pend + (d.gifts || []).map(m2GiftRow).join("") || `<div class="pred-note" style="margin:4px 0">No gifts sent or received yet.</div>`;
+      } else body = recent.map((r) => `<div class="m2-lr"><span class="w">${m2What(r)}${r.cnt ? ` ×${r.cnt}` : ""}</span>${m2Net(r.d)}<span class="t">${m2Ago(r.at)}</span></div>`).join("") || `<div class="pred-note" style="margin:4px 0">Nothing yet. Moves show up here as they happen.</div>`;
+      return top + tabs + `<div class="m2-log">${body}</div>`;
+    }
+    function m2ActHtml(uid) {
+      if (!cloud.sb) return "";
+      const d = m2a.data[uid];
+      if (!d) setTimeout(() => m2ActLoad(uid), 0);
+      return `<div class="m2-act" id="m2-act-${uid}">${d ? m2ActInner(uid, d) : `<div class="pred-note" style="margin:0">Loading activity…</div>`}</div>`;
+    }
+    function m2ActPaint(uid) { const el = document.getElementById("m2-act-" + uid), d = m2a.data[uid]; if (el && d) { const lg = el.querySelector(".m2-log"), top = lg ? lg.scrollTop : 0; el.innerHTML = m2ActInner(uid, d); const l2 = el.querySelector(".m2-log"); if (l2) l2.scrollTop = top; } }
+    async function m2ActLoad(uid) {
+      if (m2a.busy || !cloud.sb || typeof sbClient !== "function") return;
+      m2a.busy = true;
+      try { const { data, error } = await sbClient().rpc("admin_activity", { t: uid, lim: 80 }); if (!error && data) { m2a.data[uid] = data; m2ActPaint(uid); } }
+      catch (e) { console.warn("Activity:", e); }
+      m2a.busy = false;
+    }
+    function m2FeedHtml() {
+      if (!m2a.feed.length) return `<div class="pred-note" style="margin:0">Waiting for players to make a move…</div>`;
+      return m2a.feed.slice(0, 40).map((r) => `<div class="m2-lr ${m2a.fresh.has(r.id) ? "fresh" : ""}"><span class="who" onclick="predMain='players';adm.open='${r.uid}';adm.q='';renderPredictor()">${esc(r.n)}</span><span class="w">${m2What(r)}</span>${m2Net(r.d)}<span class="t">${m2Ago(r.at)}</span></div>`).join("");
+    }
+    async function m2FeedLoad() {
+      if (m2a.fbusy || !cloud.sb || typeof sbClient !== "function") return;
+      m2a.fbusy = true;
+      try {
+        const { data, error } = await sbClient().rpc("admin_feed", { after: m2a.feedMax });
+        if (!error && Array.isArray(data) && data.length) {
+          m2a.fresh = new Set(m2a.feedMax ? data.map((r) => r.id) : []);
+          m2a.feed = data.concat(m2a.feed).slice(0, 80);
+          m2a.feedMax = Math.max(m2a.feedMax, ...data.map((r) => r.id));
+        }
+        const el = document.getElementById("m2-feed"); if (el) el.innerHTML = m2FeedHtml();
+      } catch (e) { console.warn("Feed:", e); }
+      m2a.fbusy = false;
+    }
+    setInterval(() => {
+      if (!predIsOpen() || document.visibilityState !== "visible") return;
+      if (predMain === "live") m2FeedLoad();
+      else if (predMain === "players" && adm.open) m2ActLoad(adm.open);
+    }, 3000);
     function m2Players() {
       if (!adm.loaded && !adm.loading) setTimeout(admLoad, 0);
       const myUid = cloud.user && cloud.user.uid;
@@ -16026,6 +16208,7 @@
             </button>
             ${predIsOwner && adm.showIds && adm.ids[x.uid] ? `<div class="m2-idline font-mono">${esc(adm.ids[x.uid])}</div>` : ""}
             ${open && !me && !predIsOwner && x.uid === adm.ownerUid ? `<div class="m2-player-body"><div class="pred-note" style="margin:0">🔒 This is the owner's account — it can't be changed from here.</div></div>` : open ? `<div class="m2-player-body">
+              ${m2ActHtml(x.uid)}
               ${predIsOwner ? `<div class="m2-idbox"><span>User ID</span><strong class="font-mono">${esc(adm.ids[x.uid] || "loading…")}</strong>${adm.ids[x.uid] && adm.ids[x.uid].startsWith("AUR-") ? `<button class="m2-chip" onclick="admCopy('${esc(adm.ids[x.uid])}')">Copy</button>` : ""}</div>` : ""}
               ${predIsOwner && !me ? `<div class="m2-row">${adm.admins.has(x.uid) ? `<button class="m2-chip bad" style="flex:1" onclick="admSetMenu('${x.uid}',${jsName},false)">🔮 Remove Menu V2</button>` : `<button class="m2-chip pur" style="flex:1" onclick="admSetMenu('${x.uid}',${jsName},true)">🔮 Give Menu V2</button>`}</div>` : ""}
               <div class="m2-row">
@@ -16699,7 +16882,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122151; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122152; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
