@@ -1566,6 +1566,117 @@
     .hr-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; } .hr-nm b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hr-nm em { font-style: normal; font-size: 10.5px; color: var(--muted); }
     .hr-od { font-weight: 800; color: #fde68a; font-size: 13px; }
     .hr-cv { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: #14532d; }
+    /* ⚽ Soccer Packs */
+    .sp-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .sp-tabs button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .sp-tabs button.on { background: rgba(250,204,21,.14); border-color: rgba(250,204,21,.5); color: #fde68a; }
+    .sp-tabs button span { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 11px; }
+    .sp-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .sp-pk { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px; }
+    .sp-pk-b { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .sp-pk-t { font-weight: 900; font-size: 18px; text-align: center; }
+    .sp-pk-d { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 34px; }
+    .sp-odds { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+    .sp-odd { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.05); color: var(--muted); }
+    .sp-odd b { color: #fff; } .sp-odd i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .sp-odd-common i { background: #c08552; } .sp-odd-rare i { background: #cbd5e1; } .sp-odd-gold i { background: #facc15; } .sp-odd-elite i { background: #a855f7; } .sp-odd-legend i { background: linear-gradient(135deg,#f0abfc,#67e8f9,#fde68a); }
+    .sp-buy { width: 100%; margin-top: 4px; }
+    .sp-note { font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center; }
+    .sp-empty { padding: 40px 10px; text-align: center; color: var(--muted); }
+    .sp-empty a { color: #fde68a; }
+    /* the pack itself */
+    .sp-pack { width: 132px; height: 184px; border-radius: 14px; position: relative; display: grid; place-items: center; box-shadow: 0 14px 30px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.25); overflow: hidden; }
+    .sp-pack::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 10px, transparent 10px 22px); }
+    .sp-pack::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: spGlint 3.2s infinite; }
+    .sp-pack-bronze { background: linear-gradient(160deg, #e0a774, #8a5a32 60%, #5b3a1f); }
+    .sp-pack-silver { background: linear-gradient(160deg, #f1f5f9, #94a3b8 60%, #475569); }
+    .sp-pack-gold { background: linear-gradient(160deg, #fff3b0, #eab308 55%, #8a6a04); }
+    .sp-pack-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1a1204; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+    .sp-pack-in span { font-size: 44px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+    .sp-pack-in b { font-size: 13px; font-weight: 900; letter-spacing: .08em; text-align: center; }
+    .sp-pack-in em { font-style: normal; font-size: 10px; font-weight: 800; opacity: .7; letter-spacing: .1em; }
+    @keyframes spGlint { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+    /* player cards */
+    .spc { position: relative; width: 150px; aspect-ratio: 150 / 214; border-radius: 16px 16px 26px 26px; padding: 10px 10px 8px; display: flex; flex-direction: column; color: #1a1204; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.35); user-select: none; }
+    .spc.sm { width: 118px; } .spc.lg { width: 230px; padding: 16px 16px 12px; }
+    .spc-common { background: linear-gradient(160deg, #e7b386, #a86b3c 55%, #6b4423); }
+    .spc-rare { background: linear-gradient(160deg, #ffffff, #cbd5e1 50%, #7c8aa0); }
+    .spc-gold { background: linear-gradient(160deg, #fff7c2, #facc15 45%, #a16207); }
+    .spc-elite { background: linear-gradient(160deg, #3b0764, #6d28d9 50%, #1e1b4b); color: #fde68a; box-shadow: 0 10px 28px rgba(109,40,217,.5), inset 0 0 0 2px rgba(253,230,138,.6); }
+    .spc-legend { background: linear-gradient(135deg, #fdf4ff, #f0abfc 25%, #a5f3fc 50%, #fde68a 75%, #fdf4ff); background-size: 300% 300%; animation: spHolo 5s linear infinite; box-shadow: 0 10px 30px rgba(240,171,252,.55), inset 0 0 0 2px rgba(255,255,255,.8); }
+    @keyframes spHolo { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+    .spc-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 45%, transparent 55%); pointer-events: none; }
+    .spc-top { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; position: absolute; top: 10px; left: 10px; z-index: 2; }
+    .spc.lg .spc-top { top: 16px; left: 16px; }
+    .spc-ovr { font-size: 26px; font-weight: 900; line-height: 1; }
+    .spc.lg .spc-ovr { font-size: 42px; } .spc.sm .spc-ovr { font-size: 21px; }
+    .spc-pos { font-size: 11px; font-weight: 900; letter-spacing: .05em; opacity: .85; }
+    .spc.lg .spc-pos { font-size: 16px; }
+    .spc-pic { flex: 1; display: flex; align-items: flex-end; justify-content: center; margin: 4px 0 0 22%; min-height: 0; }
+    .sp-art { width: 100%; max-height: 100%; }
+    .spc-name { font-weight: 900; text-align: center; font-size: 14px; text-transform: uppercase; letter-spacing: .02em; border-top: 1px solid rgba(0,0,0,.18); padding-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spc-elite .spc-name { border-color: rgba(253,230,138,.3); }
+    .spc.lg .spc-name { font-size: 21px; } .spc.sm .spc-name { font-size: 11.5px; }
+    .spc-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px 4px; font-size: 9px; font-weight: 700; margin-top: 3px; }
+    .spc-st span { display: flex; gap: 3px; justify-content: center; opacity: .9; } .spc-st b { font-weight: 900; }
+    .spc.lg .spc-st { font-size: 13px; gap: 3px 6px; } .spc.sm .spc-st { font-size: 8px; }
+    .sp-flag { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 900; padding: 1px 4px 1px 2px; border-radius: 4px; background: rgba(0,0,0,.22); color: #fff; }
+    .sp-flag i { width: 12px; height: 8px; border-radius: 2px; display: inline-block; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+    .sp-flag.big { font-size: 26px; padding: 6px 14px 6px 8px; gap: 10px; border-radius: 10px; background: rgba(255,255,255,.1); }
+    .sp-flag.big i { width: 54px; height: 36px; border-radius: 5px; }
+    .spc.lg .sp-flag { font-size: 12px; } .spc.lg .sp-flag i { width: 18px; height: 12px; }
+    /* club */
+    .sp-club-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 12px 14px; margin-bottom: 14px; }
+    .sp-club-st { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); } .sp-club-st b { color: #fff; }
+    .sp-club-f { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sp-sel { background: rgba(255,255,255,.05); color: #fff; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; }
+    .sp-sel option { background: #12121a; }
+    .sp-mini { padding: 7px 12px !important; font-size: 12.5px !important; }
+    .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px 10px; justify-items: center; }
+    .sp-gc { position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: transform .15s; }
+    .sp-gc:hover { transform: translateY(-3px); }
+    .sp-gc-v { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .sp-gc-ck { position: absolute; top: -6px; right: -4px; width: 24px; height: 24px; border-radius: 50%; background: #facc15; color: #1a1204; font-weight: 900; display: none; place-items: center; font-size: 13px; z-index: 3; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+    .sp-gc.on .sp-gc-ck { display: grid; } .sp-gc.on .spc { outline: 3px solid #facc15; outline-offset: 2px; }
+    /* walkout overlay */
+    .sp-walk { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; cursor: pointer; --tone: #facc15; }
+    .sp-walk.tone-common { --tone: #d0905a; } .sp-walk.tone-rare { --tone: #e2e8f0; } .sp-walk.tone-elite { --tone: #a855f7; } .sp-walk.tone-legend { --tone: #f0abfc; }
+    .sp-walk-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tone) 22%, #05050a), #020205 70%); animation: spFade .3s ease; }
+    .sp-walk-in { position: relative; z-index: 1; display: grid; place-items: center; width: 100%; height: 100%; }
+    .sp-walk-skip { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.45); z-index: 2; letter-spacing: .1em; text-transform: uppercase; }
+    .sp-walk .sp-pack { width: 170px; height: 236px; }
+    .sp-pack.shake { animation: spShake .5s ease-in-out infinite, spDrop .5s cubic-bezier(.2,1.4,.4,1); }
+    .sp-pack.burst { animation: spBurst .7s ease forwards; }
+    @keyframes spShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg) scale(1.02); } 75% { transform: rotate(3deg) scale(1.02); } }
+    @keyframes spDrop { from { transform: translateY(-60vh); } to { transform: none; } }
+    @keyframes spBurst { 0% { transform: scale(1); filter: brightness(1); } 60% { transform: scale(1.25); filter: brightness(2.5); opacity: 1; } 100% { transform: scale(1.6); filter: brightness(4); opacity: 0; } }
+    @keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
+    .sp-beams { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: spSpin 14s linear infinite; }
+    .sp-beams i { position: absolute; left: -40px; top: 0; width: 80px; height: 75vmax; transform-origin: 50% 0; background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 55%, transparent), transparent 80%); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); opacity: .45; }
+    .st-flare .sp-beams { animation: spSpin 14s linear infinite, spFade .4s ease; }
+    @keyframes spSpin { to { transform: rotate(360deg); } }
+    .sp-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff, var(--tone) 30%, transparent 65%); animation: spFlash .9s ease forwards; pointer-events: none; }
+    @keyframes spFlash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+    .sp-clue { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #fff; animation: spPop .45s cubic-bezier(.2,1.5,.4,1); }
+    .sp-clue-l { font-size: 18px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+    .sp-clue-big { font-size: 64px; font-weight: 900; line-height: 1; color: var(--tone); text-shadow: 0 0 30px var(--tone); animation: spPop .45s cubic-bezier(.2,1.5,.4,1); }
+    .sp-clue-ovr { font-size: 110px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 0 40px var(--tone), 0 0 80px var(--tone); animation: spPop .5s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes spPop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sp-reveal { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .sp-reveal .spc { animation: spFlip .8s cubic-bezier(.2,1.2,.4,1); }
+    @keyframes spFlip { from { transform: perspective(800px) rotateY(180deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sp-reveal-n { font-size: 26px; font-weight: 900; color: #fff; animation: spFade .6s ease .4s both; text-align: center; }
+    .sp-reveal-r { font-size: 14px; font-weight: 800; color: var(--tone); letter-spacing: .08em; text-transform: uppercase; animation: spFade .6s ease .6s both; }
+    .sp-all { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px; cursor: default; max-height: 100vh; overflow: auto; }
+    .sp-all-h { font-size: 15px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+    .sp-all-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .sp-all-c { display: flex; flex-direction: column; align-items: center; gap: 8px; animation: spPop .4s ease both; }
+    .sp-all-c:nth-child(2) { animation-delay: .1s; } .sp-all-c:nth-child(3) { animation-delay: .2s; }
+    .sp-all-c.sold .spc { filter: grayscale(1) brightness(.5); }
+    .sp-all-v { font-size: 12px; color: rgba(255,255,255,.75); font-weight: 700; }
+    .sp-all-sold { font-size: 12px; font-weight: 900; color: #34d399; padding: 7px 0; }
+    .sp-all-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    @media (max-width: 560px) { .spc.lg { width: 190px; } .sp-all-row .spc.md { width: 104px; } .sp-all-row .spc.md .spc-st { display: none; } .sp-all-row .spc.md .spc-name { font-size: 11px; } .sp-all-row { gap: 8px; } .sp-clue-ovr { font-size: 84px; } }
     .hr-call { text-align: center; font-weight: 800; font-size: 15px; color: #fef3c7; min-height: 22px; }
     .hr-podium { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: #e4e4e7; }
     .club-tag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 5px; font-size: 9.5px; font-weight: 900; letter-spacing: .06em; line-height: 15px; vertical-align: middle; color: #0b0b14; background: var(--cc, #facc15); font-family: var(--font-mono); }
@@ -4599,6 +4710,12 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22e", date: "Dec 22, 2026", title: "Soccer Packs", tag: "new", items: [
+        "⚽ New Original: Soccer Packs. Open Bronze, Silver or Gold packs to sign 3 random players each, from bronze up to legends.",
+        "✨ Big pulls get a walkout: the nation, position and rating are revealed one by one before the card flips in.",
+        "👕 Build your club in My Club. Filter, sort, and quick sell players or duplicates for chips. Club matches are coming next.",
+        "💡 Suggested by kaasle_.",
+      ] },
       { id: "2026-12-22d", date: "Dec 22, 2026", title: "NEW tags in the menu", tag: "improve", items: [
         "🆕 New games now get a NEW tag in the menu for two weeks, on both the category and the game itself.",
       ] },
@@ -4773,6 +4890,7 @@
       glass: '<path d="M4 20l3-8h10l3 8z"/><path d="M7.5 12l1.5-5h6l1.5 5"/><path d="M12 7v13M5.5 16h13"/>',
       pusher: '<ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M5 15v2.5c0 1.7 3.1 3 7 3s7-1.3 7-3V15"/><path d="M4 8h16M6 4h12v4H6z"/>',
       clubs: '<circle cx="9" cy="8" r="3.4" fill="currentColor" stroke="none"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.4a5 5 0 0 1 6 5.1h-4"/>',
+      soccer: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 7V3M16 10l4-1M14.5 14.5l2.5 3.5M9.5 14.5L7 18M8 10L4 9"/>',
       horse: '<path d="M5 19l2-6c-1-1-1.5-2.6-1-4l3-1 2-3 2 1 4 .5 2.5 2.5-1 1.5-2-.5-1 2.5 1.5 6.5"/><path d="M9 13h6"/>',
       heist: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/>',
       uno: '<rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/><path d="M15 8.5v5M12.5 11h5"/>',
@@ -4828,6 +4946,7 @@
       { id: "elevator", label: "Elevator Drop", icon: "🛗" },
       { id: "jackpot", label: "Jackpot", icon: "🎰" },
       { id: "horse", label: "Horse Racing", icon: "🏇" },
+      { id: "soccer", label: "Soccer Packs", icon: "⚽" },
       { id: "bar", label: "Bar", icon: "🎱" },
       { id: "cases", label: "Loot", icon: "▣" },
       { id: "clubs", label: "Clubs", icon: "👥" },
@@ -4859,12 +4978,12 @@
     }
 
     const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot", "horse"];
-    const GAME_NAMES = { horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
+    const GAME_NAMES = { soccer: "Soccer Packs", horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher"];
+    const ORIGINAL_VIEWS = ["soccer", "horse", "elevator", "jackpot", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     // NEW badges: add every new game here with the day it went live. The badge shows on its menu category (and on the game) for NEW_DAYS days.
-    const NEW_GAMES = { horse: "2026-12-21" };
+    const NEW_GAMES = { horse: "2026-12-21", soccer: "2026-12-22" };
     const NEW_DAYS = 14;
     const isNewGame = (id) => !!NEW_GAMES[id] && Date.now() - Date.parse(NEW_GAMES[id] + "T00:00:00") < NEW_DAYS * 86400000;
     const NEW_TAG = `<span class="nav-new">NEW</span>`;
@@ -5386,6 +5505,21 @@
             <rect x="0" y="92" width="190" height="28" fill="#14532d"/>
             ${[45,95,145].map((x,i)=>`<g transform="translate(0 ${i===1?-26:0})"><path d="M${x-15} 44 L${x+15} 44 L${x+24} 92 L${x-24} 92 Z" fill="#dc2626"/><rect x="${x-26}" y="86" width="52" height="7" rx="3" fill="#fca5a5"/><rect x="${x-9}" y="4" width="18" height="34" fill="#2f4aa8"/><rect x="${x-17}" y="32" width="34" height="14" rx="6" fill="#f1c08d"/></g>`).join("")}
             <circle cx="95" cy="84" r="8" fill="#facc15"/>
+          </svg>`
+        },
+        {
+          id: "soccer", orig: true, title: "Soccer Packs", badge: "⚽ New Original • Collect players",
+          desc: "Rip open packs to sign random players, from bronze to legends. Big pulls get a full walkout reveal. Build your club or quick sell for chips.",
+          artBg: "radial-gradient(circle at 50% 30%, rgba(250,204,21,0.3), #0d1408 72%)",
+          svg: `<svg width="190" height="120" viewBox="0 0 190 120">
+            <defs><linearGradient id="spg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></linearGradient>
+            <linearGradient id="spg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient></defs>
+            <g transform="rotate(-12 60 70)"><rect x="34" y="22" width="52" height="74" rx="8" fill="url(#spg2)" stroke="#fde68a" stroke-width="1.5"/><text x="42" y="40" font-size="14" font-weight="900" fill="#fde68a" font-family="sans-serif">87</text></g>
+            <g transform="rotate(12 130 70)"><rect x="104" y="22" width="52" height="74" rx="8" fill="#cbd5e1" stroke="#fff" stroke-width="1.5"/><text x="112" y="40" font-size="14" font-weight="900" fill="#1a1204" font-family="sans-serif">71</text></g>
+            <rect x="66" y="14" width="58" height="84" rx="9" fill="url(#spg1)" stroke="#fff" stroke-width="2"/>
+            <text x="74" y="34" font-size="17" font-weight="900" fill="#1a1204" font-family="sans-serif">82</text>
+            <circle cx="95" cy="58" r="11" fill="#f2c9a0"/><path d="M76 92 Q78 72 95 72 Q112 72 114 92Z" fill="#1d4ed8"/>
+            <text x="95" y="112" font-size="11" font-weight="900" fill="#fde68a" text-anchor="middle" font-family="sans-serif">WALKOUT!</text>
           </svg>`
         },
         {
@@ -7841,6 +7975,7 @@
       else if (currentView === "elevator") root.innerHTML = renderElevator();
       else if (currentView === "jackpot") root.innerHTML = renderJackpot();
       else if (currentView === "horse") root.innerHTML = renderHorse();
+      else if (currentView === "soccer") root.innerHTML = renderSoccer();
       else if (currentView === "clubs") root.innerHTML = renderClubs();
       else if (currentView === "bar") root.innerHTML = renderBar();
       else if (currentView === "pool" || currentView === "d501" || currentView === "hockey") root.innerHTML = renderBarGame(currentView);
@@ -16164,7 +16299,7 @@
 
     // ---- player activity (from the server's log): last played, wins and losses, gifts — refreshed every few seconds ----
     const m2a = { data: {}, tab: "recent", feed: [], feedMax: 0, fresh: new Set(), busy: false, fbusy: false };
-    const M2_K = { play: "", rstart: "", rstep: "step", rcash: "cash out", crbet: "bet", crundo: "bet back", crcash: "cash out", bet: "bet", pay: "win", refund: "refund", spend: "spent", credit: "",
+    const M2_K = { spbuy: "pack", spsell: "sold players", spgive: "players given", play: "", rstart: "", rstep: "step", rcash: "cash out", crbet: "bet", crundo: "bet back", crcash: "cash out", bet: "bet", pay: "win", refund: "refund", spend: "spent", credit: "",
       gift: "sent a gift", claimgift: "got a gift", cbuy: "bought cases", cgive: "got cases", copen: "opened cases", pkrip: "ripped a pack", isell: "sold items", upg: "upgrader", mrg: "merger",
       battle: "case battle", bookclaim: "book reward", loot: "loot drop", mkbot: "market buy", mkbuy: "market buy", mklist: "listed an item", mkcancel: "cancelled a listing", trsend: "sent a trade",
       trans: "answered a trade", trcancel: "cancelled a trade", trsettle: "trade done", botrade: "bot trade", igive: "got items", ppfire: "coins", pppay: "win", ppwheel: "wheel", ppfresh: "new board", grants: "owner change", faucet: "faucet", set: "balance set" };
@@ -16952,7 +17087,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122156; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122157; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -21997,6 +22132,264 @@
       const opts = [["off", "Random", "🎲"], ["win", "My horse wins", "🏆"], ["lose", "My horse loses", "✖️"]];
       return `<div class="m2-h">Horse Racing</div><div class="m2-card"><div class="pred-opts">${opts.map(([id, l, e]) => `<button class="pred-opt ${mode === id ? "on" : ""}" onclick="pred.horse='${id}';predSave();renderPredictor()"><span style="font-size:16px;display:inline-flex;width:22px;justify-content:center">${e}</span>${l}</button>`).join("")}</div>
         <div class="pred-note">${mode === "off" ? "Races are decided fairly by the odds." : mode === "win" ? "The horse you back always wins." : "The horse you back never wins."} Stays on until you pick Random.</div></div>`;
+    }
+
+    // =========================================================================
+    // ⚽ SOCCER PACKS — buy a pack, watch the walkout, build your club (stage 1: packs + collection)
+    // The server picks every card (wallet ops spbuy / spsell / spsync, catalog table sp_cat). Keep SP_RAW in sync with sp_cat.
+    // =========================================================================
+    const SP_NAT = { BR: ["Brazil", "BRA", "#16a34a", "#facc15"], AR: ["Argentina", "ARG", "#7dd3fc", "#ffffff"], FR: ["France", "FRA", "#1d4ed8", "#ef4444"], ES: ["Spain", "ESP", "#dc2626", "#facc15"],
+      DE: ["Germany", "GER", "#111827", "#ef4444"], EN: ["England", "ENG", "#ffffff", "#dc2626"], IT: ["Italy", "ITA", "#2563eb", "#ffffff"], PT: ["Portugal", "POR", "#b91c1c", "#15803d"],
+      NL: ["Netherlands", "NED", "#f97316", "#ffffff"], NG: ["Nigeria", "NGA", "#16a34a", "#ffffff"], US: ["United States", "USA", "#1e3a8a", "#ef4444"], JP: ["Japan", "JPN", "#1e40af", "#ffffff"],
+      MA: ["Morocco", "MAR", "#b91c1c", "#15803d"], KR: ["South Korea", "KOR", "#dc2626", "#1e3a8a"], MX: ["Mexico", "MEX", "#15803d", "#ffffff"] };
+    const SP_RAR = { c: ["common", "Bronze", 0], r: ["rare", "Silver", 1], g: ["gold", "Gold", 2], e: ["elite", "Elite", 3], l: ["legend", "Legend", 4] };
+    const SP_STATS = { out: ["PAC", "SHO", "PAS", "DRI", "DEF", "PHY"], GK: ["DIV", "HAN", "KIC", "REF", "SPD", "POS"] };
+    const SP_POS = { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" };
+    const SP_RAW = [
+      ["001","Tiago Loureiro","MID","PT",57,"c",160,[59,56,59,62,40,50]],["002","Jude Pickering","FWD","EN",53,"c",120,[54,53,49,52,25,47]],["003","Diego Ibarra","FWD","MX",63,"c",220,[68,67,54,62,25,55]],["004","Caio Arruda","DEF","BR",59,"c",180,[52,31,55,53,66,64]],
+      ["005","Seo-jun Baek","FWD","KR",64,"c",230,[67,70,62,62,26,56]],["006","Théo Dufresne","MID","FR",52,"c",110,[54,50,59,52,35,43]],["007","Diego Montiel","GK","MX",57,"c",160,[62,59,49,57,39,61]],["008","Matteo Corsini","GK","IT",56,"c",150,[55,54,52,58,32,58]],
+      ["009","Kylian Morvan","DEF","FR",62,"c",210,[56,36,53,54,67,62]],["010","Unai Celaya","FWD","ES",64,"c",230,[71,69,57,66,33,60]],["011","Haruto Kanzaki","FWD","JP",63,"c",220,[68,69,56,66,26,59]],["012","Youssef Benali","MID","MA",51,"c",100,[51,42,52,52,36,50]],
+      ["013","Tiago Carvalhal","MID","PT",55,"c",140,[57,49,63,56,42,53]],["014","Sem de Ruijter","MID","NL",51,"c",100,[48,48,53,51,38,47]],["015","Caio Batista","MID","BR",57,"c",160,[54,48,60,57,47,48]],["016","Anas Haddioui","MID","MA",64,"c",230,[59,57,66,67,52,62]],
+      ["017","Iago Prado","MID","BR",59,"c",180,[54,50,63,63,45,57]],["018","Ilias Haddioui","DEF","MA",58,"c",170,[57,35,53,51,63,58]],["019","Felix Vogt","DEF","DE",54,"c",130,[53,31,48,45,56,54]],["020","Ji-ho Yoon","FWD","KR",63,"c",220,[70,67,59,67,28,63]],
+      ["021","Riku Morimoto","FWD","JP",58,"c",170,[58,62,52,61,25,57]],["022","Bryce Pruitt","DEF","US",50,"c",80,[47,28,43,36,50,52]],["023","Anas Amrani","GK","MA",62,"c",210,[65,61,55,64,46,67]],["024","Jude Hollins","MID","EN",57,"c",160,[52,52,60,57,44,50]],
+      ["025","Bram Hoekstra","DEF","NL",62,"c",210,[62,38,53,56,67,62]],["026","Sola Okafor","DEF","NG",57,"c",160,[51,29,50,48,58,61]],["027","Santiago Zavala","MID","MX",58,"c",170,[52,50,64,61,40,53]],["028","Sem Hoekstra","MID","NL",58,"c",170,[53,52,61,64,46,53]],
+      ["029","Álvaro Arrieta","MID","ES",50,"c",80,[48,44,55,55,39,48]],["030","Riccardo Gualtieri","MID","IT",58,"c",170,[55,52,60,65,44,56]],["031","Santiago Ibarra","DEF","MX",53,"c",120,[45,32,48,46,57,59]],["032","Lukas Vogt","DEF","DE",57,"c",160,[52,35,47,47,64,60]],
+      ["033","Adrián Barrena","MID","ES",56,"c",150,[50,47,60,63,38,48]],["034","Kieran Pickering","GK","EN",63,"c",220,[64,65,58,66,42,60]],["035","Riku Kanzaki","DEF","JP",63,"c",220,[59,34,57,56,64,68]],["036","Jude Ashworth","MID","EN",51,"c",100,[45,49,52,53,37,47]],
+      ["037","Riku Takeda","FWD","JP",57,"c",160,[59,57,47,57,25,50]],["038","Haruto Morimoto","MID","JP",56,"c",150,[54,55,59,56,41,50]],["039","Mason Harmon","FWD","US",60,"c",190,[62,61,56,62,29,56]],["040","Vitinho Sampaio","FWD","PT",62,"c",210,[63,67,52,67,28,54]],
+      ["041","Sota Kanzaki","GK","JP",64,"c",230,[62,64,55,65,41,69]],["042","Jesper de Ruijter","GK","NL",52,"c",110,[52,49,47,51,35,51]],["043","Adrián Celaya","DEF","ES",58,"c",170,[56,36,53,50,63,59]],["044","Chidi Balogun","GK","NG",62,"c",210,[66,66,54,69,45,59]],
+      ["045","Haruto Shibata","MID","JP",56,"c",150,[52,47,56,55,41,49]],["046","Bautista Olmedo","FWD","AR",62,"c",210,[62,68,54,65,28,59]],["047","Santiago Montiel","MID","MX",62,"c",210,[59,59,63,67,52,61]],["048","Seo-jun Han","FWD","KR",64,"c",230,[72,67,60,66,28,60]],
+      ["049","Bram Verbeek","FWD","NL",55,"c",140,[63,62,53,54,25,52]],["050","Ayoub Zerouali","FWD","MA",61,"c",200,[68,63,58,62,25,55]],["051","Felix Brandt","MID","DE",58,"c",170,[53,55,63,65,42,52]],["052","Rayan Dufresne","MID","FR",61,"c",200,[59,54,66,65,44,52]],
+      ["053","Kelechi Nwankwo","MID","NG",60,"c",190,[54,52,64,60,50,51]],["054","Jonas Vogt","DEF","DE",50,"c",80,[44,29,41,39,58,52]],["055","Mason Pruitt","MID","US",56,"c",150,[51,50,63,63,42,50]],["056","Kelechi Adeyemi","MID","NG",62,"c",210,[56,53,67,68,48,59]],
+      ["057","Ollie Pickering","DEF","EN",50,"c",80,[44,28,39,40,54,51]],["058","Nicolò Gualtieri","DEF","IT",62,"c",210,[55,38,52,51,62,62]],["059","Tomás Carrizo","GK","AR",54,"c",130,[55,54,51,58,36,51]],["060","Jonas Hartung","MID","DE",64,"c",230,[66,63,72,63,50,60]],
+      ["061","Seo-jun Yoon","MID","KR",53,"c",120,[54,48,57,56,41,46]],["062","Ollie Garside","MID","EN",52,"c",110,[50,48,54,51,41,44]],["063","Ji-ho Baek","MID","KR",67,"r",780,[63,65,74,69,49,61]],["064","Tiago Figueiró","FWD","PT",65,"r",630,[66,71,61,65,33,61]],
+      ["065","Tomás Ferreyra","MID","AR",69,"r",930,[63,62,74,71,55,66]],["066","Davide Bellandi","MID","IT",68,"r",860,[62,59,73,70,57,66]],["067","Lorenzo Bellandi","MID","IT",67,"r",780,[64,62,70,72,49,64]],["068","Leandro Batista","MID","BR",72,"r",1160,[68,64,76,74,59,70]],
+      ["069","Duarte Carvalhal","GK","PT",73,"r",1230,[76,76,70,78,50,76]],["070","Tomás Olmedo","FWD","AR",65,"r",630,[69,69,57,64,30,58]],["071","Kylian Dufresne","DEF","FR",65,"r",630,[61,43,54,59,68,69]],["072","Nahuel Ferreyra","MID","AR",69,"r",930,[70,63,71,68,52,63]],
+      ["073","Ayoub Benali","DEF","MA",71,"r",1080,[70,43,61,64,75,73]],["074","Mateus Batista","DEF","BR",70,"r",1010,[67,42,65,57,78,69]],["075","Matteo Ferrandi","GK","IT",71,"r",1080,[76,73,63,72,49,76]],["076","Davide Gualtieri","FWD","IT",71,"r",1080,[73,77,66,73,35,68]],
+      ["077","Lorenzo Pellizzari","DEF","IT",73,"r",1230,[65,48,62,60,74,75]],["078","Lukas Brandt","FWD","DE",69,"r",930,[77,73,67,70,36,62]],["079","Harvey Thwaite","MID","EN",71,"r",1080,[70,63,73,77,59,69]],["080","Malo Barbier","DEF","FR",69,"r",930,[67,43,63,63,74,70]],
+      ["081","Jonas Kessler","DEF","DE",65,"r",630,[63,36,54,56,69,70]],["082","Daan Hoekstra","MID","NL",70,"r",1010,[67,66,76,74,55,64]],["083","Álvaro Barrena","FWD","ES",70,"r",1010,[71,78,60,70,33,64]],["084","Rodrigo Montiel","DEF","MX",71,"r",1080,[64,45,62,64,73,76]],
+      ["085","Iago Arruda","FWD","BR",68,"r",860,[68,76,64,66,31,66]],["086","Youssef Haddioui","FWD","MA",73,"r",1230,[78,81,66,75,42,73]],["087","Hugo Barrena","MID","ES",68,"r",860,[62,61,72,67,54,64]],["088","Ollie Hollins","DEF","EN",67,"r",780,[67,40,58,54,67,67]],
+      ["089","Milan Hoekstra","GK","NL",67,"r",780,[68,65,57,71,50,72]],["090","Nicolò Pellizzari","GK","IT",74,"r",1310,[74,75,67,74,52,72]],["091","Lorenzo Gualtieri","FWD","IT",65,"r",630,[69,66,57,64,27,60]],["092","Caio Moreira","MID","BR",74,"r",1310,[70,72,77,80,60,66]],
+      ["093","Jesper van Doorn","MID","NL",68,"r",860,[66,60,76,67,50,60]],["094","Bryce Whitaker","DEF","US",67,"r",780,[64,44,58,53,68,67]],["095","Harvey Ashworth","GK","EN",74,"r",1310,[73,78,69,75,54,72]],["096","Iker Celaya","MID","ES",65,"r",630,[66,63,68,70,52,59]],
+      ["097","Emeka Adeyemi","FWD","NG",73,"r",1230,[80,79,70,71,35,70]],["098","Ji-ho Han","MID","KR",65,"r",630,[60,62,67,64,51,61]],["099","Rafael Moreira","MID","BR",65,"r",630,[61,63,71,69,55,62]],["100","Nicolò Corsini","MID","IT",66,"r",710,[62,58,72,73,49,61]],
+      ["101","Ayoub Amrani","GK","MA",67,"r",780,[73,66,58,68,48,72]],["102","Lautaro Ferreyra","FWD","AR",70,"r",1010,[70,76,64,71,37,70]],["103","Hugo Mendívil","MID","ES",71,"r",1080,[68,68,78,73,53,70]],["104","Daan Verbeek","DEF","NL",72,"r",1160,[72,51,60,63,75,76]],
+      ["105","Santiago Cervantes","DEF","MX",74,"r",1310,[68,53,63,60,78,78]],["106","Kieran Thwaite","GK","EN",74,"r",1310,[72,75,65,79,51,74]],["107","Lorenzo Corsini","DEF","IT",69,"r",930,[61,41,60,61,71,76]],["108","Hugo Celaya","FWD","ES",72,"r",1160,[75,79,66,70,34,67]],
+      ["109","Bautista Carrizo","MID","AR",66,"r",710,[65,60,66,73,54,59]],["110","Rúben Loureiro","MID","PT",65,"r",630,[67,58,68,65,53,63]],["111","Ollie Thwaite","MID","EN",76,"g",4700,[73,73,77,76,58,68]],["112","Cole Pruitt","FWD","US",76,"g",4700,[77,80,69,76,37,72]],
+      ["113","Bram van Doorn","DEF","NL",79,"g",6220,[77,51,75,71,87,84]],["114","Kelechi Balogun","FWD","NG",79,"g",6220,[84,85,77,85,43,77]],["115","Adrián Mendívil","MID","ES",80,"g",6720,[78,71,88,81,65,77]],["116","Jonas Lindner","DEF","DE",75,"g",4200,[70,47,69,63,81,80]],
+      ["117","Youssef Amrani","FWD","MA",82,"g",7730,[86,90,73,82,49,78]],["118","Callum Ashworth","FWD","EN",82,"g",7730,[82,90,76,82,48,81]],["119","Ilias Benali","MID","MA",77,"g",5210,[78,71,85,76,60,74]],["120","Vitinho Figueiró","FWD","PT",75,"g",4200,[75,81,65,78,39,69]],
+      ["121","Davide Pellizzari","FWD","IT",81,"g",7220,[82,83,76,87,43,74]],["122","Diego Cervantes","GK","MX",81,"g",7220,[79,77,71,85,59,78]],["123","Jonas Brandt","MID","DE",78,"g",5710,[77,74,84,84,62,75]],["124","Caio Prado","MID","BR",80,"g",6720,[76,78,81,86,62,78]],
+      ["125","Nicolò Ferrandi","FWD","IT",76,"g",4700,[81,77,68,80,45,69]],["126","Mateus Moreira","DEF","BR",80,"g",6720,[75,53,68,74,84,83]],["127","Jesper Hoekstra","MID","NL",78,"g",5710,[78,71,83,83,63,75]],["128","Daan de Ruijter","MID","NL",81,"g",7220,[83,76,89,87,65,77]],
+      ["129","Bautista Benegas","MID","AR",81,"g",7220,[78,72,86,80,67,77]],["130","Min-jun Baek","MID","KR",76,"g",4700,[75,70,82,75,64,71]],["131","Davi Moreira","FWD","BR",76,"g",4700,[78,80,69,81,45,69]],["132","Mason Whitaker","MID","US",76,"g",4700,[73,67,80,78,64,73]],
+      ["133","Rafael Quaresma","MID","BR",79,"g",6220,[73,78,82,80,69,78]],["134","Nahuel Ludueña","MID","AR",79,"g",6220,[79,71,87,79,67,77]],["135","Álvaro Mendívil","FWD","ES",80,"g",6720,[87,82,71,86,44,80]],["136","Riccardo Corsini","FWD","IT",82,"g",7730,[82,90,80,86,45,77]],
+      ["137","Malo Dufresne","FWD","FR",78,"g",5710,[83,84,68,76,45,70]],["138","Callum Garside","MID","EN",80,"g",6720,[76,71,84,86,67,72]],["139","Bryce Harmon","MID","US",79,"g",6220,[81,71,81,86,63,72]],["140","Facundo Carrizo","FWD","AR",80,"g",6720,[88,84,72,78,47,76]],
+      ["141","Daan van Doorn","MID","NL",84,"e",35280,[83,80,91,91,66,76]],["142","Jordan Whitaker","MID","US",84,"e",35280,[86,81,89,83,67,76]],["143","Cole Harmon","FWD","US",86,"e",42840,[86,86,81,91,48,83]],["144","Harvey Hollins","FWD","EN",88,"e",50400,[89,88,81,92,56,84]],
+      ["145","Milan van Doorn","GK","NL",88,"e",50400,[87,89,85,94,66,90]],["146","Tobi Balogun","DEF","NG",85,"e",39060,[81,57,76,71,91,86]],["147","Sem van Doorn","MID","NL",85,"e",39060,[81,84,93,87,75,83]],["148","Bautista Ludueña","MID","AR",87,"e",46620,[81,81,93,94,71,78]],
+      ["149","Théo Lacombe","FWD","FR",84,"e",35280,[90,87,79,89,47,78]],["150","Iker Olano","MID","ES",88,"e",50400,[84,86,89,87,71,83]],["151","Tobias Brandt","FWD","DE",83,"e",31500,[85,85,81,89,45,81]],["152","Leandro Calixto","DEF","BR",88,"e",50400,[81,65,77,77,95,89]],
+      ["153","Bram de Ruijter","MID","NL",83,"e",31500,[80,82,89,83,70,75]],["154","Min-jun Yoon","MID","KR",88,"e",50400,[82,81,96,94,77,79]],["155","Tiago Sampaio","FWD","PT",92,"l",380800,[92,99,90,91,56,89]],["156","Tyler Whitaker","DEF","US",89,"l",280000,[88,63,83,81,92,94]],
+      ["157","Matteo Gualtieri","MID","IT",94,"l",448000,[96,93,97,95,79,89]],["158","Bryce Delgado","MID","US",95,"l",481600,[91,88,97,99,84,87]],["159","Rúben Figueiró","DEF","PT",93,"l",414400,[87,71,85,79,94,98]],["160","Nicolò Bellandi","DEF","IT",95,"l",481600,[94,69,89,88,99,94]],
+      ["161","Youssef Zerouali","DEF","MA",93,"l",414400,[86,71,84,87,95,94]],["162","Min-jun Han","MID","KR",95,"l",481600,[89,92,99,99,83,91]]
+    ];
+    const SP = {};
+    SP_RAW.forEach(([n, name, pos, nat, o, r, v, s]) => { SP["sp" + n] = { id: "sp" + n, name, pos, nat, o, r, rk: SP_RAR[r][0], tier: SP_RAR[r][2], v, s }; });
+    const SP_PACKS = [
+      { id: "bronze", name: "Bronze Pack", price: 5000, n: 3, odds: { c: 62, r: 30, g: 7, e: 0.95, l: 0.05 }, blurb: "Mostly bronze and silver, with a shot at gold." },
+      { id: "silver", name: "Silver Pack", price: 25000, n: 3, odds: { c: 20, r: 45, g: 28, e: 6.5, l: 0.5 }, blurb: "Better odds of gold and elite players." },
+      { id: "gold", name: "Gold Pack", price: 100000, n: 3, odds: { r: 18, g: 53.5, e: 25, l: 3.5 }, blurb: "No bronze. A 1 in 4 shot at an elite in every slot." },
+    ];
+    let sp = { tab: "packs", cards: [], ok: false, busy: false, wait: false, sort: "ovr", rar: "all", pos: "all", sel: new Set(), err: "", synced: 0 };
+    let spw = null;   // the walkout overlay
+    function spSurname(p) { const parts = p.name.split(" "); return parts.length > 2 ? parts.slice(1).join(" ") : parts[parts.length - 1]; }
+    function spKit(p) { const n = SP_NAT[p.nat] || ["", "", "#64748b", "#fff"]; return [n[2], n[3]]; }
+    function spFlag(nat, big) {
+      const n = SP_NAT[nat]; if (!n) return "";
+      return `<span class="sp-flag ${big ? "big" : ""}" title="${esc(n[0])}"><i style="background:linear-gradient(90deg,${n[2]} 0 50%,${n[3]} 50% 100%)"></i>${n[1]}</span>`;
+    }
+    function spArt(p) {
+      const [a, b] = spKit(p), skin = ["#f2c9a0", "#d9a574", "#a86f43", "#7a4b2a"][parseInt(p.id.slice(2), 10) % 4], hair = ["#1c1917", "#3f2a1a", "#78350f", "#a16207"][parseInt(p.id.slice(2), 10) % 3];
+      return `<svg viewBox="0 0 100 90" class="sp-art"><path d="M8 90 Q10 62 34 57 L66 57 Q90 62 92 90 Z" fill="${a}"/><path d="M40 57 L50 70 L60 57" fill="${b}"/><path d="M8 90 Q10 62 34 57 L38 57 L30 90Z" fill="rgba(0,0,0,.18)"/>
+        <rect x="43" y="46" width="14" height="14" rx="5" fill="${skin}"/><ellipse cx="50" cy="34" rx="15" ry="18" fill="${skin}"/><path d="M35 30 Q36 14 50 14 Q65 14 65 30 Q60 22 50 22 Q40 22 35 30Z" fill="${hair}"/>
+        <circle cx="44.5" cy="35" r="1.6" fill="#1c1917"/><circle cx="55.5" cy="35" r="1.6" fill="#1c1917"/><path d="M45 43 Q50 46 55 43" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+    }
+    // one player card. size: "sm" (club grid), "md", "lg" (walkout)
+    function spCard(p, size, extra) {
+      if (!p) return "";
+      const labels = p.pos === "GK" ? SP_STATS.GK : SP_STATS.out;
+      return `<div class="spc spc-${p.rk} ${size || "md"}" ${extra || ""}>
+        <div class="spc-shine"></div>
+        <div class="spc-top"><b class="spc-ovr">${p.o}</b><span class="spc-pos">${p.pos}</span>${spFlag(p.nat)}</div>
+        <div class="spc-pic">${spArt(p)}</div>
+        <div class="spc-name">${esc(spSurname(p))}</div>
+        <div class="spc-st">${p.s.map((v, i) => `<span><b>${v}</b>${labels[i]}</span>`).join("")}</div>
+      </div>`;
+    }
+    function spErr(c) { return ({ "no-chips": "Not enough chips for that pack.", "sp-full": "Your club is full (3,000 players). Sell some first.", "no-item": "You don't have that player any more.", "bad-pack": "That pack isn't available.", "site-closed": "The site is closed right now." })[c] || "Couldn't reach the server. Try again."; }
+    async function spSync(force) {
+      if (!wOn() || sp.busy || (!force && sp.ok && Date.now() - sp.synced < 60000)) return;
+      sp.busy = true;
+      try {
+        const r = await wNow({ k: "spsync" });
+        if (r && Array.isArray(r.cards)) { sp.cards = r.cards.filter((c) => SP[c.p]).map((c) => ({ u: c.u, p: c.p, t: c.t || 0 })); sp.ok = true; sp.synced = Date.now(); }
+      } catch (e) { sp.err = spErr(String((e && (e.code || e.message)) || "")); }
+      sp.busy = false;
+      if (currentView === "soccer") renderCurrentView();
+    }
+    async function spBuy(id) {
+      const pk = SP_PACKS.find((x) => x.id === id);
+      if (!pk || sp.wait || spw) return;
+      if (!state.user || !wOn()) { notify("Sign in to open soccer packs.", "gold"); return; }
+      if (pk.price > state.user.balance) { notify("Not enough chips for that pack.", "red"); return; }
+      sp.wait = true; sp.err = ""; renderCurrentView();
+      let r = null;
+      try { r = await wNow({ k: "spbuy", g: id }); } catch (e) { sp.err = spErr(String((e && (e.code || e.message)) || "")); }
+      sp.wait = false;
+      const got = r && Array.isArray(r.cards) ? r.cards.filter((c) => SP[c.p]) : [];
+      if (!got.length) { if (!sp.err) sp.err = spErr(""); renderCurrentView(); return; }
+      const now = Date.now();
+      got.forEach((c) => sp.cards.unshift({ u: c.u, p: c.p, t: now }));
+      updateHeaderUI();
+      spWalk(pk, got);
+      renderCurrentView();
+    }
+    async function spSell(us, sure) {
+      us = us.filter((u) => sp.cards.some((c) => c.u === u));
+      if (!us.length || sp.wait) return;
+      const top = us.map((u) => SP[sp.cards.find((c) => c.u === u).p]).filter((p) => p.tier >= 3);
+      if (!sure && top.length && !confirm(`Quick sell ${top.map((p) => `${p.name} (${p.o})`).join(", ")}? ${top.length === 1 ? "This is" : "These are"} rare. You can't undo this.`)) return;
+      sp.wait = true;
+      let r = null;
+      try { r = await wNow({ k: "spsell", u: us }); } catch (e) { notify(spErr(String((e && (e.code || e.message)) || "")), "red"); setTimeout(() => spSync(true), 500); }
+      sp.wait = false;
+      if (r && Array.isArray(r.sold)) {
+        const gone = new Set(r.sold);
+        sp.cards = sp.cards.filter((c) => !gone.has(c.u));
+        gone.forEach((u) => sp.sel.delete(u));
+        if (spw) spw.sold = new Set([...spw.sold, ...gone]);
+        notify(`Sold ${r.sold.length} player${r.sold.length === 1 ? "" : "s"} for ${fmt(r.v)} VC`, "emerald");
+        playSound("chip");
+        updateHeaderUI();
+      }
+      if (spw) spwPaint();
+      if (currentView === "soccer") renderCurrentView();
+    }
+    // sell every copy past the first of each player
+    function spDupes() { const seen = new Set(), out = []; [...sp.cards].sort((a, b) => b.t - a.t).reverse().forEach((c) => { if (seen.has(c.p)) out.push(c.u); else seen.add(c.p); }); return out; }
+    function spSellDupes() {
+      const d = spDupes(); if (!d.length) return;
+      const v = d.reduce((s, u) => s + SP[sp.cards.find((c) => c.u === u).p].v, 0);
+      if (!confirm(`Quick sell ${d.length} duplicate player${d.length === 1 ? "" : "s"} for ${fmt(v)} VC? You keep one of each.`)) return;
+      spSell(d, true);
+    }
+    function spSellSel() {
+      const us = [...sp.sel]; if (!us.length) return;
+      const v = us.reduce((s, u) => { const c = sp.cards.find((x) => x.u === u); return s + (c ? SP[c.p].v : 0); }, 0);
+      if (!confirm(`Quick sell ${us.length} player${us.length === 1 ? "" : "s"} for ${fmt(v)} VC?`)) return;
+      spSell(us, true);
+    }
+
+    // ---- the walkout: pack shakes, light bursts, then nation → position → rating → the card ----
+    function spWalk(pk, got) {
+      const cards = got.map((c) => ({ ...c, pl: SP[c.p] }));
+      const best = cards.reduce((a, b) => (b.pl.tier > a.pl.tier || (b.pl.tier === a.pl.tier && b.pl.o > a.pl.o) ? b : a));
+      const big = best.pl.tier >= 2;
+      spw = { pk, cards, best, big, step: 0, sold: new Set(), timers: [] };
+      const seq = big ? [["pack", 1500], ["flare", 1000], ["nat", 1300], ["pos", 1200], ["ovr", 1300], ["card", 2200], ["all", 0]] : [["pack", 1300], ["flare", 700], ["card", 1500], ["all", 0]];
+      spw.seq = seq;
+      let t = 0;
+      seq.forEach(([s, d], i) => { spw.timers.push(setTimeout(() => { if (!spw) return; spw.step = i; spwPaint(); spwSound(s); }, t)); t += d; });
+      spwPaint();
+    }
+    function spwSound(s) {
+      if (!spw) return;
+      if (s === "flare") playSound(spw.best.pl.tier >= 3 ? "bigwin" : spw.big ? "win" : "pop");
+      else if (s === "nat" || s === "pos" || s === "ovr") playSound("card");
+      else if (s === "card") playSound(spw.best.pl.tier >= 2 ? "gem" : "card");
+    }
+    function spwSkip() {
+      if (!spw) return;
+      const last = spw.seq.length - 1;
+      if (spw.step >= last) return;
+      spw.timers.forEach(clearTimeout); spw.timers = [];
+      spw.step = last; spwPaint();
+    }
+    function spwClose() {
+      if (spw) spw.timers.forEach(clearTimeout);
+      spw = null;
+      const el = document.getElementById("sp-walk"); if (el) el.remove();
+      if (currentView === "soccer") renderCurrentView();
+    }
+    function spwAgain() { const id = spw && spw.pk.id; spwClose(); if (id) spBuy(id); }
+    function spwPaint() {
+      let el = document.getElementById("sp-walk");
+      if (!spw) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement("div"); el.id = "sp-walk"; el.innerHTML = `<div class="sp-walk-bg"></div><div class="sp-walk-in"></div><div class="sp-walk-skip">Tap to skip</div>`; el.onclick = (e) => { if (e.target.closest("button")) return; spwSkip(); }; document.body.appendChild(el); }
+      const step = spw.seq[spw.step][0], p = spw.best.pl, tone = p.rk;
+      el.className = `sp-walk tone-${tone} st-${step}`;
+      const pack = `<div class="sp-pack sp-pack-${spw.pk.id} shake"><div class="sp-pack-in"><span>⚽</span><b>${esc(spw.pk.name.toUpperCase())}</b><em>${spw.pk.n} PLAYERS</em></div></div>`;
+      const beams = `<div class="sp-beams">${Array.from({ length: 12 }, (_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join("")}</div>`;
+      let mid = "";
+      if (step === "pack") mid = pack;
+      else if (step === "flare") mid = `${beams}<div class="sp-flash"></div>${pack.replace("shake", "burst")}`;
+      else if (step === "nat") mid = `${beams}<div class="sp-clue">${spFlag(p.nat, true)}<div class="sp-clue-l">${esc(SP_NAT[p.nat][0])}</div></div>`;
+      else if (step === "pos") mid = `${beams}<div class="sp-clue">${spFlag(p.nat, true)}<div class="sp-clue-big">${p.pos}</div><div class="sp-clue-l">${SP_POS[p.pos]}</div></div>`;
+      else if (step === "ovr") mid = `${beams}<div class="sp-clue">${spFlag(p.nat, true)}<div class="sp-clue-big">${p.pos}</div><div class="sp-clue-ovr">${p.o}</div></div>`;
+      else if (step === "card") mid = `${beams}<div class="sp-reveal">${spCard(p, "lg")}<div class="sp-reveal-n">${esc(p.name)}</div><div class="sp-reveal-r">${SP_RAR[p.r][1]} • ${fmt(p.v)} VC</div></div>`;
+      else {
+        const left = spw.cards.filter((c) => !spw.sold.has(c.u));
+        mid = `<div class="sp-all">
+          <div class="sp-all-h">${esc(spw.pk.name)} • you got</div>
+          <div class="sp-all-row">${spw.cards.map((c) => `<div class="sp-all-c ${spw.sold.has(c.u) ? "sold" : ""}">${spCard(c.pl, "md")}
+            <div class="sp-all-v">${SP_RAR[c.pl.r][1]} • ${fmt(c.pl.v)} VC</div>
+            ${spw.sold.has(c.u) ? `<div class="sp-all-sold">Sold</div>` : `<button class="btn-subtle sp-mini" ${sp.wait ? "disabled" : ""} onclick="spSell(['${c.u}'])">Quick sell</button>`}</div>`).join("")}</div>
+          <div class="sp-all-btns">
+            <button class="btn-gold" onclick="spwClose()">${left.length ? "Keep and close" : "Close"}</button>
+            ${left.length > 1 ? `<button class="btn-subtle" ${sp.wait ? "disabled" : ""} onclick="spSell(${esc(JSON.stringify(left.map((c) => c.u)))})">Quick sell all (${fmt(left.reduce((s, c) => s + c.pl.v, 0))} VC)</button>` : ""}
+            <button class="btn-subtle" ${sp.wait || (state.user && state.user.balance < spw.pk.price) ? "disabled" : ""} onclick="spwAgain()">Open another (${fmt(spw.pk.price)})</button>
+          </div></div>`;
+      }
+      el.querySelector(".sp-walk-in").innerHTML = mid;
+      el.querySelector(".sp-walk-skip").style.display = spw.step < spw.seq.length - 1 ? "" : "none";
+    }
+
+    function renderSoccer() {
+      if (wOn() && !sp.ok && !sp.busy) setTimeout(() => spSync(), 0);
+      const signed = !!(state.user && wOn());
+      const tabs = `<div class="sp-tabs"><button class="${sp.tab === "packs" ? "on" : ""}" onclick="sp.tab='packs';renderCurrentView()">🎁 Packs</button><button class="${sp.tab === "club" ? "on" : ""}" onclick="sp.tab='club';renderCurrentView()">👕 My Club <span>${sp.cards.length}</span></button></div>`;
+      const head = `<div class="page-head"><div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Original • ${Object.keys(SP).length} players to collect</span></div>
+          <h1 class="page-title">⚽ Soccer Packs</h1>
+          <p class="page-sub">Open packs to sign random players, from bronze up to legends. Big pulls get a walkout. Keep them for your club or quick sell them for chips. Club matches are coming next.</p>
+        </div></div>`;
+      let body = "";
+      if (sp.tab === "packs") {
+        body = `<div class="sp-packs">${SP_PACKS.map((pk) => `<div class="card sp-pk">
+            <div class="sp-pack sp-pack-${pk.id}"><div class="sp-pack-in"><span>⚽</span><b>${esc(pk.name.toUpperCase())}</b><em>${pk.n} PLAYERS</em></div></div>
+            <div class="sp-pk-b">
+              <div class="sp-pk-t">${esc(pk.name)}</div>
+              <div class="sp-pk-d">${esc(pk.blurb)}</div>
+              <div class="sp-odds">${Object.entries(pk.odds).map(([r, v]) => `<span class="sp-odd sp-odd-${SP_RAR[r][0]}"><i></i>${SP_RAR[r][1]}<b>${v}%</b></span>`).join("")}</div>
+              <button class="btn-gold sp-buy" ${sp.wait || !signed ? "disabled" : ""} onclick="spBuy('${pk.id}')">${sp.wait ? "Opening…" : signed ? `Open • ${fmt(pk.price)} VC` : "Sign in to open"}</button>
+            </div></div>`).join("")}</div>
+          <div class="sp-note">Odds are per player slot. Quick sell values: Bronze 80 to 230 VC, Silver 630 to 1,310, Gold 4,200 to 7,730, Elite 31,500 to 50,400, Legend 280,000 to 481,600.</div>`;
+      } else {
+        let list = sp.cards.map((c) => ({ ...c, pl: SP[c.p] })).filter((c) => c.pl && (sp.rar === "all" || c.pl.rk === sp.rar) && (sp.pos === "all" || c.pl.pos === sp.pos));
+        const by = { ovr: (a, b) => b.pl.o - a.pl.o || b.t - a.t, new: (a, b) => b.t - a.t, val: (a, b) => b.pl.v - a.pl.v || b.pl.o - a.pl.o };
+        list.sort(by[sp.sort] || by.ovr);
+        const own = new Set(sp.cards.map((c) => c.p)), dupes = spDupes(), selV = [...sp.sel].reduce((s, u) => { const c = sp.cards.find((x) => x.u === u); return s + (c ? SP[c.p].v : 0); }, 0);
+        const total = sp.cards.reduce((s, c) => s + (SP[c.p] ? SP[c.p].v : 0), 0);
+        const sel = (k, v, opts) => `<select class="sp-sel" onchange="sp.${k}=this.value;renderCurrentView()">${opts.map(([id, l]) => `<option value="${id}" ${v === id ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+        body = `<div class="card sp-club-bar">
+            <div class="sp-club-st"><span><b>${sp.cards.length}</b> players</span><span><b>${own.size}</b> / ${Object.keys(SP).length} collected</span><span><b>${fmt(total)}</b> VC value</span></div>
+            <div class="sp-club-f">
+              ${sel("rar", sp.rar, [["all", "All rarities"], ["legend", "Legend"], ["elite", "Elite"], ["gold", "Gold"], ["rare", "Silver"], ["common", "Bronze"]])}
+              ${sel("pos", sp.pos, [["all", "All positions"], ["GK", "Goalkeepers"], ["DEF", "Defenders"], ["MID", "Midfielders"], ["FWD", "Forwards"]])}
+              ${sel("sort", sp.sort, [["ovr", "Best rating"], ["new", "Newest"], ["val", "Highest value"]])}
+              <button class="btn-subtle sp-mini" ${!dupes.length || sp.wait ? "disabled" : ""} onclick="spSellDupes()">Sell duplicates (${dupes.length})</button>
+              ${sp.sel.size ? `<button class="btn-gold sp-mini" ${sp.wait ? "disabled" : ""} onclick="spSellSel()">Sell ${sp.sel.size} • ${fmt(selV)} VC</button><button class="btn-subtle sp-mini" onclick="sp.sel.clear();renderCurrentView()">Clear</button>` : ""}
+            </div></div>
+          ${!signed ? `<div class="sp-empty">Sign in to see your club.</div>` : !sp.ok ? `<div class="sp-empty">Loading your club…</div>` : !list.length ? `<div class="sp-empty">${sp.cards.length ? "No players match those filters." : `No players yet. <a href="javascript:void 0" onclick="sp.tab='packs';renderCurrentView()">Open your first pack</a>.`}</div>` :
+            `<div class="sp-grid">${list.slice(0, 300).map((c) => `<div class="sp-gc ${sp.sel.has(c.u) ? "on" : ""}" onclick="sp.sel.has('${c.u}')?sp.sel.delete('${c.u}'):sp.sel.add('${c.u}');renderCurrentView()" title="${esc(c.pl.name)} • ${SP_RAR[c.pl.r][1]} • ${fmt(c.pl.v)} VC">${spCard(c.pl, "sm")}<div class="sp-gc-v">${fmt(c.pl.v)} VC</div><span class="sp-gc-ck">✓</span></div>`).join("")}</div>
+             ${list.length > 300 ? `<div class="sp-note">Showing the first 300. Use the filters to find the rest.</div>` : ""}`}`;
+      }
+      return `${head}${tabs}${sp.err ? `<div class="alert-err" style="margin-bottom:12px">${esc(sp.err)}</div>` : ""}${body}`;
     }
 
     // =========================================================================
