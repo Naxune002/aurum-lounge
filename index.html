@@ -3768,6 +3768,9 @@
     .auto-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: chatPulse 1s infinite; margin-right: 4px; }
     .auto-hint { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
     /* ---------- changelog ---------- */
+    .hdr-bug { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(248,113,113,.35); background: rgba(239,68,68,.1); color: #fecaca; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+    .hdr-bug:hover { background: rgba(239,68,68,.2); border-color: rgba(248,113,113,.6); }
+    @media (max-width: 1100px) { .hdr-bug span { display: none; } .hdr-bug { padding: 0 10px; } }
     .hdr-cl { position: relative; font-size: 15px; }
     .hdr-cl.on { border-color: rgba(250,204,21,.5); background: rgba(250,204,21,.12); }
     .hdr-cl .hdr-dot { display: none; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px #0b0d12; animation: chatPulse 1.6s ease-in-out infinite; }
@@ -4018,6 +4021,7 @@
         </div>
 
         <button class="icon-btn hdr-m2" id="hdr-m2" style="display:none" onclick="openPredictor()" title="Menu V2 (press M)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+        <button class="hdr-bug" id="hdr-bug" onclick="bugOpen()" title="Report a bug">🐞<span>Bug report</span></button>
         <button class="icon-btn hdr-cl" id="hdr-cl" onclick="navigate('changelog')" title="What's new">📜<span class="hdr-dot"></span></button>
         <button class="icon-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound"></button>
 
@@ -4907,6 +4911,7 @@
       { id: "2026-12-22h", date: "Dec 22, 2026", title: "All Games page and bigger packs", tag: "new", items: [
         "🎮 The Games tab now opens a full page of every game with thumbnails, a search box and groups (Originals, Casino classics, Cards, Instant wins, Play with others).",
         "✦ Elevator Drop, Jackpot and Soccer Packs now count as Aurum Originals, so all 6 show up there.",
+        "🐞 New Bug report button in the top right. Tell us what broke and we'll fix it.",
         "⚽ Soccer packs: new lineup from Bronze (25K) up to Emerald, Diamond and Obsidian, plus the new Icon players. Every player card now has its own look.",
       ] },
       { id: "2026-12-22g", date: "Dec 22, 2026", title: "Soccer club matches", tag: "new", items: [
@@ -16404,6 +16409,41 @@
         sugBadge();
       }, (err) => { console.warn("Suggestions:", err); sug.unsub = null; sug.key = ""; });
     }
+
+    // 🐞 Bug reports: go to the owner's Suggestion Forum as a "Bug" post (or by email)
+    const BUG_EMAIL = "29charlesblackburn@dvrhs.k12.nj.us";
+    const bug = { text: "", sending: false };
+    function bugWhere() { const v = currentView === "cases" ? "Loot" + (csUI && csUI.tab ? " / " + csUI.tab : "") : currentView === "lobby" ? "Home" : (GAME_NAMES[currentView] || (NAV_ITEMS.find((n) => n.id === currentView) || {}).label || currentView); return v; }
+    function bugOpen() {
+      const signed = !!(cloud.user && state.user);
+      sysPopup("🐞", "Report a bug", `<div style="text-align:left">
+          ${signed ? `<div style="margin-bottom:6px">What went wrong? Say what you did and what happened.</div>
+          <textarea id="bug-text" class="input-dark" rows="5" maxlength="440" style="width:100%;resize:vertical" placeholder="Example: I pressed Merge and it said “Couldn't reach the server”." oninput="bug.text=this.value">${esc(bug.text)}</textarea>
+          <div class="pred-note" style="margin:6px 0 0">We'll include the page you're on (${esc(bugWhere())}) automatically.</div>
+          <div id="bug-note" style="color:#fca5a5;font-size:12.5px;margin-top:4px"></div>` : `<div>Log in to send a bug report from here.</div>`}
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:var(--muted)">Or email it to <a href="mailto:${BUG_EMAIL}?subject=${encodeURIComponent("Aurum Lounge bug report")}" style="color:#fde68a;word-break:break-all">${BUG_EMAIL}</a></div>
+        </div>`,
+        signed ? `<button class="btn-gold" id="bug-send" onclick="bugSend()">Send report</button><button class="btn-subtle" onclick="sysNext()">Cancel</button>`
+          : `<button class="btn-gold" onclick="sysNext();openAuthModal('login')">Log in</button><button class="btn-subtle" onclick="sysNext()">Close</button>`);
+      setTimeout(() => { const t = document.getElementById("bug-text"); if (t) t.focus(); }, 50);
+    }
+    async function bugSend() {
+      if (bug.sending) return;
+      const note = (t) => { const n = document.getElementById("bug-note"); if (n) n.textContent = t; };
+      const raw = String((document.getElementById("bug-text") || {}).value || bug.text).replace(/\s+/g, " ").trim();
+      if (raw.length < 5) { note("Write a bit more first."); return; }
+      const text = `[${bugWhere()} • build ${APP_BUILD}] ${raw}`.slice(0, 500);
+      bug.sending = true; const b = document.getElementById("bug-send"); if (b) { b.disabled = true; b.textContent = "Sending…"; }
+      try {
+        await cloud.db.collection("suggestions").doc(newItemUid() + newItemUid()).set({ uid: cloud.user.uid, name: state.user.username, text, cat: "bug", t: Date.now(), at: sbServerTs() });
+        bug.text = ""; sysNext(); notify("🐞 Bug report sent. Thanks!", "emerald"); playSound("gem");
+      } catch (e) {
+        console.warn("bug report", e);
+        note(e && /permission/i.test(String(e.code || e.message)) ? "You can send 1 report a minute (10 a day). You can also email it." : "Couldn't send. Check your connection or email it instead.");
+        if (b) { b.disabled = false; b.textContent = "Send report"; }
+      }
+      bug.sending = false;
+    }
     async function sugSend() {
       if (sug.sending) return;
       const text = sug.text.replace(/\s+/g, " ").trim().slice(0, 500);
@@ -17620,7 +17660,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122169; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122170; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
