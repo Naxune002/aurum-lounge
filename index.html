@@ -1566,6 +1566,93 @@
     .hr-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; } .hr-nm b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hr-nm em { font-style: normal; font-size: 10.5px; color: var(--muted); }
     .hr-od { font-weight: 800; color: #fde68a; font-size: 13px; }
     .hr-cv { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: #14532d; }
+    /* ⚽ Soccer stage 2: squad pitch, matches, match viewer */
+    .sq-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+    .sq-side { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+    .sq-rate { text-align: center; padding: 10px; border-radius: 12px; background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.25); }
+    .sq-rate small { display: block; font-size: 10px; letter-spacing: .14em; color: var(--muted); font-weight: 800; }
+    .sq-rate b { display: block; font-size: 40px; font-weight: 900; color: #fde68a; line-height: 1.1; }
+    .sq-rate span { font-size: 12px; color: var(--muted); }
+    .sq-tip { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .sq-pitch { position: relative; border-radius: 18px; padding: 18px 10px; display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+      background: repeating-linear-gradient(180deg, #1f7a3a 0 60px, #1b6e34 60px 120px); box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 10px 30px rgba(0,0,0,.4); }
+    .sq-lines i { position: absolute; border: 2px solid rgba(255,255,255,.28); pointer-events: none; }
+    .sq-lines .c { left: 50%; top: 50%; width: 110px; height: 110px; border-radius: 50%; transform: translate(-50%, -50%); }
+    .sq-lines .b1 { left: 25%; right: 25%; top: -2px; height: 70px; } .sq-lines .b2 { left: 25%; right: 25%; bottom: -2px; height: 70px; }
+    .sq-row { position: relative; display: flex; justify-content: center; gap: clamp(14px, 8vw, 90px); }
+    .sq-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: transform .15s; }
+    .sq-slot:hover { transform: translateY(-3px); }
+    .sq-slot .spc.sm { width: 96px; }
+    .sq-slot .spc.sm .spc-st { display: none; }
+    .sq-slot.on .spc, .sq-slot.on .sq-plus { outline: 3px solid #facc15; outline-offset: 3px; }
+    .sq-plus { width: 96px; aspect-ratio: 150 / 214; border-radius: 14px 14px 22px 22px; border: 2px dashed rgba(255,255,255,.5); display: grid; place-items: center; font-size: 34px; color: rgba(255,255,255,.7); background: rgba(0,0,0,.15); }
+    .sq-lbl { font-size: 10px; font-weight: 900; letter-spacing: .1em; color: #fff; background: rgba(0,0,0,.45); padding: 2px 8px; border-radius: 999px; }
+    .sq-off { position: absolute; top: -6px; right: -6px; z-index: 3; min-width: 26px; height: 26px; border-radius: 13px; background: #f97316; color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+    .sq-pick { margin-top: 16px; padding: 16px; }
+    .sq-pick-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+    .sq-pick-h b { font-size: 16px; } .sq-pick-h span { font-size: 12px; color: var(--muted); flex: 1; min-width: 200px; }
+    .mt-top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 6px; }
+    .mt-new { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .mt-new p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .mt-h { font-weight: 900; font-size: 16px; }
+    .mt-myrate { font-size: 13px; color: var(--muted); } .mt-myrate b { color: #fde68a; }
+    .mt-warn { font-size: 13px; color: #fdba74; } .mt-warn a { color: #fde68a; }
+    .mt-row { display: flex; gap: 8px; } .mt-row input { flex: 1; min-width: 0; }
+    .mt-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mt-bot { justify-content: space-between; }
+    .mt-sec { margin: 18px 0 8px; font-weight: 900; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .mt-sec span { background: rgba(255,255,255,.08); padding: 1px 8px; border-radius: 999px; font-size: 11px; color: #fff; }
+    .mt-list { display: flex; flex-direction: column; gap: 8px; }
+    .mt-item { display: grid; grid-template-columns: 1.4fr 1fr 1.3fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+    .mt-item.mine { border-color: rgba(250,204,21,.35); }
+    .mt-item.done.w { border-left: 3px solid #34d399; } .mt-item.done.l { border-left: 3px solid #f87171; }
+    .mt-who b { display: block; font-size: 14px; } .mt-who em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+    .mt-stake { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-weight: 800; color: #fde68a; }
+    .mt-stake svg { width: 16px; height: 16px; }
+    .mt-score { font-family: var(--font-mono); font-weight: 900; font-size: 15px; }
+    .mt-st { font-size: 12px; color: var(--muted); } .mt-st.up { color: #34d399; } .mt-st.down { color: #f87171; }
+    .sp-match { position: fixed; inset: 0; z-index: 125; background: rgba(2,4,8,.86); display: grid; place-items: center; padding: 14px; animation: spFade .25s ease; }
+    .spm-box { width: min(760px, 100%); max-height: 100%; overflow: auto; background: #0d1117; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+    .spm-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+    .spm-team { display: flex; flex-direction: column; } .spm-team.b { text-align: right; }
+    .spm-team b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .spm-team em { font-style: normal; font-size: 12px; color: var(--muted); }
+    .spm-team.me b { color: #fde68a; }
+    .spm-team.a b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #3b82f6; margin-right: 6px; }
+    .spm-team.b b::after { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #ef4444; margin-left: 6px; }
+    .spm-mid { text-align: center; }
+    .spm-goals { font-family: var(--font-mono); font-size: 38px; font-weight: 900; display: flex; gap: 8px; justify-content: center; line-height: 1; }
+    .spm-goals i { font-style: normal; color: var(--muted); }
+    .spm-clock { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 900; padding: 2px 10px; border-radius: 999px; background: #16a34a; color: #fff; }
+    .spm-pitch { position: relative; height: 220px; border-radius: 14px; overflow: hidden; background: repeating-linear-gradient(90deg, #1f7a3a 0 50px, #1b6e34 50px 100px); box-shadow: inset 0 0 0 3px rgba(255,255,255,.3); }
+    .spm-lines i { position: absolute; border: 2px solid rgba(255,255,255,.3); }
+    .spm-lines .h { left: 50%; top: 0; bottom: 0; border-width: 0 0 0 2px; }
+    .spm-lines .c { left: 50%; top: 50%; width: 80px; height: 80px; border-radius: 50%; transform: translate(-50%, -50%); }
+    .spm-lines .ga { left: -2px; top: 28%; bottom: 28%; width: 60px; } .spm-lines .gb { right: -2px; top: 28%; bottom: 28%; width: 60px; }
+    .spm-ball { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 20px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+    .spm-flash { position: absolute; inset: 0; display: grid; place-items: center; font-size: 54px; font-weight: 900; color: #fff; opacity: 0; pointer-events: none; transition: opacity .2s; letter-spacing: .06em; }
+    .spm-flash.on { opacity: 1; animation: spPop .4s cubic-bezier(.2,1.6,.4,1); }
+    .spm-flash.s0 { background: radial-gradient(circle, rgba(59,130,246,.55), transparent 70%); } .spm-flash.s1 { background: radial-gradient(circle, rgba(239,68,68,.55), transparent 70%); }
+    .spm-feed { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow: auto; }
+    .spm-ev { font-size: 13px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.04); animation: spFade .3s ease; }
+    .spm-ev span { font-family: var(--font-mono); font-weight: 800; color: var(--muted); margin-right: 8px; }
+    .spm-ev.s0 { border-left: 3px solid #3b82f6; } .spm-ev.s1 { border-left: 3px solid #ef4444; }
+    .spm-ev.g { background: rgba(250,204,21,.12); }
+    .spm-ev.k { color: var(--muted); text-align: center; }
+    .spm-end:empty { display: none; }
+    .spm-end { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+    .spm-pens { font-size: 13px; color: var(--muted); } .spm-pens b { color: #fff; }
+    .spm-res { font-size: 26px; font-weight: 900; letter-spacing: .06em; animation: spPop .45s cubic-bezier(.2,1.6,.4,1); }
+    .spm-res.w { color: #fde68a; text-shadow: 0 0 24px rgba(250,204,21,.6); } .spm-res.l { color: #f87171; }
+    .spm-money { font-size: 14px; color: var(--muted); } .spm-money b { color: #fff; }
+    .spm-btns { display: flex; justify-content: center; }
+    @media (max-width: 760px) {
+      .sp-tabs { overflow-x: auto; scrollbar-width: none; } .sp-tabs button { flex: 0 0 auto; white-space: nowrap; }
+      .sq-wrap, .mt-top { grid-template-columns: 1fr; }
+      .sq-slot .spc.sm, .sq-plus { width: 74px; }
+      .sq-slot .spc.sm .spc-name { font-size: 9px; } .sq-slot .spc.sm .spc-ovr { font-size: 17px; }
+      .mt-item { grid-template-columns: 1fr auto; } .mt-item .mt-st { grid-column: 1; } .mt-item button { grid-column: 2; grid-row: 1 / span 2; }
+      .spm-pitch { height: 160px; } .spm-goals { font-size: 30px; }
+    }
     /* Loot tab: 4 groups, then the tabs inside the chosen group */
     .cs-head { margin-bottom: 14px !important; }
     .cs-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; max-width: 760px; }
@@ -4732,6 +4819,12 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22g", date: "Dec 22, 2026", title: "Soccer club matches", tag: "new", items: [
+        "📋 Pick your squad: 7 players on a pitch (keeper, 2 defenders, 2 midfielders, 2 forwards). Auto-pick fills it with your best team.",
+        "⚔️ Club matches: post a challenge with a stake, or take someone else's. The match is played on the server and the winner takes the pot minus a 5% cut.",
+        "📺 Watch every match play out: goals, saves, misses and penalties if it's level. Replays of your recent matches are in Matches.",
+        "🤖 Free practice friendlies against a computer club of about your strength.",
+      ] },
       { id: "2026-12-22f", date: "Dec 22, 2026", title: "Tidier Loot tab", tag: "improve", items: [
         "🧹 The Loot tab is sorted into four groups: Open (cases, packs, Soccer Packs), Play (battles, upgrader, merger), My Stuff (inventory, collection, market, trades) and Browse (top items, item index).",
         "📦 All cases now shows one row per category. Tap See all to view the rest.",
@@ -17124,7 +17217,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122158; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122159; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -22232,7 +22325,7 @@
       { id: "silver", name: "Silver Pack", price: 25000, n: 3, odds: { c: 20, r: 45, g: 28, e: 6.5, l: 0.5 }, blurb: "Better odds of gold and elite players." },
       { id: "gold", name: "Gold Pack", price: 100000, n: 3, odds: { r: 18, g: 53.5, e: 25, l: 3.5 }, blurb: "No bronze. A 1 in 4 shot at an elite in every slot." },
     ];
-    let sp = { tab: "packs", cards: [], ok: false, busy: false, wait: false, sort: "ovr", rar: "all", pos: "all", sel: new Set(), err: "", synced: 0 };
+    let sp = { tab: "packs", cards: [], sq: null, sqd: null, pick: -1, lob: null, stake: 0, ok: false, busy: false, wait: false, sort: "ovr", rar: "all", pos: "all", sel: new Set(), err: "", synced: 0 };
     let spw = null;   // the walkout overlay
     function spSurname(p) { const parts = p.name.split(" "); return parts.length > 2 ? parts.slice(1).join(" ") : parts[parts.length - 1]; }
     function spKit(p) { const n = SP_NAT[p.nat] || ["", "", "#64748b", "#fff"]; return [n[2], n[3]]; }
@@ -22264,7 +22357,7 @@
       sp.busy = true;
       try {
         const r = await wNow({ k: "spsync" });
-        if (r && Array.isArray(r.cards)) { sp.cards = r.cards.filter((c) => SP[c.p]).map((c) => ({ u: c.u, p: c.p, t: c.t || 0 })); sp.ok = true; sp.synced = Date.now(); }
+        if (r && Array.isArray(r.cards)) { sp.cards = r.cards.filter((c) => SP[c.p]).map((c) => ({ u: c.u, p: c.p, t: c.t || 0 })); if (Array.isArray(r.sq) && r.sq.length === 7 && !sp.sqd) sp.sq = r.sq; sp.ok = true; sp.synced = Date.now(); }
       } catch (e) { sp.err = spErr(String((e && (e.code || e.message)) || "")); }
       sp.busy = false;
       if (spHere()) renderCurrentView();
@@ -22290,6 +22383,8 @@
       us = us.filter((u) => sp.cards.some((c) => c.u === u));
       if (!us.length || sp.wait) return;
       const top = us.map((u) => SP[sp.cards.find((c) => c.u === u).p]).filter((p) => p.tier >= 3);
+      const inSq = us.filter((u) => (sp.sq || []).includes(u));
+      if (!sure && inSq.length && !confirm(`${inSq.length === 1 ? "That player is" : inSq.length + " of these players are"} in your squad. Sell anyway? You'll need to pick a replacement.`)) return;
       if (!sure && top.length && !confirm(`Quick sell ${top.map((p) => `${p.name} (${p.o})`).join(", ")}? ${top.length === 1 ? "This is" : "These are"} rare. You can't undo this.`)) return;
       sp.wait = true;
       let r = null;
@@ -22308,7 +22403,7 @@
       if (spHere()) renderCurrentView();
     }
     // sell every copy past the first of each player
-    function spDupes() { const seen = new Set(), out = []; [...sp.cards].sort((a, b) => b.t - a.t).reverse().forEach((c) => { if (seen.has(c.p)) out.push(c.u); else seen.add(c.p); }); return out; }
+    function spDupes() { const inSq = new Set((sp.sq || []).filter(Boolean)), seen = new Set(), out = []; [...sp.cards].sort((a, b) => (inSq.has(b.u) - inSq.has(a.u)) || a.t - b.t).forEach((c) => { if (seen.has(c.p)) out.push(c.u); else seen.add(c.p); }); return out.filter((u) => !inSq.has(u)); }
     function spSellDupes() {
       const d = spDupes(); if (!d.length) return;
       const v = d.reduce((s, u) => s + SP[sp.cards.find((c) => c.u === u).p].v, 0);
@@ -22321,6 +22416,242 @@
       if (!confirm(`Quick sell ${us.length} player${us.length === 1 ? "" : "s"} for ${fmt(v)} VC?`)) return;
       spSell(us, true);
     }
+
+    // ---- STAGE 2: 7-a-side squads and wagered club matches (server: ops sqset / mcreate / maccept / mcancel / mbot, rpc sp_lobby) ----
+    const SP_SLOTS = ["GK", "DEF", "DEF", "MID", "MID", "FWD", "FWD"];
+    const SP_CUT = 0.05;   // house cut on the pot, same as the server
+    function spEff(p, i) { if (!p) return 0; const s = SP_SLOTS[i]; return p.pos === s ? p.o : p.pos === "GK" || s === "GK" ? p.o * 0.6 : p.o * 0.88; }
+    function spByU(u) { const c = u && sp.cards.find((x) => x.u === u); return c ? SP[c.p] : null; }
+    function spSqNow() { const q = sp.sqd || sp.sq || []; return SP_SLOTS.map((_, i) => (q[i] && sp.cards.some((c) => c.u === q[i]) ? q[i] : null)); }
+    function spRate(pids) { const v = pids.map((p, i) => spEff(SP[p], i)); return v.every((x) => x > 0) ? Math.round((v.reduce((a, b) => a + b, 0) / 7) * 10) / 10 : 0; }
+    function spSqRate(q) { return spRate(q.map((u) => { const c = u && sp.cards.find((x) => x.u === u); return c ? c.p : null; })); }
+    function spSqFull() { const q = spSqNow(); return q.every(Boolean) && !sp.sqd; }
+    function spSetSlot(i, u) {
+      const q = spSqNow(); const j = q.indexOf(u); if (j >= 0) q[j] = null;
+      q[i] = u; sp.sqd = q; sp.pick = -1; playSound("click"); renderCurrentView();
+    }
+    function spAutoPick() {
+      const q = SP_SLOTS.map(() => null), used = new Set();
+      for (const i of [0, 5, 6, 3, 4, 1, 2]) {
+        let best = null, bv = -1;
+        for (const c of sp.cards) { if (used.has(c.u) || used.has("p:" + c.p)) continue; const v = spEff(SP[c.p], i); if (v > bv) { bv = v; best = c; } }
+        if (best) { q[i] = best.u; used.add(best.u); used.add("p:" + best.p); }
+      }
+      sp.sqd = q; sp.pick = -1; playSound("click"); renderCurrentView();
+    }
+    async function spSaveSquad() {
+      if (!sp.sqd || sp.wait) return;
+      sp.wait = true; renderCurrentView();
+      try { const r = await wNow({ k: "sqset", s: sp.sqd }); if (r) { sp.sq = r.sq; sp.sqd = null; notify(`Squad saved • team rating ${r.rating || spSqRate(sp.sq)}`, "emerald"); } }
+      catch (e) { notify(spErr(String((e && (e.code || e.message)) || "")), "red"); }
+      sp.wait = false; renderCurrentView();
+    }
+    function spSquadHtml() {
+      const q = spSqNow(), rate = spSqRate(q), pick = sp.pick;
+      const slot = (i) => { const p = spByU(q[i]); const e = p ? Math.round(spEff(p, i)) : 0;
+        return `<div class="sq-slot ${pick === i ? "on" : ""} ${p ? "" : "empty"}" onclick="sp.pick=${pick === i ? -1 : i};renderCurrentView()">
+          ${p ? `${spCard(p, "sm")}${p.pos !== SP_SLOTS[i] ? `<span class="sq-off" title="Out of position">${e}</span>` : ""}` : `<div class="sq-plus">+</div>`}<div class="sq-lbl">${SP_SLOTS[i]}</div></div>`; };
+      let picker = "";
+      if (pick >= 0) {
+        const others = new Set(q.filter((u, i) => u && i !== pick));
+        const seenP = new Set(q.filter((u, i) => u && i !== pick).map((u) => sp.cards.find((c) => c.u === u).p));
+        const list = sp.cards.filter((c) => !others.has(c.u) && !seenP.has(c.p)).map((c) => ({ c, p: SP[c.p], e: spEff(SP[c.p], pick) }))
+          .filter((x, k, a) => a.findIndex((y) => y.c.p === x.c.p) === k).sort((a, b) => b.e - a.e || b.p.o - a.p.o).slice(0, 40);
+        picker = `<div class="card sq-pick"><div class="sq-pick-h"><b>Pick a ${SP_POS[SP_SLOTS[pick]].toLowerCase()}</b><span>Players out of position play weaker (the small number shows their rating there).</span>
+            ${q[pick] ? `<button class="btn-subtle sp-mini" onclick="const q=spSqNow();q[${pick}]=null;sp.sqd=q;sp.pick=-1;renderCurrentView()">Empty this slot</button>` : ""}
+            <button class="btn-subtle sp-mini" onclick="sp.pick=-1;renderCurrentView()">Close</button></div>
+          ${list.length ? `<div class="sp-grid">${list.map((x) => `<div class="sp-gc" onclick="spSetSlot(${pick},'${x.c.u}')">${spCard(x.p, "sm")}<div class="sp-gc-v">${x.p.pos === SP_SLOTS[pick] ? "Natural position" : `Plays here at ${Math.round(x.e)}`}</div></div>`).join("")}</div>` : `<div class="sp-empty">No players to pick. Open some packs first.</div>`}</div>`;
+      }
+      return `<div class="sq-wrap">
+          <div class="card sq-side">
+            <div class="sq-rate"><small>TEAM RATING</small><b>${rate || "—"}</b><span>${q.filter(Boolean).length} / 7 players</span></div>
+            <p class="sq-tip">Pick 7 players: a keeper, 2 defenders, 2 midfielders and 2 forwards. Tap a spot on the pitch to change it. You can't play the same player twice.</p>
+            <button class="btn-subtle" ${!sp.cards.length ? "disabled" : ""} onclick="spAutoPick()">✨ Auto-pick best team</button>
+            <button class="btn-gold" ${!sp.sqd || sp.wait ? "disabled" : ""} onclick="spSaveSquad()">${sp.sqd ? "Save squad" : "Squad saved ✓"}</button>
+            ${sp.sqd ? `<button class="btn-subtle" onclick="sp.sqd=null;sp.pick=-1;renderCurrentView()">Undo changes</button>` : ""}
+            ${spSqFull() ? `<button class="btn-subtle" onclick="sp.tab='matches';renderCurrentView()">⚽ Go to matches →</button>` : ""}
+          </div>
+          <div class="sq-pitch">
+            <div class="sq-lines"><i class="c"></i><i class="b1"></i><i class="b2"></i></div>
+            <div class="sq-row">${slot(5)}${slot(6)}</div>
+            <div class="sq-row">${slot(3)}${slot(4)}</div>
+            <div class="sq-row">${slot(1)}${slot(2)}</div>
+            <div class="sq-row">${slot(0)}</div>
+          </div>
+        </div>${picker}`;
+    }
+
+    // ---- matches lobby ----
+    let spLobT = 0;
+    function spSeen() { try { return new Set(JSON.parse(localStorage.getItem("aurum_sp_seen") || "[]")); } catch (_) { return new Set(); } }
+    function spSeenAdd(ids) { const s = spSeen(); ids.forEach((i) => s.add(i)); try { localStorage.setItem("aurum_sp_seen", JSON.stringify([...s].slice(-200))); } catch (_) {} }
+    async function spLobby() {
+      if (!wOn() || sp.lobBusy) return;
+      sp.lobBusy = true;
+      try {
+        const { data, error } = await sbClient().rpc("sp_lobby");
+        if (error) throw error;
+        const first = !sp.lob; sp.lob = data;
+        if (Array.isArray(data.sq) && data.sq.length === 7 && !sp.sqd) sp.sq = data.sq;
+        const seen = spSeen(), fresh = (data.done || []).filter((d) => !seen.has(d.id));
+        if (fresh.length) {
+          spSeenAdd(fresh.map((d) => d.id));
+          const mine = first ? [] : fresh.filter((d) => d.me === "a");
+          if (mine.length) {
+            const d = mine[0], win = d.res && d.res.w === "a";
+            notify(`${d.bn || "Someone"} took your ${fmt(d.stake)} VC challenge. ${win ? `You won ${fmt(Math.floor(d.stake * 2 * (1 - SP_CUT)))} VC!` : "You lost."} Open Matches to watch it.`, win ? "emerald" : "gold");
+            W.need = true; wFlush();
+          }
+        }
+      } catch (e) { console.warn("Soccer lobby:", e); }
+      sp.lobBusy = false;
+      if (spHere() && sp.tab === "matches" && !document.activeElement?.matches?.("#sp-stake")) renderCurrentView();
+    }
+    function spLobbyTick() { if (spHere() && Date.now() - spLobT > 8000) { spLobT = Date.now(); spLobby(); } }
+    setInterval(spLobbyTick, 2000);
+    async function spCreate() {
+      const el = document.getElementById("sp-stake"), a = Math.floor(Number(String(el ? el.value : sp.stake || "").replace(/[^0-9.]/g, "")) || 0);
+      sp.stake = a;
+      if (!spSqFull()) { notify("Save a full squad of 7 first.", "gold"); return; }
+      if (a < 1000 || a > 50000000) { notify("Stake must be 1,000 to 50,000,000 VC.", "red"); return; }
+      if (a > state.user.balance) { notify("Not enough chips for that stake.", "red"); return; }
+      sp.wait = true; renderCurrentView();
+      try { await wNow({ k: "mcreate", a }); notify(`Challenge posted for ${fmt(a)} VC. Anyone can take it for the next 24 hours.`, "emerald"); playSound("chip"); }
+      catch (e) { const c = String((e && (e.code || e.message)) || ""); notify(c === "too-many" ? "You can have 3 open challenges at once." : c === "squad-incomplete" ? "Your squad needs all 7 players." : spErr(c), "red"); }
+      sp.wait = false; spLobT = 0; await spLobby(); renderCurrentView();
+    }
+    async function spCancel(id) {
+      if (sp.wait) return; sp.wait = true;
+      try { const r = await wNow({ k: "mcancel", id }); if (r) notify(`Challenge cancelled. ${fmt(r.refund)} VC refunded.`, "emerald"); }
+      catch (e) { notify("That challenge was already taken or cancelled.", "red"); }
+      sp.wait = false; await spLobby(); renderCurrentView();
+    }
+    async function spAccept(id) {
+      const m = sp.lob && (sp.lob.open || []).find((x) => x.id === id);
+      if (!m || sp.wait) return;
+      if (!spSqFull()) { notify("Save a full squad of 7 first.", "gold"); sp.tab = "squad"; renderCurrentView(); return; }
+      if (m.stake > state.user.balance) { notify("Not enough chips for that stake.", "red"); return; }
+      if (!confirm(`Play ${m.an}'s club (rating ${m.ar}) for ${fmt(m.stake)} VC? Winner takes ${fmt(Math.floor(m.stake * 2 * (1 - SP_CUT)))} VC.`)) return;
+      sp.wait = true; renderCurrentView();
+      let r = null;
+      try { r = await wNow({ k: "maccept", id }); } catch (e) { const c = String((e && (e.code || e.message)) || ""); notify(c === "gone" ? "Someone else already took that challenge." : spErr(c), "red"); }
+      sp.wait = false;
+      if (r && r.res) { spSeenAdd([r.id]); spWatch(r); }
+      await spLobby(); renderCurrentView();
+    }
+    async function spBot() {
+      if (sp.wait) return;
+      if (!spSqFull()) { notify("Save a full squad of 7 first.", "gold"); sp.tab = "squad"; renderCurrentView(); return; }
+      sp.wait = true; renderCurrentView();
+      let r = null;
+      try { r = await wNow({ k: "mbot" }); } catch (e) { notify(spErr(String((e && (e.code || e.message)) || "")), "red"); }
+      sp.wait = false; renderCurrentView();
+      if (r && r.res) spWatch(r);
+    }
+    function spMatchesHtml() {
+      const lob = sp.lob || { open: [], done: [] }, full = spSqFull(), rate = spSqRate(spSqNow());
+      const open = (lob.open || []).filter((m) => !m.mine), mine = (lob.open || []).filter((m) => m.mine);
+      const ago = (t) => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : Math.floor(s / 3600) + "h ago"; };
+      return `<div class="mt-top">
+          <div class="card mt-new">
+            <div class="mt-h">⚔️ Post a challenge</div>
+            <p>Put up a stake. Another player matches it with their club and the match is played straight away. Winner takes the pot minus a ${Math.round(SP_CUT * 100)}% cut.</p>
+            ${full ? `<div class="mt-myrate">Your club: <b>${rate}</b> rating</div>` : `<div class="mt-warn">You need a saved squad of 7. <a href="javascript:void 0" onclick="sp.tab='squad';renderCurrentView()">Pick your squad →</a></div>`}
+            <div class="mt-row"><input id="sp-stake" class="input-dark" inputmode="numeric" placeholder="Stake (1,000+)" value="${sp.stake ? fmt(sp.stake) : ""}" onkeydown="if(event.key==='Enter')spCreate()">
+              <button class="btn-gold" ${!full || sp.wait ? "disabled" : ""} onclick="spCreate()">Post</button></div>
+            <div class="mt-quick">${[10000, 100000, 1000000, 10000000].map((v) => `<button class="btn-subtle sp-mini" onclick="sp.stake=${v};renderCurrentView()">${fmtShort(v)}</button>`).join("")}</div>
+          </div>
+          <div class="card mt-new mt-bot">
+            <div class="mt-h">🤖 Practice match</div>
+            <p>Play a free friendly against a computer club of about your strength. No chips on the line.</p>
+            <button class="btn-subtle" ${!full || sp.wait ? "disabled" : ""} onclick="spBot()">Play a friendly</button>
+          </div>
+        </div>
+        ${mine.length ? `<div class="mt-sec">Your open challenges</div><div class="mt-list">${mine.map((m) => `<div class="mt-item mine"><span class="mt-who"><b>You</b><em>Rating ${m.ar} • ${ago(m.at)}</em></span><span class="mt-stake">${coinSvg()}${fmt(m.stake)}</span><span class="mt-st">Waiting for a player…</span><button class="btn-subtle sp-mini" ${sp.wait ? "disabled" : ""} onclick="spCancel(${m.id})">Cancel</button></div>`).join("")}</div>` : ""}
+        <div class="mt-sec">Open challenges ${sp.lob ? `<span>${open.length}</span>` : ""}</div>
+        ${!sp.lob ? `<div class="sp-empty">Loading…</div>` : open.length ? `<div class="mt-list">${open.map((m) => `<div class="mt-item">
+            <span class="mt-who"><b>${esc(m.an || "Player")}</b><em>Rating ${m.ar} • ${ago(m.at)}</em></span>
+            <span class="mt-stake">${coinSvg()}${fmt(m.stake)}</span>
+            <span class="mt-st ${rate > m.ar ? "up" : rate < m.ar ? "down" : ""}">${full ? (rate > m.ar ? `You're stronger (+${(rate - m.ar).toFixed(1)})` : rate < m.ar ? `They're stronger (+${(m.ar - rate).toFixed(1)})` : "Even match") : ""}</span>
+            <button class="btn-gold sp-mini" ${!full || sp.wait || m.stake > state.user.balance ? "disabled" : ""} onclick="spAccept(${m.id})">Play for ${fmtShort(m.stake)}</button></div>`).join("")}</div>` : `<div class="sp-empty">No open challenges right now. Post one!</div>`}
+        ${(lob.done || []).length ? `<div class="mt-sec">Your recent matches</div><div class="mt-list">${lob.done.map((d) => { const r = d.res || {}, win = r.w === d.me, opp = d.me === "a" ? d.bn : d.an;
+            const my = d.me === "a" ? r.sa : r.sb, th = d.me === "a" ? r.sb : r.sa, pen = r.pa != null ? ` (${d.me === "a" ? r.pa : r.pb}–${d.me === "a" ? r.pb : r.pa} pens)` : "";
+            return `<div class="mt-item done ${win ? "w" : "l"}"><span class="mt-who"><b>vs ${esc(opp || "Player")}</b><em>${ago(d.at)}</em></span><span class="mt-score">${my}–${th}${pen}</span>
+              <span class="mt-st ${win ? "up" : "down"}">${win ? `Won +${fmt(Math.floor(d.stake * 2 * (1 - SP_CUT)) - d.stake)}` : `Lost −${fmt(d.stake)}`}</span>
+              <button class="btn-subtle sp-mini" onclick="spWatchId(${d.id})">▶ Watch</button></div>`; }).join("")}</div>` : ""}`;
+    }
+    function spWatchId(id) { const d = sp.lob && (sp.lob.done || []).find((x) => x.id === id); if (d) spWatch({ ...d, pay: d.res && d.res.w === d.me ? Math.floor(d.stake * 2 * (1 - SP_CUT)) : 0, replay: true }); }
+
+    // ---- match viewer: 90 minutes in about 15 seconds ----
+    let spm = null;
+    function spWatch(m) {
+      if (spm) spmClose();
+      const r = m.res;
+      spm = { m, r, t0: performance.now(), dur: 15000, shown: 0, flash: 0, done: false, ball: [50, 50], pens: r.pa != null };
+      let el = document.getElementById("sp-match");
+      if (!el) { el = document.createElement("div"); el.id = "sp-match"; el.className = "sp-match"; document.body.appendChild(el); }
+      const nm = (sq, side) => (sq || []).map((p) => SP[p]);
+      spm.A = nm(m.asq, 0); spm.B = nm(m.bsq, 1);
+      const me = m.me;
+      el.innerHTML = `<div class="spm-box">
+          <div class="spm-score">
+            <div class="spm-team a ${me === "a" ? "me" : ""}"><b>${esc(m.an || "Home")}</b><em>${me === "a" ? "YOU • " : ""}${r.ra}</em></div>
+            <div class="spm-mid"><div class="spm-goals"><span id="spm-sa">0</span><i>–</i><span id="spm-sb">0</span></div><div class="spm-clock" id="spm-clock">0'</div></div>
+            <div class="spm-team b ${me === "b" ? "me" : ""}"><b>${esc(m.bn || "Away")}</b><em>${me === "b" ? "YOU • " : ""}${r.rb}</em></div>
+          </div>
+          <div class="spm-pitch"><div class="spm-lines"><i class="c"></i><i class="ga"></i><i class="gb"></i><i class="h"></i></div>
+            <div class="spm-ball" id="spm-ball">⚽</div><div class="spm-flash" id="spm-flash"></div></div>
+          <div class="spm-feed" id="spm-feed"><div class="spm-ev k">Kick-off! ${m.stake ? `${fmt(m.stake)} VC each on the line.` : "Friendly match."}</div></div>
+          <div class="spm-end" id="spm-end"></div>
+          <div class="spm-btns"><button class="btn-subtle sp-mini" id="spm-skip" onclick="spmSkip()">Skip to the end</button></div>
+        </div>`;
+      playSound("spin");
+      spm.raf = requestAnimationFrame(spmTick);
+    }
+    function spmName(side, slot) { const p = (side === 0 ? spm.A : spm.B)[slot]; return p ? spSurname(p) : "Player"; }
+    function spmTick(now) {
+      if (!spm) return;
+      const el = document.getElementById("sp-match"); if (!el) { spm = null; return; }
+      const r = spm.r, ev = r.ev || [], t = Math.min(1, (now - spm.t0) / spm.dur), min = Math.floor(t * 90);
+      let sa = 0, sb = 0;
+      const feed = document.getElementById("spm-feed");
+      ev.forEach((e, k) => {
+        if (e[0] > min && t < 1) return;
+        if (e[2] === "g") { if (e[1] === 0) sa++; else sb++; }
+        if (k >= spm.shown) {
+          spm.shown = k + 1;
+          const team = e[1] === 0 ? spm.m.an : spm.m.bn, who = spmName(e[1], e[3]), gk = spmName(1 - e[1], 0);
+          const txt = e[2] === "g" ? `⚽ <b>GOAL!</b> ${esc(who)} scores for ${esc(team || "")}` : e[2] === "s" ? `🧤 Great save by ${esc(gk)} to deny ${esc(who)}` : `😬 ${esc(who)} fires wide`;
+          if (feed) { feed.insertAdjacentHTML("afterbegin", `<div class="spm-ev ${e[2] === "g" ? "g" : ""} s${e[1]}"><span>${e[0]}'</span>${txt}</div>`); }
+          if (spm.skip) return;
+          if (e[2] === "g") { spm.flash = now; playSound(((e[1] === 0) === (spm.m.me === "a")) ? "bigwin" : "thud"); const f = document.getElementById("spm-flash"); if (f) { f.textContent = "GOAL!"; f.className = "spm-flash on s" + e[1]; } }
+          else playSound("pop");
+        }
+      });
+      document.getElementById("spm-sa").textContent = sa; document.getElementById("spm-sb").textContent = sb;
+      document.getElementById("spm-clock").textContent = t >= 1 ? "FT" : min + "'";
+      if (now - spm.flash > 1300) { const f = document.getElementById("spm-flash"); if (f && f.classList.contains("on")) f.className = "spm-flash"; }
+      // ball drifts about and runs at goal before each chance
+      const next = ev.find((e) => e[0] >= min);
+      let tx = 50 + Math.sin(now / 900) * 22 + Math.sin(now / 370) * 8, ty = 50 + Math.cos(now / 640) * 26;
+      if (next && next[0] - min <= 3 && t < 1) { tx = next[1] === 0 ? 92 : 8; ty = 50 + Math.sin(now / 200) * 8; }
+      spm.ball[0] += (tx - spm.ball[0]) * 0.06; spm.ball[1] += (ty - spm.ball[1]) * 0.06;
+      const b = document.getElementById("spm-ball"); if (b) { b.style.left = spm.ball[0] + "%"; b.style.top = spm.ball[1] + "%"; }
+      if (t >= 1 && !spm.done) { spm.done = true; spmEnd(); return; }
+      spm.raf = requestAnimationFrame(spmTick);
+    }
+    function spmSkip() { if (!spm || spm.done) return; spm.skip = true; spm.t0 = performance.now() - spm.dur; }
+    function spmEnd() {
+      const m = spm.m, r = spm.r, me = m.me, win = r.w === me, end = document.getElementById("spm-end");
+      const fl = document.getElementById("spm-flash"); if (fl) fl.className = "spm-flash";
+      const pens = r.pa != null ? `<div class="spm-pens">Level after 90 minutes. Penalties: <b>${r.pa}–${r.pb}</b></div>` : "";
+      const money = m.stake ? (win ? `You won <b>+${fmt((m.pay || Math.floor(m.stake * 2 * (1 - SP_CUT))) - m.stake)} VC</b>` : `You lost <b>${fmt(m.stake)} VC</b>`) : "Friendly match, no chips on the line.";
+      if (end) end.innerHTML = `${pens}<div class="spm-res ${win ? "w" : "l"}">${win ? "🏆 YOU WIN" : "FULL TIME • YOU LOSE"}</div><div class="spm-money">${money}</div>`;
+      const sk = document.getElementById("spm-skip"); if (sk) { sk.textContent = "Close"; sk.setAttribute("onclick", "spmClose()"); sk.className = "btn-gold sp-mini"; }
+      playSound(win ? "bigwin" : "thud");
+      if (!m.replay && m.stake) updateHeaderUI();
+    }
+    function spmClose() { if (spm && spm.raf) cancelAnimationFrame(spm.raf); spm = null; const el = document.getElementById("sp-match"); if (el) el.remove(); if (spHere()) renderCurrentView(); }
 
     // ---- the walkout: pack shakes, light bursts, then nation → position → rating → the card ----
     function spWalk(pk, got) {
@@ -22390,14 +22721,17 @@
     function renderSoccer(inLoot) {
       if (wOn() && !sp.ok && !sp.busy) setTimeout(() => spSync(), 0);
       const signed = !!(state.user && wOn());
-      const tabs = `<div class="sp-tabs"><button class="${sp.tab === "packs" ? "on" : ""}" onclick="sp.tab='packs';renderCurrentView()">🎁 Packs</button><button class="${sp.tab === "club" ? "on" : ""}" onclick="sp.tab='club';renderCurrentView()">👕 My Club <span>${sp.cards.length}</span></button></div>`;
+      const myOpen = sp.lob ? (sp.lob.open || []).filter((m) => m.mine).length : 0;
+      const tabs = `<div class="sp-tabs">${[["packs", "🎁 Packs", ""], ["club", "👕 My Club", sp.cards.length], ["squad", "📋 Squad", spSqFull() ? spSqRate(spSqNow()) : ""], ["matches", "⚔️ Matches", myOpen || ""]].map(([id, l, n]) => `<button class="${sp.tab === id ? "on" : ""}" onclick="sp.tab='${id}';sp.pick=-1;${id === "matches" ? "spLobT=0;spLobbyTick();" : ""}renderCurrentView()">${l}${n !== "" ? ` <span>${n}</span>` : ""}</button>`).join("")}</div>`;
       const head = `<div class="page-head"><div>
           <div style="display:flex;align-items:center;gap:8px"><span class="tag tag-gold">New</span><span style="font-size:12px;color:var(--muted)">Original • ${Object.keys(SP).length} players to collect</span></div>
           <h1 class="page-title">⚽ Soccer Packs</h1>
-          <p class="page-sub">Open packs to sign random players, from bronze up to legends. Big pulls get a walkout. Keep them for your club or quick sell them for chips. Club matches are coming next.</p>
+          <p class="page-sub">Open packs to sign random players, from bronze up to legends. Big pulls get a walkout. Pick your best 7 and play other clubs for chips.</p>
         </div></div>`;
       let body = "";
-      if (sp.tab === "packs") {
+      if (sp.tab === "squad") body = !signed ? `<div class="sp-empty">Sign in to pick your squad.</div>` : !sp.ok ? `<div class="sp-empty">Loading your club…</div>` : spSquadHtml();
+      else if (sp.tab === "matches") body = !signed ? `<div class="sp-empty">Sign in to play club matches.</div>` : spMatchesHtml();
+      else if (sp.tab === "packs") {
         body = `<div class="sp-packs">${SP_PACKS.map((pk) => `<div class="card sp-pk">
             <div class="sp-pack sp-pack-${pk.id}"><div class="sp-pack-in"><span>⚽</span><b>${esc(pk.name.toUpperCase())}</b><em>${pk.n} PLAYERS</em></div></div>
             <div class="sp-pk-b">
