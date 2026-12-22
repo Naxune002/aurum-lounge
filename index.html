@@ -1675,6 +1675,36 @@
       .case-sec-h .btn-subtle { display: inline-flex !important; }
       .case-prev > :nth-child(n+5) { display: none; }
     }
+    /* 🎮 All Games page */
+    .gp-wrap { display: flex; flex-direction: column; gap: 16px; }
+    .gp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .gp-head h1 { font-size: 30px; font-weight: 800; } .gp-head p { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+    .gp-search { width: min(320px, 100%); }
+    .gp-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .gp-tabs::-webkit-scrollbar { display: none; }
+    .gp-tabs button { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 800; font-size: 13px; }
+    .gp-tabs button span { margin-left: 4px; opacity: .65; font-family: var(--font-mono); font-size: 11px; }
+    .gp-tabs button.on { background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.5); color: var(--gold-light); }
+    .gp-tabs button.orig.on { background: rgba(168,85,247,.18); border-color: rgba(192,132,252,.55); color: #e9d5ff; }
+    .gp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .gp-card { text-align: left; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); transition: transform .18s, border-color .18s, box-shadow .18s; }
+    .gp-card:hover { transform: translateY(-3px); border-color: rgba(245,158,11,.55); box-shadow: 0 14px 34px rgba(0,0,0,.45), 0 0 0 1px rgba(245,158,11,.25); }
+    .gp-card.is-orig { border-color: rgba(192,132,252,.35); }
+    .gp-card.is-orig:hover { border-color: rgba(192,132,252,.8); box-shadow: 0 14px 34px rgba(0,0,0,.45), 0 0 24px rgba(168,85,247,.25); }
+    .gp-art { position: relative; height: 170px; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .gp-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.45)); pointer-events: none; }
+    .gp-svg { transform: scale(1.05); transition: transform .35s; display: grid; place-items: center; max-width: 92%; }
+    .gp-svg svg { max-width: 100%; height: auto; max-height: 140px; }
+    .gp-card:hover .gp-svg { transform: scale(1.14); }
+    .gp-badge { position: absolute; left: 10px; bottom: 9px; z-index: 1; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fde68a; border: 1px solid rgba(255,255,255,.1); max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gp-new { position: absolute; right: 10px; top: 10px; z-index: 1; font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px; background: #ef4444; color: #fff; letter-spacing: .06em; box-shadow: 0 0 10px rgba(239,68,68,.6); }
+    .gp-art .orig-ribbon { z-index: 1; }
+    .gp-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .gp-body h3 { font-weight: 800; font-size: 16px; }
+    .gp-body p { font-size: 12.5px; color: var(--muted); line-height: 1.45; flex: 1; }
+    .gp-play { margin-top: 6px; font-size: 12.5px; font-weight: 800; color: var(--gold-light); }
+    .gp-none { text-align: center; color: var(--muted); padding: 30px; }
+    @media (max-width: 560px) { .gp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .gp-art { height: 120px; } .gp-svg svg { max-height: 100px; } .gp-body p { display: none; } .gp-head h1 { font-size: 24px; } .gp-badge { font-size: 9.5px; } }
     /* ✏️ Owner edit mode */
     .ed-hidden { display: none !important; }
     .ed-off-link { opacity: .45; position: relative; }
@@ -4864,6 +4894,11 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22h", date: "Dec 22, 2026", title: "All Games page and bigger packs", tag: "new", items: [
+        "🎮 The Games tab now opens a full page of every game with thumbnails, a search box and groups (Originals, Casino classics, Cards, Instant wins, Play with others).",
+        "✦ Elevator Drop, Jackpot and Soccer Packs now count as Aurum Originals, so all 6 show up there.",
+        "⚽ Soccer packs: new lineup from Bronze (25K) up to Emerald, Diamond and Obsidian, plus the new Icon players. Every player card now has its own look.",
+      ] },
       { id: "2026-12-22g", date: "Dec 22, 2026", title: "Soccer club matches", tag: "new", items: [
         "📋 Pick your squad: 7 players on a pitch (keeper, 2 defenders, 2 midfielders, 2 forwards). Auto-pick fills it with your best team.",
         "⚔️ Club matches: post a challenge with a stake, or take someone else's. The match is played on the server and the winner takes the pot minus a 5% cut.",
@@ -5083,6 +5118,7 @@
     // ---- Navigation & Header ----
     const NAV_ITEMS = [
       { id: "lobby", label: "Lobby", icon: "⊞" },
+      { id: "games", label: "All Games", icon: "🎮" },
       { id: "mines", label: "Mines", icon: "💣" },
       { id: "roulette", label: "Roulette", icon: "◎" },
       { id: "blackjack", label: "Blackjack", icon: "♠" },
@@ -5147,7 +5183,7 @@
     const GAME_VIEWS = ["mines", "roulette", "blackjack", "baccarat", "dice", "limbo", "hilo", "wheel", "vpoker", "pump", "darts", "scratch", "flip", "slots", "chicken", "rps", "crash", "sky", "penalty", "plinko", "cups", "glass", "uno", "heist", "pusher", "elevator", "jackpot", "horse"];
     const GAME_NAMES = { soccer: "Soccer Packs", horse: "Horse Racing", pool: "8-Ball Pool", d501: "Darts 501", hockey: "Air Hockey", elevator: "Elevator Drop", jackpot: "Jackpot", baccarat: "Baccarat", pump: "Pump", darts: "Darts", scratch: "Scratch Cards", flip: "Coinflip Duels", mines: "Mines", roulette: "Roulette", blackjack: "Blackjack", dice: "Dice", limbo: "Limbo", hilo: "Hi-Lo", wheel: "Wheel", vpoker: "Video Poker", slots: "Slots", chicken: "Chicken Cross", rps: "Rock Paper Scissors", crash: "Crash", sky: "Sky Ace", penalty: "Penalty", plinko: "Plinko", cups: "Cup Shuffle", glass: "Glass Steps", uno: "Color Clash", heist: "Vault Heist", pusher: "Penny Pusher" };
     // Aurum Originals get their own menu next to Games
-    const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher"];
+    const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher", "soccer"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
     // NEW badges: add every new game here with the day it went live. The badge shows on its menu category (and on the game) for NEW_DAYS days.
     const NEW_GAMES = { horse: "2026-12-21", soccer: "2026-12-22" };
@@ -5170,9 +5206,9 @@
       const go = (id) => (id === "slots" ? "slotlist" : id);   // "Slots" opens the list of machines
       const btn = (n) => `<button class="nav-btn ${currentView === n.id || (n.id === "slots" && currentView === "slotlist") || (n.id === "bar" && BAR_VIEWS.includes(currentView)) ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${go(n.id)}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.id === "slots" ? "Slots" : n.label}</button>`;
       const inSlots = currentView === "slots" || currentView === "slotlist";
-      const inGame = GAME_VIEWS.includes(currentView) && !isOriginal(currentView) && !inSlots, inOrig = isOriginal(currentView);
+      const inGame = currentView === "games" || (GAME_VIEWS.includes(currentView) && !isOriginal(currentView) && !inSlots), inOrig = isOriginal(currentView);
       const desktop =
-        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'games')">${icon("slots")}${inGame ? (currentView === "uno" || currentView === "vpoker" ? GAME_NAMES[currentView] : GAME_NAMES[currentView].split(" ")[0]) : "Games"}<span class="nav-caret">▼</span></button></div>` +
+        `<div class="nav-dd" id="nav-dd"><button class="nav-btn ${inGame ? "active" : ""}" id="nav-dd-btn" onclick="toggleGamesMenu(false);navigate('games')">${icon("slots")}Games</button></div>` +
         `<button class="nav-btn ${inSlots ? "active" : ""}" onclick="navigate('slotlist')">${icon("slots")}Slots</button>` +
         `<div class="nav-dd"><button class="nav-btn nav-orig ${inOrig ? "active" : ""}" id="nav-orig-btn" onclick="event.stopPropagation();toggleGamesMenu(undefined,'orig')"><span class="nav-orig-star">✦</span>${inOrig ? GAME_NAMES[currentView] : "Originals"}<span class="nav-caret">▼</span></button></div>` +
         NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "clubs" || n.id === "shop" || n.id === "leaderboard").map(btn).join("");
@@ -5380,10 +5416,8 @@
     let lobbyTab = "all";
     try { if (localStorage.getItem("aurum_lobby_tab") === "orig") lobbyTab = "orig"; } catch (_) {}
     function lobbySetTab(t) { lobbyTab = t === "orig" ? "orig" : "all"; try { localStorage.setItem("aurum_lobby_tab", lobbyTab); } catch (_) {} playSound("click"); renderCurrentView(); }
-    function renderLobby() {
-      const top5 = computeLeaderboard("balance", "all").slice(0, 5);
-      const recent = allRounds().slice(0, 6);
-
+    // every game card (art, badge, blurb) — used by the lobby and the All Games page
+    function lobbyGameCards() {
       const gameCards = [
         {
           id: "bar", title: "The Bar", badge: "🎱 New • 1v1 for chips",
@@ -5745,6 +5779,56 @@
           </svg>`
         }
       ];
+      gameCards.forEach((g) => { if (isOriginal(g.id)) g.orig = true; });
+      return gameCards;
+    }
+
+    // 🎮 ALL GAMES page (the Games tab): every game with its thumbnail, searchable and sorted into groups
+    const GP_GROUPS = [
+      ["all", "All games"], ["orig", "✦ Originals"], ["casino", "🎰 Casino classics"], ["cards", "🃏 Cards"], ["instant", "⚡ Instant wins"], ["live", "👥 Play with others"],
+    ];
+    const GP_IN = {
+      casino: ["roulette", "blackjack", "baccarat", "slots", "vpoker", "wheel", "dice", "plinko", "scratch"],
+      cards: ["blackjack", "baccarat", "vpoker", "hilo", "uno"],
+      instant: ["dice", "limbo", "wheel", "plinko", "scratch", "darts", "slots", "cups", "rps"],
+      live: ["bar", "flip", "crash", "elevator", "jackpot", "horse", "soccer"],
+    };
+    let gpTab = "all";
+    function gpSetTab(t) { gpTab = t; playSound("click"); renderCurrentView(); }
+    function gpSearch(q) {
+      q = String(q || "").trim().toLowerCase(); let n = 0;
+      document.querySelectorAll("#gp-grid .gp-card").forEach((c) => { const hit = !q || c.dataset.k.includes(q); c.style.display = hit ? "" : "none"; if (hit) n++; });
+      const e = document.getElementById("gp-none"); if (e) e.style.display = n ? "none" : "";
+    }
+    function renderGamesPage() {
+      const all = lobbyGameCards().filter((g) => g.id !== "bar" || barOpen());
+      const list = all.filter((g) => gpTab === "all" || (gpTab === "orig" ? g.orig : (GP_IN[gpTab] || []).includes(g.id)));
+      const cnt = (t) => all.filter((g) => t === "all" || (t === "orig" ? g.orig : (GP_IN[t] || []).includes(g.id))).length;
+      const plain = (h) => String(h).replace(/<[^>]*>/g, "");
+      return `<div class="gp-wrap">
+        <div class="gp-head">
+          <div><h1 class="font-display">🎮 All Games</h1><p>${all.length} games, including ${all.filter((g) => g.orig).length} Aurum Originals you won't find anywhere else.</p></div>
+          <input class="input-dark gp-search" placeholder="Search games…" oninput="gpSearch(this.value)">
+        </div>
+        <div class="gp-tabs">${GP_GROUPS.map(([id, l]) => `<button class="${gpTab === id ? "on" : ""} ${id === "orig" ? "orig" : ""}" onclick="gpSetTab('${id}')">${l} <span>${cnt(id)}</span></button>`).join("")}</div>
+        <section class="gp-grid" id="gp-grid">${list.map((g) => `
+          <button class="gp-card ${g.orig ? "is-orig" : ""}" data-k="${esc((plain(g.title) + " " + plain(g.badge) + " " + plain(g.desc) + " " + g.id).toLowerCase())}" onclick="navigate('${g.id === "slots" ? "slotlist" : g.id}')">
+            <div class="gp-art" style="background:${g.artBg}">
+              ${g.orig ? `<span class="orig-ribbon">✦ ORIGINAL</span>` : ""}
+              ${isNewGame(g.id) ? `<span class="gp-new">NEW</span>` : ""}
+              <div class="gp-svg">${g.svg}</div>
+              <div class="gp-badge">${g.badge}</div>
+            </div>
+            <div class="gp-body"><h3>${g.title}</h3><p>${g.desc}</p><span class="gp-play">Play now →</span></div>
+          </button>`).join("")}</section>
+        <div class="gp-none" id="gp-none" style="display:none">No games match that search.</div>
+      </div>`;
+    }
+    function renderLobby() {
+      const top5 = computeLeaderboard("balance", "all").slice(0, 5);
+      const recent = allRounds().slice(0, 6);
+
+      const gameCards = lobbyGameCards();
 
       return `
         <section class="hero">
@@ -8135,6 +8219,7 @@
       else if (currentView === "blackjack") root.innerHTML = renderBlackjack();
       else if (currentView === "slots") root.innerHTML = renderSlots();
       else if (currentView === "leaderboard") root.innerHTML = renderLeaderboard();
+      else if (currentView === "games") root.innerHTML = renderGamesPage();
       else if (currentView === "changelog") root.innerHTML = renderChangelog();
       else if (currentView === "cases") root.innerHTML = renderCases();
       else if (currentView === "chicken") root.innerHTML = renderChicken();
@@ -17525,7 +17610,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122166; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122167; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
