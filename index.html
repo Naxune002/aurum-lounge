@@ -8320,7 +8320,7 @@
           } catch (e) { console.warn("poll", filter, e); }
           busy = false;
         };
-        const iv = setInterval(poll, 15000);
+        const iv = setInterval(poll, 30000);
         const vis = () => { if (!document.hidden) poll(); };
         document.addEventListener("visibilitychange", vis);
         return () => { alive = false; clearInterval(iv); document.removeEventListener("visibilitychange", vis); };
@@ -8374,12 +8374,13 @@
       const L = { col: ref.col, path: ref.path, onRow: deliver };
       sbLive.add(L);
       const unsub = sbSub("path=eq." + ref.path, deliver, err);
+      const stop = () => { alive = false; sbLive.delete(L); unsub(); };
       sbClient().from("docs").select("id,data,v,gone").eq("path", ref.path).maybeSingle().then(({ data, error }) => {
-        if (error) { if (err) err(sbErr(error)); return; }
+        if (error) { if (!alive) return; stop(); if (err) err(sbErr(error)); return; }   // the caller listens again later: drop this one so they don't pile up
         if (data && data.v <= lastV) return;
         deliver(data || null);
-      });
-      return () => { alive = false; sbLive.delete(L); unsub(); };
+      }, (e) => { if (!alive) return; stop(); if (err) err(e); });
+      return stop;
     }
     function sbListenQuery(q, cb, err) {
       let alive = true, ready = false, t = 0;
@@ -8407,8 +8408,9 @@
       q.rows().then((list) => {
         list.forEach((r) => { const cur = rows.get(r.id); if (!cur || cur.v < r.v) rows.set(r.id, r); });
         ready = true; emit();
-      }, (e) => { if (err) err(e); });
-      return () => { alive = false; sbLive.delete(L); clearTimeout(t); unsub(); };
+      }, (e) => { if (!alive) return; stop(); if (err) err(e); });   // the caller listens again later: drop this one so they don't pile up
+      function stop() { alive = false; sbLive.delete(L); clearTimeout(t); unsub(); }
+      return stop;
     }
     // =========================================================================
     // MOVING OVER FROM FIRESTORE
@@ -14456,7 +14458,7 @@
       } catch (err) { console.warn("Owner update check failed:", err); }
     }
     function casesCloudSync() { if (cloud.user) { mkRefresh(); trRefresh(); cloudCheckGrant(); } }
-    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); cloudCheckGrant(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 60000);
+    setInterval(() => { if (cloud.user && document.visibilityState === "visible") { trRefresh(); cloudCheckGrant(); if (currentView === "cases" && csUI.tab === "market") mkRefresh(); else if (mk.mine.length) mkRefresh(); } }, 200000);
 
     // Predictor hook for cases (owner only)
     function predCaseItem(c) {
@@ -17262,7 +17264,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122162; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122163; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
