@@ -4312,6 +4312,7 @@
         state.user.balance = Math.max(0, Math.floor(s.b + pend));
         state.user.totalWagered = s.tw; state.user.totalWon = s.tn; state.user.biggestWin = s.bw; state.user.gamesPlayed = s.gp;
       });
+      if (s.iv) ivApply(s.iv);
       if (s.vip && typeof shopS === "function") { const sh = shopS(); if (!sh.vipUntil || sh.vipUntil < s.vip) sh.vipUntil = s.vip; }
       updateHeaderUI();
       saveState();
@@ -4411,15 +4412,61 @@
     function clCheck(w) { w = Math.floor(w); if (!(w >= 10) || w > BET_CAP) return "Bet must be 10 – 5,000,000,000 VC."; if (w > state.user.balance) return "Not enough chips for that bet."; return ""; }
     function clTakeS(w) { return wOn() ? wQuiet(() => clTake(w)) : clTake(w); }
     function clPayS(p, srv) { return srv ? wQuiet(() => clPay(p)) : clPay(p); }
+    // PHASE 4: items and cases live on the server. Every answer carries the changes (iv: a = added, d = removed, c = case counts, w = wiped).
+    function ivApply(iv) {
+      if (!iv || !state.user) return;
+      if (iv.w) state.user.inventory = [];
+      if (Array.isArray(iv.d) && iv.d.length) invRemove(iv.d);
+      const have = new Set(inv().map((e) => e.u));
+      for (const e of Array.isArray(iv.a) ? iv.a : []) {
+        if (!e || !e.u || !e.i || have.has(e.u)) continue;
+        inv().unshift({ u: e.u, i: e.i, t: e.t || Date.now() }); have.add(e.u);
+        try { if (ITEMS[e.i] && ITEMS[e.i].card) bookMark(ITEMS[e.i]); } catch (_) {}
+      }
+      for (const [id, n] of Object.entries(iv.c || {})) { if (n > 0) cinv()[id] = Math.floor(n); else delete cinv()[id]; }
+      if (typeof currentView !== "undefined" && currentView === "cases" && !casesBusy()) setTimeout(() => { if (currentView === "cases" && !casesBusy()) renderCurrentView(); }, 0);
+    }
+    const IV_ERR = { "no-chips": "Not enough chips for that.", "no-item": "You don't have that item any more.", gone: "That's no longer available.", sold: "That item already sold.",
+      "not-active": "That event has ended.", claimed: "You already claimed that.", "over-cap": "You've hit the limit for this event.", "bad-price": "That price is below the item's value.",
+      "own-listing": "That's your own listing.", "not-for-sale": "That case isn't for sale.", "bad-target": "That player can't be found.", declined: "They declined." };
+    // one server step for an item feature: its answer, or null (with a message) if it was refused
+    async function ivNow(op, quiet) {
+      W.ivErr = "";
+      try { return await wNow(op); }
+      catch (e) {
+        const c = String((e && (e.code || e.message)) || "");
+        W.ivErr = c;
+        if (!quiet) notify(IV_ERR[c] || "Couldn't reach the server. Try again.", "red");
+        if (!IV_ERR[c]) setTimeout(ivSync, 1500);
+        return null;
+      }
+    }
+    // load the inventory and unopened cases from the server
+    async function ivSync() {
+      if (!wOn() || W.ivBusy) return;
+      W.ivBusy = true;
+      try {
+        const r = await wNow({ k: "invsync" });
+        if (r && Array.isArray(r.inv)) {
+          state.user.inventory = r.inv.filter((e) => e && e.u && e.i).map((e) => ({ u: e.u, i: e.i, t: e.t || 0 }));
+          const cs = {}; for (const [id, n] of Object.entries(r.cs || {})) if (n > 0) cs[id] = Math.floor(n);
+          state.user.caseInv = cs;
+          W.ivOk = true;
+          saveState();
+          if (currentView === "cases" && !casesBusy()) renderCurrentView();
+        }
+      } catch (e) { console.warn("Inventory:", e); }
+      W.ivBusy = false;
+    }
     const W_STATS = ["balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"];
     // owner/admin money changes waiting for this player: the server applies the chips, the page does the rest
     async function wGrants() {
       if (W.gBusy) return; W.gBusy = true;
-      try { const d = await wNow({ k: "grants" }); if (d) wQuiet(() => applyOps(d)); }
+      try { const d = await wNow({ k: "grants" }); if (d) wQuiet(() => applyOps(d, true)); }
       catch (e) { console.warn("Grants:", e); }
       W.gBusy = false; W.need = true; wFlush();
     }
-    function wStart() { W.on = !!(cloud.sb && cloud.user); W.q = []; W.pb = null; W.need = true; wInstall(); if (W.on) wFlush(); }
+    function wStart() { W.on = !!(cloud.sb && cloud.user); W.q = []; W.pb = null; W.need = true; wInstall(); W.ivOk = false; if (W.on) { wFlush(); ivSync(); } }
     function wStop() { W.on = false; W.q = []; W.pb = null; }
     setInterval(() => { if (wOn() && !W.busy && document.visibilityState === "visible") { W.need = true; wFlush(); } }, 30000);
     window.addEventListener("pagehide", () => { if (wOn() && W.q.length) { try { wFlush(); } catch (_) {} } });
@@ -4488,6 +4535,11 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22a", date: "Dec 22, 2026", title: "Items and cases are kept on the server", tag: "improve", items: [
+        "📦 Your items and unopened cases now live on the server. Opening cases and packs, the upgrader, merger, battles and selling are all rolled and paid there.",
+        "🛒 Market sales pay the seller right away, and trades and gifts move items on the server, so nothing can get lost or copied.",
+        "🤖 Bot market listings are now priced at or above what the item is worth.",
+      ] },
       { id: "2026-12-21i", date: "Dec 21, 2026", title: "Slots paytable rebalanced", tag: "fix", items: [
         "🎰 Slots paid back about 135% of every bet on average. The paytable is now set to about 97%, like the other games.",
       ] },
@@ -8240,6 +8292,7 @@
       const uid = cloud.user.uid, db = cloud.db;
       const priv = { ...pick(state.user, PROFILE_FIELDS), ...(typeof rareMap === "function" ? { rare: rareMap() } : {}) };
       if (wOn()) for (const k of W_STATS) delete priv[k];   // the server wallet owns these
+      if (wOn() && W.ivOk) { delete priv.inventory; delete priv.caseInv; }   // and the items
       if (typeof saveSizeCheck === "function") saveSizeCheck(priv);
       const withCos = !cloud.noCos && typeof myCos === "function";
       const pub = { ...pick(state.user, PUBLIC_FIELDS), ...(withCos ? { cos: myCos() } : {}), updatedAt: sbServerTs() };
@@ -10613,19 +10666,34 @@
       const fr = (now) => { const p = Math.min(1, (now - t0) / dur); pkTearSet(st, p, 1); if (p < 1) requestAnimationFrame(fr); else { pkT.on = false; pkRip(1); } };
       requestAnimationFrame(fr);
     }
-    function pkRip(dir) {
+    async function pkRip(dir) {
       const c = CASES[pk.open];
-      if (!c || pkBusy() || (typeof casesBusy === "function" && casesBusy())) return;
+      if (!c || pk.wait || pkBusy() || (typeof casesBusy === "function" && casesBusy())) return;
       if (!state.user) return;
       const free = freePackFor(c.id), owned = !free && cinvCount(c.id) > 0, cost = free || owned ? 0 : salePrice(c.price);
       if (cost > state.user.balance) { notify("Not enough chips for that pack.", "red"); return; }
-      if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); pk.free = null; setTimeout(evtRenderBar, 0); }
-      if (owned) cinvAdd(c.id, -1);
-      state.user.balance -= cost;
-      state.user.totalWagered += cost;
-      const won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
-      const fresh = !((won.set + ":" + won.no) in book().seen);
-      const e = invAdd(won.id);
+      let won, e, fresh;
+      if (wOn()) {
+        // the server takes the pack (or the chips) and picks the card
+        const seen0 = new Set(Object.keys(book().seen));
+        const sendFree = free && cinvCount(c.id) < 1;
+        pk.wait = true;
+        const f = admOn() && pred.cases && pred.cases !== "off" ? [predCaseItem(c).id] : null;
+        const r = await ivNow({ k: "pkrip", g: c.id, ...(sendFree ? { free: free.id } : {}), ...(f ? { f } : {}) });
+        pk.wait = false;
+        const x = r && Array.isArray(r.items) && r.items[0];
+        if (!x || !ITEMS[x.i]) { const st = document.getElementById("pk-stage"); if (st) st.classList.remove("tearing"); renderCurrentView(); return; }
+        if (sendFree) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); pk.free = null; setTimeout(evtRenderBar, 0); }
+        won = ITEMS[x.i]; e = x; fresh = !seen0.has(won.set + ":" + won.no);
+      } else {
+        if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); pk.free = null; setTimeout(evtRenderBar, 0); }
+        if (owned) cinvAdd(c.id, -1);
+        state.user.balance -= cost;
+        state.user.totalWagered += cost;
+        won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
+        fresh = !((won.set + ":" + won.no) in book().seen);
+        e = invAdd(won.id);
+      }
       saveState();
       logRound("packs", cost, won.value, cost ? Math.round((won.value / cost) * 100) / 100 : 0, `${c.name}: ${itemFullName(won)} (${RARITIES[won.rarity].label})`);
       Object.assign(pk, { phase: "rip", card: won, uid: e.u, sold: false, start: Date.now(), dir: dir === -1 ? -1 : 1, fresh });
@@ -10947,8 +11015,8 @@
       if (!sold.length) return;
       const total = invValue(sold);
       invRemove(sold.map((e) => e.u));
-      wCredit("sell", total);
-      state.user.totalWon += total;
+      if (wOn()) ivNow({ k: "isell", u: sold.map((e) => e.u) });   // the server pays what they're worth
+      else { wCredit("sell", total); state.user.totalWon += total; }
       saveState();
       if (!quiet) { playSound("win"); notify(`Sold ${sold.length} item${sold.length > 1 ? "s" : ""} for ${fmt(total)} VC`, "emerald"); }
       return total;
@@ -10986,8 +11054,24 @@
       if (autoCfg.limit > 0) want = Math.min(want, autoCfg.limit - auto.opened);
       if (cinvCount(c.id) < want && autoCfg.buy && !c.hidden) {
         const need = want - cinvCount(c.id), cost = salePrice(c.price) * need;
-        if (cost <= state.user.balance) { state.user.balance -= cost; state.user.totalWagered += cost; cinvAdd(c.id, need); auto.spent += cost; saveState(); updateHeaderUI(); }
+        if (cost <= state.user.balance) {
+          if (wOn()) {
+            if (auto.buying) return;
+            auto.buying = true;
+            ivNow({ k: "cbuy", g: c.id, n: need }).then((r) => {
+              if (!auto) return; auto.buying = false;
+              if (!r) { autoStop("Stopped — couldn't buy more cases."); return; }
+              auto.spent += cost; autoOpenNext(c, want);
+            });
+            return;
+          }
+          state.user.balance -= cost; state.user.totalWagered += cost; cinvAdd(c.id, need); auto.spent += cost; saveState(); updateHeaderUI();
+        }
       }
+      autoOpenNext(c, want);
+    }
+    function autoOpenNext(c, want) {
+      if (!auto || auto.why) return;
       const have = cinvCount(c.id);
       if (!have) { autoStop(autoCfg.buy && !c.hidden ? "Stopped — not enough chips to buy more." : "Done — no cases left."); return; }
       csUI.qty = Math.min(want, have); csUI.spin = null;
@@ -12812,11 +12896,19 @@
       const sec = s.cards.map((c, i) => ({ c, no: i + 1 })).filter((x) => x.c[1] === "celestial"), secHave = sec.filter((x) => (s.id + ":" + x.no) in b.seen).length;
       return { have, total: reg.length, sec: sec.length, secHave };
     }
-    function bookClaim(setId, n) {
+    async function bookClaim(setId, n) {
       const s = PK_SET[setId], m = BOOK_MS.find((x) => x.n === n), b = book(), key = setId + ":" + n;
-      if (!s || !m || b.got[key] || bookStats(s).have < n) return;
-      b.got[key] = 1;
-      m.packs.forEach(([tier, q]) => cinvAdd(`pk_${setId}_${tier}`, q));
+      if (!s || !m || b.got[key] || bookStats(s).have < n || bk.wait) return;
+      if (wOn()) {
+        bk.wait = true;
+        const r = await ivNow({ k: "bookclaim", set: setId, n });
+        bk.wait = false;
+        if (!r) { if (W.ivErr === "claimed") { b.got[key] = 1; saveState(); renderCurrentView(); } return; }
+        b.got[key] = 1;
+      } else {
+        b.got[key] = 1;
+        m.packs.forEach(([tier, q]) => cinvAdd(`pk_${setId}_${tier}`, q));
+      }
       saveState(); playSound("bigwin"); confettiBurst(m.master ? 2200 : 1200);
       sysPopup(m.icon, m.master ? `${s.name} Set Master!` : "Collection reward!", `You got <b>${m.label.replace(" + Set Master", "")}</b> for ${m.master ? "completing" : `collecting ${n} cards from`} <b>${esc(s.name)}</b>. They're waiting in your inventory — tear them open on the Packs tab.`);
       renderCurrentView();
@@ -12861,7 +12953,7 @@
       mkFilter: "all", mkSort: "new", listModal: null,
       trade: null, // { partner: {uid,name,bot}, theirItems:[], offer:Set, request:Set, loading }
     };
-    function casesBusy() { return (typeof pk !== "undefined" && pk.phase === "rip") || !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase !== "done") || (typeof upg !== "undefined" && upg.spinning) || (typeof mrg !== "undefined" && mrg.anim); }
+    function casesBusy() { return !!csUI.wait || (typeof pk !== "undefined" && pk.phase === "rip") || !!(csUI.spin && !csUI.spin.done) || !!(csUI.battle && csUI.battle.phase !== "done") || (typeof upg !== "undefined" && upg.spinning) || (typeof mrg !== "undefined" && mrg.anim); }
     function csGo(tab) {
       if (casesBusy()) { notify("Wait for the current spin to finish!", "gold"); return; }
       csUI.tab = tab;
@@ -12881,13 +12973,32 @@
       if (csUI.tab !== "inventory") { caseOpenOwned(c.id); return; }   // cases are only opened from the inventory
       if (n > caseOpenMax()) { csUI.qty = caseOpenMax(); notify(`You can open up to ${caseOpenMax()} cases at once.`, "gold"); renderCurrentView(); return; }
       if (cinvCount(c.id) < n) { notify(`You only have ${cinvCount(c.id)} of these.`, "red"); return; }
+      if (wOn()) { openCaseSrv(c, n); return; }
       cinvAdd(c.id, -n);
-      const cost = c.dev ? 0 : c.price * n;   // what the cases were worth (for stats / the live board)
-      const results = [], strips = [], uids = [];
+      const results = [], uids = [];
       for (let k = 0; k < n; k++) {
         const won = admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(c) : rollCaseLucky(c.id);
         results.push(won);
         uids.push(invAdd(won.id).u);
+      }
+      saveState();
+      openCaseShow(c, results, uids);
+    }
+    // the server opens the cases and picks the items; the page only plays the reels
+    async function openCaseSrv(c, n) {
+      csUI.wait = true;
+      const f = admOn() && pred.cases && pred.cases !== "off" ? Array.from({ length: n }, () => predCaseItem(c).id) : null;
+      const r = await ivNow({ k: "copen", g: c.id, n, ...(f ? { f } : {}) });
+      csUI.wait = false;
+      const got = r && Array.isArray(r.items) ? r.items.filter((e) => e && ITEMS[e.i]) : [];
+      if (!got.length) { if (auto) autoStop("Stopped — the server didn't answer."); renderCurrentView(); return; }
+      openCaseShow(c, got.map((e) => ITEMS[e.i]), got.map((e) => e.u));
+    }
+    function openCaseShow(c, results, uids) {
+      const n = results.length;
+      const cost = c.dev ? 0 : c.price * n;   // what the cases were worth (for stats / the live board)
+      const strips = [];
+      for (const won of results) {
         const strip = Array.from({ length: REEL_LEN }, () => rollCase(c.id).id);
         // tease: sometimes park a rare item right next to the winner
         if (Math.random() < 0.35) { const rare = c.items.filter((x) => (Math.random() < 0.25 ? ["mythic", "celestial", "gold"] : ["legendary", "gold", "epic"]).includes(x.rarity));
@@ -12895,7 +13006,6 @@
         strip[REEL_WIN] = won.id;
         strips.push({ ids: strip, jitter: Math.round((Math.random() - 0.5) * (reelPitch() - 40)) });
       }
-      saveState();
       const total = results.reduce((s, x) => s + x.value, 0);
       const best = [...results].sort((a, b) => b.value - a.value)[0];
       logRound("cases", cost, total, cost ? Math.round((total / cost) * 100) / 100 : 0, `${c.name}: ${itemFullName(best)} (${RARITIES[best.rarity].label})`);
@@ -13210,20 +13320,30 @@
       if (currentView === "cases" && csUI.tab === "battles" && csUI.battleView === "lobby" && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderCurrentView();
     }, 8000);
 
-    function battleStart(def) {
+    async function battleStart(def) {
       if (casesBusy()) return;
       const cost = battleCost(def);
       if (cost > state.user.balance) { notify("Not enough chips to join this battle.", "red"); return; }
       const mode = BATTLE_MODES[def.mode];
-      state.user.balance -= cost;
-      state.user.totalWagered += cost;
-      saveState();
-      const me = { name: state.user.username, color: state.user.avatarColor, me: true };
       const seats = [...(def.seats || [])];
       const mySeat = seats.length; // join the first empty seat
+      let srv = null;
+      if (wOn()) {
+        // the server takes the cost, rolls every pull and picks the winner up front
+        csUI.wait = true;
+        const f = admOn() && pred.cases && pred.cases !== "off" ? def.cases.map((id) => predCaseItem(CASES[id]).id) : null;
+        srv = await ivNow({ k: "battle", cases: [...def.cases], mode: def.mode, seat: mySeat, crazy: !!def.crazy, ...(f ? { f } : {}) });
+        csUI.wait = false;
+        if (!srv || !Array.isArray(srv.rounds)) { renderCurrentView(); return; }
+      } else {
+        state.user.balance -= cost;
+        state.user.totalWagered += cost;
+      }
+      saveState();
+      const me = { name: state.user.username, color: state.user.avatarColor, me: true };
       seats.push(me);
       const players = seats.map((s, k) => ({ ...s, team: mode.teams[k], items: [], total: 0 }));
-      csUI.battle = { cases: [...def.cases], mode: def.mode, crazy: !!def.crazy, players, seatsTotal: mode.seats, round: -1, phase: "waiting", mySeat, cost };
+      csUI.battle = { cases: [...def.cases], mode: def.mode, crazy: !!def.crazy, players, seatsTotal: mode.seats, round: -1, phase: "waiting", mySeat, cost, srv };
       csUI.battleView = "arena";
       playSound("chip");
       renderCurrentView();
@@ -13251,8 +13371,9 @@
       const caseId = b.cases[b.round];
       b.spinStart = performance.now();
       b.dur = csUI.fast ? 1300 : 3200;
-      b.rolls = b.players.map((p) => {
-        const won = p.me && admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(CASES[caseId]) : p.me ? rollCaseLucky(caseId) : rollCase(caseId);
+      b.rolls = b.players.map((p, k) => {
+        const sw = b.srv && b.srv.rounds[b.round] && ITEMS[b.srv.rounds[b.round][k]];
+        const won = sw ? sw : p.me && admOn() && pred.cases && pred.cases !== "off" ? predCaseItem(CASES[caseId]) : p.me ? rollCaseLucky(caseId) : rollCase(caseId);
         const strip = Array.from({ length: 34 }, () => rollCase(caseId).id);
         strip[28] = won.id;
         return { won, strip };
@@ -13274,7 +13395,7 @@
       const vals = Object.values(teamTotals);
       const target = b.crazy ? Math.min(...vals) : Math.max(...vals);
       const tied = Object.keys(teamTotals).filter((t) => teamTotals[t] === target);
-      const winTeam = Number(tied[secureRandomInt(tied.length)]);
+      const winTeam = b.srv && typeof b.srv.win === "number" ? b.srv.win : Number(tied[secureRandomInt(tied.length)]);
       b.winTeam = winTeam;
       b.phase = "done";
       const myTeam = b.players[b.mySeat].team;
@@ -13290,7 +13411,8 @@
           const others = b.players.filter((p) => p.team !== winTeam).flatMap((p) => p.items).sort((x, y) => y.value - x.value);
           mine = [...b.players[b.mySeat].items, ...others.filter((_, k) => k % winners.length === 0)];
         }
-        mine.forEach((it) => invAdd(it.id));
+        if (b.srv) mine = (b.srv.mine || []).map((e) => ITEMS[e.i]).filter(Boolean);   // already in the inventory
+        else mine.forEach((it) => invAdd(it.id));
         const val = mine.reduce((s, x) => s + x.value, 0);
         b.myWin = { count: mine.length, value: val };
         summary = `Won ${b.mode}${b.crazy ? " Crazy" : ""} battle • ${mine.length} items`;
@@ -13430,10 +13552,11 @@
     function genBotListing() {
       const it = rollCase(pickCaseWeighted());
       const b = SEED_RIVALS[secureRandomInt(SEED_RIVALS.length)];
-      const price = Math.max(1, Math.round(it.value * (0.88 + Math.random() * 0.4)));
+      const price = Math.max(1, Math.ceil(it.value * (1 + Math.random() * 0.4)));
       return { id: "bot_" + newItemUid(), itemId: it.id, price, sellerName: b.username, sellerColor: b.avatarColor, bot: true, createdAt: Date.now() - secureRandomInt(3600000) };
     }
     function mkTopUpBots() {
+      mk.bots = mk.bots.filter((l) => ITEMS[l.itemId] && l.price >= ITEMS[l.itemId].value);
       while (mk.bots.length < 24) mk.bots.push(genBotListing());
       mkSaveBots();
     }
@@ -13466,6 +13589,15 @@
     async function mkClaimSold() {
       const sold = mk.mine.filter((l) => l.status === "sold");
       for (const l of sold) {
+        if (l.paid) {   // the server already paid for this one
+          const seen = JSON.parse(localStorage.getItem("aurum_mk_paid") || "[]");
+          if (!seen.includes(l.id)) {
+            notify(`${l.buyerName || "Someone"} bought your ${itemFullName(ITEMS[l.itemId] || { name: "item" })} for ${fmt(l.price)} VC!`, "emerald");
+            try { localStorage.setItem("aurum_mk_paid", JSON.stringify(seen.concat(l.id).slice(-100))); } catch (_) {}
+          }
+          try { await cloud.db.collection("market").doc(l.id).delete(); } catch (_) {}
+          continue;
+        }
         try {
           await cloud.db.collection("market").doc(l.id).delete();
           wCredit("sale", l.price, l.id);
@@ -13482,6 +13614,16 @@
       const l = bot || real;
       if (!l) return;
       if (l.price > state.user.balance) { notify("Not enough chips.", "red"); return; }
+      if (wOn()) {
+        if (mk.wait) return;
+        mk.wait = true;
+        const r = await ivNow(bot ? { k: "mkbot", i: l.itemId, a: l.price } : { k: "mkbuy", id, name: state.user.username });
+        mk.wait = false;
+        if (bot) { mk.bots = mk.bots.filter((x) => x.id !== id); mkSaveBots(); } else mk.real = mk.real.filter((x) => x.id !== id);
+        if (r) { playSound("chip"); notify(`Bought ${itemFullName(ITEMS[l.itemId])} for ${fmt(l.price)} VC`, "emerald"); }
+        renderCurrentView();
+        return;
+      }
       if (bot) {
         mk.bots = mk.bots.filter((x) => x.id !== id); mkSaveBots();
       } else {
@@ -13538,6 +13680,19 @@
       if (!e) return;
       const price = Math.floor(Number(document.getElementById("mk-price").value) || 0);
       if (price < 1 || price > 1e15) { notify("Pick a price of at least 1 VC.", "red"); return; }
+      if (wOn()) {
+        if (mk.wait) return;
+        mk.wait = true;
+        const r = await ivNow({ k: "mklist", u: e.u, a: price, name: state.user.username, color: state.user.avatarColor });
+        mk.wait = false;
+        if (!r) return;
+        csUI.invSel.delete(e.u);
+        mk.mine.unshift({ id: r.id, sellerUid: cloud.user.uid, sellerName: state.user.username, sellerColor: state.user.avatarColor, itemId: e.i, itemUid: e.u, price, status: "open", createdAt: Date.now() });
+        csUI.listModal = null;
+        notify(`Listed ${itemFullName(ITEMS[e.i])} for ${fmt(price)} VC`, "emerald");
+        renderCurrentView();
+        return;
+      }
       try {
         const doc = { sellerUid: cloud.user.uid, sellerName: state.user.username, sellerColor: state.user.avatarColor, itemId: e.i, itemUid: e.u, price, status: "open", createdAt: Date.now() };
         const ref = await cloud.db.collection("market").add(doc);
@@ -13553,6 +13708,14 @@
     async function mkCancel(id) {
       const l = mk.mine.find((x) => x.id === id);
       if (!l) return;
+      if (wOn()) {
+        const r = await ivNow({ k: "mkcancel", id });
+        if (!r) { await mkRefresh(); return; }
+        mk.mine = mk.mine.filter((x) => x.id !== id);
+        notify("Listing cancelled — item is back in your inventory.", "gold");
+        renderCurrentView();
+        return;
+      }
       try {
         let stillOpen = false;
         const ref = cloud.db.collection("market").doc(id);
@@ -13638,6 +13801,12 @@
     // sender's side: apply results of trades the other person answered
     async function trSettleOutgoing() {
       for (const t of tr.outgoing.filter((x) => x.status !== "pending")) {
+        if (wOn()) {   // the server hands back what you asked for (or your own items)
+          const r = await ivNow({ k: "trsettle", id: t.id }, true);
+          if (r && r.status === "accepted") { notify(`${t.toName} accepted your trade!`, "emerald"); playSound("win"); }
+          else if (r && r.status === "declined") notify(`${t.toName} declined your trade. Your items are back.`, "gold");
+          continue;
+        }
         try {
           await cloud.db.collection("trades").doc(t.id).delete();
           if (t.status === "accepted") {
@@ -13662,6 +13831,14 @@
         const mine = new Set(inv().map((e) => e.u));
         if (!(t.request || []).every((x) => mine.has(x.u))) { notify("You no longer have all the items they asked for.", "red"); return; }
       }
+      if (wOn()) {
+        const r = await ivNow({ k: "trans", id, acc: !!accept });
+        if (!r) { trRefresh(); return; }
+        if (accept) { playSound("win"); notify(`Trade with ${t.fromName} complete!`, "emerald"); }
+        tr.incoming = tr.incoming.filter((x) => x.id !== id);
+        renderCurrentView();
+        return;
+      }
       try {
         const ref = cloud.db.collection("trades").doc(id);
         await cloud.db.runTransaction(async (tx) => {
@@ -13684,6 +13861,15 @@
     async function trCancel(id) {
       const t = tr.outgoing.find((x) => x.id === id);
       if (!t) return;
+      if (wOn()) {
+        const r = await ivNow({ k: "trcancel", id });
+        if (!r) { await trRefresh(); return; }
+        await ivNow({ k: "trsettle", id }, true);
+        tr.outgoing = tr.outgoing.filter((x) => x.id !== id);
+        notify("Trade cancelled — your items are back.", "gold");
+        renderCurrentView();
+        return;
+      }
       try {
         const ref = cloud.db.collection("trades").doc(id);
         let cancelled = false;
@@ -13729,6 +13915,31 @@
       const offer = inv().filter((e) => t.offer.has(e.u)).map((e) => ({ u: e.u, i: e.i }));
       const request = t.theirItems.filter((e) => t.request.has(e.u)).map((e) => ({ u: e.u, i: e.i }));
       const offerV = invValue(offer), reqV = invValue(request);
+      if (t.partner.bot && wOn()) {
+        // the server swaps the items if the bot takes the deal (at least +5% value for them)
+        const botName = t.partner.name;
+        notify(`Trade sent to ${botName}…`, "gold");
+        csUI.trade = null; renderCurrentView();
+        const r = await ivNow({ k: "botrade", give: offer.map((x) => x.u), get: request.map((x) => x.i) }, true);
+        setTimeout(() => {
+          if (r) {
+            const b = botInventory(t.partner.id);
+            tr.botInv[t.partner.id] = b.filter((x) => !t.request.has(x.u)).concat(offer.map((x) => ({ u: newItemUid(), i: x.i })));
+            playSound("win"); notify(`${botName} accepted your trade!`, "emerald");
+          } else notify(W.ivErr === "declined" ? `${botName} declined — they want a better deal (at least +5% value).` : "Couldn't send the trade. Try again.", "red");
+          if (currentView === "cases") renderCurrentView();
+        }, 900 + secureRandomInt(1500));
+        return;
+      }
+      if (!t.partner.bot && wOn()) {
+        const r = await ivNow({ k: "trsend", to: t.partner.uid, offer: offer.map((x) => x.u), request, fromName: state.user.username, toName: t.partner.name });
+        if (!r) return;
+        tr.outgoing.unshift({ id: r.id, fromUid: cloud.user.uid, fromName: state.user.username, toUid: t.partner.uid, toName: t.partner.name, offer: r.offer, request: r.request, status: "pending", createdAt: Date.now() });
+        csUI.trade = null;
+        notify(`Trade offer sent to ${t.partner.name}.`, "emerald");
+        renderCurrentView();
+        return;
+      }
       if (t.partner.bot) {
         const botName = t.partner.name;
         const accept = reqV === 0 ? offerV > 0 : offerV >= reqV * 1.05;
@@ -15439,7 +15650,8 @@
       try {
         const uid = toName ? await m2LookupUid(toName) : cloud.user.uid;
         if (uid === cloud.user.uid) {
-          for (let k = 0; k < qty; k++) invAdd(it.id);
+          if (wOn()) { if (!(await ivNow({ k: "igive", ids: Array(qty).fill(it.id) }))) return; }
+          else for (let k = 0; k < qty; k++) invAdd(it.id);
           saveState();
           if (currentView === "cases") renderCurrentView();
           notify(`Added ${qty}× ${itemFullName(it)} to your inventory`, "emerald");
@@ -15505,6 +15717,7 @@
 
     async function m2Wipe(uid, name) {
       if (!confirm(`Delete every item in ${name}'s inventory? This can't be undone.`)) return;
+      if (uid === cloud.user.uid && wOn()) { try { await m2PushOps(uid, [{ t: "wipe" }]); await wGrants(); notify("Your inventory was cleared.", "gold"); } catch (err) { console.warn(err); notify("Couldn't do that — try again.", "red"); } return; }
       if (uid === cloud.user.uid) { state.user.inventory = []; saveState(); notify("Your inventory was cleared.", "gold"); if (currentView === "cases") renderCurrentView(); return; }
       try { await m2PushOps(uid, [{ t: "wipe" }]); notify(`${name}'s inventory will be cleared.`, "emerald"); }
       catch (err) { console.warn(err); notify("Couldn't do that. Publish the new database rules.", "red"); }
@@ -16185,8 +16398,9 @@
       // loot drops: a win can drop a free card
       const ld = evtActive("lootdrop")[0];
       if (ld && payout > wager && CASES[ld.params.packId] && Math.random() < Math.min(100, ld.params.chance || 0) / 100) {
-        const it = rollCase(ld.params.packId); invAdd(it.id);
-        setTimeout(() => { saveState(); playSound("win"); sysPopup("🎴", "Loot drop!", `<div style="display:flex;justify-content:center;margin:4px 0 10px">${pkCard(it)}</div>You found <b style="color:${RARITIES[it.rarity].color}">${esc(it.name)}</b> (${RARITIES[it.rarity].label}) worth <strong>${fmt(it.value)} VC</strong>. It's in your inventory.`); }, 500);
+        const show = (it) => setTimeout(() => { saveState(); playSound("win"); sysPopup("🎴", "Loot drop!", `<div style="display:flex;justify-content:center;margin:4px 0 10px">${pkCard(it)}</div>You found <b style="color:${RARITIES[it.rarity].color}">${esc(it.name)}</b> (${RARITIES[it.rarity].label}) worth <strong>${fmt(it.value)} VC</strong>. It's in your inventory.`); }, 500);
+        if (wOn()) ivNow({ k: "loot" }, true).then((r) => { if (r && r.e && ITEMS[r.e.i]) show(ITEMS[r.e.i]); });   // the server picks the card
+        else { const it = rollCase(ld.params.packId); invAdd(it.id); show(it); }
       }
       // piggy bank: part of every bet is saved, paid back doubled when the event ends
       const pgy = evtActive("piggy")[0];
@@ -16420,16 +16634,16 @@
       return false;
     }
 
-    function applyOps(data) {
+    function applyOps(data, srv) {   // srv: the server already moved the items and cases
       let changed = false;
       if (typeof data.balance === "number" && data.balance >= 0) { state.user.balance = data.balance; changed = true; notify(`Your balance was updated to ${fmt(data.balance)} VC`, "emerald"); }
       for (const op of Array.isArray(data.ops) ? data.ops : []) {
         if (op.t === "bal" && typeof op.v === "number" && op.v >= 0) { state.user.balance = op.v; changed = true; notify(`Your balance was updated to ${fmt(op.v)} VC`, "emerald"); }
         else if (op.t === "items" && Array.isArray(op.ids)) {
           const ids = op.ids.filter((i) => ITEMS[i]);
-          ids.forEach((i) => invAdd(i));
+          if (!srv) ids.forEach((i) => invAdd(i));
           if (ids.length) { changed = true; playSound("bigwin"); sysPopup("🎁", "You got items!", `${ids.length}× <strong>${esc(itemFullName(ITEMS[ids[0]]))}</strong>${ids.some((i) => i !== ids[0]) ? " and more" : ""} — check your inventory.`); }
-        } else if (op.t === "wipe") { state.user.inventory = []; changed = true; notify("Your inventory was cleared by the owner.", "red"); }
+        } else if (op.t === "wipe") { if (!srv) state.user.inventory = []; changed = true; notify("Your inventory was cleared by the owner.", "red"); }
         else if (op.t === "stats" && op.v && typeof op.v === "object") {
           for (const k of ["balance", "totalWagered", "totalWon", "biggestWin", "gamesPlayed"]) if (typeof op.v[k] === "number" && op.v[k] >= 0) state.user[k] = op.v[k];
           if (typeof op.v.hidden === "boolean") state.user.hidden = op.v.hidden;
@@ -16444,7 +16658,7 @@
           sysPopup(String(op.icon || "💸").slice(0, 4), esc(String(op.title || "You got chips!").slice(0, 60)), `${esc(String(op.why || "The owner sent you").slice(0, 80))} <strong>+${fmt(Math.floor(op.v))} VC</strong>`);
         }
         else if (op.t === "cases" && CASES[op.id] && typeof op.n === "number" && op.n > 0) {
-          const n = Math.min(1000, Math.floor(op.n)); cinvAdd(op.id, n); changed = true; playSound("bigwin");
+          const n = Math.min(1000, Math.floor(op.n)); if (!srv) cinvAdd(op.id, n); changed = true; playSound("bigwin");
           sysPopup(CASES[op.id].dev ? "🧪" : CASES[op.id].pack ? "🃏" : "📦", CASES[op.id].dev ? "You got a DEVELOPER CASE!" : CASES[op.id].pack ? "You got packs!" : "You got cases!", `${esc(String(op.from || "The owner").slice(0, 20))} sent you <strong>${n}× ${esc(CASES[op.id].name)}</strong>. Open ${n > 1 ? "them" : "it"} from your inventory.`);
         }
         else if (op.t === "fx" && op.k && (!op.at || Date.now() - op.at < 120000)) { try { fxPlay(op.k, op); } catch (_) {} }
@@ -16485,7 +16699,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122150; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122151; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -22301,7 +22515,7 @@
         if (to === cloud.user.uid) throw new Error("You can't send a gift to yourself.");
         if (wOn()) {
           // the server takes the chips and posts the gift in one step
-          await wNow({ k: "gift", id: "g" + wBid(), to, a: amount, items: items.map((e) => e.i), msg: gift.msg.trim().slice(0, 140), fromName: state.user.username, fromColor: state.user.avatarColor, toName: name })
+          await wNow({ k: "gift", id: "g" + wBid(), to, a: amount, iu: items.map((e) => e.u), msg: gift.msg.trim().slice(0, 140), fromName: state.user.username, fromColor: state.user.avatarColor, toName: name })
             .catch((err) => { throw new Error(err.code === "no-chips" ? "You don't have that much VC." : "Couldn't send the gift. Try again in a moment."); });
           invRemove(items.map((e) => e.u));
         } else {
@@ -22338,8 +22552,7 @@
           const amount = typeof g.amount === "number" && g.amount > 0 && g.amount <= 1e12 ? Math.floor(g.amount) : 0;
           const ids = (Array.isArray(g.items) ? g.items : []).filter((i) => ITEMS[i]).slice(0, 50);
           if (!amount && !ids.length) continue;
-          if (!wOn()) state.user.balance += amount;
-          ids.forEach((i) => invAdd(i));
+          if (!wOn()) { state.user.balance += amount; ids.forEach((i) => invAdd(i)); }
           shopLog({ dir: "in", name: String(g.fromName || "A player").slice(0, 20), amount, n: ids.length });
           playSound("bigwin");
           sysPopup("🎁", `Gift from ${esc(String(g.fromName || "a player").slice(0, 20))}!`,
@@ -22464,24 +22677,36 @@
       if (upg.target && ITEMS[upg.target].value <= upgInVal()) upg.target = null;
       upg.last = null; renderCurrentView();
     }
-    function upgGo() {
+    async function upgGo() {
       if (upg.spinning) return;
       const items = inv().filter((e) => upg.sel.has(e.u)), t = upg.target && ITEMS[upg.target];
       if (!items.length || !t) { notify("Pick your items and a target first.", "gold"); return; }
-      const ch = upgChance();
-      let roll = CL_RAND();
-      if (admOn() && pred.upg === "win") roll = CL_RAND() * ch * 0.95;
-      else if (admOn() && pred.upg === "lose") roll = ch + CL_RAND() * (1 - ch) * 0.98 + 0.01;
-      const win = roll < ch;
+      let ch = upgChance(), roll, win;
+      const srv = wOn();
+      if (srv) {
+        // the server takes the items and rolls; the needle just shows where it landed
+        upg.spinning = true; renderCurrentView();
+        const f = admOn() && pred.upg === "win" ? true : admOn() && pred.upg === "lose" ? false : undefined;
+        const r = await ivNow({ k: "upg", u: items.map((e) => e.u), t: t.id, ...(f !== undefined ? { f } : {}) });
+        upg.spinning = false;
+        if (!r) { renderCurrentView(); return; }
+        ch = Number(r.ch) || ch; win = !!r.win;
+        roll = win ? CL_RAND() * ch * 0.95 : ch + CL_RAND() * (1 - ch) * 0.98 + 0.01;
+      } else {
+        roll = CL_RAND();
+        if (admOn() && pred.upg === "win") roll = CL_RAND() * ch * 0.95;
+        else if (admOn() && pred.upg === "lose") roll = ch + CL_RAND() * (1 - ch) * 0.98 + 0.01;
+        win = roll < ch;
+      }
       invRemove(items.map((e) => e.u));
       upg.sel.clear();
       upg.spinning = true; upg.last = null;
       upg.rot = Math.ceil(upg.rot / 360) * 360 + 360 * 5 + roll * 360;
-      upg.pending = { win, roll, ch, t: t.id, inVal: invValue(items), items: items.map((e) => e.i) };
+      upg.pending = { win, roll, ch, t: t.id, inVal: invValue(items), items: items.map((e) => e.i), srv };
       saveState(); playSound("spin"); renderCurrentView();
       setTimeout(() => {
         const p = upg.pending; upg.spinning = false;
-        if (p.win) { invAdd(p.t); playSound("bigwin"); if (typeof confettiBurst === "function" && p.ch < 0.3) confettiBurst(1600); }
+        if (p.win) { if (!p.srv) invAdd(p.t); playSound("bigwin"); if (typeof confettiBurst === "function" && p.ch < 0.3) confettiBurst(1600); }
         else playSound("mine");
         upg.last = p;
         if (typeof feedPush === "function") feedPush({ userId: state.user.id, username: state.user.username, avatarColor: state.user.avatarColor, game: "upgrader", wager: p.inVal, payout: p.win ? ITEMS[p.t].value : 0, multiplier: p.win ? ITEMS[p.t].value / p.inVal : 0, summary: `${p.win ? "Upgraded to" : "Missed"} ${itemFullName(ITEMS[p.t])} (${(p.ch * 100).toFixed(1)}%)`, ts: Date.now(), me: true });
@@ -22566,14 +22791,24 @@
       if (mrg.sel.has(u)) mrg.sel.delete(u); else if (mrg.sel.size < mrgNeed()) mrg.sel.add(u); else { notify(`This merge takes exactly ${mrgNeed()} items.`, "gold"); return; }
       mrg.last = null; renderCurrentView();
     }
-    function mrgGo() {
+    async function mrgGo() {
       if (mrg.anim) return;
       const items = inv().filter((e) => mrg.sel.has(e.u) && ITEMS[e.i] && ITEMS[e.i].rarity === mrg.rar);
       if (items.length !== mrgNeed() || !mrgNext(mrg.rar)) { notify(`Pick ${mrgNeed()} ${RARITIES[mrg.rar].label} items.`, "gold"); return; }
       const pool = mrgPool(items.map((e) => e.i));
       if (!pool.length) { notify("Nothing to merge into from these cases.", "red"); return; }
-      let out;
-      if (admOn() && pred.mrg === "best") out = pool[0].it;
+      let out, srvE = null;
+      if (wOn()) {
+        // the server melts the items and picks what comes out
+        mrg.anim = true; renderCurrentView();
+        const f = admOn() && pred.mrg === "best" ? pool[0].it.id : admOn() && pred.mrg === "worst" ? pool[pool.length - 1].it.id : null;
+        const r = await ivNow({ k: "mrg", u: items.map((e) => e.u), ...(f ? { f } : {}) });
+        mrg.anim = false;
+        srvE = r && r.e && ITEMS[r.e.i] ? r.e : null;
+        if (!srvE) { renderCurrentView(); return; }
+        out = ITEMS[srvE.i];
+      }
+      else if (admOn() && pred.mrg === "best") out = pool[0].it;
       else if (admOn() && pred.mrg === "worst") out = pool[pool.length - 1].it;
       else { let r = CL_RAND(); out = pool[pool.length - 1].it; for (const x of pool) { if (r < x.p) { out = x.it; break; } r -= x.p; } }
       const inVal = invValue(items);
@@ -22582,7 +22817,7 @@
       mrg.melting = items.map((e) => e.i);
       saveState(); playSound("spin"); renderCurrentView();
       setTimeout(() => {
-        const e = invAdd(out.id);
+        const e = srvE || invAdd(out.id);
         mrg.anim = false; mrg.melting = null;
         mrg.last = { id: out.id, inVal, u: e.u };
         playSound(out.value > inVal ? "bigwin" : "win");
@@ -22711,7 +22946,7 @@
     function cinvAdd(id, n) { if (!CASES[id]) return; const v = cinvCount(id) + n; if (v > 0) cinv()[id] = v; else delete cinv()[id]; }
     const cinvTotal = () => Object.keys(cinv()).filter((id) => CASES[id]).reduce((s, id) => s + cinvCount(id), 0);
     // buy cases on the Cases page -> they land in the inventory
-    function caseBuy() {
+    async function caseBuy() {
       const c = CASES[csUI.openCase];
       if (!c || c.hidden || casesBusy()) return;
       const n = csUI.qty;
@@ -22719,10 +22954,18 @@
       let cost = free ? 0 : salePrice(c.price) * n;
       const cpOff = typeof couponFor === "function" ? couponFor(cost)[0] : 0; cost -= cpOff;
       if (cost > state.user.balance) { notify("Not enough chips for that.", "red"); return; }
+      if (wOn()) {
+        csUI.wait = true;
+        const r = await ivNow({ k: "cbuy", g: c.id, n, ...(free ? { free: free.id } : {}), ...(cpOff ? { off: cpOff } : {}) });
+        csUI.wait = false;
+        if (!r) { renderCurrentView(); return; }
+        if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); csUI.freeCase = null; setTimeout(evtRenderBar, 0); }
+      } else {
       if (free) { evt.claimed.add(free.id + ":" + evtWho()); evtSaveClaimed(); csUI.freeCase = null; setTimeout(evtRenderBar, 0); }
       state.user.balance -= cost;
       state.user.totalWagered += cost;
       cinvAdd(c.id, n);
+      }
       if (cpOff) boostUse("coupon");
       saveState(); playSound("chip");
       csUI.bought = { id: c.id, n, at: Date.now() };
@@ -22761,7 +23004,8 @@
       const id = sel ? sel.value : DEV_ID, n = Math.max(1, Math.min(100, Math.floor(Number(q && q.value) || 1)));
       if (!CASES[id]) return;
       if (uid === (cloud.user && cloud.user.uid)) {
-        cinvAdd(id, n); saveState(); playSound("bigwin");
+        if (wOn()) { if (!(await ivNow({ k: "cgive", g: id, n }))) return; } else cinvAdd(id, n);
+        saveState(); playSound("bigwin");
         notify(`${n}× ${CASES[id].name} added to your inventory`, "emerald");
         if (currentView === "cases") renderCurrentView();
         return;
@@ -22772,10 +23016,11 @@
 
     // ---------- 📦 Cases tab in Menu V2: give yourself (or anyone) any case, incl. the Developer Case ----------
     const m2cs = { id: DEV_ID, n: 1, who: "", pid: DEV_ID, pn: 1, busy: false };
-    function m2GiveSelf(id, n) {
+    async function m2GiveSelf(id, n) {
       if (!CASES[id] || !(n > 0)) return;
       n = Math.min(1000, Math.floor(n));
-      cinvAdd(id, n); saveState(); playSound("bigwin");
+      if (wOn()) { if (!(await ivNow({ k: "cgive", g: id, n }))) return; } else cinvAdd(id, n);
+      saveState(); playSound("bigwin");
       notify(`${n}× ${CASES[id].name} added to your inventory`, "emerald");
       renderPredictor();
       if (currentView === "cases") renderCurrentView();
