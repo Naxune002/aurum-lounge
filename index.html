@@ -4612,6 +4612,8 @@
     async function wFlush() {
       clearTimeout(W.t);
       if (W.busy || !wOn() || (!W.q.length && !W.need && !W.pb)) return;
+      // while the site is closed the server refuses everyone but the owner, so don't keep knocking
+      if (typeof site !== "undefined" && site.closed && !predIsOwner) { W.t = setTimeout(wFlush, 5000); return; }
       W.busy = true; W.need = false;
       // a batch that didn't get an answer is resent as it was, with the same id, so it can't count twice
       if (!W.pb) W.pb = { bid: wBid(), batch: W.q.splice(0, 250) };
@@ -8505,13 +8507,24 @@
         if (cloud.sb) await sbRealtimeAuth();
         if (u && cloud.signingUp) return; // signUp() finishes setting up the profile itself
         if (u) {
-          try { await cloudLoadAccount(u); }
-          catch (err) { console.warn(err); notify("Couldn't load your account. Check your connection.", "red"); }
+          // the server can be briefly busy right after a reload (the closing tab is still saving), so try a few times before giving up
+          let ok = false;
+          for (let k = 0; k < 5 && !ok; k++) {
+            try { await cloudLoadAccount(u); ok = true; }
+            catch (err) {
+              console.warn("Account load, try " + (k + 1), err);
+              if (k < 4 && cloud.auth.currentUser && cloud.auth.currentUser.uid === u.uid) { siteBootMsg("Signing you in… (retrying)"); await new Promise((r) => setTimeout(r, 1200 * (k + 1))); }
+              else break;
+            }
+          }
+          if (!ok) document.body.classList.add("site-peek");
+          if (!ok) sysPopup("⚠️", "Couldn't load your account", "You're still logged in, but the server didn't answer in time. Your progress is safe.", `<button class="btn-gold" onclick="location.reload()">Try again</button>`);
         } else if (cloud.user) {
           cloudSignedOut();
         }
         if (first) {
           first = false;
+          setTimeout(() => { authBoot = false; siteApply(); }, u ? 300 : 0);   // let the owner check finish first
           let guestOk = false;
           try { guestOk = sessionStorage.getItem("aurum_guest_ok") === "1"; } catch (_) {}
           if (!u && !guestOk) openAuthModal("login");
@@ -15631,8 +15644,14 @@
     function chatStaff() { return !!(cloud.user && (predIsOwner || predGranted)); }
     // ---- owner switch: events/site {closed} shuts the site for everyone but the owner (the wallet refuses them too) ----
     const site = { closed: false, unsub: null };
+    // while the page is still signing in we don't know yet if this is the owner, so show "Signing you in…" instead of "closed"
+    let authBoot = true;
+    setTimeout(() => { if (authBoot && !(window.firebase && cloud.auth)) authBoot = false; }, 8000);
+    function siteBootMsg(t) { const h = document.querySelector("#site-closed h1"), p = document.querySelector("#site-closed p"), b = document.querySelector("#site-closed button"); if (h) h.textContent = t ? "Signing you in…" : "Currently closed"; if (p) p.textContent = t ? (t.includes("retry") ? "The server is busy, trying again." : "One moment.") : "Come back soon."; if (b) b.style.display = t ? "none" : ""; }
     function siteApply() {
+      const wait = site.closed && authBoot && !predIsOwner;
       const shut = site.closed && !predIsOwner;
+      if (wait) siteBootMsg("Signing you in…"); else if (shut) siteBootMsg("");
       document.body.classList.toggle("site-closed", shut);
       if (!shut) document.body.classList.remove("site-peek");
     }
@@ -17217,7 +17236,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122159; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122160; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
