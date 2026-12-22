@@ -1093,6 +1093,9 @@
     .delta { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
     .inv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    /* item grids stay still (animated borders on hundreds of tiles kill the frame rate); the brag screen keeps its animations */
+    .inv-grid .it-tile, .inv-grid .it-tile *, .inv-grid .it-tile::before, .inv-grid .it-tile::after, .inv-grid .it-tile *::before, .inv-grid .it-tile *::after,
+    .m2-items .it-tile, .m2-items .it-tile *, .m2-items .it-tile::before, .m2-items .it-tile::after, .m2-items .it-tile *::before, .m2-items .it-tile *::after { animation: none !important; }
     .empty-box { padding: 40px 20px; text-align: center; color: var(--muted); border: 1px dashed rgba(255,255,255,0.12); border-radius: 16px; }
     .trade-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .trade-pane { border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 14px; min-width: 0; }
@@ -17617,7 +17620,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122168; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122169; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
