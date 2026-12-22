@@ -3682,6 +3682,22 @@
     .chat-w.sug-open .sug-panel { display: flex; animation: chatIn .22s cubic-bezier(.2,1.3,.4,1); }
     .chat-w.sug-open .sug-fab { transform: scale(.9); }
     body.has-sug .chat-panel { height: min(520px, calc(100vh - 190px)); }
+    /* owner's forum: big, easy to read */
+    .chat-w.sug-open .sug-panel.sug-owner { width: min(820px, calc(100vw - 24px)); height: calc(100vh - 150px); max-height: 1100px; }
+    .sug-owner .chat-head b { font-size: 18px; }
+    .sug-owner .sug-sub { font-size: 12.5px; }
+    .sug-owner .sug-filters { padding: 10px 14px; gap: 7px; flex-wrap: wrap; }
+    .sug-owner .sug-filters button { font-size: 13.5px; padding: 7px 13px; }
+    .sug-owner .sug-types { border-top: none; padding-top: 0; }
+    .sug-owner .sug-list { padding: 12px 14px; }
+    .sug-owner .sug-item { padding: 16px; margin-bottom: 12px; border-radius: 14px; }
+    .sug-owner .sug-who .chat-n { font-size: 15px; } .sug-owner .sug-who span { font-size: 12.5px; }
+    .sug-owner .sug-st { font-size: 12.5px; padding: 4px 10px; }
+    .sug-owner .sug-del { font-size: 17px; }
+    .sug-owner .sug-text { font-size: 17px; line-height: 1.55; margin-top: 10px; }
+    .sug-owner .sug-acts button { font-size: 13px; padding: 6px 11px; }
+    .sug-owner .sug-reply input { font-size: 14px; padding: 9px 11px; }
+    .sug-owner .sug-reply button { font-size: 13px; padding: 0 14px; }
     .sug-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
     .sug-filters { display: flex; gap: 5px; padding: 8px 10px; overflow-x: auto; border-bottom: 1px solid rgba(255,255,255,.06); scrollbar-width: none; }
     .sug-filters button { flex: none; padding: 5px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #cbd5e1; font-size: 11.5px; font-weight: 700; cursor: pointer; }
@@ -16858,7 +16874,7 @@
     // =========================================================================
     const SUG_CATS = [["game", "🎮 New game"], ["feature", "✨ Feature"], ["bug", "🐞 Bug"], ["other", "💬 Other"]];
     const SUG_STATUS = { "": ["New", "#94a3b8"], seen: ["👀 Seen", "#60a5fa"], planned: ["🛠️ Planned", "#f59e0b"], added: ["✅ Added", "#34d399"], declined: ["✖ Declined", "#f87171"] };
-    const sug = { open: false, list: [], unsub: null, key: "", cat: "feature", text: "", sending: false, last: 0, filter: "all", seen: 0, known: {}, reply: {} };
+    const sug = { open: false, list: [], unsub: null, key: "", cat: "feature", text: "", sending: false, last: 0, filter: "all", type: "all", seen: 0, known: {}, reply: {} };
     try { sug.seen = Number(localStorage.getItem("aurum_sug_seen")) || 0; sug.known = JSON.parse(localStorage.getItem("aurum_sug_known") || "{}"); } catch (_) {}
     function sugMount() {
       const w = document.getElementById("chat-w"); if (!w || document.getElementById("sug-panel")) return;
@@ -16905,10 +16921,13 @@
         // "Added" suggestions are done: they leave the lists and only show in the Added tab (so a misclick can be undone)
         const open = sug.list.filter((x) => x.status !== "added");
         const counts = { all: open.length }; Object.keys(SUG_STATUS).forEach((k) => (counts[k || "new"] = sug.list.filter((x) => (x.status || "") === k).length));
-        const shown = sug.filter === "added" ? sug.list.filter((x) => x.status === "added") : open.filter((x) => sug.filter === "all" || (x.status || "new") === sug.filter || (sug.filter === "new" && !x.status));
+        const shown = (sug.filter === "added" ? sug.list.filter((x) => x.status === "added") : open.filter((x) => sug.filter === "all" || (x.status || "new") === sug.filter || (sug.filter === "new" && !x.status))).filter((x) => sug.type === "all" || (x.cat || "other") === sug.type);
+        const tcount = (k) => open.filter((x) => k === "all" || (x.cat || "other") === k).length;
+        p.classList.add("sug-owner");
         p.innerHTML = `
           <div class="chat-head"><div><b>💡 Suggestion Forum</b><span class="sug-sub">${open.length} open${counts.added ? ` • ${counts.added} added` : ""} • only you can see these</span></div><button class="chat-x" onclick="sugToggle(false)">✕</button></div>
           <div class="sug-filters">${[["all", "All"], ["new", "New"], ["seen", "Seen"], ["planned", "Planned"], ["added", "Added"], ["declined", "Declined"]].map(([k, l]) => `<button class="${sug.filter === k ? "on" : ""}" onclick="sug.filter='${k}';sugRender()">${l} <i>${counts[k] || 0}</i></button>`).join("")}</div>
+          <div class="sug-filters sug-types">${[["all", "All types"]].concat(SUG_CATS).map(([k, l]) => `<button class="${sug.type === k ? "on" : ""}" onclick="sug.type='${k}';sugRender()">${l} <i>${tcount(k)}</i></button>`).join("")}</div>
           <div class="chat-list sug-list">${shown.length ? shown.map((x) => `
             <div class="sug-item ${(x.t || 0) > sug.seen - 1 && !x.status ? "fresh" : ""}">
               <div class="sug-top"><button class="chat-av" style="background:${esc(x.color || "#64748b")}" onclick="sugToggle(false);openPlayer('${esc(x.uid)}')">${esc((x.name || "?")[0].toUpperCase())}</button>
@@ -18205,7 +18224,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122171; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122172; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
