@@ -1816,6 +1816,9 @@
     #pred-win .m2-chip.pur { color: var(--gold-light); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
     #pred-win .pred-switch input:checked + .pred-knob { background: var(--gold); }
     @media (max-width: 760px) { #pred-win.pred-win { width: 100vw; border-radius: 0; border-left: 0; } }
+    .nav-new { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.4;
+      color: #1a1204; background: linear-gradient(135deg, var(--gold-light), var(--gold)); box-shadow: 0 0 10px rgba(245,158,11,0.45); vertical-align: middle; }
+    .nav-dd-item .nav-new { margin-left: auto; }
     /* site closed screen (owner switch in Menu V2) */
     #site-closed { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 24px;
       background: radial-gradient(circle at 50% 30%, rgba(245,158,11,0.12), transparent 55%), var(--bg); }
@@ -4596,6 +4599,9 @@
     // so keep owner-only tools out of it.
     // =========================================================================
     const CHANGELOG = [
+      { id: "2026-12-22d", date: "Dec 22, 2026", title: "NEW tags in the menu", tag: "improve", items: [
+        "🆕 New games now get a NEW tag in the menu for two weeks, on both the category and the game itself.",
+      ] },
       { id: "2026-12-22c", date: "Dec 22, 2026", title: "Site closed screen", tag: "new", items: [
         "🔒 The owner can now close the site from Menu V2. While it's closed, everyone else sees “Currently closed, come back soon.”",
       ] },
@@ -4857,6 +4863,23 @@
     // Aurum Originals get their own menu next to Games
     const ORIGINAL_VIEWS = ["horse", "elevator", "jackpot", "heist", "pusher"];
     const isOriginal = (id) => ORIGINAL_VIEWS.includes(id);
+    // NEW badges: add every new game here with the day it went live. The badge shows on its menu category (and on the game) for NEW_DAYS days.
+    const NEW_GAMES = { horse: "2026-12-21" };
+    const NEW_DAYS = 14;
+    const isNewGame = (id) => !!NEW_GAMES[id] && Date.now() - Date.parse(NEW_GAMES[id] + "T00:00:00") < NEW_DAYS * 86400000;
+    const NEW_TAG = `<span class="nav-new">NEW</span>`;
+    function navNewTags() {
+      const anyNew = (ids) => ids.some(isNewGame);
+      const tag = (el, on) => { if (!el) return; const t = el.querySelector(".nav-new"); if (on && !t) { const c = el.querySelector(".nav-caret"); c ? c.insertAdjacentHTML("beforebegin", NEW_TAG) : el.insertAdjacentHTML("beforeend", NEW_TAG); } else if (!on && t) t.remove(); };
+      tag(document.getElementById("nav-dd-btn"), anyNew(GAME_VIEWS.filter((id) => !isOriginal(id) && id !== "slots")));
+      tag(document.getElementById("nav-orig-btn"), anyNew(ORIGINAL_VIEWS));
+      document.querySelectorAll("#desktop-nav .nav-btn, #mobile-nav .nav-btn").forEach((b) => {
+        const m = (b.getAttribute("onclick") || "").match(/navigate\('(\w+)'\)/); if (!m) return;
+        const id = m[1] === "slotlist" ? "slots" : m[1];
+        const ids = id === "bar" ? ["bar"].concat(typeof BAR_VIEWS !== "undefined" ? BAR_VIEWS : []) : id === "slots" ? ["slots"].concat(typeof SL_THEMES !== "undefined" ? SL_THEMES.map((t) => "slot:" + t.id) : []) : [id];
+        tag(b, anyNew(ids));
+      });
+    }
     function renderNav() {
       const go = (id) => (id === "slots" ? "slotlist" : id);   // "Slots" opens the list of machines
       const btn = (n) => `<button class="nav-btn ${currentView === n.id || (n.id === "slots" && currentView === "slotlist") || (n.id === "bar" && BAR_VIEWS.includes(currentView)) ? "active" : ""} ${isOriginal(n.id) ? "nav-orig-m" : ""}" onclick="navigate('${go(n.id)}')">${icon(n.id)}${isOriginal(n.id) ? "✦ " : ""}${n.id === "slots" ? "Slots" : n.label}</button>`;
@@ -4869,6 +4892,7 @@
         NAV_ITEMS.filter((n) => (n.id === "bar" && barOpen()) || n.id === "cases" || n.id === "clubs" || n.id === "shop" || n.id === "leaderboard").map(btn).join("");
       document.getElementById("desktop-nav").innerHTML = desktop;
       document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.filter((n) => n.id !== "bar" || barOpen()).map(btn).join("");
+      try { navNewTags(); } catch (_) {}
       if (typeof clNavDot === "function") clNavDot();
       if (typeof barNavDot === "function") { document.querySelectorAll(".nav-btn").forEach((b) => { if (/navigate\('bar'\)/.test(b.getAttribute("onclick") || "") && !b.querySelector(".nav-bar-dot")) b.insertAdjacentHTML("beforeend", `<span class="nav-bar-dot" style="display:none"></span>`); }); barNavDot(); if (typeof barLobbyOn === "function") barLobbyOn(); }
     }
@@ -4887,6 +4911,7 @@
         ? `<div class="nav-dd-head">✦ AURUM ORIGINALS</div>` + ORIGINAL_VIEWS.map((id) => `<button class="nav-dd-item ${currentView === id ? "active" : ""}" onclick="toggleGamesMenu(false);navigate('${id}')">${icon(id)}${GAME_NAMES[id]}</button>`).join("") +
           `<button class="nav-dd-item nav-dd-all" onclick="toggleGamesMenu(false);lobbyTab='orig';try{localStorage.setItem('aurum_lobby_tab','orig')}catch(_){};navigate('lobby')">More coming soon • View all →</button>`
         : GAME_VIEWS.filter((id) => !isOriginal(id)).map((id) => `<button class="nav-dd-item ${currentView === id || (id === "slots" && currentView === "slotlist") ? "active" : ""}" onclick="toggleGamesMenu(false);navigate('${id === "slots" ? "slotlist" : id}')">${icon(id)}${id === "slots" ? `Slots <span style="margin-left:auto;font-size:10.5px;color:var(--muted)">${SL_THEMES.length}</span>` : GAME_NAMES[id]}</button>`).join("");
+      m.querySelectorAll(".nav-dd-item").forEach((b) => { const x = (b.getAttribute("onclick") || "").match(/navigate\('(\w+)'\)/); if (x && isNewGame(x[1]) && !b.querySelector(".nav-new")) b.insertAdjacentHTML("beforeend", NEW_TAG); });
       m.style.top = Math.round(r.bottom + 8) + "px";
       m.style.left = Math.round(Math.min(window.innerWidth - 310, Math.max(8, r.left + r.width / 2 - 150))) + "px";
       m.classList.add("open");
@@ -16927,7 +16952,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122154; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122155; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
