@@ -8172,6 +8172,8 @@
       return sbrt;
     }
     const SB_PRIVATE = new Set(["users", "gifts", "grants", "trades", "admins", "config", "suggestions"]);
+    // busy collections the server no longer streams live (keeps the database light): checked every 15 s instead
+    const SB_POLLED = new Set(["leaderboard", "inventories"]);
     // live updates must carry the login too; refresh it when the player signs in/out and every 30 min
     async function sbRealtimeAuth() {
       if (!sbc) return;
@@ -8307,7 +8309,7 @@
     const sbLive = new Set();   // every active listener: { col, path?, onRow }
     function sbSub(filter, onRow, onErr) {
       const [fk, fv] = filter.split("=eq.");
-      if (SB_PRIVATE.has(fk === "col" ? fv : fv.split("/")[0])) {   // private: check every 15 s (logged-in request, free on Supabase)
+      if (SB_PRIVATE.has(fk === "col" ? fv : fv.split("/")[0]) || SB_POLLED.has(fk === "col" ? fv : fv.split("/")[0])) {   // private: check every 15 s (logged-in request, free on Supabase)
         const seen = new Map(); let alive = true, busy = false;
         const poll = async () => {
           if (!alive || busy || document.hidden) return; busy = true;
@@ -8633,7 +8635,7 @@
     const SAVE_EVERY = 15000;
     function cloudScheduleSave() {
       if (cloud.saveTimer) return;   // a save is already on its way and will include this change
-      const wait = Math.max(1500, (cloud.sb ? 8000 : SAVE_EVERY) - (Date.now() - (cloud.lastSave || 0)));
+      const wait = Math.max(1500, (cloud.sb ? 20000 : SAVE_EVERY) - (Date.now() - (cloud.lastSave || 0)));
       cloud.saveTimer = setTimeout(cloudSaveNow, wait);
     }
     const quotaHit = (err) => /resource-exhausted|quota/i.test(String(err && (err.code || err.message)));
@@ -8663,7 +8665,7 @@
         ...(typeof profPublic === "function" ? { prof: profPublic() } : {}),
       };
       const nowT = Date.now(), pubSig = JSON.stringify({ ...pub, updatedAt: 0 }), invSig = JSON.stringify({ ...invDoc, updatedAt: 0 });
-      const lbDue = (pubSig !== cloud.lbSig && nowT - (cloud.lbAt || 0) > (cloud.sb ? 10000 : 45000)) || nowT - (cloud.lbAt || 0) > 120000 || document.visibilityState === "hidden";
+      const lbDue = (pubSig !== cloud.lbSig && nowT - (cloud.lbAt || 0) > (cloud.sb ? 30000 : 45000)) || nowT - (cloud.lbAt || 0) > 120000 || document.visibilityState === "hidden";
       const invDue = invSig !== cloud.invSig;
       const privSig = JSON.stringify(priv), privDue = privSig !== cloud.privSig;
       if (!privDue && !lbDue && !invDue) { cloud.lastSave = nowT; return Promise.resolve(); }   // nothing changed: skip the write
@@ -17236,7 +17238,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122160; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122161; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
@@ -22526,7 +22528,7 @@
       sp.lobBusy = false;
       if (spHere() && sp.tab === "matches" && !document.activeElement?.matches?.("#sp-stake")) renderCurrentView();
     }
-    function spLobbyTick() { if (spHere() && Date.now() - spLobT > 8000) { spLobT = Date.now(); spLobby(); } }
+    function spLobbyTick() { if (spHere() && sp.tab === "matches" && !document.hidden && Date.now() - spLobT > 20000) { spLobT = Date.now(); spLobby(); } }
     setInterval(spLobbyTick, 2000);
     async function spCreate() {
       const el = document.getElementById("sp-stake"), a = Math.floor(Number(String(el ? el.value : sp.stake || "").replace(/[^0-9.]/g, "")) || 0);
