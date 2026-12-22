@@ -8346,8 +8346,9 @@
     }
     function sbHubOpen() {
       if (sbHub.ch) return;
-      sbHub.ch = sbRt().channel("rt-hub")
-        .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter: "col=in.(" + SB_LIVE_COLS.join(",") + ")" }, (p) => { if (p && p.new && p.new.path) sbHubRow(p.new); })
+      // the server broadcasts every change to these collections on one shared channel (much lighter than per-player database listeners)
+      sbHub.ch = sbRt().channel("docs-live", { config: { broadcast: { self: false, ack: false } } })
+        .on("broadcast", { event: "row" }, (m) => { const r = m && m.payload; if (r && r.path) sbHubRow(r); })
         .subscribe((status) => {
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") sbHub.lost = true;
           else if (status === "SUBSCRIBED" && sbHub.lost) { sbHub.lost = false; sbHubResync(); }   // back after a drop: catch up on anything missed
@@ -17271,7 +17272,7 @@
     // round is known. A round's crash point comes from a hash of (seed, k) unless the owner set one.
     const CR_DEFAULT = { seed: 1592735317, k0: 0, t0: Date.UTC(2026, 11, 1), ov: {}, always: 0, alwaysFrom: 0 };
     let crCtl = { ...CR_DEFAULT };
-    const APP_BUILD = 2026122164; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122165; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
