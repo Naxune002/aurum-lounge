@@ -39,7 +39,9 @@ if [ ! -d "$SB" ]; then
 fi
 
 IP=$(curl -fsS -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip 2>/dev/null || curl -fsS https://api.ipify.org)
-DOMAIN="${IP//./-}.sslip.io"
+# a real web address can be given once: AURUM_DOMAIN=api.example.com (remembered in /opt/aurum/domain)
+mkdir -p /opt/aurum; [ -n "${AURUM_DOMAIN:-}" ] && echo "$AURUM_DOMAIN" > /opt/aurum/domain
+DOMAIN="$(cat /opt/aurum/domain 2>/dev/null || true)"; DOMAIN="${DOMAIN:-${IP//./-}.sslip.io}"
 URL="https://$DOMAIN"
 
 say "3/7 Making passwords and keys"
@@ -110,8 +112,9 @@ services:
       - $DIR/Caddyfile:/etc/caddy/Caddyfile:ro
       - $DIR/caddy-data:/data
 EOO
+SSLIP="${IP//./-}.sslip.io"; HOSTS="$DOMAIN"; [ "$DOMAIN" = "$SSLIP" ] || HOSTS="$DOMAIN, $SSLIP"
 cat > "$DIR/Caddyfile" <<EOC
-$DOMAIN {
+$HOSTS {
   encode gzip
   reverse_proxy 127.0.0.1:8000
 }
@@ -121,6 +124,7 @@ say "5/7 Starting the server (first time takes a few minutes)"
 cd "$SB"
 docker compose pull -q
 docker compose up -d
+docker restart aurum-caddy >/dev/null 2>&1 || true
 for i in $(seq 1 60); do
   docker exec supabase-db pg_isready -U postgres >/dev/null 2>&1 && break; sleep 5
 done
