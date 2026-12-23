@@ -144,14 +144,14 @@ echo "Downloading…"
 docker run --rm --network host -v /opt/aurum/dumps:/d postgres:17 pg_dump "$SRC" --schema=public --no-owner --no-publications --no-subscriptions -f "/d/$(basename "$F")"
 sed -i -e '/^SET transaction_timeout/d' "$F"
 echo "Loading…"
-docker exec -i supabase-db psql -q -U postgres -d postgres -c "drop schema if exists public cascade; create schema public; grant usage on schema public to anon, authenticated, service_role; grant all on schema public to postgres;" >/dev/null
-docker exec -i supabase-db psql -q -U postgres -d postgres -v ON_ERROR_STOP=0 < "$F" 2>&1 | grep -v 'already exists' | tail -n 20 || true
-docker exec -i supabase-db psql -q -U postgres -d postgres -c "notify pgrst, 'reload schema';" >/dev/null
+docker exec -i supabase-db psql -q -U postgres -d postgres -c "drop schema if exists public cascade; create schema public; grant usage on schema public to anon, authenticated, service_role; grant all on schema public to postgres;" >/dev/null </dev/null
+docker exec -i supabase-db psql -q -U postgres -d postgres -v ON_ERROR_STOP=0 < "$F" 2>&1 | grep -v -e 'already exists' -e 'default privileges' | tail -n 20 || true
+docker exec -i supabase-db psql -q -U postgres -d postgres -c "notify pgrst, 'reload schema';" >/dev/null </dev/null
 touch /opt/aurum/.migrated
 echo "Copied. Rows in docs: $(docker exec supabase-db psql -tA -U postgres -d postgres -c 'select count(*) from public.docs')"
 EOM
 chmod +x "$DIR/migrate.sh"
-[ -f "$DIR/.migrated" ] || "$DIR/migrate.sh"
+[ -f "$DIR/.migrated" ] || "$DIR/migrate.sh" </dev/null
 
 say "7/7 Checking it works"
 sleep 5
