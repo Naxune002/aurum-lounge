@@ -93,6 +93,14 @@ chmod +x "$DIR/jwks-refresh.sh"
 echo "17 */6 * * * root /opt/aurum/jwks-refresh.sh >/dev/null 2>&1" > /etc/cron.d/aurum-jwks
 cat > "$SB/aurum.yml" <<EOO
 services:
+  # only Caddy (HTTPS) faces the internet; the gateway and database ports stay on this machine
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8000:8000/tcp"
+  supavisor:
+    ports: !override
+      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:6543:6543"
   caddy:
     image: caddy:2
     container_name: aurum-caddy
