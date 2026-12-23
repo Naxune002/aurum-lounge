@@ -8354,13 +8354,22 @@
     try { let qs = location.search; try { if (window.parent !== window) qs += "&" + window.parent.location.search.slice(1); } catch (e) {} const q = new URLSearchParams(qs).get("srv"); if (q === "new") localStorage.setItem("aurum_srv", "new"); else if (q === "old") localStorage.removeItem("aurum_srv"); } catch (e) {}
     const SB_CFG = (() => { try { return localStorage.getItem("aurum_srv") === "new" ? SB_NEW : SB_OLD; } catch (e) { return SB_OLD; } })();
     const sbReady = () => /^https:\/\/.+/.test(SB_CFG.url) && !SB_CFG.key.startsWith("__") && !!(window.supabase && window.supabase.createClient);
+    // test-server error box (only with ?srv=new): shows the server's refusals so they can be screenshotted
+    function srvDbg(m) {
+      try {
+        let b = document.getElementById("srv-dbg");
+        if (!b) { b = document.createElement("div"); b.id = "srv-dbg"; b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;max-width:min(620px,95vw);max-height:40vh;overflow:auto;background:#200;color:#fbb;font:11px/1.4 monospace;padding:8px;border:1px solid #a33;border-radius:8px;white-space:pre-wrap"; document.body.appendChild(b); }
+        b.textContent = (new Date().toTimeString().slice(0, 8) + " " + m + "\n" + b.textContent).slice(0, 3000);
+      } catch (_) {}
+    }
+    if (SB_CFG === SB_NEW) setTimeout(() => srvDbg("TEST SERVER (new). ?srv=old to go back"), 1500);
     let sbc = null;
     function sbClient() {
       if (sbc) return sbc;
       sbc = window.supabase.createClient(SB_CFG.url, SB_CFG.key, {
         accessToken: async () => { try { const u = firebase.auth().currentUser; return u ? await u.getIdToken(false) : null; } catch (_) { return null; } },
         // a save sent while the page is closing/reloading is marked keepalive so the browser finishes it
-        global: { fetch: (url, o) => { const leaving = window.__sbLeaving || document.visibilityState === "hidden"; const small = !o || !o.body || (typeof o.body === "string" && o.body.length < 60000); return fetch(url, leaving && small ? { ...(o || {}), keepalive: true } : o); } },
+        global: { fetch: (url, o) => { const leaving = window.__sbLeaving || document.visibilityState === "hidden"; const small = !o || !o.body || (typeof o.body === "string" && o.body.length < 60000); const p = fetch(url, leaving && small ? { ...(o || {}), keepalive: true } : o); if (SB_CFG === SB_NEW) p.then(r => { if (!r.ok) r.clone().text().then(t => srvDbg(r.status + " " + String(url).replace(SB_CFG.url, "").split("?")[0] + " " + t.slice(0, 160))); }, e => srvDbg("fetch failed " + String(url).replace(SB_CFG.url, "").split("?")[0] + " " + e)); return p; } },
       });
       return sbc;
     }
@@ -18266,7 +18275,7 @@
       try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
     }
     try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
-    const APP_BUILD = 2026122181; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122182; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
