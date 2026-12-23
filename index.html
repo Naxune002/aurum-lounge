@@ -8347,7 +8347,11 @@
     // game keeps working unchanged. Logins stay on Firebase Auth; every request sends the
     // Firebase ID token and the database checks it (see aurum-supabase.sql).
     // =========================================================================
-    const SB_CFG = { url: "https://nhstzuxltybpcydvpsry.supabase.co", key: "sb_publishable_dmXheZK7clWnb9O01FhEOg_QYQ7wMpb" };
+    const SB_OLD = { url: "https://nhstzuxltybpcydvpsry.supabase.co", key: "sb_publishable_dmXheZK7clWnb9O01FhEOg_QYQ7wMpb" };
+    const SB_NEW = { url: "https://137-184-254-6.sslip.io", key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk4MDM5NTQxLCJleHAiOjIxMTMzOTk1NDF9.dh-SitfM2BQpLUt9M3C-nTB98wt_KfD4oaJ6eAFFS8I" };
+    // test switch: ?srv=new tries the new server on this browser, ?srv=old goes back
+    try { const q = new URLSearchParams(location.search).get("srv"); if (q === "new") localStorage.setItem("aurum_srv", "new"); else if (q === "old") localStorage.removeItem("aurum_srv"); } catch (e) {}
+    const SB_CFG = (() => { try { return localStorage.getItem("aurum_srv") === "new" ? SB_NEW : SB_OLD; } catch (e) { return SB_OLD; } })();
     const sbReady = () => /^https:\/\/.+/.test(SB_CFG.url) && !SB_CFG.key.startsWith("__") && !!(window.supabase && window.supabase.createClient);
     let sbc = null;
     function sbClient() {
@@ -18261,7 +18265,7 @@
       try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
     }
     try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
-    const APP_BUILD = 2026122178; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122179; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
