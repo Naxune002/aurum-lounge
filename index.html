@@ -151,7 +151,8 @@
     .header.hf2 #header-username .pn-vip { display: none; }
     .header.hf3 #header-username { display: none; }
     .header.hf3 #desktop-nav .nav-new { font-size: 0; padding: 0; width: 7px; height: 7px; margin-left: 3px; vertical-align: 6px; }
-    .header.hf3 .brand-title, .header.hf3 #sound-toggle-btn { display: none; }
+    .header.hf3 #sound-toggle-btn { display: none; } .header.hf3 .brand-title { font-size: 15px; letter-spacing: 0; }
+    .header.hf4 .brand-title { display: none; }
     .header.hf3 .header-inner { gap: 6px; } .header.hf3 .header-right { gap: 5px; }
     .header.hf4 .nav { display: none; }
     .header.hf4 .mobile-nav { display: flex; }
@@ -18265,7 +18266,7 @@
       try { const L = window.top.location; L.replace(L.pathname + "?v=" + b + L.hash); } catch (e) { location.replace(location.pathname + "?v=" + b + location.hash); }
     }
     try { if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]v=\d+/, "").replace(/^&/, "?") + location.hash); } catch (_) {}
-    const APP_BUILD = 2026122180; // bump on every release; older tabs are told to refresh
+    const APP_BUILD = 2026122181; // bump on every release; older tabs are told to refresh
     const crSt = { ctl: "default", clock: "local", lastErr: "", refreshShown: false };
     // Everyone runs Crash on the Firebase server's clock, so a phone with a wrong clock still lands in the same round.
     let crOff = 0;
